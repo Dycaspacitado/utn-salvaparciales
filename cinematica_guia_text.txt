@@ -1,0 +1,290 @@
+=== PAGE 1 ===
+U.T.N F.R.B.A. F´ ısica I
+Cinem´ atica del punto material
+1. El vector posici´ on de una part´ ıcula como funci´ on del tiempo est´ a dado, en coordenadas carte-
+sianas, por la expresi´ on:
+⃗ r(t) = 2 t2 ˇi− 2 t ˇj
+dondet est´ a en segundos yx, y, zen metros. Hallar: a) la expresi´ on de la velocidad⃗ v(t); b) la
+expresi´ on de la aceleraci´ on⃗ a(t); c) la ecuaci´ on de la trayectoria en el planox, y.
+Rta: a)⃗ v(t) = 4 t ˇi− 2 ˇj. b) ⃗ a(t) = 4 ˇi. c) x = 1
+2 y2.
+2. Un m´ ovil que se desplaza por el planox, y se encuentra inicialmente en un punto A de coorde-
+nadas (2 m, 4m) siendo su velocidad 3 m/s ˇj. Transcurridos 10 segundos, se halla en un punto
+B de coordenadas (10m, 14m) siendo su velocidad 3m/s ˇi. Hallar: a) el vector desplazamiento;
+b) los vectores velocidad media y aceleraci´ on media.
+Rta: a) ∆⃗ r= 8 m ˇi + 10m ˇj. b) ⃗ vm = 0, 8 m/s ˇi + 1m/s ˇj,⃗ am = 0, 3 m/s2 ˇi− 0, 3 m/s2 ˇj.
+3. Los gr´ aﬁcos de la ﬁgura representan la posici´ on de un caminante en funci´ on del tiempo, siendo
+el movimiento rectil´ ıneo.a) Escriba las ecuaciones de movimiento para cada tramo. b) Graﬁque
+la velocidad v(t) como funci´ on del tiempo.c) Halle el desplazamiento ﬁnal y la distancia total
+recorrida.
+x (m)
+t (s)A B C D
+10
+20
+40
+10 30 40 50
+x (m)
+t (s)A B C D1
+4
+5
+8
+40 60 120 140
+Rta: I. a) xA = 2 m/s t (0 < t <10s); xB = 20 m + 1 m/s (t− 10s) (10 s < t <30s);
+xC = 40 m (30s < t <40s); xD = 40 m− 3 m/s (t− 40s) (40 s < t <50s). b) vA = 2 m/s;
+vB = 1m/s;vC = 0;vD =−3m/s. c) ∆x = 10m;L = 70m. II. a) xA = 4m+0, 1m/st (0<
+t < 40s); xB = 8 m− 0.15 m/s (t− 40s) (40 s < t <60s); xC = 5 m (60s < t <120s);
+xD = 5m− 0, 2m/s (t− 120s) (120 s<t< 140s). b) vA = 0, 1m/s;vB =−0, 15m/s;vC = 0;
+vD =−0, 2 m/s. c) ∆x = 3 m; L = 11 m
+4. Un m´ ovil se dispara hacia la derecha con velocidad inicial de m´ odulo 100m/s. El movimiento es
+rectil´ ıneo y la aceleraci´ on es de 10m/s2 hacia la izquierda. Un observador lo ve pasar primero
+hacia la derecha y luego hacia la izquierda en un lapso de 4 segundos. Determine: a) el instante
+en que el observador ve pasar el m´ ovil por primera vez;b) la posici´ on del m´ ovil en ese instante;
+c) el alcance m´ aximo logrado por el m´ ovil.
+Rta: a) t = 8 s. b) x = 480 m. c) xmax = 500 m.
+5. El gr´ aﬁco de la ﬁgura representa la velocidad de una part´ ıcula que se mueve sobre el eje x
+(positivo hacia la derecha). En el instante t = 0 la part´ ıcula se encuentra 5 metros a la izquierda
+del origen. a) Indique el desplazamiento m´ aximo alcanzado por la part´ ıcula a la izquierda del
+origen. b) ¿En qu´ e instante pasa porx = 0? c) ¿Cu´ al es su aceleraci´ on parat = 4s? d) Graﬁque
+la posici´ onx(t) como funci´ on del tiempo.
+
+=== PAGE 2 ===
+v (m/s)
+t (s)
+−3
+3
+Rta: a) ∆x =−9, 5 m. b) t = 7, 36 s. c) a = 1 m/s2.
+6. Se dispara una bolita sobre un plano inclinado un cierto ´ angulo respecto de la horizontal. La
+posici´ on de la misma se expresa mediante la coordenadax medida sobre el plano inclinado con
+origen en la base del mismo. A partir del gr´ aﬁco de dicha coordenada x(t) como funci´ on del
+tiempo, halle: a) la ecuaci´ on de movimiento;b) el m´ aximo alejamiento del origen en sentido
+positivo.
+x (cm)
+t (s)
+0
+7
+3 7
+Rta: a) x(t) = 7 cm + 6cm/s t− 1 cm/s2 t2. b) xmax = 16 cm
+7. Dos autom´ oviles se desplazan por una misma ruta. El autom´ ovil 1 pasa por el moj´ on A con
+una velocidad de 108 km/h. Medio minuto despu´ es el autom´ ovil 2 pasa por el moj´ on B con una
+velocidad de 72 km/h. Entre los mojones A y B hay una distancia de 5 , 4 km. a) Suponiendo
+que marchan en sentido contrario, halle la posici´ on y el instante del encuentro y la distancia
+recorrida por cada autom´ ovil. Graﬁque para ambos m´ oviles la posici´ onx(t) como funci´ on del
+tiempo. b) Repita lo anterior suponiendo que ambos m´ oviles marchan en el mismo sentido.
+Rta: a) xe = 3, 6 km, te = 2 min. b) xe = 14, 4 km, te = 8 min.
+8. Un autom´ ovil con exceso de velocidad viaja a 100 km/h y pasa frente a un patrullero en mo-
+tocicleta que se encuentra detenido al costado de la ruta. El polic´ ıa sale inmediatamente en su
+persecuci´ on, acelerando durante 12s a 3 m/s2 y continuando luego a velocidad constante. a)
+Calcule la distancia que recorren ambos veh´ ıculos y el tiempo empleado por el polic´ ıa en alcanzar
+el autom´ ovil.b) Confeccione el gr´ aﬁcox(t) para ambos m´ oviles.
+Rta: a) xe = 729 m, te = 26, 25 s.
+9. Un autom´ ovil va a una velocidad de 108 km/h en trayectoria rectil´ ınea. En cierto instante el
+conductor observa, 200 m delante, que un ciclista circula en el mismo sentido con una velocidad
+de 18 km/h. Inmediatamente comienza a frenar con una desaceleraci´ on constante de 1 m/s2
+hasta detenerse. a) Halle en qu´ e instante y posici´ on se produce el primer encuentro entre ambos
+
+=== PAGE 3 ===
+m´ oviles.b) Indique si hay un segundo encuentro y, en tal caso, halle el instante y la posici´ on del
+mismo.
+Rta: a) xe1 = 250 m, te1 = 10 s. b) xe2 = 450 m, te2 = 50 s (no es 40 s).
+10. En el instante en que se acciona el cron´ ometro dos m´ oviles se encuentran separados por una
+distancia de 30 m (el m´ ovil 2 se encuentra delante del m´ ovil 1). Considerando el origen de
+coordenadas en la posici´ on inicial del m´ ovil 1, halle, a partir de los datos que se pueden extraer
+del gr´ aﬁco de la ﬁgura: a) la posici´ on e instante del encuentro; b) el m´ aximo alejamiento del
+origen que alcanza el m´ ovil 2. c) Confeccione el gr´ aﬁcox(t) de la posici´ on como funci´ on del
+tiempo.
+v (m/s)
+t (s)
+0
+15
+10
+5
+(1)
+(2)
+Rta: a) xe = 136, 9 m, te = 11, 7 s. b) x2max = 142, 5 m.
+11. Desde un globo aerost´ atico que est´ a a 240 m de altura y asciende con una velocidad de 6 m/s
+se deja caer un objeto. Suponiendo nulo el rozamiento con el aire, a) calcule la altura m´ axima
+alcanzada por el objeto y la posici´ on del globo en ese instante; b) graﬁque las posiciones del
+globo y del ojeto como funciones del tiempo.
+Rta: a) h = 241, 8 m, yG = 243, 6 m.
+12. Se deja caer una piedra en un pozo. Al cabo de 6 segundos de soltarla se oye el choque con el
+agua. La velocidad de propagaci´ on del sonido en el aire es de 340 m/s. Calcule el tiempo que
+tarda la piedra en caer y la profundidad del pozo.
+Rta: a) t = 5, 548 s, h = 153, 9 m.
+13. Un cohete parte del reposo elev´ andose con una aceleraci´ on constante de 19, 5 m/s2 durante un
+minuto. En ese momento se agota el combustible y sigue subiendo como part´ ıcula libre.a) ¿Cu´ al
+es la m´ axima altura alcanzada?b) ¿Cu´ al es el tiempo total transcurrido desde el despegue hasta
+que cae al suelo? c) Graﬁque la altura como funci´ on del tiempo.
+Rta: a) h = 103545 m, b) t = 320, 9 m.
+14. El portero de un ediﬁcio se encuentra frente a la puerta de entrada que tiene 2 metros de altura.
+Un ni˜ no que se halla en la ventana de un piso superior deja caer diversos objetos. Para averiguar
+de qu´ e piso provienen, el portero observa que estos recorren el tramo de la puerta en 0 , 15 s.
+Considerando que cada piso tiene 3 metros de altura y despreciando la fricci´ on con el aire,
+indique en qu´ e piso se encuentra el ni˜ no.
+Rta: a) h = 9, 9 m (tercer piso).
+15. Se arroja verticalmente una piedra (A) desde el piso y hacia arriba con una velocidad inicial de
+30m/s. Dos segundos m´ as tarde se suelta otra (B) desde una altura de 60m. Halle, tomando el
+origen del sistema de coordenadas en el piso y sentido positivo hacia arriba: a) el instante en que
+se encuentran en la misma posici´ on;b) el valor de dicha posici´ on;c) las velocidades de ambas
+piedras en el momento del encuentro; d) las velocidades de ambas piedras al alcanzar el piso. e)
+
+=== PAGE 4 ===
+Repita los c´ alculos anteriores tomando el origen del sistema de coordenadas en la posici´ on inicial
+de la piedra B y sentido positivo hacia abajo. Compare los resultados.
+Rta: a) t = 4 s. b) h = 40 m. c) vA =−10 m/s, vB =−20 m/s. d) vA =−30 m/s,
+vB =−34, 6 m/s.
+16. Se dispara en forma oblicua un proyectil dede una altura de 15 metros sobre el piso. Al segundo
+de haber sido lanzado, se encuentra ascendiendo con una velocidad de m´ odulo 20m/s, formando
+un ´ angulo de 37◦ con la horizontal. Halle: a) la velocidad inicial; b) las coordenadas de la altura
+m´ axima;c) la velocidad con la que alcanza el piso.
+Rta: a) v = 27, 2 m/s, α = 54◦. b) x = 35, 2 m, y = 39, 2 m. c) v = 32 m/s, α =−60◦.
+17. Se dispara un proyectil desde el piso formando un ´ angulo de 53◦ con la horizontal. Se sabe que
+en el punto m´ as alto de su trayectoria su velocidad es de 30 m/s y que impacta en una pared
+situada a 150 metros de distancia del punto de lanzamiento. a) Haga un esquema de la situaci´ on
+y halle la velocidad inicial. b) Halle la altura del impacto con la pared. c) Calcule el vector
+velocidad en el impacto.
+Rta: a) v0 = 50 m/s. b) h = 75 m. c) v = 31, 6 m/s, α =−18, 4◦.
+18. Desde lo alto de un ediﬁcio de 20 metros de altura se arroja una piedra en direcci´ on horizontal
+con velocidad inicial v0. La piedra golpea en la calle a una distancia de 6 metros del pie del
+ediﬁcio. Calcule: a) El tiempo que tard´ o la piedra en golpear el piso; b) la velocidad inicial v0.
+c) ¿Con qu´ e velocidad inicial, en m´ odulo, direcci´ on y sentido, habr´ a que lanzarla para que llegue
+al piso en la misma posici´ on anterior en un tiempo de 1 segundo?
+Rta: a) t = 2 s. b) v0 = 3 m/s. c) v0 = 16, 15 m/s, α =−68, 2◦.
+19. Se lanzan simult´ aneamente dos ﬂechas con ballestas desde una misma posici´ on sobre el piso
+con velocidades iniciales de igual m´ odulo, la primera de ellas formando un ´ angulo de 37◦ con la
+horizontal. Seis segundos despu´ es hace impacto con el piso la primera a 240 metros del punto
+de lanzamiento y dos segundos m´ as tarde cae la segunda en el mismo lugar. a) Halle la altura
+m´ axima alcanzada por la primera ﬂecha.b) Halle el ´ angulo con el que fue lanzada la segunda
+ﬂecha y la altura m´ axima alcanzada por la misma. c) ¿Qu´ e condici´ on cumple la suma de los
+´ angulos de lanzamiento de ambas ﬂechas?d) Demuestre que los disparos con el mismo m´ odulo
+de la velocidad inicial y con la misma condici´ on deducida enc) tienen el mismo alcance.
+Rta: a) h1 = 45 m. b) β = 53◦, h2 = 80 m. c) α +β =π/2.
+20. Un avi´ on que vuela horizontalmente a una altura de 2000 metros sobre una costa acantilada a
+una velocidad de 648 km/h deja caer una bomba sobre una se˜ nal (S) ubicada en el piso. La
+bomba pasa justo sobre el borde del acantilado (B) y dos d´ ecimas de segundo despu´ es hace
+impacto sobre un blanco ﬂotante (C). Halle: a) el tiempo de vuelo de la bomba; b) la altura h
+del acantilado;c) la distancia entre el avi´ on y el blanco en el instante del impacto;d) la distancia
+d entre el blanco y la costa acantilada; e) la distancia recorrida por el avi´ on durante el tiempo
+de vuelo de la bomba.
+Rta: a) t = 20, 2 s. b) h = 40, 2 m. c) H = 2040, 2 m. d) AC = 36 m. e) OC = 3636 m.
+
+=== PAGE 5 ===
+21. Un gato se encuentra parado en la rama de un ´ arbol a una altura h sobre el piso. Un cazador,
+situado a una distancia d de la base del arbol, le apunta directamente con su riﬂe y dispara. En
+el instante en que se realiza el disparo el gato se suelta de la rama cayendo libremente. Entonces,
+a) ¿se salvar´ a el gato del impacto?b) Qu´ e suceder´ ıa si la velocidad del proyectil se duplicara?
+c) Si el gato sube a una rama superior ubicada a una altura 2 h, ¿con qu´ e ´ angulo habr´ a que
+apuntarle para impactarlo, considerando que se deja caer en el instante del disparo?
+Rta: a) No. b) Tambi´ en hace impacto. c) tanα = 2 h/d.
+22. Diga cu´ ales vectores de la ﬁgura pueden representar: a) la velocidad, la aceleraci´ on, la com-
+ponente normal de la aceleraci´ on y la componente tangencial de la aceleraci´ on; b) idem si el
+movimiento es retardado y el sentido de desplazamiento es de izquierda a derecha.
+1
+2
+3
+8
+5
+4
+6
+7
+Rta: a) v: 1 y 5; a: 6,7 y 8; an: 7; at: 1 y 5. b) v: 1; a: 6; an: 7; at: 5.
+23. Se dispara un proyectil desde el piso con una velocidad de 60 m/s formando un ´ angulo de 53◦
+con la horizontal. Halle el radio de curvatura de la trayectoria: a) en la altura m´ axima;b) en el
+instante inicial.
+Rta: a) R = 129, 6 m. b) R = 600 m.
+24. Un punto material describe una trayectoria circunferencial de 3 metros de radio con rapidez
+constante. Sabiendo que barre un ´ angulo de 30 ◦ en 0,5 segundos, calcule: a) la velocidad
+angular y el per´ ıodo;b) la velocidad tangencial y la aceleraci´ on.
+Rta: a) ω =π/3 s−1; T = 6 s. b) |⃗ v| =π m/s;|⃗ a| =
+(
+π2/3
+)
+m/s2.
+25. Un reloj marca las 12 hs. Hallar a que hora las agujas horaria y minutera del reloj se vuelven a
+superponer.
+Rta: t = 13h 05m 27s.
+26. Las poleas de la ﬁgura est´ an conectadas por medio de una correa. Si la polea 1 gira con una
+frecuencia de 60 r.p.m. halle la frecuencia angular de la polea 2 y la velocidad del punto A.
+Datos: r1 = 10 cm; r2 = 2 cm.
+
+
+=== PAGE 6 ===
+Rta: f = 300 r.p.m.;|⃗ vA| = 62, 8 cm/s.
+27. Para el mecanismo de la ﬁgura, sabiendo que el engranaje 1 gira a raz´ on de 50 vueltas por
+segundo, halle: a) la velocidad angular del engranaje 2; b) la velocidad de la cremallera. Datos:
+r1 = 3 cm; r2 = 15 cm.
+Rta: a) ω2 = 62, 8 s−1. b) |v| = 9, 42 m/s.
+28. Sobre el vag´ on de un tren que se desplaza a 50km/h respecto de la tierra, una persona camina
+en sentido contrario al movimiento del tren a 5km/h. Por un camino paralelo pasa un autom´ ovil
+en sentido contrario al tren a una velocidad constante de 90km/h respecto de la tierra. Halle: a)
+la velocidad de la persona respecto de la tierra; b) la velocidad del tren respecto del autom´ ovil;
+c) la velocidad del autom´ ovil respecto de la persona.
+Rta: a) v = 45 km/h el sentido coincide con el del tren respecto de la tierra. b) v = 140 km/h
+el sentido coincide con el del tren respecto de la tierra. c) v = 135 km/h el sentido es contrario
+al del tren respecto de la tierra.
+29. Un bote cruza un embalse en reposo de un ancho a = 54 m con una velocidad vb = 1, 8 m/s
+partiendo desde un punto A. Halle a) cu´ anto tarda el bote en ir desde A hasta el punto B
+directamente enfrentado en la orilla opuesta. Si se abre la exclusa del canal se forma una
+corriente hacia la derecha. En estas condiciones el bote, cuyo remero pretende dirigirse en una
+direcci´ on normal a la corriente, deriva aguas abajo un trayecto d = 15 m antes de alcanzar la
+otra orilla en el punto C. Calcule b) el tiempo que tarda en ir desde A hasta C; c) la velocidad
+de la corriente respecto de la tierra; d) la velocidad del bote respecto de la tierra. e) ¿En qu´ e
+direcci´ on deber´ ıa remar para llegar a la otra orilla en B y cu´ anto tiempo tardar´ ıa?f) Muestre
+que el m´ odulo de la velocidad del bote debe ser mayor que la de la corriente para alcanzar la
+otra orilla en B.
+Rta: a)tAB = 30s. b) tAC = 30s. c) vc = 0, 5m/s. d)vB/T = 1, 87m/s,α = 15, 52◦. e) 16, 1◦
+hacia la izquierda; t′
+AB = 31, 2 s
+30. Un avi´ on vuela hacia un punto situado a 780 km al Este del punto de partida. El viento sopla
+del Noroeste a 60km/h. El piloto quiere llegar al cabo de tres horas. ¿Cu´ al debe ser la velocidad
+del avi´ on respecto del aire en m´ odulo y direcci´ on?
+Rta: a) 11◦ hacia el NE. b) v = 221.6 km/h.
+
+=== PAGE 7 ===
+31. Un pasajero de un tren detenido en la estaci´ on se encuentra sentado junto a una ventanilla y
+observa que las gotas de lluvia dejan trazas verticales sobre el vidrio. Cuando el tren avanza a
+una velocidad de 50 km/h las trazas de las gotas forman un ´ angulo de 40◦ con la vertical. ¿Con
+qu´ e velocidad llegan las gotas de lluvia a la ventanilla?
+Rta: v = 59, 6 km/h.
+Problemas complementarios
+1. Indique cu´ al de las siguientes aﬁrmaciones es la verdadera:
+(a) La velocidad de un cuerpo en un instante est´ a perfectamente determinada dando sus tres
+coordenadas de posici´ on en ese mismo instante y el sistema de coordenadas correspondiente.
+(b) La velocidad de un cuerpo depende del punto elegido como origen del vector posici´ on.
+(c) El m´ odulo de la velocidad de una part´ ıcula que se mueve sobre el eje x depende de la
+elecci´ on del sentido positivo de dicho eje.
+(d) La trayectoria del movimiento de una part´ ıcula est´ a perfectamente determinada si se cono-
+cen sus tres coordenadas en funci´ on del tiempo, el correspondiente sistema de coordenadas
+y el sistema de referencia.
+(e) El vector velocidad puede no ser tangente a la trayectoria en un punto.
+(f) Ninguna de las aﬁrmaciones anteriores es verdadera.
+Rta: (d).
+2. Un m´ ovil se desplaza sobre el ejex de manera tal que su coordenada var´ ıa en funci´ on del tiempo
+seg´ un el gr´ aﬁco de la ﬁgura (considere que el tramo MN es un arco de par´ abola). Indique cu´ al
+de las siguientes aﬁrmaciones es verdadera:
+(a) La velocidad inicial del movimiento es nula.
+(b) En el tramo MN el movimiento es uniformemente acelerado y en el NR el m´ ovil est´ a
+detenido.
+(c) En el tramo MN el movimiento es uniformemente retardado y en el NR el m´ ovil est´ a
+detenido.
+(d) El m´ ovil se desplaza alej´ andose del origen.
+(e) La aceleraci´ on es nula en todo el movimiento.
+(f) Ninguna de las aﬁrmaciones anteriores es verdadera.
+Rta: (c).
+3. Para estudiar el movimiento rectil´ ıneo de un cuerpo puntual con aceleraci´ on constante se toma
+un eje en la direcci´ on del movimiento. ¿Cu´ al o cu´ ales de las siguientes aﬁrmaciones es verdadera?
+(a) Cuando la velocidad es nula, tambi´ en lo es la aceleraci´ on.
+
+=== PAGE 8 ===
+(b) Si v >0 y a = 0 el movimiento es acelerado.
+(c) Si v <0 y a< 0 el movimiento es retardado.
+(d) Si v <0 y a> 0 el movimiento es acelerado.
+(e) Si v <0 y a = 0 el movimiento es retardado.
+(f) Ninguna de las aﬁrmaciones anteriores es verdadera.
+Rta: (f).
+4. Un cuerpo puntual se mueve sobre el ejex. Dados los gr´ aﬁcos de variables cinem´ aticas en funci´ on
+del tiempo indicados en la ﬁgura, identiﬁque cu´ al de las siguientes opciones indica un par de
+gr´ aﬁcas que pueden corresponder a un mismo movimiento:a) P y Q; b) P y S; c) P y R; d) S y
+R; e) S y Q; f) ninguna de las anteriores opciones indica tal par de gr´ aﬁcas. Nota: La curva P
+corresponde a un arco de par´ abola.
+Rta: (b).
+

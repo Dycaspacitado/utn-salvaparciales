@@ -1,0 +1,302 @@
+[
+  {
+    "id": "16:23483",
+    "name": "Material de la cátedra — Warm Amber Dark",
+    "file": "16_23483_material_de_la_c_tedra___warm_amber_dark.txt",
+    "lines": 543
+  },
+  {
+    "id": "16:20587",
+    "name": "Resultados de búsqueda global — Modo claro",
+    "file": "16_20587_resultados_de_b_squeda_global___modo_claro.txt",
+    "lines": 122
+  },
+  {
+    "id": "16:20710",
+    "name": "Resultados de búsqueda global — Warm Amber Dark",
+    "file": "16_20710_resultados_de_b_squeda_global___warm_amber_dark.txt",
+    "lines": 122
+  },
+  {
+    "id": "16:20833",
+    "name": "Dashboard del estudiante — Modo claro",
+    "file": "16_20833_dashboard_del_estudiante___modo_claro.txt",
+    "lines": 114
+  },
+  {
+    "id": "16:20948",
+    "name": "Dashboard del estudiante — Warm Amber Dark",
+    "file": "16_20948_dashboard_del_estudiante___warm_amber_dark.txt",
+    "lines": 114
+  },
+  {
+    "id": "16:21063",
+    "name": "Favoritos y guardados — Modo claro",
+    "file": "16_21063_favoritos_y_guardados___modo_claro.txt",
+    "lines": 122
+  },
+  {
+    "id": "16:21186",
+    "name": "Favoritos y guardados — Warm Amber Dark",
+    "file": "16_21186_favoritos_y_guardados___warm_amber_dark.txt",
+    "lines": 122
+  },
+  {
+    "id": "16:21309",
+    "name": "Exámenes y parciales — Modo claro",
+    "file": "16_21309_ex_menes_y_parciales___modo_claro.txt",
+    "lines": 122
+  },
+  {
+    "id": "16:21432",
+    "name": "Exámenes y parciales — Warm Amber Dark",
+    "file": "16_21432_ex_menes_y_parciales___warm_amber_dark.txt",
+    "lines": 122
+  },
+  {
+    "id": "16:21555",
+    "name": "Detalle de materia — Modo claro",
+    "file": "16_21555_detalle_de_materia___modo_claro.txt",
+    "lines": 120
+  },
+  {
+    "id": "16:21676",
+    "name": "Detalle de materia — Warm Amber Dark",
+    "file": "16_21676_detalle_de_materia___warm_amber_dark.txt",
+    "lines": 120
+  },
+  {
+    "id": "16:21797",
+    "name": "Crear una consulta — Modo claro",
+    "file": "16_21797_crear_una_consulta___modo_claro.txt",
+    "lines": 116
+  },
+  {
+    "id": "16:21914",
+    "name": "Crear una consulta — Warm Amber Dark",
+    "file": "16_21914_crear_una_consulta___warm_amber_dark.txt",
+    "lines": 116
+  },
+  {
+    "id": "16:22031",
+    "name": "Explorador de universidades y cátedras — Modo claro",
+    "file": "16_22031_explorador_de_universidades_y_c_tedras___modo_claro.txt",
+    "lines": 112
+  },
+  {
+    "id": "16:22144",
+    "name": "Explorador de universidades y cátedras — Warm Amber Dark",
+    "file": "16_22144_explorador_de_universidades_y_c_tedras___warm_amber_dark.txt",
+    "lines": 112
+  },
+  {
+    "id": "16:22257",
+    "name": "Formularios y cheatsheets — Modo claro",
+    "file": "16_22257_formularios_y_cheatsheets___modo_claro.txt",
+    "lines": 122
+  },
+  {
+    "id": "16:22380",
+    "name": "Formularios y cheatsheets — Warm Amber Dark",
+    "file": "16_22380_formularios_y_cheatsheets___warm_amber_dark.txt",
+    "lines": 122
+  },
+  {
+    "id": "16:22503",
+    "name": "Centro de notificaciones — Modo claro",
+    "file": "16_22503_centro_de_notificaciones___modo_claro.txt",
+    "lines": 114
+  },
+  {
+    "id": "16:22618",
+    "name": "Centro de notificaciones — Warm Amber Dark",
+    "file": "16_22618_centro_de_notificaciones___warm_amber_dark.txt",
+    "lines": 114
+  },
+  {
+    "id": "16:22733",
+    "name": "Perfil público del colaborador — Modo claro",
+    "file": "16_22733_perfil_p_blico_del_colaborador___modo_claro.txt",
+    "lines": 116
+  },
+  {
+    "id": "15:3560",
+    "name": "Selección de Guías Prácticas — Modo Claro",
+    "file": "15_3560_selecci_n_de_gu_as_pr_cticas___modo_claro.txt",
+    "lines": 367
+  },
+  {
+    "id": "9:5218",
+    "name": "Visor de Ejercicio Resuelto (Modo Claro) - Stokes",
+    "file": "9_5218_visor_de_ejercicio_resuelto__modo_claro__-_stokes.txt",
+    "lines": 368
+  },
+  {
+    "id": "9:4872",
+    "name": "Selección de Guías Prácticas (Warm Amber Dark)",
+    "file": "9_4872_selecci_n_de_gu_as_pr_cticas__warm_amber_dark_.txt",
+    "lines": 367
+  },
+  {
+    "id": "1:2",
+    "name": "Inicio de sesión — Modo claro",
+    "file": "1_2_inicio_de_sesi_n___modo_claro.txt",
+    "lines": 133
+  },
+  {
+    "id": "1:135",
+    "name": "Inicio de sesión — Warm Amber Dark",
+    "file": "1_135_inicio_de_sesi_n___warm_amber_dark.txt",
+    "lines": 133
+  },
+  {
+    "id": "1:268",
+    "name": "Recuperación y restablecimiento de contraseña — Modo claro",
+    "file": "1_268_recuperaci_n_y_restablecimiento_de_contrase_a___modo_claro.txt",
+    "lines": 138
+  },
+  {
+    "id": "1:406",
+    "name": "Recuperación y restablecimiento de contraseña — Warm Amber Dark",
+    "file": "1_406_recuperaci_n_y_restablecimiento_de_contrase_a___warm_amber_dark.txt",
+    "lines": 138
+  },
+  {
+    "id": "1:544",
+    "name": "Comunidad y consultas — Modo claro",
+    "file": "1_544_comunidad_y_consultas___modo_claro.txt",
+    "lines": 208
+  },
+  {
+    "id": "1:752",
+    "name": "Comunidad y consultas — Warm Amber Dark",
+    "file": "1_752_comunidad_y_consultas___warm_amber_dark.txt",
+    "lines": 208
+  },
+  {
+    "id": "1:960",
+    "name": "Detalle de consulta y respuestas — Modo claro",
+    "file": "1_960_detalle_de_consulta_y_respuestas___modo_claro.txt",
+    "lines": 161
+  },
+  {
+    "id": "1:1121",
+    "name": "Detalle de consulta y respuestas — Warm Amber Dark",
+    "file": "1_1121_detalle_de_consulta_y_respuestas___warm_amber_dark.txt",
+    "lines": 161
+  },
+  {
+    "id": "1:1282",
+    "name": "Subir guía o enunciado — Modo claro",
+    "file": "1_1282_subir_gu_a_o_enunciado___modo_claro.txt",
+    "lines": 197
+  },
+  {
+    "id": "1:1479",
+    "name": "Subir guía o enunciado — Warm Amber Dark",
+    "file": "1_1479_subir_gu_a_o_enunciado___warm_amber_dark.txt",
+    "lines": 197
+  },
+  {
+    "id": "1:1676",
+    "name": "Revisión y estado de publicación — Modo claro",
+    "file": "1_1676_revisi_n_y_estado_de_publicaci_n___modo_claro.txt",
+    "lines": 181
+  },
+  {
+    "id": "1:1857",
+    "name": "Revisión y estado de publicación — Warm Amber Dark",
+    "file": "1_1857_revisi_n_y_estado_de_publicaci_n___warm_amber_dark.txt",
+    "lines": 181
+  },
+  {
+    "id": "1:2038",
+    "name": "Configuración y modificación de perfil — Warm Amber Dark",
+    "file": "1_2038_configuraci_n_y_modificaci_n_de_perfil___warm_amber_dark.txt",
+    "lines": 235
+  },
+  {
+    "id": "1:2273",
+    "name": "Catálogo de Guías Académicas Resueltas",
+    "file": "1_2273_cat_logo_de_gu_as_acad_micas_resueltas.txt",
+    "lines": 720
+  },
+  {
+    "id": "1:2993",
+    "name": "Footer",
+    "file": "1_2993_footer.txt",
+    "lines": 58
+  },
+  {
+    "id": "1:3051",
+    "name": "Header",
+    "file": "1_3051_header.txt",
+    "lines": 58
+  },
+  {
+    "id": "1:3109",
+    "name": "Main",
+    "file": "1_3109_main.txt",
+    "lines": 744
+  },
+  {
+    "id": "1:3853",
+    "name": "SVG",
+    "file": "1_3853_svg.txt",
+    "lines": 11
+  },
+  {
+    "id": "1:3864",
+    "name": "Selección de Materias (Modo Claro) - SalvaParciales",
+    "file": "1_3864_selecci_n_de_materias__modo_claro__-_salvaparciales.txt",
+    "lines": 669
+  },
+  {
+    "id": "1:4533",
+    "name": "Creación de Usuario y Registro Universitario (Modo Claro)",
+    "file": "1_4533_creaci_n_de_usuario_y_registro_universitario__modo_claro_.txt",
+    "lines": 323
+  },
+  {
+    "id": "1:4856",
+    "name": "Inicio y Catálogo Principal (Warm Amber Dark)",
+    "file": "1_4856_inicio_y_cat_logo_principal__warm_amber_dark_.txt",
+    "lines": 705
+  },
+  {
+    "id": "1:5561",
+    "name": "Selección de Materias (Warm Amber Dark)",
+    "file": "1_5561_selecci_n_de_materias__warm_amber_dark_.txt",
+    "lines": 592
+  },
+  {
+    "id": "1:6661",
+    "name": "Configuración y Modificación de Perfil de Usuario (Modo Claro)",
+    "file": "1_6661_configuraci_n_y_modificaci_n_de_perfil_de_usuario__modo_claro_.txt",
+    "lines": 484
+  },
+  {
+    "id": "1:7145",
+    "name": "Creación de Usuario y Registro Universitario (Warm Amber Dark)",
+    "file": "1_7145_creaci_n_de_usuario_y_registro_universitario__warm_amber_dark_.txt",
+    "lines": 292
+  },
+  {
+    "id": "1:7437",
+    "name": "Visor de Ejercicio Resuelto (Warm Amber Dark) - Stokes",
+    "file": "1_7437_visor_de_ejercicio_resuelto__warm_amber_dark__-_stokes.txt",
+    "lines": 789
+  },
+  {
+    "id": "16:22850",
+    "name": "Perfil público del colaborador — Warm Amber Dark",
+    "file": "16_22850_perfil_p_blico_del_colaborador___warm_amber_dark.txt",
+    "lines": 116
+  },
+  {
+    "id": "16:22978",
+    "name": "Material de la cátedra — Modo claro",
+    "file": "16_22978_material_de_la_c_tedra___modo_claro.txt",
+    "lines": 543
+  }
+]

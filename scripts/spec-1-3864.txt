@@ -1,0 +1,669 @@
+[FRAME] "Selección de Materias (Modo Claro) - SalvaParciales" id:1:3864
+  [FRAME] "Main" id:1:3865
+    [FRAME] "Container" id:1:3866
+      [FRAME] "Section - Sub-header Breadcrumb and Academic Meta Bar" id:1:3867
+        [FRAME] "Container" id:1:3868
+          [FRAME] "Nav - Ruta de navegación" id:1:3869
+            [FRAME] "Link" id:1:3870
+              [FRAME] "Container" id:1:3871
+                [VECTOR] "Icon" id:1:3872
+              [FRAME] "Container" id:1:3873
+                [TEXT]: "Inicio" (size: 12, weight: 500)
+            [FRAME] "Container" id:1:3875
+              [TEXT]: "/" (size: 12, weight: 500)
+            [FRAME] "Container" id:1:3877
+              [TEXT]: "Explorar Materias" (size: 12, weight: 600)
+          [FRAME] "Container" id:1:3879
+            [FRAME] "Background" id:1:3880
+              [RECTANGLE] "Background" id:1:3881
+              [FRAME] "Container" id:1:3882
+                [TEXT]: "Base de Datos: 1.480+ Guías Verificadas" (size: 10, weight: 500)
+            [FRAME] "Container" id:1:3884
+              [TEXT]: "|" (size: 10, weight: 500)
+            [FRAME] "Container" id:1:3886
+              [FRAME] "Container" id:1:3887
+                [VECTOR] "Icon" id:1:3888
+              [FRAME] "Container" id:1:3889
+                [TEXT]: "Norma ISO 80000-2:2019" (size: 13, weight: 400)
+      [FRAME] "Section - Main Hero Catalog Header" id:1:3891
+        [FRAME] "Container" id:1:3892
+          [FRAME] "Container" id:1:3893
+            [FRAME] "Background" id:1:3894
+              [FRAME] "Container" id:1:3895
+                [VECTOR] "Icon" id:1:3896
+              [FRAME] "Container" id:1:3897
+                [TEXT]: "PADRÓN CURRICULAR 2024 / GRADO SUPERIOR" (size: 10, weight: 500)
+            [FRAME] "Heading 1" id:1:3899
+              [TEXT]: "Catálogo Oficial Homologado — Ciencias\nExactas e Ingeniería" (size: 36, weight: 700)
+            [FRAME] "Container" id:1:3901
+              [TEXT]: "Planes de estudio articulados con programas oficiales de FIUBA, UTN FRBA, FCEyN UBA, " (size: 16, weight: 400)
+              [FRAME] "Strong" id:1:3903
+                [TEXT]: "Instituto" (size: 16, weight: 600)
+                [TEXT]: "Balseiro" (size: 16, weight: 600)
+              [TEXT]: " y UNLP. Resoluciones paso a paso bajo rigurosidad formal, notación unificada y criterios de" (size: 16, weight: 400)
+              [TEXT]: "validación docente." (size: 16, weight: 400)
+          [FRAME] "Quick Summary Stats Widget" id:1:3908
+            [FRAME] "VerticalBorder" id:1:3909
+              [FRAME] "Container" id:1:3910
+                [TEXT]: "8" (size: 28, weight: 600)
+              [FRAME] "Margin" id:1:3912
+                [FRAME] "Container" id:1:3913
+                  [TEXT]: "Materias Troncales" (size: 10, weight: 500)
+            [FRAME] "VerticalBorder" id:1:3915
+              [FRAME] "Container" id:1:3916
+                [TEXT]: "1.240" (size: 28, weight: 600)
+              [FRAME] "Margin" id:1:3918
+                [FRAME] "Container" id:1:3919
+                  [TEXT]: "Problemas Tipo" (size: 10, weight: 500)
+            [FRAME] "Container" id:1:3921
+              [FRAME] "Container" id:1:3922
+                [TEXT]: "99.4%" (size: 28, weight: 600)
+              [FRAME] "Margin" id:1:3924
+                [FRAME] "Container" id:1:3925
+                  [TEXT]: "Sin Erratas" (size: 10, weight: 500)
+      [FRAME] "Section - Sección Destacada: Tus Materias en Cursada Activa" id:1:3927
+        [FRAME] "Container" id:1:3928
+          [FRAME] "Container" id:1:3929
+            [FRAME] "Container" id:1:3930
+              [VECTOR] "Icon" id:1:3931
+            [FRAME] "Heading 2" id:1:3932
+              [TEXT]: "Tus Materias en Cursada Activa (1° Cuatrimestre 2024)" (size: 28, weight: 600)
+          [FRAME] "Container" id:1:3934
+            [TEXT]: "2 materias sincronizadas con SIU Guaraní" (size: 12, weight: 500)
+        [FRAME] "Container" id:1:3936
+          [FRAME] "Article - Card Activa 1: AM2" id:1:3937
+            [RECTANGLE] "Background" id:1:3938
+            [FRAME] "Container" id:1:3939
+              [FRAME] "Top Tag & Countdown" id:1:3940
+                [FRAME] "Container" id:1:3941
+                  [FRAME] "Background" id:1:3942
+                    [TEXT]: "CÓD. 61.08 / AM2" (size: 12, weight: 500)
+                  [FRAME] "Background" id:1:3944
+                    [TEXT]: "Cátedra Menéndez" (size: 10, weight: 600)
+                [FRAME] "Background" id:1:3946
+                  [FRAME] "Container" id:1:3947
+                    [VECTOR] "Icon" id:1:3948
+                  [FRAME] "Container" id:1:3949
+                    [TEXT]: "1° Parcial en 18 días (14 Mayo)" (size: 10, weight: 500)
+              [FRAME] "Subject Title & Topic Details" id:1:3951
+                [FRAME] "Heading 3" id:1:3952
+                  [TEXT]: "Análisis Matemático II" (size: 20, weight: 600)
+                [FRAME] "Container" id:1:3954
+                  [TEXT]: "Campos escalares y vectoriales, integrales múltiples, Teorema de Green, Gauss y\nStokes." (size: 14, weight: 400)
+              [FRAME] "LaTeX Formula Feature Box" id:1:3956
+                [FRAME] "Container" id:1:3957
+                  [FRAME] "Container" id:1:3958
+                    [TEXT]: "§ Tema Hoy:" (size: 13, weight: 600)
+                  [FRAME] "Paragraph" id:1:3960
+                    [TEXT]: "∮" (size: 13, weight: 400)
+                    [TEXT]: "C" (size: 9.800000190734863, weight: 400)
+                    [TEXT]: " F · dr = ∬" (size: 13, weight: 400)
+                    [TEXT]: "S" (size: 9.800000190734863, weight: 400)
+                    [TEXT]: " (∇ × F) · dS" (size: 13, weight: 400)
+                [FRAME] "Container" id:1:3966
+                  [TEXT]: "Guía N° 6 • Stokes" (size: 10, weight: 500)
+              [FRAME] "Visual Progress & Assist stats" id:1:3968
+                [FRAME] "Container" id:1:3969
+                  [FRAME] "Container" id:1:3970
+                    [TEXT]: "Progreso en Guías Oficiales: 38%" (size: 10, weight: 500)
+                  [FRAME] "Container" id:1:3972
+                    [TEXT]: "78 / 210 resueltos" (size: 10, weight: 500)
+                [FRAME] "Background" id:1:3974
+                  [RECTANGLE] "Background" id:1:3975
+            [FRAME] "Footer Card CTA:margin" id:1:3976
+              [FRAME] "Footer Card CTA" id:1:3977
+                [FRAME] "Container" id:1:3978
+                  [FRAME] "Container" id:1:3979
+                    [FRAME] "Background" id:1:3980
+                      [RECTANGLE] "Overlay+Shadow" id:1:3981
+                      [TEXT]: "MG" (size: 10, weight: 600)
+                    [FRAME] "Margin" id:1:3983
+                      [FRAME] "Background" id:1:3984
+                        [RECTANGLE] "Overlay+Shadow" id:1:3985
+                        [TEXT]: "FR" (size: 10, weight: 600)
+                    [FRAME] "Margin" id:1:3987
+                      [FRAME] "Background" id:1:3988
+                        [RECTANGLE] "Overlay+Shadow" id:1:3989
+                        [TEXT]: "+12" (size: 10, weight: 600)
+                  [FRAME] "Container" id:1:3991
+                    [TEXT]: "14 ayudantes activos" (size: 12, weight: 400)
+                [FRAME] "Button" id:1:3993
+                  [FRAME] "Container" id:1:3994
+                    [TEXT]: "Continuar Cursada" (size: 12, weight: 500)
+                  [FRAME] "Container" id:1:3996
+                    [VECTOR] "Icon" id:1:3997
+          [FRAME] "Article - Card Activa 2: Física I" id:1:3998
+            [RECTANGLE] "Background" id:1:3999
+            [FRAME] "Container" id:1:4000
+              [FRAME] "Top Tag & Countdown" id:1:4001
+                [FRAME] "Container" id:1:4002
+                  [FRAME] "Background" id:1:4003
+                    [TEXT]: "CÓD. 62.01 / FIS-1" (size: 12, weight: 500)
+                  [FRAME] "Background" id:1:4005
+                    [TEXT]: "Cátedra Roitman" (size: 10, weight: 600)
+                [FRAME] "Background" id:1:4007
+                  [FRAME] "Container" id:1:4008
+                    [VECTOR] "Icon" id:1:4009
+                  [FRAME] "Container" id:1:4010
+                    [TEXT]: "2° Parcial en 24 días (20 Mayo)" (size: 10, weight: 500)
+              [FRAME] "Subject Title & Topic Details" id:1:4012
+                [FRAME] "Heading 3" id:1:4013
+                  [TEXT]: "Física I — Mecánica Clásica" (size: 20, weight: 600)
+                [FRAME] "Container" id:1:4015
+                  [TEXT]: "Cinemática, Dinámica de Newton, Trabajo y Energía, Sistemas de Partículas y\nDinámica de Rotación." (size: 14, weight: 400)
+              [FRAME] "LaTeX Formula Feature Box" id:1:4017
+                [FRAME] "Container" id:1:4018
+                  [FRAME] "Container" id:1:4019
+                    [TEXT]: "§ Momento Angular:" (size: 13, weight: 600)
+                  [FRAME] "Paragraph" id:1:4021
+                    [TEXT]: "L" (size: 13, weight: 400)
+                    [TEXT]: "O" (size: 9.800000190734863, weight: 400)
+                    [TEXT]: " = r × p ⇒ dL/dt = τ" (size: 13, weight: 400)
+                    [TEXT]: "net" (size: 9.800000190734863, weight: 400)
+                [FRAME] "Container" id:1:4026
+                  [TEXT]: "Guía N° 8 • Cuerpo Rígido" (size: 10, weight: 500)
+              [FRAME] "Visual Progress & Assist stats" id:1:4028
+                [FRAME] "Container" id:1:4029
+                  [FRAME] "Container" id:1:4030
+                    [TEXT]: "Progreso en Guías Oficiales: 62%" (size: 10, weight: 500)
+                  [FRAME] "Container" id:1:4032
+                    [TEXT]: "45 / 72 resueltos" (size: 10, weight: 500)
+                [FRAME] "Background" id:1:4034
+                  [RECTANGLE] "Background" id:1:4035
+            [FRAME] "Footer Card CTA:margin" id:1:4036
+              [FRAME] "Footer Card CTA" id:1:4037
+                [FRAME] "Container" id:1:4038
+                  [FRAME] "Container" id:1:4039
+                    [VECTOR] "Icon" id:1:4040
+                  [FRAME] "Container" id:1:4041
+                    [TEXT]: "100% Cátedra Validada" (size: 12, weight: 400)
+                [FRAME] "Button" id:1:4043
+                  [FRAME] "Container" id:1:4044
+                    [TEXT]: "Continuar Cursada" (size: 12, weight: 500)
+                  [FRAME] "Container" id:1:4046
+                    [VECTOR] "Icon" id:1:4047
+      [FRAME] "Section - Barra de Filtros, Búsqueda y Organización Dinámica" id:1:4048
+        [FRAME] "Background+Shadow" id:1:4049
+          [FRAME] "Search row & Dropdowns" id:1:4050
+            [FRAME] "Search Input" id:1:4051
+              [FRAME] "Input" id:1:4052
+                [FRAME] "Container" id:1:4053
+                  [TEXT]: "Buscar por materia, código (ej. 61.08), cátedra o tema (ej. Navier-Stokes)..." (size: 14, weight: 400)
+              [VECTOR] "Icon" id:1:4055
+              [FRAME] "Keyboard" id:1:4056
+                [TEXT]: "⌘K" (size: 10, weight: 500)
+            [FRAME] "Academic Cycle Filter" id:1:4058
+              [FRAME] "Options" id:1:4059
+                [FRAME] "Container" id:1:4060
+                  [TEXT]: "Ciclo Curricular: Todos" (size: 14, weight: 400)
+              [FRAME] "Container" id:1:4062
+                [VECTOR] "Icon" id:1:4063
+            [FRAME] "Ordering Dropdown" id:1:4064
+              [FRAME] "Options" id:1:4065
+                [FRAME] "Container" id:1:4066
+                  [TEXT]: "Ordenar por: Relevancia Cursada" (size: 14, weight: 400)
+              [FRAME] "Container" id:1:4068
+                [VECTOR] "Icon" id:1:4069
+          [FRAME] "Category Filter Pills & Counter" id:1:4070
+            [FRAME] "Container" id:1:4071
+              [FRAME] "Button" id:1:4072
+                [TEXT]: "Todos (8)" (size: 12, weight: 600)
+              [FRAME] "Button" id:1:4074
+                [TEXT]: "Matemática & Análisis (4)" (size: 12, weight: 500)
+              [FRAME] "Button" id:1:4076
+                [TEXT]: "Física & Mecánica (2)" (size: 12, weight: 500)
+              [FRAME] "Button" id:1:4078
+                [TEXT]: "Química Aplicada (1)" (size: 12, weight: 500)
+              [FRAME] "Button" id:1:4080
+                [TEXT]: "Fluidos & Continuo (1)" (size: 12, weight: 500)
+            [FRAME] "Container" id:1:4082
+              [FRAME] "Container" id:1:4083
+                [VECTOR] "Icon" id:1:4084
+              [FRAME] "Container" id:1:4085
+                [TEXT]: "Mostrando 8 materias troncales homologadas" (size: 10, weight: 500)
+      [FRAME] "Section - Catálogo General de Materias (Cuadrícula 4 columnas desktop)" id:1:4087
+        [FRAME] "Container" id:1:4088
+          [FRAME] "Article - 01. Análisis Matemático II" id:1:4089
+            [FRAME] "Container" id:1:4090
+              [FRAME] "Container" id:1:4091
+                [FRAME] "Background" id:1:4092
+                  [TEXT]: "61.08 / AM2" (size: 10, weight: 600)
+                [FRAME] "Container" id:1:4094
+                  [FRAME] "Container" id:1:4095
+                    [VECTOR] "Icon" id:1:4096
+                  [FRAME] "Container" id:1:4097
+                    [TEXT]: "94% Resuelto" (size: 10, weight: 500)
+              [FRAME] "Container" id:1:4099
+                [FRAME] "Heading 3" id:1:4100
+                  [TEXT]: "Análisis Matemático II" (size: 16, weight: 600)
+                [FRAME] "Container" id:1:4102
+                  [TEXT]: "Extremos condicionados (Multiplicadores de\nLagrange), campos rotacionales y flujo de…" (size: 12, weight: 400)
+              [FRAME] "Formula Chip" id:1:4104
+                [FRAME] "Paragraph" id:1:4105
+                  [TEXT]: "∬" (size: 13, weight: 400)
+                  [TEXT]: "S" (size: 9.800000190734863, weight: 400)
+                  [TEXT]: " (∇×F)·ndS" (size: 13, weight: 400)
+                [FRAME] "Container" id:1:4109
+                  [TEXT]: "Stokes 3D" (size: 13, weight: 400)
+              [FRAME] "Indicators" id:1:4111
+                [FRAME] "Container" id:1:4112
+                  [FRAME] "Container" id:1:4113
+                    [VECTOR] "Icon" id:1:4114
+                  [FRAME] "Container" id:1:4115
+                    [TEXT]: "8 Guías" (size: 10, weight: 500)
+                [FRAME] "Container" id:1:4117
+                  [FRAME] "Container" id:1:4118
+                    [VECTOR] "Icon" id:1:4119
+                  [FRAME] "Container" id:1:4120
+                    [TEXT]: "210 Ejercicios" (size: 10, weight: 500)
+            [FRAME] "Link:margin" id:1:4122
+              [FRAME] "Link" id:1:4123
+                [FRAME] "Container" id:1:4124
+                  [TEXT]: "Explorar Cátedra" (size: 12, weight: 600)
+                [FRAME] "Container" id:1:4126
+                  [VECTOR] "Icon" id:1:4127
+          [FRAME] "Article - 02. Física I (Mecánica Clásica)" id:1:4128
+            [FRAME] "Container" id:1:4129
+              [FRAME] "Container" id:1:4130
+                [FRAME] "Background" id:1:4131
+                  [TEXT]: "62.01 / FIS-1" (size: 10, weight: 600)
+                [FRAME] "Container" id:1:4133
+                  [FRAME] "Container" id:1:4134
+                    [VECTOR] "Icon" id:1:4135
+                  [FRAME] "Container" id:1:4136
+                    [TEXT]: "91% Resuelto" (size: 10, weight: 500)
+              [FRAME] "Container" id:1:4138
+                [FRAME] "Heading 3" id:1:4139
+                  [TEXT]: "Física I (Mecánica Clásica)" (size: 16, weight: 600)
+                [FRAME] "Container" id:1:4141
+                  [TEXT]: "Diagramas de Cuerpo Libre (DCL),\noscilaciones amortiguadas y tensor de…" (size: 12, weight: 400)
+              [FRAME] "Formula Chip" id:1:4143
+                [FRAME] "Container" id:1:4144
+                  [TEXT]: "∑ F = m·(d²r/dt²)" (size: 13, weight: 400)
+                [FRAME] "Container" id:1:4146
+                  [TEXT]: "DCL Vectorial" (size: 13, weight: 400)
+              [FRAME] "Indicators" id:1:4148
+                [FRAME] "Container" id:1:4149
+                  [FRAME] "Container" id:1:4150
+                    [VECTOR] "Icon" id:1:4151
+                  [FRAME] "Container" id:1:4152
+                    [TEXT]: "12 Guías" (size: 10, weight: 500)
+                [FRAME] "Container" id:1:4154
+                  [FRAME] "Container" id:1:4155
+                    [VECTOR] "Icon" id:1:4156
+                  [FRAME] "Container" id:1:4157
+                    [TEXT]: "180 Ejercicios" (size: 10, weight: 500)
+            [FRAME] "Link:margin" id:1:4159
+              [FRAME] "Link" id:1:4160
+                [FRAME] "Container" id:1:4161
+                  [TEXT]: "Explorar Cátedra" (size: 12, weight: 600)
+                [FRAME] "Container" id:1:4163
+                  [VECTOR] "Icon" id:1:4164
+          [FRAME] "Article - 03. Álgebra y Geometría Analítica" id:1:4165
+            [FRAME] "Container" id:1:4166
+              [FRAME] "Container" id:1:4167
+                [FRAME] "Background" id:1:4168
+                  [TEXT]: "61.03 / AGA" (size: 10, weight: 600)
+                [FRAME] "Container" id:1:4170
+                  [FRAME] "Container" id:1:4171
+                    [VECTOR] "Icon" id:1:4172
+                  [FRAME] "Container" id:1:4173
+                    [TEXT]: "98% Resuelto" (size: 10, weight: 500)
+              [FRAME] "Container" id:1:4175
+                [FRAME] "Heading 3" id:1:4176
+                  [TEXT]: "Álgebra y Geometría Analítica" (size: 16, weight: 600)
+                [FRAME] "Container" id:1:4178
+                  [TEXT]: "Espacios vectoriales, transformaciones\nlineales, autovalores, autovectores y cónicas" (size: 12, weight: 400)
+              [FRAME] "Formula Chip" id:1:4180
+                [FRAME] "Container" id:1:4181
+                  [TEXT]: "det(A - λ·I) = 0" (size: 13, weight: 400)
+                [FRAME] "Container" id:1:4183
+                  [TEXT]: "Diagonaliz." (size: 13, weight: 400)
+              [FRAME] "Indicators" id:1:4185
+                [FRAME] "Container" id:1:4186
+                  [FRAME] "Container" id:1:4187
+                    [VECTOR] "Icon" id:1:4188
+                  [FRAME] "Container" id:1:4189
+                    [TEXT]: "9 Guías" (size: 10, weight: 500)
+                [FRAME] "Container" id:1:4191
+                  [FRAME] "Container" id:1:4192
+                    [VECTOR] "Icon" id:1:4193
+                  [FRAME] "Container" id:1:4194
+                    [TEXT]: "160 Ejercicios" (size: 10, weight: 500)
+            [FRAME] "Link:margin" id:1:4196
+              [FRAME] "Link" id:1:4197
+                [FRAME] "Container" id:1:4198
+                  [TEXT]: "Explorar Cátedra" (size: 12, weight: 600)
+                [FRAME] "Container" id:1:4200
+                  [VECTOR] "Icon" id:1:4201
+          [FRAME] "Article - 04. Análisis Matemático I" id:1:4202
+            [FRAME] "Container" id:1:4203
+              [FRAME] "Container" id:1:4204
+                [FRAME] "Background" id:1:4205
+                  [TEXT]: "61.01 / AM1" (size: 10, weight: 600)
+                [FRAME] "Container" id:1:4207
+                  [FRAME] "Container" id:1:4208
+                    [VECTOR] "Icon" id:1:4209
+                  [FRAME] "Container" id:1:4210
+                    [TEXT]: "100% Resuelto" (size: 10, weight: 500)
+              [FRAME] "Container" id:1:4212
+                [FRAME] "Heading 3" id:1:4213
+                  [TEXT]: "Análisis Matemático I" (size: 16, weight: 600)
+                [FRAME] "Container" id:1:4215
+                  [TEXT]: "Límites (ε-δ), continuidad, desarrollo de\nTaylor, integrales impropias y series…" (size: 12, weight: 400)
+              [FRAME] "Formula Chip" id:1:4217
+                [FRAME] "Paragraph" id:1:4218
+                  [TEXT]: "∑" (size: 13, weight: 400)
+                  [TEXT]: "n=1" (size: 9.800000190734863, weight: 400)
+                  [TEXT]: " a" (size: 13, weight: 400)
+                  [TEXT]: "n" (size: 9.800000190734863, weight: 400)
+                  [TEXT]: " < ∞" (size: 13, weight: 400)
+                [FRAME] "Container" id:1:4224
+                  [TEXT]: "Convergencia" (size: 13, weight: 400)
+              [FRAME] "Indicators" id:1:4226
+                [FRAME] "Container" id:1:4227
+                  [FRAME] "Container" id:1:4228
+                    [VECTOR] "Icon" id:1:4229
+                  [FRAME] "Container" id:1:4230
+                    [TEXT]: "10 Guías" (size: 10, weight: 500)
+                [FRAME] "Container" id:1:4232
+                  [FRAME] "Container" id:1:4233
+                    [VECTOR] "Icon" id:1:4234
+                  [FRAME] "Container" id:1:4235
+                    [TEXT]: "240 Ejercicios" (size: 10, weight: 500)
+            [FRAME] "Link:margin" id:1:4237
+              [FRAME] "Link" id:1:4238
+                [FRAME] "Container" id:1:4239
+                  [TEXT]: "Explorar Cátedra" (size: 12, weight: 600)
+                [FRAME] "Container" id:1:4241
+                  [VECTOR] "Icon" id:1:4242
+          [FRAME] "Article - 05. Física II (Electromagnetismo)" id:1:4243
+            [FRAME] "Container" id:1:4244
+              [FRAME] "Container" id:1:4245
+                [FRAME] "Background" id:1:4246
+                  [TEXT]: "62.03 / FIS-2" (size: 10, weight: 600)
+                [FRAME] "Container" id:1:4248
+                  [FRAME] "Container" id:1:4249
+                    [VECTOR] "Icon" id:1:4250
+                  [FRAME] "Container" id:1:4251
+                    [TEXT]: "88% Resuelto" (size: 10, weight: 500)
+              [FRAME] "Container" id:1:4253
+                [FRAME] "Heading 3" id:1:4254
+                  [TEXT]: "Física II (Electromagnetismo)" (size: 16, weight: 600)
+                [FRAME] "Container" id:1:4256
+                  [TEXT]: "Ley de Gauss, potencial electrostático,\ncircuitos RLC, inducción electromagnética de" (size: 12, weight: 400)
+              [FRAME] "Formula Chip" id:1:4258
+                [FRAME] "Container" id:1:4259
+                  [TEXT]: "∇ × E = -∂B/∂t" (size: 13, weight: 400)
+                [FRAME] "Container" id:1:4261
+                  [TEXT]: "Maxwell" (size: 13, weight: 400)
+              [FRAME] "Indicators" id:1:4263
+                [FRAME] "Container" id:1:4264
+                  [FRAME] "Container" id:1:4265
+                    [VECTOR] "Icon" id:1:4266
+                  [FRAME] "Container" id:1:4267
+                    [TEXT]: "11 Guías" (size: 10, weight: 500)
+                [FRAME] "Container" id:1:4269
+                  [FRAME] "Container" id:1:4270
+                    [VECTOR] "Icon" id:1:4271
+                  [FRAME] "Container" id:1:4272
+                    [TEXT]: "195 Ejercicios" (size: 10, weight: 500)
+            [FRAME] "Link:margin" id:1:4274
+              [FRAME] "Link" id:1:4275
+                [FRAME] "Container" id:1:4276
+                  [TEXT]: "Explorar Cátedra" (size: 12, weight: 600)
+                [FRAME] "Container" id:1:4278
+                  [VECTOR] "Icon" id:1:4279
+          [FRAME] "Article - 06. Probabilidad y Estadística" id:1:4280
+            [FRAME] "Container" id:1:4281
+              [FRAME] "Container" id:1:4282
+                [FRAME] "Background" id:1:4283
+                  [TEXT]: "61.09 / PyE" (size: 10, weight: 600)
+                [FRAME] "Container" id:1:4285
+                  [FRAME] "Container" id:1:4286
+                    [VECTOR] "Icon" id:1:4287
+                  [FRAME] "Container" id:1:4288
+                    [TEXT]: "92% Resuelto" (size: 10, weight: 500)
+              [FRAME] "Container" id:1:4290
+                [FRAME] "Heading 3" id:1:4291
+                  [TEXT]: "Probabilidad y Estadística (C)" (size: 16, weight: 600)
+                [FRAME] "Container" id:1:4293
+                  [TEXT]: "Variables conjuntas continuas, intervalos de\nconfianza, máxima verosimilitud y tests de…" (size: 12, weight: 400)
+              [FRAME] "Formula Chip" id:1:4295
+                [FRAME] "Paragraph" id:1:4296
+                  [TEXT]: "L(θ|x) = ∏ f(x" (size: 13, weight: 400)
+                  [TEXT]: "i" (size: 9.800000190734863, weight: 400)
+                  [TEXT]: "; θ)" (size: 13, weight: 400)
+                [FRAME] "Container" id:1:4300
+                  [TEXT]: "Inferencia" (size: 13, weight: 400)
+              [FRAME] "Indicators" id:1:4302
+                [FRAME] "Container" id:1:4303
+                  [FRAME] "Container" id:1:4304
+                    [VECTOR] "Icon" id:1:4305
+                  [FRAME] "Container" id:1:4306
+                    [TEXT]: "7 Guías" (size: 10, weight: 500)
+                [FRAME] "Container" id:1:4308
+                  [FRAME] "Container" id:1:4309
+                    [VECTOR] "Icon" id:1:4310
+                  [FRAME] "Container" id:1:4311
+                    [TEXT]: "130 Ejercicios" (size: 10, weight: 500)
+            [FRAME] "Link:margin" id:1:4313
+              [FRAME] "Link" id:1:4314
+                [FRAME] "Container" id:1:4315
+                  [TEXT]: "Explorar Cátedra" (size: 12, weight: 600)
+                [FRAME] "Container" id:1:4317
+                  [VECTOR] "Icon" id:1:4318
+          [FRAME] "Article - 07. Química General e Inorgánica" id:1:4319
+            [FRAME] "Container" id:1:4320
+              [FRAME] "Container" id:1:4321
+                [FRAME] "Background" id:1:4322
+                  [TEXT]: "63.01 / QUIM" (size: 10, weight: 600)
+                [FRAME] "Container" id:1:4324
+                  [FRAME] "Container" id:1:4325
+                    [VECTOR] "Icon" id:1:4326
+                  [FRAME] "Container" id:1:4327
+                    [TEXT]: "85% Resuelto" (size: 10, weight: 500)
+              [FRAME] "Container" id:1:4329
+                [FRAME] "Heading 3" id:1:4330
+                  [TEXT]: "Química General e Inorgánica" (size: 16, weight: 600)
+                [FRAME] "Container" id:1:4332
+                  [TEXT]: "Estequiometría redox, equilibrios químicos\nhomogéneos/heterogéneos y cinética de…" (size: 12, weight: 400)
+              [FRAME] "Formula Chip" id:1:4334
+                [FRAME] "Paragraph" id:1:4335
+                  [TEXT]: "ΔG° = -R·T·ln(K" (size: 13, weight: 400)
+                  [TEXT]: "eq" (size: 9.800000190734863, weight: 400)
+                  [TEXT]: ")" (size: 13, weight: 400)
+                [FRAME] "Container" id:1:4339
+                  [TEXT]: "Termodinámica" (size: 13, weight: 400)
+              [FRAME] "Indicators" id:1:4341
+                [FRAME] "Container" id:1:4342
+                  [FRAME] "Container" id:1:4343
+                    [VECTOR] "Icon" id:1:4344
+                  [FRAME] "Container" id:1:4345
+                    [TEXT]: "6 Guías" (size: 10, weight: 500)
+                [FRAME] "Container" id:1:4347
+                  [FRAME] "Container" id:1:4348
+                    [VECTOR] "Icon" id:1:4349
+                  [FRAME] "Container" id:1:4350
+                    [TEXT]: "115 Ejercicios" (size: 10, weight: 500)
+            [FRAME] "Link:margin" id:1:4352
+              [FRAME] "Link" id:1:4353
+                [FRAME] "Container" id:1:4354
+                  [TEXT]: "Explorar Cátedra" (size: 12, weight: 600)
+                [FRAME] "Container" id:1:4356
+                  [VECTOR] "Icon" id:1:4357
+          [FRAME] "Article - 08. Mecánica del Continuo y Fluidos" id:1:4358
+            [FRAME] "Container" id:1:4359
+              [FRAME] "Container" id:1:4360
+                [FRAME] "Background" id:1:4361
+                  [TEXT]: "67.12 / MEC" (size: 10, weight: 600)
+                [FRAME] "Container" id:1:4363
+                  [FRAME] "Container" id:1:4364
+                    [VECTOR] "Icon" id:1:4365
+                  [FRAME] "Container" id:1:4366
+                    [TEXT]: "79% Resuelto" (size: 10, weight: 500)
+              [FRAME] "Container" id:1:4368
+                [FRAME] "Heading 3" id:1:4369
+                  [TEXT]: "Mecánica del Continuo y Fluidos" (size: 16, weight: 600)
+                [FRAME] "Container" id:1:4371
+                  [TEXT]: "Ecuaciones de Navier-Stokes, capa límite\nlaminar, tensor de tensiones de Cauchy y…" (size: 12, weight: 400)
+              [FRAME] "Formula Chip" id:1:4373
+                [FRAME] "Container" id:1:4374
+                  [TEXT]: "ρ(Du/Dt) = -∇p + μ∇²u" (size: 13, weight: 400)
+                [FRAME] "Container" id:1:4376
+                  [TEXT]: "Fluidos" (size: 13, weight: 400)
+              [FRAME] "Indicators" id:1:4378
+                [FRAME] "Container" id:1:4379
+                  [FRAME] "Container" id:1:4380
+                    [VECTOR] "Icon" id:1:4381
+                  [FRAME] "Container" id:1:4382
+                    [TEXT]: "5 Guías" (size: 10, weight: 500)
+                [FRAME] "Container" id:1:4384
+                  [FRAME] "Container" id:1:4385
+                    [VECTOR] "Icon" id:1:4386
+                  [FRAME] "Container" id:1:4387
+                    [TEXT]: "88 Ejercicios" (size: 10, weight: 500)
+            [FRAME] "Link:margin" id:1:4389
+              [FRAME] "Link" id:1:4390
+                [FRAME] "Container" id:1:4391
+                  [TEXT]: "Explorar Cátedra" (size: 12, weight: 600)
+                [FRAME] "Container" id:1:4393
+                  [VECTOR] "Icon" id:1:4394
+      [FRAME] "Section - Banner Inferior: Recursos Transversales de Cátedra & Herramientas" id:1:4395
+        [FRAME] "Background+Shadow" id:1:4396
+          [FRAME] "Container" id:1:4397
+            [FRAME] "Background" id:1:4398
+              [FRAME] "Container" id:1:4399
+                [VECTOR] "Icon" id:1:4400
+            [FRAME] "Container" id:1:4401
+              [FRAME] "Heading 4" id:1:4402
+                [TEXT]: "Recursos y Prontuarios Transversales de Cátedra" (size: 16, weight: 600)
+              [FRAME] "Container" id:1:4404
+                [TEXT]: "Documentación complementaria de soporte para resolución de exámenes finales y parciales\npresenciales." (size: 12, weight: 400)
+          [FRAME] "Action Utilities" id:1:4406
+            [FRAME] "Button" id:1:4407
+              [FRAME] "Container" id:1:4408
+                [VECTOR] "Icon" id:1:4409
+              [FRAME] "Container" id:1:4410
+                [TEXT]: "Formulario Integrales (PDF)" (size: 12, weight: 500)
+            [FRAME] "Button" id:1:4412
+              [FRAME] "Container" id:1:4413
+                [VECTOR] "Icon" id:1:4414
+              [FRAME] "Container" id:1:4415
+                [TEXT]: "Notación LaTeX ISO" (size: 12, weight: 500)
+            [FRAME] "Button" id:1:4417
+              [FRAME] "Container" id:1:4418
+                [VECTOR] "Icon" id:1:4419
+              [FRAME] "Container" id:1:4420
+                [TEXT]: "Calculadora Jacobianos" (size: 12, weight: 500)
+  [FRAME] "Footer" id:1:4422
+    [FRAME] "Container" id:1:4423
+      [FRAME] "Container" id:1:4424
+        [FRAME] "Container" id:1:4425
+          [FRAME] "Container" id:1:4426
+            [FRAME] "Brand logo. - Primary color: #0f172a\n- Font: plusJakartaSans\n- Mode: light\n- Roundness: rounded-sm" id:1:4427
+            [FRAME] "Container" id:1:4428
+              [TEXT]: "SalvaParciales" (size: 16, weight: 600)
+          [FRAME] "Container" id:1:4430
+            [TEXT]: "Repositorio colaborativo de guías universitarias,\ndemostraciones matemáticas rigurosas y resoluciones\npaso a paso para ciencias exactas e ingeniería." (size: 14, weight: 400)
+          [FRAME] "Container" id:1:4432
+            [RECTANGLE] "Background" id:1:4433
+            [FRAME] "Container" id:1:4434
+              [TEXT]: "Todos los servicios operativos • API LATEX v2.4" (size: 12, weight: 500)
+        [FRAME] "Container" id:1:4436
+          [FRAME] "Heading 4" id:1:4437
+            [TEXT]: "Cátedras Universitarias" (size: 16, weight: 600)
+          [FRAME] "List" id:1:4439
+            [FRAME] "Item" id:1:4440
+              [TEXT]: "FIUBA (Fac. de Ingeniería UBA)" (size: 12, weight: 400)
+            [FRAME] "Item" id:1:4442
+              [TEXT]: "UTN (FRBA, FRC, FRP)" (size: 12, weight: 400)
+            [FRAME] "Item" id:1:4444
+              [TEXT]: "FCEyN (Exactas UBA)" (size: 12, weight: 400)
+            [FRAME] "Item" id:1:4446
+              [TEXT]: "ITBA (Inst. Tecnológico)" (size: 12, weight: 400)
+            [FRAME] "Item" id:1:4448
+              [TEXT]: "UNLP (Ingeniería & Cs. Exactas)" (size: 12, weight: 400)
+        [FRAME] "Container" id:1:4450
+          [FRAME] "Heading 4" id:1:4451
+            [TEXT]: "Herramientas STEM" (size: 16, weight: 600)
+          [FRAME] "List" id:1:4453
+            [FRAME] "Item" id:1:4454
+              [TEXT]: "Compilador LaTeX & KaTeX" (size: 12, weight: 400)
+            [FRAME] "Item" id:1:4456
+              [TEXT]: "Calculadora de Matrices" (size: 12, weight: 400)
+            [FRAME] "Item" id:1:4458
+              [TEXT]: "Graficador de Campos Vectoriales" (size: 12, weight: 400)
+            [FRAME] "Item" id:1:4460
+              [TEXT]: "Árbol de Correlatividades" (size: 12, weight: 400)
+            [FRAME] "Item" id:1:4462
+              [TEXT]: "Estado del Servidor y Nodos" (size: 12, weight: 400)
+        [FRAME] "Container" id:1:4464
+          [FRAME] "Heading 4" id:1:4465
+            [TEXT]: "Rigor & Legal" (size: 16, weight: 600)
+          [FRAME] "List" id:1:4467
+            [FRAME] "Item" id:1:4468
+              [TEXT]: "Código de Ética Académica" (size: 12, weight: 400)
+            [FRAME] "Item" id:1:4470
+              [TEXT]: "Criterios de Verificación" (size: 12, weight: 400)
+            [FRAME] "Item" id:1:4472
+              [TEXT]: "Políticas de Privacidad" (size: 12, weight: 400)
+            [FRAME] "Item" id:1:4474
+              [TEXT]: "Licencia Creative Commons" (size: 12, weight: 400)
+            [FRAME] "Item" id:1:4476
+              [TEXT]: "Reportar Error en Demostración" (size: 12, weight: 400)
+      [FRAME] "Container" id:1:4478
+        [FRAME] "Container" id:1:4479
+          [TEXT]: "© 2025 SalvaParciales. Diseñado para estudiantes, investigadores y docentes universitarios." (size: 12, weight: 400)
+        [FRAME] "Container" id:1:4481
+          [FRAME] "Background" id:1:4482
+            [TEXT]: "LATEX ENGINE ENABLED" (size: 10, weight: 500)
+          [FRAME] "Background" id:1:4484
+            [TEXT]: "PEER-REVIEWED ARCHIVE" (size: 10, weight: 500)
+  [FRAME] "Header" id:1:4486
+    [FRAME] "Container" id:1:4487
+      [FRAME] "Container" id:1:4488
+        [FRAME] "Link" id:1:4489
+          [FRAME] "Brand logo. - Primary color: #0f172a\n- Font: plusJakartaSans\n- Mode: light\n- Roundness: rounded-sm" id:1:4490
+          [FRAME] "Container" id:1:4491
+            [TEXT]: "SalvaParciales" (size: 16, weight: 600)
+          [FRAME] "Background" id:1:4493
+            [TEXT]: "STEM ACADEMIC" (size: 10, weight: 500)
+        [FRAME] "Nav" id:1:4495
+          [FRAME] "Link" id:1:4496
+            [TEXT]: "Inicio" (size: 14, weight: 400)
+          [FRAME] "Link" id:1:4498
+            [TEXT]: "Materias" (size: 16, weight: 600)
+          [FRAME] "Link" id:1:4500
+            [TEXT]: "Guías" (size: 14, weight: 400)
+          [FRAME] "Link" id:1:4502
+            [TEXT]: "Visor de Ejercicio" (size: 14, weight: 400)
+          [FRAME] "Link" id:1:4504
+            [TEXT]: "Comunidad & Dudas" (size: 14, weight: 400)
+      [FRAME] "Container" id:1:4506
+        [FRAME] "Background+Shadow" id:1:4507
+          [FRAME] "Container" id:1:4508
+            [FRAME] "Container" id:1:4509
+              [VECTOR] "Icon" id:1:4510
+            [FRAME] "Container" id:1:4511
+              [TEXT]: "Buscar\ntemas,\nLaTeX..." (size: 12, weight: 400)
+          [FRAME] "Container" id:1:4513
+            [FRAME] "Keyboard" id:1:4514
+              [TEXT]: "Ctrl" (size: 10, weight: 500)
+            [FRAME] "Keyboard" id:1:4516
+              [TEXT]: "K" (size: 10, weight: 500)
+        [FRAME] "Link" id:1:4518
+          [FRAME] "Container" id:1:4519
+            [VECTOR] "Icon" id:1:4520
+          [FRAME] "Container" id:1:4521
+            [TEXT]: "Subir Guía\n/\nEnunciado" (size: 12, weight: 400)
+        [FRAME] "Button - Notificaciones" id:1:4523
+          [FRAME] "Container" id:1:4524
+            [VECTOR] "Icon" id:1:4525
+          [RECTANGLE] "Background" id:1:4526
+        [FRAME] "Container" id:1:4527
+          [FRAME] "Container" id:1:4528
+            [FRAME] "Container" id:1:4529
+              [TEXT]: "Nicolás\nG." (size: 12, weight: 600)
+            [FRAME] "Container" id:1:4531
+              [TEXT]: "FIUBA\n/ UTN\nFRBA" (size: 10, weight: 500)

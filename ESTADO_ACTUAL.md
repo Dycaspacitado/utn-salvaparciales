@@ -1,0 +1,497 @@
+# Estado Actual del Proyecto y Traspaso de Contexto (Handoff)
+**Proyecto:** Plataforma Universitaria UTN SalvaParciales  
+**Workspace:** `C:\Users\User\Desktop\Pagina web UTN SalvaParciales`  
+**Metodología:** BMAD Method (6.13) + Antigravity + React/Vite/Tailwind + KaTeX  
+**Diseño de Referencia:** Figma en `IdeasFigma/` (Dual: Modo Claro + Warm Amber Dark)  
+**Canon Matemático Oficial:** `C:\Users\User\Desktop\Pagina web fisica UTN\Guias sin resolver\Resumen - Física*.pdf` (páginas 2 a 7)  
+**Estado de Compilación:** `npm run build` ejecutado exitosamente con **0 errores** (1742 módulos compilados limpiamente en dist/ con TypeScript estricto).
+
+---
+
+## 👥 Equipo BMAD Activo
+* 🏗️ **Winston (System Architect):** Arquitectura modular, persistencia, stack Vite + React + Tailwind + KaTeX.
+* 📋 **John (Product Manager):** Backlog, priorización de Física I (MVP) y catálogo de materias futuras.
+* 🎨 **Sally (UX/UI Designer):** Sistema de diseño dual (Crisp Light / Warm Amber Dark) y visor enriquecido de ejercicios.
+* 💻 **Amelia (Lead Software Engineer):** Implementación técnica, componentes de simulación 1:1, tipado estricto.
+* 📊 **Mary (Business Analyst):** Auditoría matemática contra los resúmenes oficiales de UTN y control de calidad.
+
+---
+
+## 📐 Reglas de Oro Activas (en `GEMINI.md`)
+1. **Regla #0:** Canon Matemático Estricto de Cátedra (Resúmenes UTN). Prohibidas fórmulas inventadas.
+2. **Regla #1:** Sistema de Diseño Dual Obligatorio (Modo Claro + Warm Amber Dark de Figma).
+3. **Regla #2:** Fidelidad Física 1:1 en Canvas/Simulaciones (sin cajas genéricas, con telemetría y controles).
+4. **Regla #3:** Estructura Completa del Visor de Ejercicios (Breadcrumbs, Canvas, Pasos 01-05, Trampas de Examen, Q&A).
+5. **Regla #4:** Protocolo Anti-Caídas: Registro obligatorio de avances en este archivo + builds verificados.
+
+---
+
+## 📊 Censo de Avance y Estado de los Ejercicios de Física I
+
+### 1. Unidad 0: Óptica Geométrica (16 ejercicios oficiales) — ¡100% CERRADA Y CANÓNICA! 🏆
+* **Estado:** 16 de 16 ejercicios completados y verificados con simulación física interactiva 1:1 y campos enriquecidos de cátedra.
+* **Censo de Ejercicios:**
+  * **Problema 1:** Cámara Oscura: Proyección Invertida de un Árbol Iluminado ($h' = 45\text{ cm}$).
+  * **Problema 2:** Retro-Reflector a 90°: Demostración Analítica del Paralelismo del Rayo Emergente ($\delta = 180^\circ$).
+  * **Problema 3:** Espejo Plano y Campo Visual: Longitud Mínima para Ver la Imagen Completa ($L_{\text{mín}} = 1{,}2\text{ m}$).
+  * **Problema 4:** Espejo Cóncavo: Determinación del Radio de Curvatura con Flor y Pantalla ($R = 40\text{ cm}$).
+  * **Problema 5:** Espejo de Afeitado/Maquillaje: Aumento y Caracterización de Imagen Virtual ($A = 3$, derecha y mayor).
+  * **Problema 6:** Espejo Esférico: Identificación de Concavidad, Radio y Altura ($R = -24\text{ cm}$, convexo, $y' = 2\text{ cm}$).
+  * **Problema 7:** Velocidad de la Luz en Diamante ($v = c/n = 1{,}24 \cdot 10^8\text{ m/s}$ con $n = 2{,}42$ y simulación `DiamondLightSpeedCanvas`).
+  * **Problema 8:** Reflexión Total Interna y Dispersión Cromática en Dióptra Vidrio-Aire ($i_{L,\text{rojo}} = 41{,}47^\circ$, $i_{L,\text{violeta}} = 40{,}81^\circ$).
+  * **Problema 9:** Refracción en Piscina: Foco Subacuático y Mancha Luminosa ($D = 4{,}356\text{ m}$).
+  * **Problema 10:** Moneda en Fondo de Vaso con Agua y Espejo Plano Superior ($d = 2h$, $d = 2h - p(n-1)/n$).
+  * **Problema 11:** Refracción y Desviación Angular en Prisma Óptico ($n = 1{,}5$, $\alpha = 25^\circ$, $\beta = 39^\circ 20'$, $\delta = 14^\circ 20'$ y simulación `PrismRefractionCanvas`).
+  * **Problema 12:** Lente Delgada Convergente y Efecto Lupa ($P = 10\text{ D}$, $A = 2$, $y' = 4\text{ cm}$, virtual y mayor).
+  * **Problema 13:** Lente Divergente y Formación de Imagen Virtual de Hormiga ($P = -1\text{ D}$, $F = -100\text{ cm}$).
+  * **Problema 14:** Método de Bessel: Dos Posiciones Conjugadas de Enfoque en Pantalla ($x_1 = 6\text{ cm}$, $x_2 = 12\text{ cm}$).
+  * **Problema 15:** Combinación de Dos Lentes Delgadas Convergentes ($x'_1 = 30\text{ cm}$, $x'_2 = 40\text{ cm}$, $A_{\text{total}} = 6$).
+  * **Problema 16:** Proyector de Diapositivas: Lente Delgada y Distancia de Proyección ($d = 250\text{ cm}$).
+
+---
+
+### 2. Unidad 1: Cinemática del Punto Material (31 ejercicios oficiales + 1 integrador) — ¡100% CERRADA Y CANÓNICA! 🏆
+* **Estado:** 31 de 31 problemas oficiales de la guía de cátedra completados y auditados (más el ejercicio integrador ferroviario = 32 ejercicios en total). Todos disponen de simulación física 1:1, telemetría en tiempo real, scrubber continuo, pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+* **Censo Completo de Cinemática:**
+  * **Problema 1:** Movimiento rectilíneo uniforme (MRU) y concepto de velocidad media vs instantánea.
+  * **Problema 2:** Análisis de trayectoria y ecuaciones horarias escalares y vectoriales.
+  * **Problema 3:** Curvas paramétricas $x(t)$, $y(t)$ y vector aceleración instantánea.
+  * **Problema 4:** Encuentro rectilíneo de dos automóviles en sentido opuesto.
+  * **Problema 5:** Lanzamiento balístico contra muro vertical y altura de impacto.
+  * **Problema 6:** Persecución policial con aceleración constante y ventaja inicial.
+  * **Problema 7:** Globo aerostático en ascenso y desprendimiento de saco de lastre.
+  * **Problema 8:** Cinemática vectorial tridimensional y descomposición intrínseca.
+  * **Problema 9:** Automóvil y ciclista con frenado uniforme y distancia de seguridad.
+  * **Problema 10:** Automóvil desacelerando frente a observador estacionario.
+  * **Problema 11:** Movimiento de caminante con tramos rectilíneos combinados.
+  * **Problema 12:** Gráfica velocidad-tiempo por tramos y cálculo de desplazamiento por áreas.
+  * **Problema 13:** Esfera en plano inclinado con rozamiento nulo y aceleración constante.
+  * **Problema 14:** Dos automóviles analizados a partir de sus curvas $v(t)$.
+  * **Problema 15:** Piedra lanzada a pozo profundo y eco acústico con velocidad del sonido.
+  * **Problema 16:** Cohete en ascenso con fase propulsada y caída libre balística posterior.
+  * **Problema 17:** Portero de edificio y objeto soltado desde la terraza.
+  * **Problema 18:** Dos piedras lanzadas verticalmente con desfase temporal.
+  * **Problema 19:** Lanzamiento balístico de dos flechas: alturas máximas ($h_1 = 45\text{ m}$, $h_2 = 80\text{ m}$), ángulos complementarios ($\alpha + \beta = 90^\circ$) y demostración de alcance idéntico ($X = 240\text{ m}$). Simulación `DualArrowsComplementaryCanvas`.
+  * **Problema 20:** Bombardero horizontal sobre acantilado: caída libre ($t_B = 20\text{ s}$), altura $h = 40{,}2\text{ m}$, distancia avión-blanco ($H = 2040{,}2\text{ m}$), costa ($AC = 36\text{ m}$), avance ($OC = 3636\text{ m}$). Simulación `BomberCliffTargetCanvas`.
+  * **Problema 21:** El cazador y el blanco en caída libre: demostración analítica de impacto simultáneo $y_p(t) = y_B(t)$ con rifle apuntando directamente al blanco al soltarse. Simulación `HunterTargetDropCanvas`.
+  * **Problema 22:** Componentes intrínsecas tangencial y normal de la aceleración: proyectil balístico ($v_0 = 100\text{ m/s}, \alpha = 60^\circ$), cálculo de $a_t$ y $a_n$ en el vértice y a los $t = 2\text{ s}$ ($a_t = -7{,}47\text{ m/s}^2, a_n = 6{,}34\text{ m/s}^2$). Simulación `IntrinsicAccelerationVectorsCanvas`.
+  * **Problema 23:** Radio de curvatura de la trayectoria balística: radio en el origen ($\rho_0 = 2041\text{ m}$), radio en el vértice ($\rho_v = 255\text{ m}$) y deducción canónica $\rho = v^2/a_n$. Simulación `CurvatureRadiusTrajectoryCanvas`.
+  * **Problema 24:** Movimiento circular uniforme (MCU): trayectoria circular $R = 3\text{ m}$, velocidad angular $\omega = \pi/3\text{ s}^{-1}$, período $T = 6\text{ s}$, velocidad tangencial $|\vec{v}| = \pi\text{ m/s}$, aceleración centrípeta $|\vec{a}| = \pi^2/3\text{ m/s}^2$. Simulación `CircularMotionTrajectoryCanvas`.
+  * **Problema 25:** Agujas del reloj analógico: cálculo canónico de superposición de minutero y horario partiendo de las 12:00. Encuentro analítico en $t = \frac{12}{11}\text{ h} \implies 13\text{h } 05\text{m } 27\text{s}$. Simulación `ClockHandsEncounterCanvas`.
+  * **Problema 26:** Transmisión por poleas y correa: poleas de radios $r_1 = 10\text{ cm}$ y $r_2 = 2\text{ cm}$, velocidad angular $f_1 = 60\text{ rpm} \implies f_2 = 300\text{ rpm}$, velocidad periférica de la correa $v_A = 62{,}8\text{ cm/s}$. Simulación `BeltPulleyTransmissionCanvas`.
+  * **Problema 27:** Mecanismo de engranajes y cremallera: piñón motriz $n_1 = 50\text{ rps}, r_1 = 3\text{ cm}$, engranaje solidario $r_2 = 15\text{ cm}$ que acciona cremallera. Velocidad de avance $v = 9{,}42\text{ m/s}$, velocidad angular $\omega_2 = 62{,}8\text{ s}^{-1}$. Simulación `GearRackMechanismCanvas`.
+  * **Problema 28:** Movimiento relativo Galileo: tren a $60\text{ km/h}$, pasajero caminando a $5\text{ km/h}$ y automóvil en ruta paralela a $80\text{ km/h}$. Matriz de velocidades relativas con selector dinámico de sistema de referencia inercial. Simulación `RelativeMotionTrainCarCanvas`.
+  * **Problema 29:** Bote cruzando un río de ancho $a = 54\text{ m}$: velocidad del bote $v_b = 1{,}8\text{ m/s}$, corriente $v_c = 0{,}5\text{ m/s}$. Cruce perpendicular con deriva ($x_D = 15\text{ m}, t = 30\text{ s}$), rumbo de compensación $\beta = 16{,}1^\circ$ hacia la izquierda y tiempo compensado $t' = 31{,}2\text{ s}$. Simulación `BoatRiverCrossingCanvas`.
+  * **Problema 30:** Avión con viento cruzado del Noroeste ($60\text{ km/h}$): viaje al Este de $780\text{ km}$ en $3\text{ horas}$. Velocidad anemométrica requerida $v_{\text{rel}} = 221{,}6\text{ km/h}$, rumbo de compensación $\theta = 11^\circ$ al Noreste. Simulación `AirplaneCrosswindCanvas`.
+  * **Problema 31:** Gotas de lluvia observadas desde ventanilla de tren: lluvia vertical vista inclinada a $40^\circ$ a $50\text{ km/h}$. Rapidez de precipitación canónica $v_L = 59{,}6\text{ km/h}$, velocidad de impacto relativo $v_{\text{rel}} = 77{,}8\text{ km/h}$. Simulación `RainTrainRelativeAngleCanvas`.
+  * **Problema Ferroviario Integrador:** Choque frontal en vía única entre locomotora acelerando desde el reposo y tren de pasajeros en sentido opuesto. Simulación `TrainEncounterCanvas`.
+
+---
+
+### 3. Unidad 2: Dinámica del Punto Material (Batch 1: Problemas 1 al 5) — ¡COMPLETADO, REFACTORIZADO Y AUDITADO! 🚀
+* **Estado:** 5 de 5 ejercicios del Batch 1 implementados con rigurosidad de cátedra, DCL interactivo, pasos 01 a 05, trampas de examen y verificación completa.
+* **Corrección Visual Crítica y Estandarización de UX/UI en Simulaciones:**
+  * **Fix de Desvío Diagonal de Rótulos (`VectorUtils.ts`):** Se corrigió el bug matemático en `drawVectorArrow` donde `labelPosition === 'above'` asignaba la coordenada `X` a `textY`. Se calibró el motor de etiquetas con alineación estricta por cuadrantes (`left`, `right`, `above`, `below`) y márgenes calculados para evitar cualquier solapamiento con vástagos de vectores.
+  * **Distribución de Vectores en Cuadrantes Libres:** En los Diagramas de Cuerpo Libre, las etiquetas de $\vec{N}$ y $\vec{P}$ se ubicaron a los laterales del eje vertical en cuadrantes despejados, y la fuerza horizontal ($\vec{F}$ o $\vec{F}_{\text{op}}$) arriba del eje horizontal, eliminando totalmente las colisiones con subtítulos y tarjetas de ecuaciones.
+  * **Ampliación Vertical de Canvases (450px):** Se incrementó la altura del canvas a `h-[400px] sm:h-[450px]`, proporcionando 180px+ de espacio vertical libre para el DCL y 30px de separación nítida con respecto a la tarjeta de leyes de Newton inferior.
+  * **Anclaje Fijo de Telemetría (HUD Estacionario):** Los datos cinemáticos y dinámicos ($v(t), a, F_{\text{neta}}, x(t)$) residen en una tarjeta fija en la esquina superior del canvas con diseño HUD técnico.
+* **Censo de Ejercicios Batch 1:**
+  * **Problema 1:** Fuerza Horizontal Constante, Inercia y Comparación Masa vs Peso en la Tierra vs Luna: $m = 7200\text{ kg}$, $P_{(T)} = 7{,}2 \cdot 10^4\text{ N}$, $P_{(L)} = 1{,}2 \cdot 10^4\text{ N}$. Simulación física 1:1 `EarthMoonMassWeightCanvas` con selector de gravedad terrestre/lunar, HUD fijo y DCL espacioso.
+  * **Problema 2:** Análisis Epistemológico de Gravedad 6g, Kilogramo Patrón y Caída Libre: Validación canónica de las 4 afirmaciones (a: Falsa, b: Falsa, c: Falsa, d: Verdadera). Simulación `GravityPlanetPatternKgCanvas` con modo de caída libre simultánea (demostración de $y = 6 y_T$), mesa de empuje ($a = 1g$, no $6g$) y balanza comparativa con cápsulas de contraste.
+  * **Problema 3:** Frenado Dinámico Unidimensional y Distancia de Detención: Masa de $50\text{ kg}$ a $20\text{ m/s}$ frenada por fuerza contraria de $10\text{ N}$. Aceleración $a = -0{,}2\text{ m/s}^2$, tiempo de frenado $t = 100\text{ s}$ y distancia total $d = 1000\text{ m}$. Simulación `DynamicBrakingCanvas` con HUD superior izquierdo, regla métrica sin colisiones y panel DCL con tarjeta inferior de cálculo.
+  * **Problema 4:** Fuerza Escalar por Tramos, Cinemática de Impulsos y Gráficos $v(t)$ y $F(t)$: Masa de $5\text{ kg}$ arrastrada con $F_1 = 0{,}05\text{ N}$ durante $10\text{ s}$, tramo inercial $F_2 = 0$ ($10\text{ s}$), y frenado opuesto $F_3 = -0{,}025\text{ N}$ hasta reposo ($t_{\text{reposo}} = 40\text{ s}$, $\Delta x_1 = 50\text{ cm}$, $d_{\text{total}} = 250\text{ cm}$). Simulación `PiecewiseForceMotionCanvas` con HUD fijo de telemetría por tramo, regla métrica y DCL desacoplado.
+  * **Problema 5:** Diagramas de Cuerpo Libre (DCL), Equilibrio y Pares de Acción-Reacción: Las 4 configuraciones oficiales de la guía de cátedra (Figuras a, b, c, d). Motor base vectorial `VectorUtils.ts` y simulación `ActionReactionFBDCanvas` con discriminación interactiva entre equilibrio ($\sum \vec{F} = \vec{0}$) y 3ra Ley de Newton ($\vec{F}_{12} = -\vec{F}_{21}$), panel ampliado de 200px y cápsulas de contraste en todos los pares. Calibración geométrica completa y blindaje responsive contra solapamientos, además de panel de control de masas con botón de restablecimiento canónico por defecto (`4 kg / 8 kg`), links rápidos de reset individual (`default: 4 kg`, `default: 8 kg`), badge de estado personalizado y botón de reinicio general en la barra de figuras.
+
+### 4. Unidad 2: Dinámica del Punto Material (Batch 2: Problemas 6 al 10) — ¡COMPLETADO AL 100% Y COTEJADO CON CÁTEDRA! 🚀
+* **Estado:** 5 de 5 ejercicios del Batch 2 implementados con rigurosidad de cátedra (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 4, 5 y respuestas en pág. 41), simuladores 1:1, pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+* **Censo de Ejercicios Batch 2:**
+  * **Problema 6:** Tercera Ley de Newton, Pares de Interacción y Aceleración de Subsistemas: Hombre empujando carretilla. Demostración de no-anulación por actuar sobre cuerpos distintos y rol indispensable de la fuerza externa de rozamiento estático del suelo sobre los pies. Simulación 1:1 `ManWheelbarrowCanvas` con DCLs aislados vs combinados y toggle de rugosidad de suelo (agarre vs hielo).
+  * **Problema 7:** Invarianza de Masa, Segundo Principio en Otros Planetas y Dinamómetro en Marte: Demostración de invarianza de $m$, validez universal de $\vec{F} = m\vec{a}$ y calibración de dinamómetro elástico terrestre que marca $F_e = m g_M \approx 3{,}71\text{ N} \approx 0{,}38\text{ kgf}$ en Marte. Simulación 1:1 `MarsMassDynamometerCanvas` con selector Tierra/Marte/Luna y banco inercial horizontal $F = ma$.
+  * **Problema 8:** Globo Aerostático, Empuje de Arquímedes y Desprendimiento de Lastre: Descenso con $a < g$ y deducción analítica canónica del lastre desprendido $q = \frac{2Qa}{g+a}$ para ascenso con aceleración idéntica $a$. Simulación 1:1 `HotAirBalloonBallastCanvas` con vectores $\vec{E}$ y $\vec{Q}$, botón interactivo de soltar lastre e inversión dinámica de aceleración.
+  * **Problema 9:** Fuerza Oblicua con Ángulo Constante, Tracción y Umbral de Despegue Horizontal: Masa de $50\text{ N}$ tirada a $37^\circ$. Para $F = 40\text{ N} \implies N = 26\text{ N } \check{j}, a = 6{,}4\text{ m/s}^2 \check{i}$. Para $F = 100\text{ N} \implies N = 0$ (despegue vertical), $\vec{a} = (16\check{i} + 2\check{j})\text{ m/s}^2$, $\theta_a \approx 7{,}13^\circ \neq 37^\circ$. Simulación 1:1 `InclinedPullTakeoffCanvas` con presets $40\text{ N}$ y $100\text{ N}$, slider dinámico y umbral crítico $F_{\text{crítico}} = 83{,}33\text{ N}$.
+  * **Problema 10:** Bloque en Plano Inclinado con Fuerza Oblicua, Desaceleración y Condición de MRU: Bloque de $600\text{ N}$ en rampa a $37^\circ$ con fuerza $F = 500\text{ N}$ a $37^\circ$ respecto del plano. $a = 2/3\text{ m/s}^2$ hacia arriba, $R_N = 178\text{ N}$, y $F' = 452\text{ N}$ para velocidad constante de $5\text{ m/s}$. Simulación 1:1 `InclinedPlaneObliqueForceCanvas` con descomposición vectorial completa, modo multi-vista (Montaje vs DCL X'-Y') y frenado dinámico con inversión de marcha.
+
+### 5. Unidad 2: Dinámica del Punto Material (Batch 3: Problemas 11 al 15) — ¡COMPLETADO AL 100% Y COTEJADO CON CÁTEDRA! 🚀
+* **Estado:** 5 de 5 ejercicios del Batch 3 implementados con rigurosidad de cátedra (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 5, 6 y respuestas en pág. 41), simuladores 1:1 bajo la Regla #5 (Cero Superposición en DCL), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+* **Censo de Ejercicios Batch 3:**
+  * **Problema 11:** Rampa a $30^\circ$ con Fuerza Oblicua de $300\text{ N}$ en Dos Configuraciones:
+    - *Caso I (F empujando contra la rampa):* $a = 1{,}5\text{ m/s}^2$ hacia arriba, $R_N = 496{,}4\text{ N}$.
+    - *Caso II (F tirando rampa abajo):* $a = 11{,}5\text{ m/s}^2$ hacia abajo, $R_N = 196{,}4\text{ N}$.
+    - Simulación 1:1 `DoubleCaseInclineForceCanvas` con selector de casos, conmutador de Montaje Físico vs DCL Ejes X'-Y' y HUD no invasivo.
+  * **Problema 12:** Partícula en Plano Horizontal $(x, y)$ Bajo Fuerza Vectorial $\vec{F} = (3\check{i} - 2\check{j})\text{ N}$:
+    - Aceleración $\vec{a} = (6\check{i} - 4\check{j})\text{ m/s}^2$, velocidad final a $t = 10\text{ s}$: $\vec{v}(10\text{ s}) = (60\check{i} - 40\check{j})\text{ m/s}$.
+    - Simulación 1:1 `VectorForce2DCanvas` con plano cartesiano 2D ortogonal, trayectoria rectilínea, scrubber 0-10s y botón de salto a $t = 10\text{ s}$.
+  * **Problema 13:** Máquina de Atwood en Esquina con Masa en Mesa y Masa Colgada:
+    - $m_1 = 40\text{ kg}$ horizontal, $m_2 = 10\text{ kg}$ suspendido. $a = 2\text{ m/s}^2$, Tensión $T = 80\text{ N}$ (demostración de $T < P_2$).
+    - Simulación 1:1 `CornerAtwoodMachineCanvas` con animación cinemática, conmutador Montaje 1:1 vs DCL Cuerpos Aislados y telemetría de Newton.
+  * **Problema 14:** Estudio Comparativo de Tres Sistemas Vinculados ($P_1 = 20\text{ N}$, $P_2 = 1\text{ N}$, $F = 1\text{ N}$):
+    - *Caso a (Fuerza directa):* $a = 0{,}5\text{ m/s}^2$, $T = 1\text{ N}$.
+    - *Caso b (Masa colgada):* $a = 0{,}47\text{ m/s}^2$, $T = 0{,}95\text{ N}$.
+    - *Caso c (Dos masas en mesa):* $a = 0{,}47\text{ m/s}^2$, $T = 0{,}95\text{ N}$.
+    - Simulación 1:1 `LinkedSystemsComparisonCanvas` con selector de casos y modo exclusivo de Carrera Comparativa 3 en 1 en pistas sincronizadas.
+  * **Problema 15:** Carrito de $400\text{ g}$ Acoplado a Barra de $50\text{ g}$ Tirado con $F = 1\text{ N}$:
+    - Aceleración global: $a = 2{,}22\text{ m/s}^2$. Fuerza horizontal en la junta: $F_{\text{unión}} = 0{,}89\text{ N}$.
+    - Simulación 1:1 `CartBarSystemCanvas` con chasis y ruedas, selector Montaje vs DCL Desacoplado Carrito vs Barra con par de acción-reacción.
+
+### 6. Unidad 2: Dinámica del Punto Material (Batch 4: Problemas 16 al 20) — ¡COMPLETADO AL 100% Y COTEJADO CON CÁTEDRA! 🚀
+* **Estado:** 5 de 5 ejercicios del Batch 4 implementados con rigurosidad de cátedra (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 6, 7 y respuestas en págs. 41 y 42), simuladores 1:1 bajo la Regla #5 (Cero Superposición en DCL), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+* **Censo de Ejercicios Batch 4:**
+  * **Problema 16:** Máquina de Atwood en Mesa con Velocidad Inicial Opuesta a la Tracción:
+    - $m_1 = 60\text{ kg}$ en mesa horizontal lisa con $v_0 = 1\text{ m/s}$ hacia la izquierda; $m_2 = 40\text{ kg}$ colgando a la derecha.
+    - $a = 4\text{ m/s}^2$ hacia la derecha, $T = 240\text{ N}$. Punto de detención e inversión en $t = 0{,}25\text{ s}$ ($\Delta x = -12{,}5\text{ cm}$).
+    - Simulación 1:1 `InvertedMotionAtwoodCanvas` con botón de salto a inversión ($t = 0{,}25\text{ s}$), scrubber continuo de tiempo, telemetría y conmutador Montaje 1:1 vs DCL Cuerpos Aislados.
+  * **Problema 17:** Dinamómetro Suspendido en el Techo de un Ascensor Bajo 7 Estados Cinemáticos:
+    - Cuerpo de $P = 20\text{ N}$ ($m = 2\text{ kg}$): a) Reposo: $20\text{ N}$; b) MRU sube a $2\text{ m/s}$: $20\text{ N}$; c) Sube acelerado a $2\text{ m/s}^2$: $24\text{ N}$; d) Sube desacelerado a $2\text{ m/s}^2$: $16\text{ N}$; e) Baja desacelerado a $2\text{ m/s}^2$: $24\text{ N}$; f) Baja acelerado a $2\text{ m/s}^2$: $16\text{ N}$; g) Caída libre: $0\text{ N}$ (ingravidez).
+    - Simulación 1:1 `ElevatorDynamometerCanvas` con dinamómetro reactivo con resorte deformable según la fuerza neta, selector de 7 estados y DCL desacoplado.
+  * **Problema 18:** Dos Cuerpos Colgados en Serie de Sendos Hilos Bajo Diversas Aceleraciones:
+    - $m_1 = 100\text{ g}$ de hilo 1 y $m_2 = 200\text{ g}$ de hilo 2: a) Reposo: $T_1 = 3\text{ N}, T_2 = 2\text{ N}$; b) Sube acelerado ($1\text{ m/s}^2$): $T_1 = 3{,}3\text{ N}, T_2 = 2{,}2\text{ N}$; c) Sube desacelerado ($1\text{ m/s}^2$): $T_1 = 2{,}7\text{ N}, T_2 = 1{,}8\text{ N}$; d) Caída libre: $T_1 = 0\text{ N}, T_2 = 0\text{ N}$.
+    - Simulación 1:1 `SerialHangingMassesCanvas` con tensiómetros digitales en cada cuerda y selector Montaje vs DCL Desacoplado.
+  * **Problema 19:** Fuerza de Contacto Entre Bloques Horizontales Adyacentes (3ra Ley de Newton):
+    - $m_1 = 2\text{ kg}$, $m_2 = 3\text{ kg}$ empujados por $F = 20\text{ N}$.
+    - *Caso a (Fuerza horizontal):* $a = 4\text{ m/s}^2$, $F_c = 12\text{ N}$, $N_1 = 20\text{ N}$, $N_2 = 30\text{ N}$.
+    - *Caso b (Fuerza a $37^\circ$ hacia abajo):* $a = 3{,}2\text{ m/s}^2$, $F_c = 9{,}6\text{ N}$, $N_1 = 32\text{ N}$, $N_2 = 30\text{ N}$.
+    - Simulación 1:1 `ContactBlocksPushCanvas` con separación explícita de bloques en modo DCL destacando el par de acción-reacción $\vec{F}_{1\to 2} = -\vec{F}_{2\to 1}$.
+  * **Problema 20:** Bloque en Plano Inclinado a $37^\circ$ Vinculado a Masa Colgante:
+    - $m_1 = 40\text{ kg}$ en rampa sin rozamiento, $m_2 = 10\text{ kg}$ colgando en cumbre.
+    - $P_{1\parallel} = 240\text{ N} > P_2 = 100\text{ N} \implies$ Desciende por el plano a $a = 2{,}80\text{ m/s}^2$, $T = 128\text{ N}$, $R_N = 320\text{ N}$.
+    - Simulación 1:1 `InclinePulleyLinkedCanvas` con animación sincronizada y DCL canónico en ejes rotados $X'-Y'$.
+
+### 7. Unidad 2: Dinámica del Punto Material (Batch 5: Problemas 21 al 25) — ¡COMPLETADO AL 100% Y COTEJADO CON CÁTEDRA! 🚀
+* **Estado:** 5 de 5 ejercicios del Batch 5 implementados con rigurosidad de cátedra (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 7, 8, 9 y respuestas en pág. 42), simuladores 1:1 bajo la Regla #5 (Cero Superposición en DCL), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+* **Censo de Ejercicios Batch 5:**
+  * **Problema 21:** Máquina de Atwood Canónica con Comprobación de Tensión en el Techo:
+    - $m_A = 4\text{ kg}, m_B = 12\text{ kg}$. Aceleración $a = 5\text{ m/s}^2$, Tensión entre masas $T = 60\text{ N}$, Tensión del techo $T' = 120\text{ N}$. Demostración rigurosa de que $T' = P_A + P_B \iff m_A = m_B$.
+    - Simulación 1:1 `ClassicAtwoodMachineCanvas` con DCL desacoplado de A, B y polea ideal.
+  * **Problema 22:** Máquina de Atwood con Sobrecarga Incremental y Cinemática Vinculada:
+    - Dos masas base $M = 1\text{ kg}$, sobrecarga $m = 2/9\text{ kg} \approx 0{,}22\text{ kg}$ recorriendo $2\text{ m}$ en $2\text{ s}$ ($a = 1\text{ m/s}^2$, $v = 2\text{ m/s}$).
+    - Simulación 1:1 `IncrementalLoadAtwoodCanvas` con regla métrica de descenso y slider continuo de carga $m$.
+  * **Problema 23:** Sistema de Doble Mesa con Abismo Central y Dos Cuerdas Independientes:
+    - Mesas horizontales lisas con $m_1 = 5\text{ kg}$ y $m_2 = 15\text{ kg}$ conectadas a $m_3 = 30\text{ kg}$ que desciende en el abismo ($a = 6\text{ m/s}^2$, $T_1 = 30\text{ N}$, $T_2 = 90\text{ N}$).
+    - Simulación 1:1 `DoubleTableChasmSystemCanvas` con DCL triple desacoplado.
+  * **Problema 24:** Polea Móvil Traccionada Hacia Arriba y Despegue Progresivo de Cargas:
+    - $m_1 = 40\text{ kg}$ y $m_2 = 24\text{ kg}$ en el suelo traccionadas por polea móvil ($T = F/2$).
+    - Respuestas oficiales en los 5 casos de $F$: a) $240\text{ N} \implies a_1=0, a_2=0$; b) $400\text{ N} \implies a_1=0, a_2=0$; c) $720\text{ N} \implies a_1=0, a_2=5\text{ m/s}^2$; d) $912\text{ N} \implies a_1=1{,}4\text{ m/s}^2, a_2=9\text{ m/s}^2$; e) $1200\text{ N} \implies a_1=5\text{ m/s}^2, a_2=15\text{ m/s}^2$.
+    - Simulación 1:1 `MovablePulleyLiftCanvas` con tabla interactiva y telemetría de normales de contacto vs vuelo vertical.
+  * **Problema 25:** Sistema de Tres Cuerpos Suspendidos en Serie y Paralelo:
+    - Rama izquierda con $m_2 = 1\text{ kg}$ y $m_1 = 3\text{ kg}$ en serie; rama derecha $m_3 = 6\text{ kg}$.
+    - Aceleración $a = 2\text{ m/s}^2$, Tensión en polea $T_2 = 48\text{ N}$, Tensión intermedia $T_1 = 36\text{ N}$, velocidad tras $1\text{ m}$: $v = 2\text{ m/s}$.
+    - Simulación 1:1 `TripleHangingBodiesSystemCanvas` con DCL triple desacoplado.
+
+### 8. Unidad 2: Dinámica del Punto Material (Batch 6: Problemas 26 al 30) — ¡COMPLETADO AL 100% Y COTEJADO CON CÁTEDRA! 🚀
+* **Estado:** 5 de 5 ejercicios del Batch 6 implementados con rigurosidad de cátedra (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 9, 10, 11 y respuestas en pág. 42), simuladores 1:1 bajo la Regla #5 (Cero Superposición en DCL), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+* **Censo de Ejercicios Batch 6:**
+  * **Problema 26:** Balanza de Palanca con Polea Liberada y Deducción Analítica de Variación de Peso:
+    - Balanza simétrica en equilibrio inicial con masa $M$. Al liberar las masas $m_1 > m_2$, la fuerza en la polea se reduce a $2T = \frac{4m_1 m_2}{m_1 + m_2}g$.
+    - Demostración de que la masa del plato derecho debe reducirse en $\Delta P = -\frac{(m_1 - m_2)^2}{m_1 + m_2}g$ para mantener el equilibrio horizontal.
+    - Simulación 1:1 `LeverBalanceAtwoodCanvas` con botón interactivo de liberar traba y botón de compensación de equilibrio.
+  * **Problema 27:** Carrito Vinculado a Carga Colgante con Velocidad Inicial Contraria a los 5 s:
+    - $M = 600\text{ g}$, $m = 400\text{ g}$, $v_0 = 8\text{ m/s}$ hacia la izquierda ($a = 4\text{ m/s}^2$ hacia la derecha).
+    - Respuestas oficiales a los 5 s: a) $v = 12\text{ m/s}$ (derecha); b) $x = 10\text{ m}$ (derecha de la posición inicial); c) Longitud total $L = 26\text{ m}$ ($8\text{ m}$ ida $+ 18\text{ m}$ vuelta) y desplazamiento neto $d = 10\text{ m}$.
+    - Simulación 1:1 `CartReversalKinematicsCanvas` con botón de salto a detención ($t = 2\text{ s}$) y salto a $t = 5\text{ s}$.
+  * **Problema 28:** Aparejo Potencial con Polea Móvil y Ventaja Mecánica 2:1:
+    - Cuerpo pesado $M$ ($200\text{ N} = 20\text{ kg}$) en polea móvil y masa $m$ ($50\text{ N} = 5\text{ kg}$) en cuerda simple.
+    - Respuestas oficiales: a) $a_M = 2{,}5\text{ m/s}^2$, $a_m = 5\text{ m/s}^2$; b) $T = 75\text{ N}$.
+    - Simulación 1:1 `MovablePulleyMechanicalAdvantageCanvas` con animación sincrónica de ventaja mecánica y DCL desacoplado.
+  * **Problema 29:** Ley de Hooke y Compresión Elástica Unidimensional:
+    - Resorte con $k = 20\text{ N/cm}$ ($2000\text{ N/m}$) sometido a fuerza compresora $F = 100\text{ N}$.
+    - Compresión canónica: $\Delta x = \frac{F}{k} = 5\text{ cm}$.
+    - Simulación 1:1 `HookeSpringCompressionCanvas` con regla graduada milimetrada y sliders interactivos de $F$ y $k$.
+  * **Problema 30:** Determinación Analítica de Constante Elástica Equivalente en Tres Sistemas:
+    - Respuestas oficiales: a) Paralelo: $k_e = k_1 + k_2$; b) Serie: $k_e = \frac{k_1 k_2}{k_1 + k_2}$; c) Opuestos con masa central: $k_e = k_1 + k_2$.
+    - Simulación 1:1 `SpringCombinationSystemsCanvas` con selector de 3 figuras, animación armónica y deducciones formales.
+
+### 9. Unidad 2: Dinámica del Punto Material (Batch 7: Problemas 31 al 35) — ¡COMPLETADO AL 100% Y COTEJADO CON CÁTEDRA! 🚀
+* **Estado:** 5 de 5 ejercicios del Batch 7 implementados con rigurosidad de cátedra (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 11, 12 y respuestas en pág. 42), simuladores 1:1 bajo la Regla #5 (Cero Superposición en DCL), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+* **Censo de Ejercicios Batch 7:**
+  * **Problema 31:** Mesada Antivibratoria de Mármol sobre 4 Resortes en Paralelo:
+    - $m = 50\text{ kg}$, 4 resortes con $L_0 = 5\text{ cm}$ y $k = 10.000\text{ N/m}$. Fuerza por resorte $F_1 = 125\text{ N}$, compresión $\Delta x = 1{,}25\text{ cm}$, espacio libre $d = 3{,}75\text{ cm}$.
+    - Simulación 1:1 `MarbleTableFourSpringsCanvas` con cota métrica y DCL desacoplado.
+  * **Problema 32:** Cable Horizontal con Acróbata y Descomposición Pitagórica:
+    - Vano de $8\text{ m}$, acróbata de $600\text{ N}$ en el centro con descenso $h = 3\text{ m}$.
+    - Triángulo 3-4-5 con tensión $T = 500\text{ N}$, alargamiento total $\Delta L = 2\text{ m} \implies$ Constante elástica $k = 250\text{ N/m}$.
+    - Simulación 1:1 `AcrobatTightropeSpringCanvas` con DCL del nudo y descomposición geométrica.
+  * **Problema 33:** Resorte Vertical con Masa y Fuerza Adicional Requerida:
+    - Resorte con $k = 25\text{ N/m}$ sosteniendo $m = 300\text{ g}$ ($P = 3\text{ N}$).
+    - Fuerza externa hacia abajo requerida para estiramiento de $20\text{ cm}$: $F = 2\text{ N}$ (donde $F_e = 5\text{ N}$).
+    - Simulación 1:1 `VerticalHangingSpringMassCanvas` con comparación visual y DCL vertical.
+  * **Problema 34:** Punto de Equilibrio entre Dos Resortes Opuestos Unidos:
+    - Paredes a $70\text{ cm}$. Resorte 1 ($20\text{ cm}, 50\text{ N/cm}$) y Resorte 2 ($30\text{ cm}, 30\text{ N/cm}$).
+    - Posición de equilibrio $x = 27{,}5\text{ cm}$ con fuerza de tracción $F_e = 375\text{ N}$.
+    - Simulación 1:1 `OpposedSpringsEquilibriumCanvas` con slider interactivo y vector restaurador.
+  * **Problema 35:** Elongación para Aceleración Inicial de Masa en Plano Liso:
+    - $m = 12\text{ kg}$, $a = 8\text{ m/s}^2 \implies F_e = 96\text{ N}$ con $k = 480\text{ N/m}$.
+    - Elongación requerida: $\Delta x = 0{,}2\text{ m} = 20\text{ cm}$.
+    - Simulación 1:1 `SpringInitialAccelerationCanvas` con animación de oscilación y carril de aceleración exterior.
+
+### 10. Unidad 2: Dinámica del Punto Material (Batch 8: Problemas 36 al 40) — ¡COMPLETADO AL 100% Y COTEJADO CON CÁTEDRA! 🚀
+* **Estado:** 5 de 5 ejercicios del Batch 8 implementados con rigurosidad de cátedra (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 10, 11 y respuestas en págs. 42 y 43), simuladores 1:1 bajo la Regla #5 (Cero Superposición en DCL), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+* **Censo de Ejercicios Batch 8:**
+  * **Problema 36:** Dos Carritos Acoplados por Resorte Bajo Fuerza Horizontal:
+    - $m_A = 4\text{ kg}, m_B = 6\text{ kg}, k = 120\text{ N/m}, L_0 = 0{,}5\text{ m}, F = 50\text{ N}$.
+    - Respuestas oficiales: a) $a_A = 12{,}5\text{ m/s}^2, a_B = 0$; b) Comprimido a $30\text{ cm}$ ($\Delta x = 0{,}2\text{ m}, F_e = 24\text{ N}$): $a_A = 6{,}5\text{ m/s}^2, a_B = 4\text{ m/s}^2$; c) Aceleraciones iguales: $a = 5\text{ m/s}^2, F_e = 30\text{ N} \implies L = 25\text{ cm}$.
+    - Simulación 1:1 `CoupledCartsSpringCanvas` con selector de 3 estados, slider de compresión y DCL desacoplado.
+  * **Problema 37:** Resorte Vertical con Masa Colgante y Regímenes de Aceleración:
+    - $L_0 = 0{,}4\text{ m}, P = 12\text{ N} \implies L_{\text{eq}} = 0{,}7\text{ m}$ ($\Delta x_0 = 0{,}3\text{ m}, k = 40\text{ N/m}$).
+    - Respuestas oficiales: a) $k = 40\text{ N/m}$; b) Elevado $20\text{ cm}$ y soltado: $F_e = 4\text{ N} \implies a = 20/3\text{ m/s}^2 \approx 6{,}67\text{ m/s}^2$ hacia abajo; c) Aceleración hacia arriba $g$: $F_e = 24\text{ N} \implies \Delta x = 0{,}6\text{ m}$ ($L = 1{,}0\text{ m}$).
+    - Simulación 1:1 `VerticalSpringReleaseCanvas` con regla métrica vertical y DCL desacoplado.
+  * **Problema 38:** Bloque Horizontal con Rozamiento Dinámico y Aceleración Requerida:
+    - $m = 40\text{ kg}, f_r = 10\text{ N}, a = 1\text{ m/s}^2 \implies F = m \cdot a + f_r = 50\text{ N}$.
+    - Respuesta oficial: $F = 50\text{ N}$.
+    - Simulación 1:1 `HorizontalBlockFrictionCanvas` con slider continuo de $F$, presets y carril cinemático externo.
+  * **Problema 39:** Imán Limpiador de Pecera Sostenido por Atracción Magnética y Rozamiento:
+    - $m = 100\text{ g} \implies P = 1\text{ N}, \mu_e = 0{,}4, \mu_c = 0{,}3$.
+    - Respuestas oficiales: a) Fuerza mínima para no caer: $F_m = 2{,}5\text{ N}$; b) Si $F = 1\text{ N}$: cae con $a = 7\text{ m/s}^2$ hacia abajo; c) Si $F = 5\text{ N}$: no cae ($f_e = 1\text{ N} \le f_{e,\text{máx}} = 2\text{ N}$).
+    - Simulación 1:1 `AquariumMagneticCleanerCanvas` con animación de caída vs estática y DCL desacoplado.
+  * **Problema 40:** Umbral de Rozamiento Estático vs Régimen Cinemático en MRU:
+    - Inicia movimiento con $F = 10\text{ N} \implies f_{e,\text{máx}} = 10\text{ N}$; MRU con $F = 8\text{ N} \implies f_c = 8\text{ N}$ ($\mu_c = 0{,}20$).
+    - Respuestas oficiales: a) $P = 40\text{ N}$; b) $\mu_e = 0{,}25$.
+    - Simulación 1:1 `StaticKineticFrictionThresholdCanvas` con gráfico $f_r(F)$ en vivo con rampa estática y salto cinético.
+
+### 11. Unidad 2: Dinámica del Punto Material (Batch 9: Problemas 41 al 45) — ¡COMPLETADO AL 100% Y COTEJADO CON CÁTEDRA! 🚀
+* **Estado:** 5 de 5 ejercicios del Batch 9 implementados con rigurosidad de cátedra (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 11, 12 y respuestas en pág. 43), simuladores 1:1 bajo la Regla #5 (Cero Superposición en DCL), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+* **Censo de Ejercicios Batch 9:**
+  * **Problema 41:** Tres Bloques en Dos Configuraciones con Rozamiento:
+    - $m_1 = 800\text{ g}, m_2 = 200\text{ g}, m_3 = 200\text{ g}$.
+    - *Figura I (MRU, $a = 0$):* $T = 2\text{ N}$, rozamiento $m_1-m_3$ es nulo ($f_{13} = 0$), $\mu_{\text{mesa}} = 0,20$.
+    - *Figura II (cuerdas en serie):* $a = 2\text{ m/s}^2, T_{12} = 3{,}2\text{ N}, T_{23} = 1{,}6\text{ N}$.
+    - Simulación 1:1 `ThreeBlocksLinkedComparisonCanvas` con selector Fig I vs Fig II y DCL desacoplado de los 3 cuerpos.
+  * **Problema 42:** Bloque Descendente por Plano Inclinado Rugoso:
+    - $m = 2\text{ kg}$, rampa a $37^\circ$, $d = 12\text{ m}$ en $t = 4\text{ s} \implies a = 1{,}5\text{ m/s}^2$.
+    - Respuestas oficiales: a) $f_r = 9\text{ N}$; b) $\mu_c = 0{,}56$.
+    - Simulación 1:1 `InclineDescentFrictionCanvas` con regla graduada, cronómetro integrado y DCL canónico en ejes rotados.
+  * **Problema 43:** Bloque Horizontal con Tracción Oblicua Hacia Abajo:
+    - $m = 4\text{ kg}$, $F = 50\text{ N}$ a $37^\circ$ hacia abajo, $d = 4{,}75\text{ m}$ en $t = 1\text{ s} \implies a = 9{,}5\text{ m/s}^2$.
+    - Respuestas oficiales: a) $f_r = 2\text{ N}$; b) $\mu_c = 0{,}028$ ($N = 70\text{ N}$).
+    - Simulación 1:1 `DownwardPullFrictionCanvas` con cronómetro, DCL desacoplado y carril cinemático superior.
+  * **Problema 44:** Caja Empujada Hacia Abajo a $30^\circ$ con la Vertical:
+    - $m = 4\text{ kg}$, ángulo $\theta_v = 30^\circ$ con la vertical hacia abajo ($F_x = 0,5 F$, $F_y = 0,866 F$).
+    - Respuestas oficiales: a) $F = 44\text{ N}$ (para $a = 0,5\text{ m/s}^2$ y $f_r = 20\text{ N}$); b) $\mu_c = 0{,}256$; c) $F = 36{,}8\text{ N}$ (para velocidad constante MRU).
+    - Simulación 1:1 `DownwardAnglePushCanvas` con visualización clara de ángulo vertical y selector acelerado vs MRU.
+  * **Problema 45:** Bloque Lanzado Hacia Arriba en Plano Inclinado con Retorno:
+    - $m = 2\text{ kg}$, rampa a $30^\circ$, $v_0 = 22\text{ m/s}$, $\mu_c = 0{,}3$.
+    - Respuestas oficiales: a) $f_r = 5{,}2\text{ N}$ (hacia abajo); b) $t = 2{,}9\text{ s}$; c) $d = 31{,}8\text{ m}$; d) $t = 5{,}16\text{ s}$ (bajada); e) $v = 12{,}33\text{ m/s}$ (retorno); f) La masa $m = 5\text{ kg}$ no varía cinemática ($a$, $t$, $d$, $v$ independientes de $m$).
+    - Simulación 1:1 `InclineUpwardLaunchFrictionCanvas` con animación completa de ida y vuelta, inversión de $\vec{f}_r$ en DCL y selector de masa comparativo (2 kg vs 5 kg).
+
+---
+
+## 🎨 Componentes Enriquecidos del Visor y Sistema Dual de Figma Integrados (Entregas de Sally)
+* **Alineación 1:1 Modo Claro con Figma (Completado):**
+  * Paleta `salva.blue` en `tailwind.config.js`: Azul Académico `#0066cc`, fondos pastel `#eff6ff`, bordes `#bfdbfe`.
+  * Botones de acción principal en negro puro (`#000000` / `bg-black text-white hover:bg-neutral-800`), idénticos a los mockups.
+  * Pasos numerados `01, 02, ...` y badges de fórmulas en azul académico sobre fondo `#eff6ff` con borde `#bfdbfe`.
+  * Preservación total del Modo B (Warm Amber & Charcoal: `#0d0f12`, `#f59e0b`, `#fbbf24`) para modo oscuro.
+* `src/context/ThemeContext.tsx`: Contexto React con soporte nativo para Modo Claro (Editorial Crisp Light) y Modo Oscuro (Warm Amber & Charcoal), sincronizado con `document.documentElement.classList` y persistido en `localStorage`.
+* `src/components/common/Navbar.tsx`: Barra superior institucional de SalvaParciales con badge académico, buscador con atajo `Ctrl K`, enlaces de navegación, modal de subida de guías para homologación docente, toggle Sol/Luna y avatar de usuario "Nicolás G. (UTN FRBA)".
+* `src/views/HomeView.tsx`: Vista de Catálogo Principal fiel a Figma con banner de rigor universitario (FIUBA • UTN • FCEyN • ITBA), 4 tarjetas de métricas institucionales (1,420+ ejercicios, 100% demostraciones, 38 guías, 4.9/5 satisfacción), selector de ejes curriculares (Física I activa en MVP, AM1/AM2/Álgebra próximamente), catálogo oficial de guías con fórmulas destacadas y bloque de asistencia docente en línea.
+* `src/views/ExerciseDetailView.tsx`: Visor de ejercicios de alta fidelidad con layout de dos columnas, breadcrumbs superiores con badges de frecuencia y dificultad, botones de descarga de PDF y compartir, sidebar scrolleable con índice de guía y progreso, consejo de cátedra, fórmula canónica de referencia, bloque de simulación 1:1, desarrollo metodológico paso a paso (01 al 05) con KaTeX cromático, recuadro de resultado final destacado, tarjetas rojas de trampas de examen y sección de discusión Q&A con soporte KaTeX.
+* `src/components/exercise/CatedraAdviceCard.tsx`: Consejos de docentes de Física I UTN FRBA con diseño dual (azul pastel en light mode, dark sky en dark mode).
+* `src/components/exercise/ReferenceFormulaCard.tsx`: Tarjeta con la fórmula canónica del Resumen Oficial de Cátedra, número de página y cita de cátedra (Regla de Oro #0).
+* `src/components/exercise/ExamTrapsCard.tsx`: Tarjetas de advertencia de trampas frecuentes y errores conceptuales (carmesí suave en light mode `#fff1f2`, dark rose en dark mode).
+* `src/components/exercise/QADiscussionSection.tsx`: Hilos interactivos de preguntas y respuestas con votos y respuestas validadas por docentes UTN, adaptativo a ambos temas.
+* `src/components/common/Footer.tsx`: Pie de página académico institucional con 4 columnas (SalvaParciales, Cátedras & Facultades, Ecosistema Académico, Rigor & Legal con norma ISO 80000-2).
+* **Módulo de Comunidad y Consultas Académicas (Figma Frames 1:544, 1:752, 1:960, 1:1121):**
+  * `src/types/community.ts`: Tipado estricto para consultas, respuestas docentes, filtros por materia y estado, votos y enlaces a ejercicios.
+  * `src/data/communityQuestions.ts`: Banco canónico de 6 consultas universitarias detalladas de cátedras UTN FRBA, FIUBA y FCEyN UBA con KaTeX, demostraciones rigurosas y respuestas docentes verificadas.
+  * `src/components/community/CommunityHero.tsx`: Encabezado con breadcrumbs "INICIO / COMUNIDAD Y CONSULTAS ACADÉMICAS", badges institucionales ("8.420+ Consultas Resueltas por Docentes", "Moderado por Ayudantes UTN/FIUBA"), 4 tarjetas de métricas en tiempo real y botón CTA de creación de consultas.
+  * `src/components/community/CommunityFiltersBar.tsx`: Barra de búsqueda en tiempo real por tema, teorema o problema, selector de materia desplegable y tabs de filtrado por estado ("Todas", "Docente Verificado", "Con Solución Validada", "En Debate", "Más Votadas").
+  * `src/components/community/CommunityQuestionCard.tsx`: Tarjeta interactiva de consulta con sistema de votación (upvote/downvote), renderizado KaTeX con `FormattedMathText`, caja destacada de "Planteo y Desarrollo del Alumno", badge de ejercicio vinculado, hilo colapsable/expandible de respuestas docentes con badges de aceptación, demostración matemática en display KaTeX y formulario inline de respuesta.
+  * `src/components/community/CommunitySidebar.tsx`: Panel lateral con materias de mayor actividad semanal, listado de ayudantes y docentes en línea ("38 ACTIVOS") con avatares institucionales y caja de "Código de Colaboración Universitaria" bajo norma ISO 80000-2.
+  * `src/components/community/NewQuestionModal.tsx`: Modal interactivo para publicar consultas con selección de materia, universidad, título, enunciado, planteo del alumno, atajos para fórmulas LaTeX y renderizado en vivo (Live Preview) KaTeX.
+  * `src/views/CommunityView.tsx`: Vista integral ensamblada y conectada con `App.tsx` en la ruta `#/comunidad` y accesible desde la Navbar ("Comunidad & Dudas") y el footer/home.
+
+---
+
+## 🚀 Hoja de Ruta de Sprints
+* **Sprint 1 (Completado):** Inicialización de la aplicación base (Vite + React + TypeScript + Tailwind CSS con tema dual Claro/Oscuro) y maquetación del cascarón de SalvaParciales.
+* **Sprint 2 (Completado):** Migración, tipado y enriquecimiento canónico de todos los ejercicios de `optica.ts` (16) y `cinematica.ts` (19) con fórmulas del canon UTN, trampas de examen y consejos de cátedra.
+* **Sprint 3 (Completado):** Cierre al 100% de la Unidad 0 (Óptica Geométrica) con la implementación completa de los Problemas 7 y 11 y sus simuladores 1:1.
+* **Sprint 3.5 (Completado):** Refactor de colores de Modo Claro para equivalencia 1:1 con Figma (Azul Académico `#0066cc`, tarjetas `#eff6ff`/`#bfdbfe` y botones de acción en negro puro), manteniendo intacto el Modo Oscuro Warm Amber.
+* **Sprint 4 (Completado al 100%):** Implementación integral de todos los ejercicios de Cinemática faltantes (Problemas 21 al 31) con sus simuladores físicos 1:1 (tiro balístico con caída libre simultánea, aceleración intrínseca tangencial/normal, radio de curvatura, MCU, agujas de reloj analógico, transmisión por correas y engranajes con cremallera, y movimiento relativo de trenes, bote en río, avión con viento y lluvia en ventanilla).
+* **Módulo de Selección de Materias y Catálogo Oficial Homologado (Figma Frames 1:3864 y 1:5561):**
+  * `src/data/subjects.ts`: Dataset canónico con 8 materias troncales (Física I 100% resuelta y simulada, AM2, Álgebra, AM1, Física II, PyE, Química General, Mecánica del Continuo) y las 2 cursadas activas sincronizadas con SIU Guaraní (AM2 y Física I).
+  * `src/components/subjects/AcademicMetaBar.tsx`: Barra superior con ruta `Inicio / Explorar Materias`, badge `Base de Datos: 1.480+ Guías Verificadas` y sello de verificación bajo norma `ISO 80000-2:2019`.
+  * `src/components/subjects/SubjectsHeroHeader.tsx`: Encabezado principal con tag `PADRÓN CURRICULAR 2024 / GRADO SUPERIOR`, título homologado de Ciencias Exactas e Ingeniería, descripción interuniversitaria (Balseiro, FIUBA, UTN FRBA, FCEyN, UNLP) y widget de 3 métricas rápidas (8 Troncales, 1.240 Problemas Tipo, 99.4% Sin Erratas).
+  * `src/components/subjects/ActiveCoursesSpotlight.tsx`: Sección de Cursada Activa destacada con badges de cuenta regresiva al parcial (AM2 en 18 días, Física I en 24 días), fórmulas KaTeX destacadas (Stokes/Flujo y MRUV/Snell), barras de progreso porcentual, avatares de ayudantes y botones de acción rápida con diseño dual (negro puro en light, ámbar dorado en dark).
+  * `src/components/subjects/SubjectFiltersToolbar.tsx`: Barra de herramientas con buscador con atajo `⌘K` / `Ctrl K`, dropdown de ciclo curricular ("Todas las carreras", "Ciclo Básico Común / Grado", "Electrotecnia & Mecánica", "Química & Materiales"), selector de ordenamiento y pastillas de categorías por departamento con contador dinámico.
+  * `src/components/subjects/SubjectCard.tsx`: Tarjetas ricas en cuadrícula de 4 columnas para desktop con códigos de cátedra, badges de resolución, chip de fórmula KaTeX, conteo de guías y ejercicios, barra de progreso y botón de ingreso directo.
+  * `src/components/subjects/TransversalResourcesBanner.tsx`: Prontuarios transversales de cátedra con acceso a Formulario de Integrales (PDF), Notación LaTeX ISO y Calculadora de Jacobianos.
+  * `src/views/SubjectsView.tsx`: Vista integral ensamblada con filtrado y ordenamiento reactivo, conectada en `App.tsx` en la ruta `#/materias`, navegable desde la Navbar ("Materias") y el catálogo de `HomeView.tsx`.
+
+---
+
+## 🚀 Hoja de Ruta de Sprints
+* **Sprint 1 (Completado):** Inicialización de la aplicación base (Vite + React + TypeScript + Tailwind CSS con tema dual Claro/Oscuro) y maquetación del cascarón de SalvaParciales.
+* **Sprint 2 (Completado):** Migración, tipado y enriquecimiento canónico de todos los ejercicios de `optica.ts` (16) y `cinematica.ts` (19) con fórmulas del canon UTN, trampas de examen y consejos de cátedra.
+* **Sprint 3 (Completado):** Cierre al 100% de la Unidad 0 (Óptica Geométrica) con la implementación completa de los Problemas 7 y 11 y sus simuladores 1:1.
+* **Sprint 3.5 (Completado):** Refactor de colores de Modo Claro para equivalencia 1:1 con Figma (Azul Académico `#0066cc`, tarjetas `#eff6ff`/`#bfdbfe` y botones de acción en negro puro), manteniendo intacto el Modo Oscuro Warm Amber.
+* **Sprint 4 (Completado al 100%):** Implementación integral de todos los ejercicios de Cinemática faltantes (Problemas 21 al 31) con sus simuladores físicos 1:1.
+* **Sprint 4.5 (Completado al 100%):** Desarrollo integral de la Vista de Comunidad y Consultas Académicas (`CommunityView.tsx` y `src/components/community/`) fiel a los frames Figma 1:544, 1:752, 1:960 y 1:1121.
+* **Sprint 4.8 (Completado al 100%):** Desarrollo integral de la Vista de Selección de Materias de SalvaParciales (`SubjectsView.tsx` y `src/components/subjects/`) fiel a los frames Figma 1:3864 y 1:5561 con Diseño Dual estricto, sincronización SIU Guaraní y catálogo de 8 materias troncales.
+* **Sprint 4.9 (Completado al 100%):** Desarrollo integral de la Vista de Selección de Guías Prácticas (`GuidesSelectionView.tsx` y `src/components/guides/`) fiel a los frames Figma 15:3560 (Modo Claro) y 9:4872 (Warm Amber Dark):
+  * `src/types/guide.ts`: Definición de interfaces `GuideItem`, `SubjectGuidesData`, `GuideCategory`, `GuideStatus`, `GuideTramo`.
+  * `src/data/guidesData.ts`: Dataset canónico con el programa oficial completo de Física I (8 guías: Óptica y Cinemática al 100% con 48 ejercicios resueltos, Dinámica, Trabajo/Energía, Rígido I/II, MOA, Integrador) y Análisis Matemático II (8 guías oficiales).
+  * `src/components/guides/GuidesBreadcrumbBar.tsx`: Breadcrumbs `INICIO / [MATERIA] / GUÍAS PRÁCTICAS` con badges de base de datos (`1.480+ Guías Verificadas`) y sello `ISO 80000-2:2019`.
+  * `src/components/guides/GuidesHeroHeader.tsx`: Hero de cátedra con código de materia, badges de validación docente, título oficial y metadatos de cuatrimestre y ayudantes.
+  * `src/components/guides/GuidesProgressWidget.tsx`: Widget de progreso global con porcentaje grande (100% en Física I), badge de ejercicios resueltos, barra de progreso dual y métricas de cursada (Guías, Ejercicios, Días al parcial).
+  * `src/components/guides/GuidesFilterBar.tsx`: Barra de filtros con buscador reactivo de temas/teoremas, selector de tramo (1° Parcial, 2° Parcial, Finales), ordenamiento y chips de estado (Todas, En curso, Completadas, Pendientes).
+  * `src/components/guides/GuideCard.tsx`: Tarjetas ricas con etiquetas de guía, nivel de dificultad, fórmula canónica en pastilla técnica KaTeX, barra de progreso porcentual y botón interactivo de apertura de guía.
+  * `src/components/guides/GuidesSupportResources.tsx`: Bloque de recursos transversales de cátedra con formulario de cátedra en PDF, notación LaTeX ISO y calculadora analítica.
+  * `src/views/GuidesSelectionView.tsx`: Vista principal que ensambla todos los módulos con filtrado y ordenamiento en tiempo real, conectada a `App.tsx` en las rutas `#/guias` y `#/guias/:subjectId`.
+  * Navegación cruzada integrada en `Navbar.tsx` (pestaña Guías activa), `HomeView.tsx` (botón Explorar y tarjetas de ejes curriculares) y `UnitView.tsx` (botón de retorno a Guías).
+* **Sprint 4.95 (Completado al 100%):** Re-estructuración Integral del Visor de Ejercicio Resuelto (`ExerciseDetailView.tsx` y `src/components/exercise/`) fiel a los frames Figma 9:5218 (Modo Claro) y 1:7437 (Warm Amber Dark):
+  * **Header & Context Bar:** Navegación con iconos `Inicio / [Materia] / [Guía] / [Ejercicio Ref]` con badges institucionales `Base de Datos: 1.480+ Guías Verificadas` y `Norma ISO 80000-2:2019`.
+  * **Quality Assurance & Status Banner:** Franja de estado de cátedra con sello `Validado por Cátedra (UTN FRBA / FIUBA)` con pulso verde, badge `Frecuencia en Exámenes: 85% Alta`, badge `Dificultad` y botones de acción `Descargar PDF Certificado` y `Compartir`.
+  * **Layout en 2 Columnas (Aside 280px nominales + Workspace Principal):**
+    * **Aside Izquierdo (280px nominales):** "Índice de la Guía" con selector dinámico de filtros (`Todos`, `Resueltos`, `Pendientes`), barra de progreso con porcentaje de resolución, buscador interactivo rápido y lista scrolleable de ejercicios con badges de dificultad y estado activo; tarjeta de "Consejo de Cátedra" (`CatedraAdviceCard.tsx`) con advertencia docente y diseño dual; y tarjeta de "Fórmula de Referencia" (`ReferenceFormulaCard.tsx`) técnica en navy/charcoal citando el Canon #0 del Resumen Oficial UTN FRBA.
+    * **Workspace Principal Derecho:** "Statement Card" con chips de variables interactivas y transcripción oficial verbatim (`InteractiveStatement.tsx` y `InitialDataCards.tsx`); "Geometry Panel / Visualizador Físico 1:1" con toolbar técnica y renderizado intacto de los 47 tipos de simulación física en Canvas; "Method Resolution" con desarrollo metodológico paso a paso (01 a 05) y la caja dorada/azul del "Resultado Final Formal y Comprobación Exitosa"; panel de "Trampas y Errores Típicos en Exámenes" (`ExamTrapsCard.tsx`) con 3 causas críticas de anulación; foro de "Consultas y Discusión de Cátedra" (`QADiscussionSection.tsx`) con caja de consulta (soporte LaTeX y adjuntar apunte) y respuestas verificadas por docentes con avatares y votos útiles; y la barra inferior de navegación de ejercicios ("← Ejercicio Anterior", contador numérico `4/32` y "Ejercicio Siguiente →").
+* **Sprint 4.98 (Completado al 100%):** Re-estructuración Integral de la Home y Construcción de las Pantallas del Ecosistema Académico de Figma:
+  * **Re-estructuración 1:1 de `src/views/HomeView.tsx`:** Conforme a los frames Figma 1:2273 (Modo Claro) y 1:4856 (Warm Amber Dark), calcando las 6 secciones canónicas:
+    1. *Section 1: Announcement Ribbon:* "NUEVO: RESOLUCIONES COMPLETAS DE FÍSICA I (UTN FRBA) Y ANÁLISIS II (FIUBA) ACTUALIZADAS AL 1°C 2024" con pastilla ISO 80000-2 y enlace directo.
+    2. *Section 2: Hero & Primary Discovery Anchor:* Título homologado, buscador multivariable con atajo `Ctrl K`, selectores de materia/cátedra/nivel, etiquetas de tendencias y 4 tarjetas de métricas institucionales (1.420+ ejercicios, 100% demostraciones, 38 guías, 4.9/5.0).
+    3. *Section 3: Ejes Académicos de Ciencias Exactas (Category Bento Grid):* 4 hubs troncales (Análisis Matemático I & II, Física I Mecánica y Ondas activa 100% MVP, Álgebra Lineal, Probabilidad y Estadística) con viñetas curriculares y navegación.
+    4. *Section 4: Interactive Catalog Grid with Tabs:* Pestañas interactivas (Todas, Física I, Análisis II, Más consultadas, Parciales), selector de ordenamiento, 6 tarjetas de alta densidad con recuadros matemáticos KaTeX cromáticos, tags técnicos, nivel de dificultad y paginador.
+    5. *Section 5: Rigor Metodológico (4 Pilares):* Protocolo epistemológico de cátedra (01 Enunciado Limpio & Dominio, 02 Desarrollo sin Saltos, 03 Justificación de Hipótesis, 04 Límites & Unidades Físicas).
+    6. *Section 6: Late-Night Study Community CTA Banner:* Banner de interacción con módulo de asistencia en vivo (Ing. Marcos V. de FIUBA/UTN) y acceso directo al foro y últimos parciales.
+  * **Construcción de las 5 Pantallas del Ecosistema Académico:**
+    1. `src/views/ExamsView.tsx` (Frames 16:21309 y 16:21432): Archivo de Evaluaciones Homologadas, métricas (1.284 parciales, 842 resueltos), filtros académicos por universidad/facultad/carrera/año/estado, tarjetas detalladas con fórmulas y rúbricas.
+    2. `src/views/CheatsheetsView.tsx` (Frames 16:22257 y 16:22380): Biblioteca ISO 80000-2 de Fórmulas & Cheatsheets descargables en PDF A4, biblioteca por materias, fórmulas KaTeX canónicas y modal de descarga.
+    3. `src/views/StudentDashboardView.tsx` (Frames 16:20833 y 16:20948): Dashboard del Estudiante ("Buen día, Nicolás. Seguimos con AM II."), contador de racha (12 días), reanudación de ejercicios ("3 de 5 pasos"), progreso de cursada y actividad reciente.
+    4. `src/views/CatedraMaterialView.tsx` (Frames 16:22978 y 16:23483): Material oficial de Cátedra (Análisis II Méndez y Física I Roitman), recurso recomendado de la semana con miniatura documental, resúmenes, parciales y repositorio de aportes estudiantiles con 4 pautas de calidad.
+    5. `src/views/FavoritesView.tsx` (Frames 16:21063 y 16:21186): Biblioteca Personal Sincronizada con colecciones temáticas (Parcial AM II, Final Física I, Fórmulas clave, Para revisar), filtrado reactivo y respaldo en tiempo real.
+  * **Rutas & Navegación Global:** Conexión completa en `src/App.tsx` (`#/`, `#/examenes`, `#/formulas`, `#/dashboard`, `#/material-catedra`, `#/favoritos`, `#/materias`, `#/guias`, `#/comunidad`), enlaces activos en `Navbar.tsx` (con menú de usuario) y `Footer.tsx`.
+  * **Compilación:** `npm run build` verificado exitosamente con **0 errores** (1688 módulos en 9.81s).
+* **Sprint 4.99 (Completado al 100%):** Implementación Integral de Todos los Modales y Diálogos de Interacción Universitarios de Figma:
+  1. `src/components/auth/LoginModal.tsx` (Frames Figma 1:2 y 1:135): Inicio de sesión universitario por correo institucional (.utn.edu.ar / .uba.ar) o legajo, contraseña, autenticación OAuth con Google Campus y GitHub, panel lateral sincronizado con fórmula KaTeX de Stokes, métricas académicas (78/210 resueltos, 2 respuestas docentes, 6 días racha) y navegación cruzada a registro y recuperación.
+  2. `src/components/auth/RegisterModal.tsx` (Frames Figma 1:4533 y 1:7145): Matriculación digital universitaria con selección de Universidad (UTN FRBA, UTN FRC, FIUBA, Exactas UBA, ITBA, UNLP), Carrera, Padrón/Legajo, selección múltiple de materias clave del cuatrimestre, contraseña con medidor de 4 segmentos, 3 beneficios institucionales paso a paso y social proof (+18.400 estudiantes).
+  3. `src/components/auth/ForgotPasswordModal.tsx` (Frames Figma 1:268 y 1:406): Recuperación en 3 etapas (Identificar cuenta, Verificar correo con temporizador de reenvío y código de 6 dígitos, Restablecer contraseña con enlace verificado y comprobación de coincidencia) y canal de soporte académico.
+  4. `src/components/profile/UserProfileModal.tsx` (Frames Figma 1:6661 y 1:2038): Configuración completa del estudiante, nombre visible, avatar académico con biblioteca institucional, biografía, afiliación académica, gestión de materias cursadas activas (AM2, Física I), selector de temas visuales conectado en vivo con `ThemeContext` (Modo Claro vs Warm Amber Dark), toggles de alertas y tarjeta de rango académico (Nivel 4, 840/1000 pts).
+  5. `src/components/guides/UploadGuideModal.tsx` (Frames Figma 1:1282 y 1:1479): Flujo de contribución académica en 4 pasos (Clasificación por cátedra, Archivos con drag & drop y OCR 98%, Metadatos y palabras clave, Revisión con licencias CC BY-NC-SA 4.0), widget de calidad estimada (92%), verificación de privacidad y confirmación con ID #SP-24819.
+  6. `src/components/guides/PublicationReviewModal.tsx` (Frames Figma 1:1676 y 1:1857): Seguimiento de publicación con selector de estado interactivo (En revisión, Requiere corrección, Aprobado), línea de 4 etapas, observaciones del revisor docente (Ing. Adrián Méndez), formulario de respuesta al docente con adjunto de versión corregida, checklist editorial de 5 puntos y actividad reciente.
+  7. `src/components/notifications/NotificationsDrawer.tsx` (Frames Figma 16:22503 y 16:22618): Drawer deslizable lateral con buscador, 4 filtros temáticos, métricas rápidas (3 no leídas, 5 respuestas, 2 correcciones, 4 materias), notificaciones interactivas para marcar como leídas y enlace a seguimiento de publicaciones.
+  8. **Integración Global:** Conectado en `src/components/common/Navbar.tsx` (campana con badge de 3 no leídas, botón de subir guía y menú de usuario interactivo) y `src/App.tsx` (orquestación centralizada de estados y transiciones inter-modales).
+  9. **Compilación Limpia:** `npm run build` ejecutado exitosamente con **0 errores** (1695 módulos compilados en 6.76s).
+* **Sprint 5.0 (Completado al 100%):** Auditoría Matemática Integral y Blindaje de Fidelidad Física 1:1 de Física I (48 Ejercicios: 16 de Óptica Geométrica y 32 de Cinemática del Punto Material):
+  1. **Auditoría de Canon de Cátedra (Regla de Oro #0):**
+     * Cotejo riguroso de cada uno de los 48 ejercicios contra `Resumen - Física 16.12.12 V.4.pdf` de Ciencias Básicas UTN FRBA (páginas 2 a 7).
+     * Validación de consistencia de signos:
+       * Óptica: Eje $X^+$ hacia la luz incidente, $F > 0$ cóncavos/convergentes, $F < 0$ convexos/divergentes, Descartes $\frac{1}{x} + \frac{1}{x'} = \frac{1}{F}$, aumento lateral $A = -\frac{x'}{x} = \frac{y'}{y}$, potencia $P = \frac{1}{F}$.
+       * Cinemática: Origen explícito $x=0$, ecuaciones horarias estándar $x(t) = x_0 + v_0 t + \frac{1}{2} a t^2$, aceleraciones intrínsecas $a_t = \frac{dv}{dt}$, $a_n = \frac{v^2}{\rho}$, radio de curvatura $\rho = \frac{v^2}{a_n}$, MCU $\omega = \frac{2\pi}{T} = 2\pi f$, transformaciones de Galileo $\vec{v}_{\text{rel}} = \vec{v}_1 - \vec{v}_2$.
+     * Verificación de sintaxis KaTeX en 100% de los enunciados, fórmulas de cátedra, sustituciones numéricas, recuadros de resultado final, trampas de examen y foros Q&A: **0 errores de KaTeX detectados**.
+  2. **Blindaje de Simulaciones Físicas 1:1 (Regla de Oro #2):**
+     * Auditoría exhaustiva de los 47 componentes de simulación física en `src/components/simulations/`.
+     * Todas las simulaciones renderizan dinámicas físicas reales punto a punto (parábolas balísticas exactas, refracciones con Snell exacta, engranajes y poleas con radios reales, agujas de reloj con velocidades angulares reales).
+     * Estandarización de interactividad: 100% de las simulaciones cuentan con Scrubbers temporales/geométricos continuos, botones de Reset, y botones de Salto Clave a eventos pedagógicos ("Saltar al Encuentro", "Saltar al Impacto", "Saltar al Vértice", "Saltar al Ángulo Límite", "Saltar a Posición Canónica").
+     * Telemetría en tiempo real homologada con unidades del Sistema Internacional (SI).
+  3. **Compatibilidad Estricta de Tipado (`src/types/exercise.ts`):** 100% de compatibilidad garantizada con los visores enriquecidos y layouts duales de Figma.
+  4. **Compilación Limpia:** `npm run build` ejecutado exitosamente con **0 errores** (1695 módulos compilados en 7.89s).
+* **Sprint 5.05 (Completado):** Alineación 1:1 Estricta con Figma:
+  * Eliminación total de la nube de etiquetas/filtros invasiva en `UnitView.tsx` (`media_1790958889795.png`).
+  * Reemplazo del banner de comunidad en `HomeView.tsx` por el componente exacto `Background+Shadow` de Figma (Nodo `1:2862`), eliminando widgets no contemplados en el diseño (`media_1790958296499.png`).
+  * Reconstrucción del Header en `Navbar.tsx` calcado de los frames `1:3051` y `1:5517` con sub-barra de filtros de cátedra y branding oficial.
+* **Sprint 5.1 (Completado al 100%):** Unidad 2: Dinámica del Punto Material (Batch 1: Problemas 1 al 5):
+  * Creación del motor base de Diagramas de Cuerpo Libre (`VectorUtils.ts`).
+  * 5 soluciones canónicas completas en `src/data/exercises/dinamica.ts` verificadas con las respuestas oficiales del CEIT UTN FRBA (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`).
+  * 5 simuladores interactivos 1:1 (`EarthMoonMassWeightCanvas`, `GravityPlanetPatternKgCanvas`, `DynamicBrakingCanvas`, `PiecewiseForceMotionCanvas`, `ActionReactionFBDCanvas`).
+  * **Optimización Visual Mayor de DCL y Coherencia Física Canónica 1:1:**
+    * Eliminación total del espacio gris muerto al pie de la tarjeta de ecuaciones (`eqCardH = 126px` anclado al fondo) en problemas 1, 3 y 4.
+    * Diagramas de Cuerpo Libre agrandados al 160% (vectores de 72-80px con pastillas en cuadrantes libres).
+    * **Diagrama General Integral (Mockup 1:1) en `ActionReactionFBDCanvas`:** Montaje central con bloques A y B, vectores de fuerza y pastillas informativas distribuidas en cuadrantes libres sin solapamientos, panel lateral con Análisis Canónico y tarjeta de 3ra Ley.
+    * **Blindaje y Coherencia Física en Figura C (Bloque Suspendido):**
+      1. **Leyenda Contextual Dinámica (`drawLegendCard`):** En Fig. C se eliminaron por completo las menciones a normal del piso, normal entre bloques y Bloque B; ahora muestra exclusivamente Tensión de la cuerda ($T$), Peso ($P$) y Bloque A ($4\text{ kg}$). Idem adaptado para Fig. A, B y D.
+      2. **Erradicación de Vector Invasivo:** El vector de peso $\vec{P}_A$ en Fig. C ya no nace en el centro geométrico tapando el rótulo "A" y la masa; ahora nace estrictamente en la cara inferior del bloque ($b_Y + b_H$) apuntando hacia abajo, con la pastilla $P_A = 40\text{ N}$ centrada limpiamente por debajo del vector.
+      3. **Slider de Masa Condicional:** En Fig. A y Fig. C solo se presenta el slider del Bloque A ($m_A$), ocultando el slider de Bloque B inexistente.
+      4. **Soporte Universal en Modo Cuerpos Aislados:** Se implementaron los DCLs aislados con ejes cartesianos y tarjetas de sumatoria para todas las figuras ('a', 'b', 'c', 'd').
+  * Integración en el Visor de Ejercicios y registro en la Guía de Dinámica.
+* **Sprint 5.2 (Completado al 100%):** Unidad 2: Dinámica del Punto Material (Batch 2: Problemas 6 al 10):
+  * **Problemas 6 a 10 Canónicos:** Implementación completa en `src/data/exercises/dinamica.ts` con enunciados oficiales verbatim, pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+  * **5 Simuladores 1:1 en Canvas:**
+    1. `ManWheelbarrowCanvas.tsx` (P6): Hombre empujando carretilla, conmutador de DCL de subsistemas y selector de agarre vs hielo.
+    2. `MarsMassDynamometerCanvas.tsx` (P7): Invarianza de masa, dinamómetro elástico en Marte ($0{,}38\text{ kgf}$) y comparador inercial horizontal Tierra/Marte/Luna.
+    3. `HotAirBalloonBallastCanvas.tsx` (P8): Globo aerostático soltando lastre ($q = \frac{2Qa}{g+a}$) e inversión simétrica de aceleración.
+    4. `InclinedPullTakeoffCanvas.tsx` (P9): Bloque horizontal con tracción a $37^\circ$, presets $40\text{ N}$ y $100\text{ N}$, slider continuo y umbral de despegue $F_{\text{crítico}} = 83{,}33\text{ N}$ donde la normal se anula ($N = 0$).
+    5. `InclinedPlaneObliqueForceCanvas.tsx` (P10): Bloque en rampa a $37^\circ$ con fuerza a $37^\circ$, descomposición vectorial completa, desaceleración con inversión y preset de velocidad constante ($F' = 452\text{ N}$).
+  * **Optimización Visual de Canvases, Regla #5 y Modo Multi-Vista (Cero Superposición):**
+    - Canonizada la **Regla de Oro #5 (Protocolo de Cero Superposición en DCL)** en `GEMINI.md` y `AGENTS.md`.
+    - Contenedores ampliados de `aspect-[2/1]` a `h-[480px] sm:h-[520px]` en los 5 componentes para brindar holgura vertical completa.
+    - `VectorUtils.ts`: incorporado soporte de `labelOffset`, `customPos` y proyección outward en `labelPosition: 'end'`.
+    - Separación ontológica estricta en P10: el vector aceleración $\vec{a}$ se desacopló del bloque hacia un carril cinemático paralelo propio con badge de MRU para $a=0$.
+    - Rótulos de $\vec{R}_N$ y $\vec{F}$ anclados en los extremos exteriores (`end`) sin ningún contacto con el cuerpo.
+    - **Selector Multi-Vista en P10:** Conmutador interactivo entre `Montaje Físico 1:1` y `DCL Canónico Ejes X'-Y'` con ejes ortogonales rotados a 37°, descomposición trigonométrica y balance de Newton.
+  * **Conexión en Visor:** Conectados los 5 tipos en `src/views/ExerciseDetailView.tsx`.
+  * **Compilación Limpia:** `npm run build` verificado exitosamente con **0 errores** (1712 módulos compilados).
+* **Sprint 5.3 (Completado al 100%):** Unidad 2: Dinámica del Punto Material (Batch 3: Problemas 11 al 15):
+  * **Problemas 11 a 15 Canónicos:** Implementación completa en `src/data/exercises/dinamica.ts` con enunciados oficiales verbatim, pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+  * **5 Simuladores 1:1 en Canvas bajo la Regla #5:**
+    1. `DoubleCaseInclineForceCanvas.tsx` (P11): Rampa a 30° con fuerza oblicua a 30° en dos configuraciones ($a = 1{,}5\text{ m/s}^2, R_N = 496{,}4\text{ N}$ vs $a = 11{,}5\text{ m/s}^2, R_N = 196{,}4\text{ N}$), conmutador Montaje vs DCL X'-Y'.
+    2. `VectorForce2DCanvas.tsx` (P12): Plano horizontal cartesiano 2D con $\vec{F} = 3\hat{i} - 2\hat{j}\text{ N}$, $\vec{v}(10\text{ s}) = 60\hat{i} - 40\hat{j}\text{ m/s}$, trayectoria y descomposición vectorial.
+    3. `CornerAtwoodMachineCanvas.tsx` (P13): Máquina de Atwood en esquina ($m_1 = 40\text{ kg}, m_2 = 10\text{ kg}, a = 2\text{ m/s}^2, T = 80\text{ N}$) y DCL de cuerpos aislados desacoplados.
+    4. `LinkedSystemsComparisonCanvas.tsx` (P14): Tres sistemas vinculados ($P_1 = 20\text{ N}, P_2 = 1\text{ N}, F = 1\text{ N}$) con demostración de inercia ($a = 0{,}5\text{ m/s}^2$ vs $0{,}47\text{ m/s}^2$) y modo de Carrera Comparativa 3 en 1 simultánea.
+    5. `CartBarSystemCanvas.tsx` (P15): Carrito de 400 g con barra de 50 g ($a = 2{,}22\text{ m/s}^2, F_{\text{unión}} = 0{,}89\text{ N}$) y par de acción-reacción desacoplado.
+  * **Conexión en Visor:** Conectados los 5 tipos en `src/views/ExerciseDetailView.tsx`.
+* **Sprint 5.4 (Completado al 100%):** Unidad 2: Dinámica del Punto Material (Batch 4: Problemas 16 al 20):
+  * **Problemas 16 a 20 Canónicos:** Implementación completa en `src/data/exercises/dinamica.ts` con enunciados oficiales verbatim, pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+  * **5 Simuladores 1:1 en Canvas bajo la Regla #5:**
+    1. `InvertedMotionAtwoodCanvas.tsx` (P16): Mesa horizontal lisa con $m_1 = 60\text{ kg}$ con velocidad contraria $v_0 = 1\text{ m/s}$ hacia la izquierda, $m_2 = 40\text{ kg}$ colgando, $a = 4\text{ m/s}^2$ hacia la derecha, $T = 240\text{ N}$ e inversión en $t = 0{,}25\text{ s}$.
+    2. `ElevatorDynamometerCanvas.tsx` (P17): Masa $P = 20\text{ N}$ en dinamómetro de ascensor bajo 7 estados de movimiento con resorte deformable en tiempo real ($20\text{ N}$, $24\text{ N}$, $16\text{ N}$, $0\text{ N}$).
+    3. `SerialHangingMassesCanvas.tsx` (P18): Dos masas colgadas en serie ($m_1 = 100\text{ g}$, $m_2 = 200\text{ g}$) de sendos hilos bajo 4 regímenes de aceleración con tensiómetros digitales ($T_1$ y $T_2$).
+    4. `ContactBlocksPushCanvas.tsx` (P19): Bloques en contacto ($m_1 = 2\text{ kg}, m_2 = 3\text{ kg}, F = 20\text{ N}$) horizontal ($F_c = 12\text{ N}$) y a $37^\circ$ ($F_c = 9{,}6\text{ N}$) con DCL desacoplado de 3ra Ley.
+    5. `InclinePulleyLinkedCanvas.tsx` (P20): Plano inclinado a $37^\circ$ con $m_1 = 40\text{ kg}$ y masa colgante $m_2 = 10\text{ kg}$ ($a = 2{,}80\text{ m/s}^2, T = 128\text{ N}, R_N = 320\text{ N}$) y DCL en ejes rotados.
+  * **Conexión en Visor:** Conectados los 5 tipos en `src/views/ExerciseDetailView.tsx`.
+* **Sprint 5.5 (Completado al 100%):** Unidad 2: Dinámica del Punto Material (Batch 5: Problemas 21 al 25):
+  * **Problemas 21 a 25 Canónicos:** Implementación completa en `src/data/exercises/dinamica.ts` con enunciados oficiales verbatim, pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+  * **5 Simuladores 1:1 en Canvas bajo la Regla #5:**
+    1. `ClassicAtwoodMachineCanvas.tsx` (P21): Atwood canónica ($m_A = 4\text{ kg}, m_B = 12\text{ kg}$, $a = 5\text{ m/s}^2$, $T = 60\text{ N}$, $T' = 120\text{ N}$) y demostración de equilibrio.
+    2. `IncrementalLoadAtwoodCanvas.tsx` (P22): Sobrecarga incremental $m = 0{,}22\text{ kg}$ con regla métrica de $2\text{ m}$ en $2\text{ s}$ y velocidad de impacto $v = 2\text{ m/s}$.
+    3. `DoubleTableChasmSystemCanvas.tsx` (P23): Mesas laterales ($m_1 = 5\text{ kg}, m_2 = 15\text{ kg}$) con carga central en abismo ($m_3 = 30\text{ kg}$, $a = 6\text{ m/s}^2, T_1 = 30\text{ N}, T_2 = 90\text{ N}$).
+    4. `MovablePulleyLiftCanvas.tsx` (P24): Polea móvil ascendente con cargas $m_1 = 40\text{ kg}$ y $m_2 = 24\text{ kg}$ y selector de los 5 casos de despegue vertical.
+    5. `TripleHangingBodiesSystemCanvas.tsx` (P25): Tres masas suspendidas ($m_1 = 3\text{ kg}, m_2 = 1\text{ kg}, m_3 = 6\text{ kg}$, $a = 2\text{ m/s}^2, T_2 = 48\text{ N}, T_1 = 36\text{ N}$).
+  * **Conexión en Visor:** Conectados los 5 tipos en `src/views/ExerciseDetailView.tsx`.
+* **Sprint 5.6 (Completado al 100%):** Unidad 2: Dinámica del Punto Material (Batch 6: Problemas 26 al 30):
+  * **Problemas 26 a 30 Canónicos:** Implementación completa en `src/data/exercises/dinamica.ts` con enunciados oficiales verbatim, pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+  * **5 Simuladores 1:1 en Canvas bajo la Regla #5:**
+    1. `LeverBalanceAtwoodCanvas.tsx` (P26): Balanza de palanca simétrica con Atwood suspendida, botón de liberar traba y compensación de desequilibrio $\Delta P = -\frac{(m_1-m_2)^2}{m_1+m_2}g$.
+    2. `CartReversalKinematicsCanvas.tsx` (P27): Carrito con velocidad inicial opuesta ($v_0 = -8\text{ m/s}$, $a = 4\text{ m/s}^2$), detención en $t = 2\text{ s}$, evaluación a $t = 5\text{ s}$ ($v = 12\text{ m/s}, x = 10\text{ m}$) y distancia total $L = 26\text{ m}$.
+    3. `MovablePulleyMechanicalAdvantageCanvas.tsx` (P28): Aparejo con polea móvil y ventaja 2:1 ($a_M = 2{,}5\text{ m/s}^2, a_m = 5\text{ m/s}^2, T = 75\text{ N}$).
+    4. `HookeSpringCompressionCanvas.tsx` (P29): Resorte horizontal con compresión elástica $\Delta x = 5\text{ cm}$ bajo $F = 100\text{ N}$ ($k = 20\text{ N/cm}$) con regla graduada y sliders de fuerza y constante.
+    5. `SpringCombinationSystemsCanvas.tsx` (P30): Asociaciones canónicas de resortes (paralelo $k_e = k_1 + k_2$, serie $k_e = \frac{k_1 k_2}{k_1 + k_2}$, opuestos $k_e = k_1 + k_2$) con oscilación armónica suave.
+  * **Conexión en Visor:** Conectados los 5 tipos en `src/views/ExerciseDetailView.tsx`.
+  * **Compilación Limpia:** `npm run build` verificado exitosamente con **0 errores** (1727 módulos compilados).
+* **Sprint 5.7 (Completado al 100%):** Unidad 2: Dinámica del Punto Material (Batch 7: Problemas 31 al 35):
+  * **Problemas 31 a 35 Canónicos:** Implementación completa en `src/data/exercises/dinamica.ts` con enunciados oficiales verbatim, pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+  * **5 Simuladores 1:1 en Canvas bajo la Regla #5:**
+    1. `MarbleTableFourSpringsCanvas.tsx` (P31): Mesa de mármol sobre 4 resortes ($k = 10.000\text{ N/m}$, $d = 3{,}75\text{ cm}$).
+    2. `AcrobatTightropeSpringCanvas.tsx` (P32): Cable con acróbata ($h = 3\text{ m}, T = 500\text{ N}, k = 250\text{ N/m}$).
+    3. `VerticalHangingSpringMassCanvas.tsx` (P33): Resorte vertical con masa y fuerza adicional ($F = 2\text{ N}$).
+    4. `OpposedSpringsEquilibriumCanvas.tsx` (P34): Resortes opuestos ($x = 27{,}5\text{ cm}, F_e = 375\text{ N}$).
+    5. `SpringInitialAccelerationCanvas.tsx` (P35): Elongación para aceleración inicial ($\Delta x = 20\text{ cm}$).
+  * **Compilación Limpia:** `npm run build` verificado exitosamente con **0 errores** (1732 módulos compilados).
+* **Sprint 5.8 (Completado al 100%):** Unidad 2: Dinámica del Punto Material (Batch 8: Problemas 36 al 40):
+  * **Problemas 36 a 40 Canónicos:** Implementación completa en `src/data/exercises/dinamica.ts` con enunciados oficiales verbatim, pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+  * **5 Simuladores 1:1 en Canvas bajo la Regla #5:**
+    1. `CoupledCartsSpringCanvas.tsx` (P36): Dos carritos con resorte ($a_A = 12{,}5\text{ m/s}^2, a_B = 0$; $a_A = 6{,}5\text{ m/s}^2, a_B = 4\text{ m/s}^2$; $L = 25\text{ cm}$).
+    2. `VerticalSpringReleaseCanvas.tsx` (P37): Resorte vertical liberado ($L = 0{,}7\text{ m}$; $a = 20/3\text{ m/s}^2$; $\Delta x = 0{,}6\text{ m}$).
+    3. `HorizontalBlockFrictionCanvas.tsx` (P38): Bloque horizontal con rozamiento dinámico ($F = 50\text{ N}$).
+    4. `AquariumMagneticCleanerCanvas.tsx` (P39): Imán limpiador en pecera ($F_m = 2{,}5\text{ N}$; $a = 7\text{ m/s}^2$; $F = 5\text{ N}$ no cae).
+    5. `StaticKineticFrictionThresholdCanvas.tsx` (P40): Umbral estático vs régimen cinético en MRU ($P = 40\text{ N}$, $\mu_e = 0{,}25$, $\mu_c = 0{,}20$).
+  * **Compilación Limpia:** `npm run build` verificado exitosamente con **0 errores** (1737 módulos compilados).
+* **Sprint 5.9 (Completado al 100%):** Unidad 2: Dinámica del Punto Material (Batch 9: Problemas 41 al 45):
+  * **Problemas 41 a 45 Canónicos:** Implementación completa en `src/data/exercises/dinamica.ts` con enunciados oficiales verbatim, pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+  * **5 Simuladores 1:1 en Canvas bajo la Regla #5:**
+    1. `ThreeBlocksLinkedComparisonCanvas.tsx` (P41): Tres bloques en dos configuraciones ($T = 2\text{ N}$ en Fig I; $a = 2\text{ m/s}^2, T_{12} = 3{,}2\text{ N}, T_{23} = 1{,}6\text{ N}$ en Fig II).
+    2. `InclineDescentFrictionCanvas.tsx` (P42): Descenso en rampa rugosa ($f_r = 9\text{ N}, \mu_c = 0{,}56$).
+    3. `DownwardPullFrictionCanvas.tsx` (P43): Tracción oblicua hacia abajo a $37^\circ$ ($f_r = 2\text{ N}, \mu_c = 0{,}028$).
+    4. `DownwardAnglePushCanvas.tsx` (P44): Empuje a $30^\circ$ con la vertical ($F = 44\text{ N}$ para $a = 0{,}5\text{ m/s}^2$; $F = 36{,}8\text{ N}$ para MRU).
+    5. `InclineUpwardLaunchFrictionCanvas.tsx` (P45): Lanzamiento hacia arriba con retorno ($f_r = 5{,}2\text{ N}$, $t = 2{,}9\text{ s}$ subida, $t = 5{,}16\text{ s}$ bajada, $v = 12{,}33\text{ m/s}$).
+  * **Compilación Limpia:** `npm run build` verificado exitosamente con **0 errores** (1742 módulos compilados).
+* **Sprint 5.10 (Próximo):** Unidad 2: Dinámica del Punto Material (Batch 10: Problemas 46 al 50 - Dinámica con rozamiento en planos horizontales, inclinados y poleas acopladas).
+
+---
+
+## 🎨 Integración y Conexión de Figma MCP
+* **Servidor Configurado:** `figma-developer-mcp` (v0.13.2) instalado globalmente y registrado en `~/.gemini/config/mcp_config.json`.
+* **Token Autenticado:** Personal Access Token verificado contra la API de Figma para el usuario `Dylan` (`dygonzalez@frba.utn.edu.ar`).
+* **Herramientas Disponibles:**
+  * `get_figma_data`: Extracción estructural de nodos, layouts, paddings, tipografías y colores.
+  * `download_figma_images`: Descarga directa de SVGs y PNGs vectoriales.
+  * Script directo de soporte: `node scripts/figma-fetch.js <URL-o-FileKey> [nodeId]`.
+

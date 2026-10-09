@@ -1,0 +1,21 @@
+# Dependencias y build
+node_modules/
+dist/
+
+# Caches y binarios temporales
+.figma_cache.json
+*.bin
+*.zip
+__pycache__/
+*.pyc
+
+# Carpetas de trabajo temporal
+scratch/
+temp_pdf_inspect/
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
