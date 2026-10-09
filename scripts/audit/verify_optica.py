@@ -28,9 +28,16 @@ F=1/(1/100-1/50); chk('P13','F canon [cm]',-100,F); chk('P13','P [D]',-1,100/F);
 chk('P13 nota','canon 1/x-1/x\' con x=100, x\'=+50 -> F [cm]',-100,1/(1/100-1/50))
 D,f=18,4; s1=(D-sqrt(D*D-4*D*f))/2; s2=(D+sqrt(D*D-4*D*f))/2
 chk('P14','x1 [cm]',6,s1); chk('P14','x2 [cm]',12,s2); chk('P14','|y\'1| [cm]',10,5*(D-s1)/s1); chk('P14','|y\'2| [cm]',2.5,5*(D-s2)/s2)
-x1p=1/(1/12-1/20); x2=40-x1p; x2p=1/(1/8-1/x2)
-chk('P15','x\'1 [cm]',30,x1p); chk('P15','x2 [cm]',10,x2); chk('P15','x\'2 [cm]',40,x2p); chk('P15','A total',6,(x1p/20)*(x2p/x2))
-x=9.6*25/24; chk('P16','x [cm]',10,x); chk('P16','x\' [cm]',240,24*x); chk('P16','d [cm]',250,25*x)
+# P14 canon lentes: imagen real en pantalla => x' = -(D - x) < 0, A = x'/x, 1/x - 1/x' = 1/F
+for nm,xx,xps,As in (('1',s1,-12,-2),('2',s2,-6,-0.5)):
+    xpc=-(D-xx); chk('P14','x\''+nm+' canon [cm]',xps,xpc); chk('P14','A'+nm+' = x\'/x',As,xpc/xx); chk('P14','1/x-1/x\' = 1/F (x'+nm+')',1/f,1/xx-1/xpc)
+# P15 canon lentes: x' < 0 real; x2 = d + x'1
+x1=20; x1p=1/(1/x1-1/12); x2=40+x1p; x2p=1/(1/x2-1/8)
+chk('P15','x\'1 canon [cm]',-30,x1p); chk('P15','x2 = d + x\'1 [cm]',10,x2); chk('P15','x\'2 canon [cm]',-40,x2p)
+chk('P15','A1 = x\'1/x1',-1.5,x1p/x1); chk('P15','A2 = x\'2/x2',-4,x2p/x2); chk('P15','A total',6,(x1p/x1)*(x2p/x2))
+# P16 canon lentes: A = x'/x = -24 => x' = -24x ; 1/x - 1/x' = 1/F ; d = x + |x'|
+x=9.6*25/24; xp=-24*x; chk('P16','x [cm]',10,x); chk('P16','x\' canon [cm]',-240,xp); chk('P16','A = x\'/x',-24,xp/x)
+chk('P16','1/x-1/x\' = 1/F',1/9.6,1/x-1/xp); chk('P16','d = x+|x\'| [cm]',250,x+abs(xp))
 w=max(len(r[1]) for r in rows)
 for e,q,s,c,st in rows: print(f'{e:<10} {q:<{w}}  sitio={s:<9} calculado={c:<10} {st}')
 print('\nERRORES:',sum(1 for r in rows if 'ERROR' in r[4]),'de',len(rows))

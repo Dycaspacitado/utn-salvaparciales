@@ -13,18 +13,21 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
   const targetMagnification = config?.magnification ?? 24; // 24x
   const baseSlideHeightMm = config?.slideHeightMm ?? 24; // 24 mm = 2.4 cm
 
-  // Posición interactiva de la lente respecto a la diapositiva (s) y pantalla respecto a la lente (s')
+  // Canon de lentes (Resumen de cátedra V.4): 1/x - 1/x' = 1/F, A = x'/x (imagen real: x' < 0).
+  // Aquí `s` = x (distancia diapositiva-lente) y `sPrime` = |x'| (distancia lente-pantalla, módulo);
+  // el x' canónico de la imagen sobre la pantalla es -sPrime. Solo cambian los rótulos, no el dibujo.
+  // Posición interactiva de la lente respecto a la diapositiva (x) y pantalla respecto a la lente (|x'|)
   const [s, setS] = useState<number>(10.0); // cm (nominal = 10 cm)
   const [sPrime, setSPrime] = useState<number>(240.0); // cm (nominal = 240 cm)
   const [activeTab, setActiveTab] = useState<'bench' | 'screen'>('bench');
 
-  // Cálculo de la distancia imagen ideal dada la posición del objeto s:
-  // 1/f = 1/s + 1/s' => s'ideal = (f * s) / (s - f)
+  // Cálculo de la distancia imagen ideal dada la posición del objeto x:
+  // 1/x - 1/x' = 1/F => |x'|ideal = (F * x) / (x - F)
   const isTooClose = s <= f;
   const sPrimeIdeal = isTooClose ? 9999 : (f * s) / (s - f);
 
   // Aumento lateral real en el plano focal de la pantalla:
-  const currentMagnification = -sPrime / s;
+  const currentMagnification = -sPrime / s; // A = x'/x con x' = -sPrime
   const targetSlideToScreenDist = 10.0 + 240.0; // 250 cm = 2.5 m
   const currentTotalDist = s + sPrime;
 
@@ -189,12 +192,12 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     ctx.fillStyle = '#f87171';
     ctx.font = 'bold 11px system-ui';
     ctx.textAlign = 'center';
-    ctx.fillText('Diapositiva (s)', slideX, axisY - 50);
+    ctx.fillText('Diapositiva (x)', slideX, axisY - 50);
     ctx.font = '9px monospace';
     ctx.fillStyle = '#94a3b8';
     ctx.fillText(`h = 24 mm`, slideX, axisY - 38);
 
-    // 5. Lente del Proyector (Convergente biconvexa, f = 9.6 cm) en x = lensX
+    // 5. Lente del Proyector (Convergente biconvexa, F = 9.6 cm) en x = lensX
     const lensR = 60;
     const lensGrad = ctx.createLinearGradient(lensX - 10, 0, lensX + 10, 0);
     lensGrad.addColorStop(0, 'rgba(56, 189, 248, 0.25)');
@@ -222,7 +225,7 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     ctx.fillRect(lensX - 4, axisY + lensR, 8, height - (axisY + lensR) - 15);
     ctx.restore();
 
-    // Focos F y F' de la lente (a +- f = 9.6 cm)
+    // Focos F y F' de la lente (a +- F = 9.6 cm)
     // En escala visual: fScale = (80 / 10.0) * 9.6 = 76.8 px
     const fVisPx = (80 / 10.0) * 9.6;
     const fLeftX = lensX - fVisPx;
@@ -248,7 +251,7 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     ctx.fillText('Lente Objetivo', lensX, axisY - lensR - 10);
     ctx.font = '9px monospace';
     ctx.fillStyle = '#94a3b8';
-    ctx.fillText(`f = +${f.toFixed(1)} cm`, lensX, axisY - lensR + 2);
+    ctx.fillText(`F = +${f.toFixed(1)} cm`, lensX, axisY - lensR + 2);
 
     // 6. Trazado de Rayos Didácticos 1:1
     // Rayo 1: Paralelo al eje óptico, pasa por el foco derecho F' y llega a la pantalla
@@ -346,16 +349,16 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     // Etiqueta de la Pantalla
     ctx.fillStyle = '#22c55e';
     ctx.font = 'bold 11px system-ui';
-    ctx.fillText('Pantalla (s\')', screenX, screenTopY - 24);
+    ctx.fillText('Pantalla (x\')', screenX, screenTopY - 24);
     ctx.font = '9px monospace';
     ctx.fillStyle = '#94a3b8';
     ctx.fillText(`h' = ${Math.round(baseSlideHeightMm * targetMagnification)} mm`, screenX, screenTopY - 12);
 
-    // 8. Cotas métricas inferiores (Distancias s, s' y d total)
+    // 8. Cotas métricas inferiores (Distancias x, x' y d total)
     const dimY1 = height - 32;
     const dimY2 = height - 12;
 
-    // Cota 1: s (Diapositiva a Lente)
+    // Cota 1: x (Diapositiva a Lente)
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
@@ -366,9 +369,9 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     ctx.fillStyle = '#38bdf8';
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`s = ${s.toFixed(1)} cm`, (slideX + lensX) / 2, dimY1 - 4);
+    ctx.fillText(`x = ${s.toFixed(1)} cm`, (slideX + lensX) / 2, dimY1 - 4);
 
-    // Cota 2: s' (Lente a Pantalla)
+    // Cota 2: x' (Lente a Pantalla; imagen real => x' < 0)
     ctx.strokeStyle = '#34d399';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
@@ -377,7 +380,7 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     ctx.stroke();
 
     ctx.fillStyle = '#34d399';
-    ctx.fillText(`s' = ${sPrime.toFixed(0)} cm`, (lensX + screenX) / 2, dimY1 - 4);
+    ctx.fillText(`x' = -${sPrime.toFixed(0)} cm`, (lensX + screenX) / 2, dimY1 - 4);
 
     // Cota 3: d total (Diapositiva a Pantalla)
     ctx.strokeStyle = '#fbbf24';
@@ -388,7 +391,7 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     ctx.stroke();
 
     ctx.fillStyle = '#fbbf24';
-    ctx.fillText(`d = s + s' = ${(s + sPrime).toFixed(1)} cm (${((s + sPrime) / 100).toFixed(2)} m)`, (slideX + screenX) / 2, dimY2 - 3);
+    ctx.fillText(`d = x + |x'| = ${(s + sPrime).toFixed(1)} cm (${((s + sPrime) / 100).toFixed(2)} m)`, (slideX + screenX) / 2, dimY2 - 3);
 
     // Banderola de estado de foco en la esquina superior
     ctx.save();
@@ -408,7 +411,7 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     ctx.fillStyle = '#cbd5e1';
     ctx.fillText(
       isPerfectFocus
-        ? `A = -${targetMagnification}× | s=10cm | s'=240cm`
+        ? `A = -${targetMagnification}× | x=10cm | x'=-240cm`
         : `Nitidez: ${sharpness}% (Δ = ${defocusCm.toFixed(1)} cm)`,
       width - 228,
       46
@@ -427,7 +430,7 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
             Simulador 1:1 - Proyector de Diapositivas (Óptica Geométrica)
           </span>
           <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-800/60">
-            f = +{f} cm | A = -24×
+            F = +{f} cm | A = -24×
           </span>
         </div>
 
@@ -467,7 +470,7 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
             {/* Marco de pantalla */}
             <div className="absolute top-2 left-3 flex items-center gap-2 text-[11px] text-slate-400 font-mono">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              Pantalla de Proyección a s' = {sPrime.toFixed(0)} cm | A = {currentMagnification.toFixed(1)}×
+              Pantalla de Proyección a x' = -{sPrime.toFixed(0)} cm | A = {currentMagnification.toFixed(1)}×
             </div>
 
             {/* Imagen proyectada con filtro de desenfoque dinámico */}
@@ -506,12 +509,12 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
       {/* Controles de Precisión y Sliders */}
       <div className="p-4 bg-[#090e1d] border-t border-slate-800 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Slider 1: Distancia objeto s (Diapositiva a Lente) */}
+          {/* Slider 1: Distancia objeto x (Diapositiva a Lente) */}
           <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
             <div className="flex justify-between items-center mb-1.5">
               <span className="text-xs font-medium text-slate-300 flex items-center gap-1.5">
                 <Sliders className="w-3.5 h-3.5 text-cyan-400" />
-                Distancia Diapositiva - Lente (<span className="text-cyan-400 font-mono font-bold">s</span>)
+                Distancia Diapositiva - Lente (<span className="text-cyan-400 font-mono font-bold">x</span>)
               </span>
               <span className="text-xs font-mono font-bold text-cyan-300 px-2 py-0.5 rounded bg-cyan-950/80 border border-cyan-800/60">
                 {s.toFixed(2)} cm
@@ -533,12 +536,12 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
             </div>
           </div>
 
-          {/* Slider 2: Distancia imagen s' (Lente a Pantalla) */}
+          {/* Slider 2: Distancia imagen |x'| (Lente a Pantalla) */}
           <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
             <div className="flex justify-between items-center mb-1.5">
               <span className="text-xs font-medium text-slate-300 flex items-center gap-1.5">
                 <Eye className="w-3.5 h-3.5 text-emerald-400" />
-                Distancia Lente - Pantalla (<span className="text-emerald-400 font-mono font-bold">s'</span>)
+                Distancia Lente - Pantalla (<span className="text-emerald-400 font-mono font-bold">|x'|</span>)
               </span>
               <span className="text-xs font-mono font-bold text-emerald-300 px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-800/60">
                 {sPrime.toFixed(0)} cm ({(sPrime / 100).toFixed(2)} m)
@@ -569,7 +572,7 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600/30 text-cyan-300 hover:bg-cyan-600/50 border border-cyan-500/40 text-xs font-semibold transition-all shadow-sm"
               title="Saltar directamente al instante exacto de foco canónico (d = 250 cm)"
             >
-              <Sparkles className="w-3.5 h-3.5" /> Saltar al Foco Canónico (s=10 cm, d=250 cm)
+              <Sparkles className="w-3.5 h-3.5" /> Saltar al Foco Canónico (x=10 cm, d=250 cm)
             </button>
             <button
               onClick={handleReset}

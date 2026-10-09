@@ -368,7 +368,7 @@ export const DiamondLightSpeedCanvas: React.FC<DiamondLightSpeedCanvasProps> = (
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
         <div className="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-700/60 space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-300 font-medium">Índice de refracción ($n$):</span>
+            <span className="text-slate-300 font-medium">Índice de refracción (n):</span>
             <span className="font-mono font-bold text-cyan-300">{nMedium.toFixed(2)}</span>
           </div>
           <input

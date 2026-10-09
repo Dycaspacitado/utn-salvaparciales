@@ -10,11 +10,11 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const totalD = config?.screenDistCm || 18; // D = 18 cm
-  const f = config?.focalLengthCm || 4; // f = 4 cm
+  const f = config?.focalLengthCm || 4; // F = 4 cm
   const baseObjectH = config?.objectHeightCm || 5.0; // y = 5 cm
 
   // Posición de la lente respecto del objeto (cm)
-  const [lensPos, setLensPos] = useState<number>(6.0); // Inicial en s1 = 6 cm
+  const [lensPos, setLensPos] = useState<number>(6.0); // Inicial en x1 = 6 cm
 
   // Posiciones de enfoque conjugadas exactas (Bessel)
   const isPos1 = Math.abs(lensPos - 6.0) < 0.2;
@@ -22,16 +22,19 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
   const isInFocus = isPos1 || isPos2;
 
   // Cálculos físicos:
-  const s = lensPos;
-  // Distancia imagen calculada por Gauss: s' = (f * s) / (s - f)
+  const s = lensPos; // x: distancia objeto-lente
+  // Canon de lentes (cátedra): 1/x - 1/x' = 1/F => x' = -(F * x) / (x - F) (imagen real: x' < 0).
+  // sPrimeTheory es el módulo |x'| calculado por la fórmula (se compara con la posición real de la pantalla).
   const sPrimeTheory = s > f ? (f * s) / (s - f) : 999;
-  // Distancia real a la pantalla:
+  // Distancia real lente-pantalla = |x'| si la imagen enfoca en la pantalla:
   const screenDist = totalD - s;
+  // x' canónico de la imagen sobre la pantalla (real => negativo)
+  const screenImagePos = -screenDist;
   // Desenfoco relativo (diferencia entre donde se forma y la pantalla)
   const focusError = Math.abs(sPrimeTheory - screenDist);
 
-  // Aumento lateral teórico si enfocara en la pantalla
-  const currentMagnification = -screenDist / s;
+  // Aumento lateral teórico si enfocara en la pantalla: A = x'/x
+  const currentMagnification = screenImagePos / s;
   const currentImageHeight = Math.abs(currentMagnification) * baseObjectH;
 
   useEffect(() => {
@@ -117,7 +120,7 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
     ctx.fillStyle = isInFocus ? '#34d399' : '#94a3b8';
     ctx.fillText('Pantalla (18 cm)', screenX + 12, axisY - screenHeight / 2 + 15);
 
-    // 4. Lente Delgada Deslizable (f = 4 cm)
+    // 4. Lente Delgada Deslizable (F = 4 cm)
     const lensHeight = height * 0.65;
     drawThinLens(ctx, currentLensX, axisY, lensHeight, isInFocus);
 
@@ -263,7 +266,7 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
     ctx.font = 'bold 10px Inter, sans-serif';
     ctx.fillStyle = focused ? '#34d399' : '#38bdf8';
     ctx.textAlign = 'center';
-    ctx.fillText(`Lente (f = 4cm)`, x, y - h / 2 - 8);
+    ctx.fillText(`Lente (F = 4 cm)`, x, y - h / 2 - 8);
     ctx.restore();
   };
 
@@ -279,7 +282,7 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
             </h3>
           </div>
           <p className="text-xs text-slate-400">
-            Objeto a 18 cm de la pantalla con lente convergente de f = 4 cm
+            Objeto a 18 cm de la pantalla con lente convergente de F = 4 cm
           </p>
         </div>
 
@@ -289,7 +292,7 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5 text-cyan-400" />
-          <span>Reiniciar (s = 6 cm)</span>
+          <span>Reiniciar (x = 6 cm)</span>
         </button>
       </div>
 
@@ -304,12 +307,12 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
             <span className="text-white font-bold">{totalD} cm</span>
           </div>
           <div className="flex items-center justify-between gap-4">
-            <span className="text-cyan-400">Posición Lente s:</span>
+            <span className="text-cyan-400">Posición Lente x:</span>
             <span className="text-cyan-300 font-bold">{lensPos.toFixed(1)} cm</span>
           </div>
           <div className="flex items-center justify-between gap-4">
-            <span className="text-amber-400">Distancia a Pantalla s':</span>
-            <span className="text-amber-300 font-bold">{screenDist.toFixed(1)} cm</span>
+            <span className="text-amber-400">Imagen en Pantalla x':</span>
+            <span className="text-amber-300 font-bold">{screenImagePos.toFixed(1)} cm</span>
           </div>
           <div className="pt-1.5 border-t border-slate-800 text-[11px]">
             {isPos1 ? (
@@ -334,7 +337,7 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
         {/* Slider de posición de lente */}
         <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
-            <span>Deslizar Lente sobre el Riel (s):</span>
+            <span>Deslizar Lente sobre el Riel (x):</span>
             <span className="font-mono text-cyan-400 font-bold">{lensPos.toFixed(1)} cm</span>
           </div>
           <input
@@ -365,13 +368,13 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
               onClick={() => setLensPos(6.0)}
               className="px-3 py-2 rounded-xl bg-cyan-950/60 hover:bg-cyan-900/80 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition-all cursor-pointer text-center"
             >
-              🎯 Posición 1: s = 6 cm (Mayor)
+              🎯 Posición 1: x = 6 cm (Mayor)
             </button>
             <button
               onClick={() => setLensPos(12.0)}
               className="px-3 py-2 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/80 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-all cursor-pointer text-center"
             >
-              🎯 Posición 2: s = 12 cm (Menor)
+              🎯 Posición 2: x = 12 cm (Menor)
             </button>
           </div>
         </div>

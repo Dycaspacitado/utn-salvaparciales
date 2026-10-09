@@ -350,7 +350,7 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
 
         <div className="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-700/60 space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-300 font-medium">Índice del vidrio ($n$):</span>
+            <span className="text-slate-300 font-medium">Índice del vidrio (n):</span>
             <span className="font-mono font-bold text-cyan-300">{nPrism.toFixed(2)}</span>
           </div>
           <input

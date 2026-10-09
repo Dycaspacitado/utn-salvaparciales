@@ -10,20 +10,18 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Valores ópticos por defecto del Problema 13:
-  // Objeto a 100 cm, f = -100 cm (P = -1 D), imagen a 50 cm
+  // Objeto a 100 cm, F = -100 cm (P = -1 D), imagen virtual con x' = +50 cm
   const defaultObjectDist = config?.objectDistCm ?? 100;
   const fFixed = config?.focalLengthCm ?? -100; // cm
 
   const [objectDist, setObjectDist] = useState<number>(defaultObjectDist);
   const [antHeight] = useState<number>(30); // px base para la hormiga
 
-  // Cálculo óptico gaussiano para lente divergente:
-  // 1/s' + 1/s = 1/f => 1/s' = 1/f - 1/s
-  // Con convención de distancias positivas:
-  // s' = (s * |f|) / (s + |f|)  (ubicada del mismo lado del objeto, virtual)
+  // Canon de lentes (Resumen de cátedra V.4): 1/x - 1/x' = 1/F, A = x'/x
+  // => x' = (x * |F|) / (x + |F|) para F < 0. x' > 0: imagen virtual (mismo lado que el objeto).
   const absF = Math.abs(fFixed);
-  const imageDist = (objectDist * absF) / (objectDist + absF); // cm
-  const magnification = imageDist / objectDist; // A = +0.5 cuando s = 100 y |f| = 100
+  const imageDist = (objectDist * absF) / (objectDist + absF); // x' en cm (> 0, virtual)
+  const magnification = imageDist / objectDist; // A = x'/x = +0.5 cuando x = 100 y |F| = 100
   const powerDiopters = 100 / fFixed; // -1.0 D
 
   useEffect(() => {
@@ -75,7 +73,7 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
     ctx.textAlign = 'right';
     ctx.fillText('Eje Óptico', width - 40, axisY - 10);
 
-    // Focos de la lente divergente (|f| = 100 cm)
+    // Focos de la lente divergente (|F| = 100 cm)
     const focalPx = absF * pxPerCm;
     const f1X = lensX - focalPx; // Foco objeto/virtual del lado izquierdo
     const f2X = lensX + focalPx; // Foco imagen del lado derecho
@@ -159,7 +157,7 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
     ctx.textAlign = 'center';
     ctx.fillText('Lente Divergente', lensX, lensTop - 18);
     ctx.font = '10px sans-serif';
-    ctx.fillText(`P = ${powerDiopters.toFixed(1)} D (f = -100 cm)`, lensX, lensTop - 4);
+    ctx.fillText(`P = ${powerDiopters.toFixed(1)} D (F = -100 cm)`, lensX, lensTop - 4);
 
     // FUNCIÓN PARA DIBUJAR UNA HORMIGA VECTORIAL REALISTA
     const drawAnt = (cx: number, cy: number, scale: number, isVirtual: boolean) => {
@@ -301,11 +299,11 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
     ctx.fillStyle = '#fbbf24';
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`s = ${objectDist.toFixed(0)} cm (Objeto: Hormiga)`, (lensX + antX) / 2, axisY + 52);
+    ctx.fillText(`x = ${objectDist.toFixed(0)} cm (Objeto: Hormiga)`, (lensX + antX) / 2, axisY + 52);
 
     // POSICIÓN DE LA IMAGEN VIRTUAL
     // En una lente divergente con objeto a la derecha, la luz viaja de derecha a izquierda hacia la lente.
-    // La imagen virtual se forma del mismo lado (derecha), más cerca de la lente (a s' = 50 cm).
+    // La imagen virtual se forma del mismo lado (derecha), más cerca de la lente (x' = +50 cm).
     const imageX = lensX + imageDist * pxPerCm;
     const imgHeight = antHeight * magnification;
     const imgTipY = axisY - imgHeight;
@@ -324,7 +322,7 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
     ctx.fillStyle = '#c084fc';
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`s' = ${imageDist.toFixed(1)} cm (Imagen Virtual)`, (lensX + imageX) / 2, axisY + 82);
+    ctx.fillText(`x' = +${imageDist.toFixed(1)} cm (Imagen Virtual)`, (lensX + imageX) / 2, axisY + 82);
 
     // TRAZADO DE RAYOS ÓPTICOS NOTABLES
     // Los rayos parten de la punta de la hormiga (cabeza/antena en antTipY):
@@ -429,7 +427,7 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
 
         <div className="flex items-center gap-2">
           <span className="px-2.5 py-1 bg-purple-500/10 text-purple-300 border border-purple-500/30 rounded-lg text-xs font-semibold">
-            P = -1,0 D | f = -100 cm
+            P = -1,0 D | F = -100 cm
           </span>
         </div>
       </div>
@@ -449,21 +447,21 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
       {/* Telemetría Óptica */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3 px-5 py-3.5 bg-slate-950/70 border-t border-slate-800 text-xs">
         <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">🐜 Posición Hormiga (s)</span>
+          <span className="text-slate-400 font-medium">🐜 Posición Hormiga (x)</span>
           <span className="text-amber-400 font-mono text-base font-semibold">
             {objectDist.toFixed(0)} cm
           </span>
         </div>
 
         <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">🔍 Imagen Virtual (s')</span>
+          <span className="text-slate-400 font-medium">🔍 Imagen Virtual (x')</span>
           <span className="text-purple-400 font-mono text-base font-semibold">
-            {imageDist.toFixed(1)} cm
+            +{imageDist.toFixed(1)} cm
           </span>
         </div>
 
         <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">🎯 Distancia Focal (f)</span>
+          <span className="text-slate-400 font-medium">🎯 Distancia Focal (F)</span>
           <span className="text-rose-400 font-mono text-base font-semibold">
             -100,0 cm
           </span>
@@ -506,9 +504,9 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
           <button
             onClick={() => setObjectDist(100)}
             className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-purple-300 border border-purple-500/30 rounded-lg text-xs font-medium transition-all"
-            title="Saltar a posición canónica del enunciado (s = 100 cm, s' = 50 cm)"
+            title="Saltar a posición canónica del enunciado (x = 100 cm, x' = +50 cm)"
           >
-            🎯 Saltar a Enunciado (s = 100 cm)
+            🎯 Saltar a Enunciado (x = 100 cm)
           </button>
           <button
             onClick={handleReset}

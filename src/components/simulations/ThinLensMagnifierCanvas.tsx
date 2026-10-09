@@ -16,12 +16,14 @@ export const ThinLensMagnifierCanvas: React.FC<ThinLensMagnifierCanvasProps> = (
   // Posición interactiva del objeto (cm desde la lente)
   const [objectDist, setObjectDist] = useState<number>(config?.objectDistCm || 5.0); // 5 cm
 
-  // Cálculos de Gauss para lente delgada:
-  // 1/f = 1/s + 1/s' => 1/s' = 1/f - 1/s => s' = (f * s) / (s - f)
-  // Con s = objectDist:
+  // Canon de lentes (Resumen de cátedra V.4): 1/x - 1/x' = 1/F, A = x'/x
+  // => x' = (F * x) / (F - x). x' > 0: imagen virtual; x' < 0: imagen real.
+  // imageDist es la distancia geométrica al lado derecho de la lente (> 0 real, < 0 virtual),
+  // es decir imageDist = -x'; se usa solo para dibujar. La telemetría muestra x' canónico.
   const isAtFocus = Math.abs(objectDist - f) < 0.1;
-  const imageDist = isAtFocus ? 9999 : (f * objectDist) / (objectDist - f); // s' en cm
-  const magnification = isAtFocus ? 9999 : -imageDist / objectDist; // A = -s' / s
+  const imageDist = isAtFocus ? 9999 : (f * objectDist) / (objectDist - f);
+  const imagePosCanon = isAtFocus ? 9999 : -imageDist; // x' en cm
+  const magnification = isAtFocus ? 9999 : imagePosCanon / objectDist; // A = x'/x
   const imageHeight = isAtFocus ? 9999 : Math.abs(magnification) * baseObjectH;
   const isVirtual = !isAtFocus && imageDist < 0;
 
@@ -84,13 +86,13 @@ export const ThinLensMagnifierCanvas: React.FC<ThinLensMagnifierCanvasProps> = (
     ctx.arc(f1X, axisY, 4, 0, Math.PI * 2);
     ctx.fill();
     ctx.font = 'bold 10px monospace';
-    ctx.fillText(`F (f=${f}cm)`, f1X, axisY - 8);
+    ctx.fillText(`F (${f} cm)`, f1X, axisY - 8);
 
     // Foco 2 (Derecho)
     ctx.beginPath();
     ctx.arc(f2X, axisY, 4, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillText(`F' (f'=${f}cm)`, f2X, axisY - 8);
+    ctx.fillText(`F' (${f} cm)`, f2X, axisY - 8);
 
     // 3. Dibujar Lente Delgada Biconvexa
     const lensHeight = height * 0.72;
@@ -139,7 +141,7 @@ export const ThinLensMagnifierCanvas: React.FC<ThinLensMagnifierCanvasProps> = (
     const objHeightPx = baseObjectH * pxPerCm * 2.2;
     const objY = axisY - objHeightPx;
 
-    drawArrowObject(ctx, objX, axisY, objY, '#38bdf8', `Objeto (y=${baseObjectH}cm, s=${objectDist.toFixed(1)}cm)`);
+    drawArrowObject(ctx, objX, axisY, objY, '#38bdf8', `Objeto (y=${baseObjectH}cm, x=${objectDist.toFixed(1)}cm)`);
 
     // 5. Trazado de Marcha de Rayos Notables
     if (!isAtFocus) {
@@ -172,7 +174,7 @@ export const ThinLensMagnifierCanvas: React.FC<ThinLensMagnifierCanvasProps> = (
       ctx.lineTo(ray2EndX, ray2EndY);
       ctx.stroke();
 
-      // 6. Imagen y Prolongaciones Virtuales (Efecto Lupa si s < f)
+      // 6. Imagen y Prolongaciones Virtuales (Efecto Lupa si x < F)
       if (isVirtual) {
         // Prolongación del Rayo 1 hacia atrás
         const imgX = lensX - Math.abs(imageDist) * pxPerCm;
@@ -202,10 +204,10 @@ export const ThinLensMagnifierCanvas: React.FC<ThinLensMagnifierCanvasProps> = (
           axisY,
           imgY,
           '#c084fc',
-          `Imagen Virtual (y'=${imageHeight.toFixed(1)}cm, A=+${Math.abs(magnification).toFixed(1)})`
+          `Imagen Virtual (x'=+${Math.abs(imagePosCanon).toFixed(1)}cm, y'=${imageHeight.toFixed(1)}cm, A=+${Math.abs(magnification).toFixed(1)})`
         );
       } else {
-        // Imagen Real (s > f, invertida del lado derecho)
+        // Imagen Real (x > F, x' < 0, invertida del lado derecho)
         const imgX = lensX + imageDist * pxPerCm;
         const imgHeightPx = Math.abs(magnification) * objHeightPx;
         const imgY = axisY + imgHeightPx; // Hacia abajo
@@ -216,7 +218,7 @@ export const ThinLensMagnifierCanvas: React.FC<ThinLensMagnifierCanvasProps> = (
           axisY,
           imgY,
           '#f43f5e',
-          `Imagen Real Invertida (y'=${imageHeight.toFixed(1)}cm)`
+          `Imagen Real Invertida (x'=${imagePosCanon.toFixed(1)}cm, y'=${imageHeight.toFixed(1)}cm)`
         );
       }
     } else {
@@ -318,7 +320,7 @@ export const ThinLensMagnifierCanvas: React.FC<ThinLensMagnifierCanvasProps> = (
             </h3>
           </div>
           <p className="text-xs text-slate-400">
-            Potencia P = +10 D (f = 10 cm) | Objeto y = 2 cm a s = 5 cm
+            Potencia P = +10 D (F = 10 cm) | Objeto y = 2 cm a x = 5 cm
           </p>
         </div>
 
@@ -328,7 +330,7 @@ export const ThinLensMagnifierCanvas: React.FC<ThinLensMagnifierCanvasProps> = (
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5 text-cyan-400" />
-          <span>Reiniciar (s = 5 cm)</span>
+          <span>Reiniciar (x = 5 cm)</span>
         </button>
       </div>
 
@@ -339,17 +341,17 @@ export const ThinLensMagnifierCanvas: React.FC<ThinLensMagnifierCanvasProps> = (
         {/* Telemetría Flotante Superior */}
         <div className="absolute top-3 right-3 bg-slate-900/90 backdrop-blur-md border border-slate-800 p-3.5 rounded-xl shadow-lg text-xs space-y-1.5 font-mono pointer-events-none">
           <div className="flex items-center justify-between gap-4">
-            <span className="text-slate-400">Distancia focal f:</span>
+            <span className="text-slate-400">Distancia focal F:</span>
             <span className="text-purple-300 font-bold">{f} cm (P = 10 D)</span>
           </div>
           <div className="flex items-center justify-between gap-4">
-            <span className="text-cyan-400">Distancia objeto s:</span>
+            <span className="text-cyan-400">Distancia objeto x:</span>
             <span className="text-cyan-300 font-bold">{objectDist.toFixed(1)} cm</span>
           </div>
           <div className="flex items-center justify-between gap-4">
-            <span className="text-amber-400">Distancia imagen s':</span>
+            <span className="text-amber-400">Distancia imagen x':</span>
             <span className="text-amber-300 font-bold">
-              {isAtFocus ? '±∞ cm' : `${imageDist.toFixed(1)} cm`}
+              {isAtFocus ? '±∞ cm' : `${imagePosCanon > 0 ? '+' : ''}${imagePosCanon.toFixed(1)} cm`}
             </span>
           </div>
           <div className="flex items-center justify-between gap-4">
@@ -379,7 +381,7 @@ export const ThinLensMagnifierCanvas: React.FC<ThinLensMagnifierCanvasProps> = (
         {/* Slider de posición del objeto */}
         <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
-            <span>Mover Objeto respecto de la Lente (s):</span>
+            <span>Mover Objeto respecto de la Lente (x):</span>
             <span className="font-mono text-cyan-400 font-bold">{objectDist.toFixed(1)} cm</span>
           </div>
           <input
@@ -408,21 +410,21 @@ export const ThinLensMagnifierCanvas: React.FC<ThinLensMagnifierCanvasProps> = (
             <button
               onClick={() => setObjectDist(5.0)}
               className="px-2.5 py-1.5 rounded-xl bg-purple-950/60 hover:bg-purple-900/80 border border-purple-500/40 text-purple-300 text-xs font-bold transition-all cursor-pointer text-center"
-              title="Saltar a posición canónica del enunciado (s = 5 cm, A = +2)"
+              title="Saltar a posición canónica del enunciado (x = 5 cm, A = +2)"
             >
               🔍 Saltar a Enunciado (5 cm)
             </button>
             <button
               onClick={() => setObjectDist(10.0)}
               className="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 text-xs font-semibold transition-all cursor-pointer text-center"
-              title="Saltar a objeto en el foco (s = 10 cm, rayos paralelos)"
+              title="Saltar a objeto en el foco (x = 10 cm, rayos paralelos)"
             >
               ⚡ Saltar al Foco (10 cm)
             </button>
             <button
               onClick={() => setObjectDist(20.0)}
               className="px-2.5 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-500/40 text-rose-300 text-xs font-semibold transition-all cursor-pointer text-center"
-              title="Saltar a objeto en el doble focal (s = 20 cm, imagen real)"
+              title="Saltar a objeto en el doble focal (x = 20 cm, imagen real)"
             >
               📷 Saltar a Real (20 cm)
             </button>

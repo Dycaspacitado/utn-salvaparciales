@@ -23,36 +23,40 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
   const [x1, setX1] = useState<number>(defaultX1);
   const [activeRayFilter, setActiveRayFilter] = useState<'all' | 'lens1' | 'lens2'>('all');
 
-  // Cálculos de óptica geométrica mediante ecuación de Gauss
+  // Canon de lentes (Resumen de cátedra V.4): 1/x - 1/x' = 1/F, A = x'/x (imagen real: x' < 0).
+  // Para dibujar se usan x1Prime / x2Prime = -x' (distancia geométrica a la derecha de cada lente,
+  // > 0 si la imagen es real); los rótulos y la telemetría muestran x' canónico (x1PrimeCanon / x2PrimeCanon).
   // Lente 1:
-  // 1/f1 = 1/x1 + 1/x'1 => x'1 = (f1 * x1) / (x1 - f1)
+  // 1/x1 - 1/x'1 = 1/F1 => x'1 = -(F1 * x1) / (x1 - F1)
   const x1Prime = useMemo(() => {
     if (Math.abs(x1 - f1) < 0.1) return 9999;
     return (f1 * x1) / (x1 - f1);
   }, [x1, f1]);
+  const x1PrimeCanon = -x1Prime;
 
   const a1 = useMemo(() => {
     if (Math.abs(x1 - f1) < 0.1) return 9999;
-    return -x1Prime / x1;
-  }, [x1Prime, x1, f1]);
+    return x1PrimeCanon / x1;
+  }, [x1PrimeCanon, x1, f1]);
 
   const h1 = useMemo(() => a1 * baseObjectH, [a1, baseObjectH]);
 
   // Lente 2:
   // La imagen 1 actúa como objeto para la Lente 2.
-  // Distancia objeto a la lente 2: x2 = d - x'1
-  const x2 = useMemo(() => d - x1Prime, [d, x1Prime]);
+  // Distancia objeto a la lente 2: x2 = d + x'1 (con x'1 canónico, negativo si I1 es real)
+  const x2 = useMemo(() => d + x1PrimeCanon, [d, x1PrimeCanon]);
 
-  // 1/f2 = 1/x2 + 1/x'2 => x'2 = (f2 * x2) / (x2 - f2)
+  // 1/x2 - 1/x'2 = 1/F2 => x'2 = -(F2 * x2) / (x2 - F2)
   const x2Prime = useMemo(() => {
     if (Math.abs(x2 - f2) < 0.1) return 9999;
     return (f2 * x2) / (x2 - f2);
   }, [x2, f2]);
+  const x2PrimeCanon = -x2Prime;
 
   const a2 = useMemo(() => {
     if (Math.abs(x2 - f2) < 0.1 || Math.abs(x2) < 0.01) return 9999;
-    return -x2Prime / x2;
-  }, [x2Prime, x2, f2]);
+    return x2PrimeCanon / x2;
+  }, [x2PrimeCanon, x2, f2]);
 
   const h2 = useMemo(() => a2 * h1, [a2, h1]);
   const aTotal = useMemo(() => a1 * a2, [a1, a2]);
@@ -144,7 +148,7 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
       }
     }
 
-    // 3. Focos de Lente 1 (f1 = 12 cm)
+    // 3. Focos de Lente 1 (F1 = 12 cm)
     const f1FrontX = toScreenX(-f1);
     const f1BackX = toScreenX(f1);
 
@@ -162,7 +166,7 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
     ctx.fill();
     ctx.fillText("F'₁", f1BackX, axisY - 8);
 
-    // 4. Focos de Lente 2 (f2 = 8 cm)
+    // 4. Focos de Lente 2 (F2 = 8 cm)
     const f2FrontX = l2X - f2 * pxPerCm;
     const f2BackX = l2X + f2 * pxPerCm;
 
@@ -225,7 +229,7 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
       ctx.fillText(label, lx, lensTop - 12);
       ctx.font = '9px monospace';
       ctx.fillStyle = '#94a3b8';
-      ctx.fillText(`f = +${fVal} cm`, lx, lensTop - 2);
+      ctx.fillText(`F = +${fVal} cm`, lx, lensTop - 2);
 
       ctx.restore();
     };
@@ -334,7 +338,7 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
       ctx.fillText("I₁ (Objeto p/ L₂)", img1X, img1Y + 16);
       ctx.font = '9px monospace';
       ctx.fillStyle = '#fde68a';
-      ctx.fillText(`x'₁ = ${x1Prime.toFixed(1)} cm`, img1X, axisY - 14);
+      ctx.fillText(`x'₁ = ${x1PrimeCanon.toFixed(1)} cm`, img1X, axisY - 14);
       ctx.fillStyle = '#94a3b8';
       ctx.fillText(`(x₂ = ${x2.toFixed(1)} cm)`, img1X, axisY + 30);
     }
@@ -396,7 +400,7 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
       ctx.fillText('I₂ (Imagen Final)', img2X, Math.max(16, img2Y - 10));
       ctx.font = '9px monospace';
       ctx.fillStyle = '#6ee7b7';
-      ctx.fillText(`x'₂ = ${x2Prime.toFixed(1)} cm`, img2X, axisY - 14);
+      ctx.fillText(`x'₂ = ${x2PrimeCanon.toFixed(1)} cm`, img2X, axisY - 14);
       ctx.fillText(`A = +${aTotal.toFixed(1)} (6× Mayor)`, img2X, axisY + 30);
     } else if (x2Prime > 0 && x2Prime < 900 && !isImg2Inside) {
       // Indicador badge cuando la imagen final queda fuera del límite derecho
@@ -411,12 +415,12 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
       ctx.fillStyle = '#34d399';
       ctx.font = 'bold 9px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`→ I₂ en x'₂ = ${x2Prime.toFixed(0)}cm`, width - 59, axisY - 22);
+      ctx.fillText(`→ I₂ en x'₂ = ${x2PrimeCanon.toFixed(0)}cm`, width - 59, axisY - 22);
       ctx.fillStyle = '#6ee7b7';
       ctx.fillText(`(fuera de encuadre)`, width - 59, axisY - 11);
     }
 
-  }, [x1, f1, f2, d, baseObjectH, x1Prime, a1, h1, x2, x2Prime, a2, h2, aTotal, activeRayFilter]);
+  }, [x1, f1, f2, d, baseObjectH, x1Prime, x1PrimeCanon, x2PrimeCanon, a1, h1, x2, x2Prime, a2, h2, aTotal, activeRayFilter]);
 
   // Reset a valores de la guía
   const resetToNominal = () => {
@@ -436,11 +440,11 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
             <h3 className="font-semibold text-slate-100 text-sm sm:text-base flex items-center gap-2">
               Banco Óptico: Combinación de Dos Lentes Delgadas Convergentes
               <span className="text-xs font-normal text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                A = +6 | x'₂ = 40 cm
+                A = +6 | x'₂ = -40 cm
               </span>
             </h3>
             <p className="text-xs text-slate-400">
-              L₁ (f₁ = 12 cm) y L₂ (f₂ = 8 cm) separadas 40 cm. Objeto a 20 cm de L₁. Trazado de rayos y aumentos sucesivos.
+              L₁ (F₁ = 12 cm) y L₂ (F₂ = 8 cm) separadas 40 cm. Objeto a 20 cm de L₁. Trazado de rayos y aumentos sucesivos.
             </p>
           </div>
         </div>
@@ -537,18 +541,18 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
         <div className="bg-slate-950/50 border border-slate-800/80 p-3 rounded-xl space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-amber-400 font-bold uppercase tracking-wider text-[11px]">
-              Lente 1 (f₁ = +12 cm)
+              Lente 1 (F₁ = +12 cm)
             </span>
             <span className="text-[10px] text-slate-400 font-mono">x₁ = {x1.toFixed(1)} cm</span>
           </div>
           <div className="font-mono text-sm text-slate-200">
-            x'₁ = <span className="font-bold text-amber-300">{x1Prime.toFixed(1)} cm</span>
+            x'₁ = <span className="font-bold text-amber-300">{x1PrimeCanon.toFixed(1)} cm</span>
           </div>
           <div className="font-mono text-xs text-slate-400">
-            A₁ = -x'₁/x₁ = <span className="text-amber-400">{a1.toFixed(2)}</span>
+            A₁ = x'₁/x₁ = <span className="text-amber-400">{a1.toFixed(2)}</span>
           </div>
           <div className="text-[11px] text-slate-300 font-medium pt-1 border-t border-slate-800/60">
-            {x1Prime > 0 ? '✓ Real, Invertida, Mayor' : 'Virtual, Derecha'}
+            {x1PrimeCanon < 0 ? "✓ Real (x' < 0), Invertida, Mayor" : "Virtual (x' > 0), Derecha"}
           </div>
         </div>
 
@@ -556,18 +560,18 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
         <div className="bg-slate-950/50 border border-slate-800/80 p-3 rounded-xl space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-teal-400 font-bold uppercase tracking-wider text-[11px]">
-              Lente 2 (f₂ = +8 cm)
+              Lente 2 (F₂ = +8 cm)
             </span>
-            <span className="text-[10px] text-slate-400 font-mono">x₂ = d - x'₁ = {x2.toFixed(1)} cm</span>
+            <span className="text-[10px] text-slate-400 font-mono">x₂ = d + x'₁ = {x2.toFixed(1)} cm</span>
           </div>
           <div className="font-mono text-sm text-slate-200">
-            x'₂ = <span className="font-bold text-teal-300">{x2Prime.toFixed(1)} cm</span>
+            x'₂ = <span className="font-bold text-teal-300">{x2PrimeCanon.toFixed(1)} cm</span>
           </div>
           <div className="font-mono text-xs text-slate-400">
-            A₂ = -x'₂/x₂ = <span className="text-teal-400">{a2.toFixed(2)}</span>
+            A₂ = x'₂/x₂ = <span className="text-teal-400">{a2.toFixed(2)}</span>
           </div>
           <div className="text-[11px] text-slate-300 font-medium pt-1 border-t border-slate-800/60">
-            {x2Prime > 0 ? '✓ Real, Invertida respecto a I₁' : 'Virtual'}
+            {x2PrimeCanon < 0 ? "✓ Real (x' < 0), Invertida respecto a I₁" : "Virtual (x' > 0)"}
           </div>
         </div>
 
@@ -583,7 +587,7 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
             Aumento Total: {aTotal >= 0 ? `+${aTotal.toFixed(1)}` : aTotal.toFixed(1)}
           </div>
           <div className="font-mono text-xs text-slate-400">
-            Posición final: <span className="text-slate-200 font-semibold">{x2Prime.toFixed(1)} cm</span> tras L₂
+            Posición final: x'₂ = <span className="text-slate-200 font-semibold">{x2PrimeCanon.toFixed(1)} cm</span> (a {x2Prime.toFixed(1)} cm tras L₂)
           </div>
           <div className="text-[11px] text-emerald-300/90 font-medium pt-1 border-t border-slate-800/60">
             ✓ Imagen Final Real, Derecha (re-invertida) y Aumentada 6×

@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-10-09 · **Alcance:** los 16 ejercicios de `src/data/exercises/optica.ts` y las simulaciones asociadas.
 **Fuentes:** `Guia-de-problemas-optica-1.pdf` (enunciados y respuestas) y `Resumen - Física 16.12.12 V.4.pdf`, págs. 2–5 (canon).
-**Verificación numérica:** `python scripts/audit/verify_optica.py` recalcula los 49 valores publicados. Hay 6 discrepancias, agrupadas en los hallazgos 1–3.
+**Verificación numérica:** `python scripts/audit/verify_optica.py` recalcula los valores publicados (49 en la auditoría inicial, 59 controles hoy). Las 6 discrepancias iniciales se agrupaban en los hallazgos 1–3; ya están corregidas (0 errores).
 
 ## Estado de los hallazgos (actualizado 2026-10-09)
 
@@ -11,16 +11,10 @@
 | 1 | P9: diámetro y errata | ✅ Corregido: D = 4,536 m con nota de errata; la simulación usa n = 4/3 exacto |
 | 2 | P6: trampa R = 48 | ✅ Corregido (R = 4,8 cm) |
 | 3 | P13: nota de convención | ✅ Corregido: reemplazada por el cálculo canónico (x' = +50 cm) |
-| 4 | Lentes P12–P16 fuera del canon | ⏳ Pendiente, para una sesión con Sonnet: ver `auditorias/PROMPT_SONNET_LENTES.md` |
-| 5 | Notación p, q, f en espejos | ⏳ Pendiente (va con el #4) |
-| 6–9 | Menores | ⏳ Pendiente (va con el #4) |
-| 10 | LaTeX sin `# Auditoría matemática — Unidad 0: Óptica Geométrica
-
-**Fecha:** 2026-10-09 · **Alcance:** los 16 ejercicios de `src/data/exercises/optica.ts` y las simulaciones asociadas.
-**Fuentes:** `Guia-de-problemas-optica-1.pdf` (enunciados y respuestas) y `Resumen - Física 16.12.12 V.4.pdf`, págs. 2–5 (canon).
-**Verificación numérica:** `python scripts/audit/verify_optica.py` recalcula los 49 valores publicados. Hay 6 discrepancias, agrupadas en los hallazgos 1–3.
-
- en Óptica | ✅ Corregido en P2, P3 y P8, y en los rótulos de `TotalReflectionDispersionCanvas` y `PrismRefractionCanvas` |
+| 4 | Lentes P12–P16 fuera del canon | ✅ Corregido: pasos, glosario, `initialData` y `referenceFormula` con `x, x', F`, `1/x − 1/x' = 1/F`, `A = x'/x` (virtual `x' > 0`, real `x' < 0`); simulaciones `ThinLensMagnifierCanvas`, `DivergingLensAntCanvas`, `BesselLensPositionsCanvas`, `DoubleLensBenchCanvas` y `SlideProjectorCanvas` rotuladas con `x'` canónico (geometría sin cambios). Resultados finales intactos; `verify_optica.py` ahora valida los `x'` con signo (59 controles, 0 errores) |
+| 5 | Notación p, q, f en espejos | ✅ Corregido en P4, P5 y P6 (`x, x', F`; en P4 `M` → `A`) |
+| 6–9 | Menores | ✅ Corregidos: P11 deriva `α = 180° − 90° − 65°` (datos 90° y 65°); P10 cita Snell paraxial en vez de la lámina de caras paralelas; P8–P11 rotulan ángulo límite y desviación del prisma como derivados de Snell (pág. 2); P5 «tamaño» en lugar de «tamaño angular»; P1 sin «ondulatoria» |
+| 10 | LaTeX sin `$...$` en Óptica | ✅ Corregido en P2, P3 y P8, y en los rótulos de `TotalReflectionDispersionCanvas` y `PrismRefractionCanvas` |
 | 11 | Docentes, Q&A y sellos | 🗓️ Decisión del usuario: más adelante se reemplazan por "consejos" genéricos, sin atribuirlos a docentes ni a ayudantes |
 
 Las líneas citadas abajo corresponden a la versión **anterior** a los arreglos (commit `e0693ba`). Después de los cambios pueden correrse unas pocas líneas.

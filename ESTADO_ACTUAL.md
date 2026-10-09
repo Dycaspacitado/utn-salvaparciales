@@ -30,39 +30,7 @@
 
 ### 1. Unidad 0: Óptica Geométrica (16 ejercicios oficiales) — ¡100% CERRADA Y CANÓNICA! 🏆
 * **Estado:** 16 de 16 ejercicios completados y verificados con simulación física interactiva 1:1 y campos enriquecidos de cátedra.
-* **Auditoría 2026-10-09:** ver [`auditorias/AUDITORIA_OPTICA.md`](auditorias/AUDITORIA_OPTICA.md). ✅ Corregidos: P9 (D = 4,536 m; la guía imprime 4,356 por errata), la trampa del P6, la nota del P13 y el LaTeX sin `# Estado Actual del Proyecto y Traspaso de Contexto (Handoff)
-**Proyecto:** Plataforma Universitaria UTN SalvaParciales  
-**Workspace:** `C:\Users\User\Desktop\Pagina web UTN SalvaParciales`  
-**Metodología:** BMAD Method (6.13) + Antigravity + React/Vite/Tailwind + KaTeX  
-**Diseño de Referencia:** Figma en `IdeasFigma/` (Dual: Modo Claro + Warm Amber Dark)  
-**Canon Matemático Oficial:** `C:\Users\User\Desktop\Pagina web fisica UTN\Guias sin resolver\Resumen - Física*.pdf` (páginas 2 a 7)  
-**Estado de Compilación:** `npm run build` limpio, 0 errores (2026-10-09). Code splitting activo: entrada inicial 207 kB (35 kB gzip).
-
----
-
-## 👥 Equipo BMAD Activo
-* 🏗️ **Winston (System Architect):** Arquitectura modular, persistencia, stack Vite + React + Tailwind + KaTeX.
-* 📋 **John (Product Manager):** Backlog, priorización de Física I (MVP) y catálogo de materias futuras.
-* 🎨 **Sally (UX/UI Designer):** Sistema de diseño dual (Crisp Light / Warm Amber Dark) y visor enriquecido de ejercicios.
-* 💻 **Amelia (Lead Software Engineer):** Implementación técnica, componentes de simulación 1:1, tipado estricto.
-* 📊 **Mary (Business Analyst):** Auditoría matemática contra los resúmenes oficiales de UTN y control de calidad.
-
----
-
-## 📐 Reglas de Oro Activas (en `GEMINI.md`)
-1. **Regla #0:** Canon Matemático Estricto de Cátedra (Resúmenes UTN). Prohibidas fórmulas inventadas.
-2. **Regla #1:** Sistema de Diseño Dual Obligatorio (Modo Claro + Warm Amber Dark de Figma).
-3. **Regla #2:** Fidelidad Física 1:1 en Canvas/Simulaciones (sin cajas genéricas, con telemetría y controles).
-4. **Regla #3:** Estructura Completa del Visor de Ejercicios (Breadcrumbs, Canvas, Pasos 01-05, Trampas de Examen, Q&A).
-5. **Regla #4:** Protocolo Anti-Caídas: Registro obligatorio de avances en este archivo + builds verificados.
-
----
-
-## 📊 Censo de Avance y Estado de los Ejercicios de Física I
-
-### 1. Unidad 0: Óptica Geométrica (16 ejercicios oficiales) — ¡100% CERRADA Y CANÓNICA! 🏆
-* **Estado:** 16 de 16 ejercicios completados y verificados con simulación física interactiva 1:1 y campos enriquecidos de cátedra.
-. ⏳ Pendiente: reescribir los pasos de lentes de P12–P16 con la convención canónica (`1/x − 1/x' = 1/F`, `A = x'/x`); ver `auditorias/PROMPT_SONNET_LENTES.md`. Recálculo: `python scripts/audit/verify_optica.py` (0 errores).
+* **Auditoría 2026-10-09:** ver [`auditorias/AUDITORIA_OPTICA.md`](auditorias/AUDITORIA_OPTICA.md). ✅ Corregidos: P9 (D = 4,536 m; la guía imprime 4,356 por errata), la trampa del P6, la nota del P13 y el LaTeX sin `$...$` (P2, P3 y P8). ✅ **Hallazgos 4–9 corregidos (2026-10-09):** los pasos, glosario y `initialData` de lentes P12–P16 usan ahora `x, x', F` con `1/x − 1/x' = 1/F` y `A = x'/x` (virtual ⇔ `x' > 0`, real ⇔ `x' < 0`; los módulos 30/40/250 cm no cambian); P4–P6 pasaron de `p, q, f` a `x, x', F`; P11 deriva `α = 180° − 90° − 65°`; se ajustaron las `referenceFormula` de P8–P11 y la redacción de P1 y P5. Las 5 simulaciones de lentes (`ThinLensMagnifierCanvas`, `DivergingLensAntCanvas`, `BesselLensPositionsCanvas`, `DoubleLensBenchCanvas`, `SlideProjectorCanvas`) rotulan con `x'` canónico sin cambiar la geometría. ⏳ Pendiente solo el hallazgo 11 (docentes, Q&A y sellos de "validado"; los consejos de P15 y P16 aún citan `x₂ = d − x'₁` y `x' = 24x` en módulo). Recálculo: `python scripts/audit/verify_optica.py` (0 errores de 59) y `npm run build` limpio.
 * **Censo de Ejercicios:**
   * **Problema 1:** Cámara Oscura: Proyección Invertida de un Árbol Iluminado ($h' = 45\text{ cm}$).
   * **Problema 2:** Retro-Reflector a 90°: Demostración Analítica del Paralelismo del Rayo Emergente ($\delta = 180^\circ$).
@@ -85,6 +53,7 @@
 
 ### 2. Unidad 1: Cinemática del Punto Material (31 ejercicios oficiales + 1 integrador) — ¡100% CERRADA Y CANÓNICA! 🏆
 * **Estado:** 31 de 31 problemas oficiales de la guía de cátedra completados y auditados (más el ejercicio integrador ferroviario = 32 ejercicios en total). Todos disponen de simulación física 1:1, telemetría en tiempo real, scrubber continuo, pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+* **Auditoría P1–P16 (2026-10-09):** ver [`auditorias/AUDITORIA_CINEMATICA.md`](auditorias/AUDITORIA_CINEMATICA.md). Recálculo: `python scripts/audit/verify_cinematica.py` (9 discrepancias de 78). ⏳ Sin aplicar: P8 (t_e = 26,27 s, no 26,25), P10 (x_e = 137,1 m, no 136,9), P3 (falta el gráfico II; la guía imprime Δx = 3 m y es −3 m), y fórmulas de referencia y consejos que contradicen al ejercicio en P6, P8, P9, P10 y P15. P17–P31 sin auditar.
 * **Censo Completo de Cinemática:**
   * **Problema 1:** Movimiento rectilíneo uniforme (MRU) y concepto de velocidad media vs instantánea.
   * **Problema 2:** Análisis de trayectoria y ecuaciones horarias escalares y vectoriales.

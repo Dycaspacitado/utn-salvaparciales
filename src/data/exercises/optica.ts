@@ -122,7 +122,7 @@ export const OPTICA_EXERCISES: Exercise[] = [
           {
             stepNumber: 3,
             title: 'Caracterización Física de la Imagen Proyectada',
-            explanation: 'Analizamos las propiedades ópticas de la imagen obtenida según la teoría óptica paraxial y ondulatoria:',
+            explanation: 'Analizamos las propiedades ópticas de la imagen obtenida según la óptica geométrica (aproximación paraxial):',
             formulaKatex: 'A = -\\frac{d\'}{d} = -\\frac{3\\text{ m}}{12\\text{ m}} = -0,25 \\implies \\text{Real, Invertida, Reducida a la cuarta parte}',
             didacticNotes: [
               'Es una imagen REAL porque está formada por rayos físicos de luz que efectivamente impactan e iluminan la superficie material de la pared opuesta (puede observarse directamente o fijarse fotográficamente).',
@@ -596,20 +596,20 @@ export const OPTICA_EXERCISES: Exercise[] = [
     initialData: [
       {
         label: 'Distancia de la flor al espejo',
-        symbol: 'p',
+        symbol: 'x',
         value: '25',
         unit: 'cm',
         colorKey: 'distance',
-        whyThisData: 'Es la distancia objeto (p = 25 cm). Representa la separación real entre la flor luminosa y el vértice del espejo cóncavo sobre el eje óptico principal.',
+        whyThisData: 'Es la distancia objeto (x = 25 cm). Representa la separación real entre la flor luminosa y el vértice del espejo cóncavo sobre el eje óptico principal.',
         mentionInStatement: 'flor está a 25 cm del espejo'
       },
       {
         label: 'Distancia pantalla al espejo',
-        symbol: 'q',
+        symbol: "x'",
         value: '1',
         unit: 'm (100 cm)',
         colorKey: 'distance',
-        whyThisData: 'Es la distancia imagen (q = 100 cm). Al proyectarse nítidamente sobre una pantalla física, la imagen es necesariamente real, por lo que q es positiva (q = +100 cm).',
+        whyThisData: 'Es la distancia imagen (x\' = 100 cm). Al proyectarse nítidamente sobre una pantalla física, la imagen es necesariamente real, por lo que x\' es positiva (x\' = +100 cm).',
         mentionInStatement: 'pantalla a 1m de distancia del espejo'
       }
     ],
@@ -622,7 +622,7 @@ export const OPTICA_EXERCISES: Exercise[] = [
     },
     glossary: [
       {
-        symbol: 'p',
+        symbol: 'x',
         name: 'Distancia objeto (flor al vértice)',
         value: '25 cm',
         colorKey: 'distance',
@@ -630,15 +630,15 @@ export const OPTICA_EXERCISES: Exercise[] = [
         description: 'Ubicación física de la flor respecto a la superficie reflectora cóncava.'
       },
       {
-        symbol: 'q',
+        symbol: "x'",
         name: 'Distancia imagen (pantalla al vértice)',
         value: '100 cm (+1 m)',
         colorKey: 'distance',
         status: 'Dato inicial',
-        description: 'Posición donde se interpone la pantalla para capturar la imagen enfocada de la flor. Por ser real y proyectable, q > 0.'
+        description: 'Posición donde se interpone la pantalla para capturar la imagen enfocada de la flor. Por ser real y proyectable, x\' > 0.'
       },
       {
-        symbol: 'f',
+        symbol: 'F',
         name: 'Distancia focal del espejo',
         value: '20 cm',
         colorKey: 'optics',
@@ -651,43 +651,43 @@ export const OPTICA_EXERCISES: Exercise[] = [
         value: '40 cm',
         colorKey: 'optics',
         status: 'Calculado en el ejercicio',
-        description: 'Radio de la esfera de la cual el casquete esférico forma parte: R = 2 · f = 40 cm.'
+        description: 'Radio de la esfera de la cual el casquete esférico forma parte: R = 2 · F = 40 cm.'
       },
       {
-        symbol: 'M',
+        symbol: 'A',
         name: 'Aumento lateral de la flor',
         value: '-4',
         colorKey: 'optics',
         status: 'Calculado en el ejercicio',
-        description: 'Factor de amplificación transversal: M = -q/p = -100/25 = -4. La imagen de la flor en la pantalla es cuatro veces más grande e invertida.'
+        description: 'Factor de amplificación transversal: A = -x\'/x = -100/25 = -4. La imagen de la flor en la pantalla es cuatro veces más grande e invertida.'
       }
     ],
     sections: [
       {
         letter: 'a',
         title: 'Cálculo de la Distancia Focal mediante la Ecuación de Gauss',
-        questionPrompt: 'Determine la distancia focal f del espejo cóncavo.',
+        questionPrompt: 'Determine la distancia focal F del espejo cóncavo.',
         steps: [
           {
             stepNumber: 1,
             title: 'Planteo de la Ecuación de los Focos Conjugados (Gauss)',
-            explanation: 'Para un espejo esférico en aproximación paraxial (pequeña abertura angular), la relación entre la posición del objeto (p), la posición de la imagen (q) y la distancia focal (f) está dada por la ley de Descartes-Gauss:',
-            formulaKatex: '\\frac{1}{f} = \\frac{1}{p} + \\frac{1}{q}',
+            explanation: 'Para un espejo esférico en aproximación paraxial (pequeña abertura angular), la relación entre la posición del objeto (x), la posición de la imagen (x\') y la distancia focal (F) está dada por la ley de Descartes-Gauss:',
+            formulaKatex: '\\frac{1}{x} + \\frac{1}{x\'} = \\frac{1}{F}',
             didacticNotes: [
-              'Dado que la imagen se forma sobre una PANTALLA física, se trata indefectiblemente de una imagen REAL (los rayos convergen verdaderamente en ese plano). Por convención de signos, q = +100 cm.',
-              'El objeto es real, por lo tanto p = +25 cm.'
+              'Dado que la imagen se forma sobre una PANTALLA física, se trata indefectiblemente de una imagen REAL (los rayos convergen verdaderamente en ese plano). Por convención de signos, x\' = +100 cm.',
+              'El objeto es real, por lo tanto x = +25 cm.'
             ],
             keyTakeaway: 'Solo las imágenes reales pueden ser proyectadas y enfocadas en una pantalla material.'
           },
           {
             stepNumber: 2,
-            title: 'Sustitución y Cálculo de la Abscisa Focal (f)',
+            title: 'Sustitución y Cálculo de la Abscisa Focal (F)',
             explanation: 'Homogeneizamos las unidades a centímetros (1 m = 100 cm) y calculamos la suma de las inversas:',
-            formulaKatex: '\\frac{1}{f} = \\frac{1}{\\textcolor{#38bdf8}{25\\text{ cm}}} + \\frac{1}{\\textcolor{#38bdf8}{100\\text{ cm}}} = \\frac{4 + 1}{100\\text{ cm}} = \\frac{5}{100\\text{ cm}} = \\frac{1}{20\\text{ cm}}',
-            substitutionKatex: 'f = \\frac{100}{5}\\text{ cm} = \\mathbf{\\textcolor{#c084fc}{20\\text{ cm}}}',
-            resultKatex: 'f = 20\\text{ cm}',
+            formulaKatex: '\\frac{1}{F} = \\frac{1}{\\textcolor{#38bdf8}{25\\text{ cm}}} + \\frac{1}{\\textcolor{#38bdf8}{100\\text{ cm}}} = \\frac{4 + 1}{100\\text{ cm}} = \\frac{5}{100\\text{ cm}} = \\frac{1}{20\\text{ cm}}',
+            substitutionKatex: 'F = \\frac{100}{5}\\text{ cm} = \\mathbf{\\textcolor{#c084fc}{20\\text{ cm}}}',
+            resultKatex: 'F = 20\\text{ cm}',
             didacticNotes: [
-              'Como f = +20 cm > 0, se ratifica algebraicamente que el espejo es CÓNCAVO (foco real situado delante del vértice).'
+              'Como F = +20 cm > 0, se ratifica algebraicamente que el espejo es CÓNCAVO (foco real situado delante del vértice).'
             ],
             keyTakeaway: 'La distancia focal del espejo es de 20 cm.'
           }
@@ -702,12 +702,12 @@ export const OPTICA_EXERCISES: Exercise[] = [
             stepNumber: 1,
             title: 'Relación Geométrica entre Radio de Curvatura y Distancia Focal',
             explanation: 'Para espejos esféricos de pequeña abertura respecto a su radio (condición de Gauss o rayos paraxiales cercanos al eje óptico), el foco principal se ubica exactamente en el punto medio entre el vértice y el centro de curvatura C:',
-            formulaKatex: 'f = \\frac{R}{2} \\implies R = 2 \\cdot f',
+            formulaKatex: 'F = \\frac{R}{2} \\implies R = 2 \\cdot F',
             substitutionKatex: 'R = 2 \\cdot (\\textcolor{#c084fc}{20\\text{ cm}}) = \\mathbf{\\textcolor{#c084fc}{40\\text{ cm}}}',
             resultKatex: 'R = 40\\text{ cm}',
             didacticNotes: [
               'El centro de curvatura C se encuentra a 40 cm del vértice.',
-              'Nótese que la flor está a p = 25 cm, es decir, entre el foco (20 cm) y el centro de curvatura (40 cm). La teoría predice que todo objeto colocado entre F y C produce una imagen real, invertida y aumentada situada más allá de C (q > 40 cm), lo cual concuerda con q = 100 cm.'
+              'Nótese que la flor está a x = 25 cm, es decir, entre el foco (20 cm) y el centro de curvatura (40 cm). La teoría predice que todo objeto colocado entre F y C produce una imagen real, invertida y aumentada situada más allá de C (x\' > 40 cm), lo cual concuerda con x\' = 100 cm.'
             ],
             keyTakeaway: 'El radio de curvatura del espejo cóncavo es R = 40 cm.'
           }
@@ -715,8 +715,8 @@ export const OPTICA_EXERCISES: Exercise[] = [
       }
     ],
     finalAnswer: {
-      text: 'El radio de curvatura del espejo es R = 40 cm (con una distancia focal f = 20 cm). Al situarse la flor a 25 cm (entre el foco y el centro de curvatura), proyecta sobre la pantalla a 1 m una imagen real, invertida y cuatro veces mayor.',
-      katex: 'R = 40\\text{ cm} \\quad (f = 20\\text{ cm})'
+      text: 'El radio de curvatura del espejo es R = 40 cm (con una distancia focal F = 20 cm). Al situarse la flor a 25 cm (entre el foco y el centro de curvatura), proyecta sobre la pantalla a 1 m una imagen real, invertida y cuatro veces mayor.',
+      katex: 'R = 40\\text{ cm} \\quad (F = 20\\text{ cm})'
     },
     cátedra: "UTN FRBA - Cátedra Física I",
     catedra: "UTN FRBA - Cátedra Física I",
@@ -792,11 +792,11 @@ export const OPTICA_EXERCISES: Exercise[] = [
       },
       {
         label: 'Distancia objeto al espejo',
-        symbol: 'p',
+        symbol: 'x',
         value: '20',
         unit: 'cm',
         colorKey: 'distance',
-        whyThisData: 'Es la distancia objeto (p = 20 cm). Representa cuán cerca se ubica el rostro u objeto del vértice del espejo. Resulta ser menor que la distancia focal (p < f = 30 cm), generando efecto de lupa.',
+        whyThisData: 'Es la distancia objeto (x = 20 cm). Representa cuán cerca se ubica el rostro u objeto del vértice del espejo. Resulta ser menor que la distancia focal (x < F = 30 cm), generando efecto de lupa.',
         mentionInStatement: 'coloca a 20 cm de un espejo'
       },
       {
@@ -805,7 +805,7 @@ export const OPTICA_EXERCISES: Exercise[] = [
         value: '60',
         unit: 'cm',
         colorKey: 'optics',
-        whyThisData: 'Es el radio de curvatura de la superficie esférica cóncava (R = 60 cm). Los espejos para maquillaje/afeitado son cóncavos con foco f = R/2 = 30 cm.',
+        whyThisData: 'Es el radio de curvatura de la superficie esférica cóncava (R = 60 cm). Los espejos para maquillaje/afeitado son cóncavos con foco F = R/2 = 30 cm.',
         mentionInStatement: 'radio de curvatura de 60 cm'
       }
     ],
@@ -826,12 +826,12 @@ export const OPTICA_EXERCISES: Exercise[] = [
         description: 'Radio geométrico de la esfera reflectora cóncava de tocador.'
       },
       {
-        symbol: 'p',
+        symbol: 'x',
         name: 'Distancia objeto al vértice',
         value: '20 cm',
         colorKey: 'distance',
         status: 'Dato inicial',
-        description: 'Separación del rostro al espejo. Cumple p < f, régimen de imagen virtual directa.'
+        description: 'Separación del rostro al espejo. Cumple x < F, régimen de imagen virtual directa.'
       },
       {
         symbol: 'h',
@@ -842,20 +842,20 @@ export const OPTICA_EXERCISES: Exercise[] = [
         description: 'Dimensión física inicial del objeto a observar.'
       },
       {
-        symbol: 'f',
+        symbol: 'F',
         name: 'Distancia focal del espejo',
         value: '+30 cm',
         colorKey: 'optics',
         status: 'Calculado en el ejercicio',
-        description: 'f = R/2 = 60/2 = +30 cm (foco real delante del espejo).'
+        description: 'F = R/2 = 60/2 = +30 cm (foco real delante del espejo).'
       },
       {
-        symbol: 'q',
+        symbol: "x'",
         name: 'Distancia imagen virtual',
         value: '-60 cm',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
-        description: 'Posición de la imagen formada. Al dar q < 0, se ubica a 60 cm detrás de la superficie reflectora.'
+        description: 'Posición de la imagen formada. Al dar x\' < 0, se ubica a 60 cm detrás de la superficie reflectora.'
       },
       {
         symbol: 'A',
@@ -863,7 +863,7 @@ export const OPTICA_EXERCISES: Exercise[] = [
         value: '+3',
         colorKey: 'optics',
         status: 'Calculado en el ejercicio',
-        description: 'Cociente A = -q/p = -(-60)/20 = +3. La imagen se ve derecha y con el triple de tamaño.'
+        description: 'Cociente A = -x\'/x = -(-60)/20 = +3. La imagen se ve derecha y con el triple de tamaño.'
       },
       {
         symbol: "h'",
@@ -877,30 +877,30 @@ export const OPTICA_EXERCISES: Exercise[] = [
     sections: [
       {
         letter: 'a',
-        title: 'Cálculo de la Distancia Focal y Posición de la Imagen (q)',
+        title: 'Cálculo de la Distancia Focal y Posición de la Imagen (x\')',
         questionPrompt: 'Determine la distancia focal y la posición analítica donde se forma la imagen.',
         steps: [
           {
             stepNumber: 1,
-            title: 'Determinación de la Distancia Focal (f)',
+            title: 'Determinación de la Distancia Focal (F)',
             explanation: 'Los espejos de aumento utilizados para tocador, afeitado o maquillaje son esféricos cóncavos, por lo que su distancia focal es positiva e igual a la mitad del radio de curvatura:',
-            formulaKatex: 'f = \\frac{R}{2} = \\frac{60\\text{ cm}}{2} = +30\\text{ cm}',
+            formulaKatex: 'F = \\frac{R}{2} = \\frac{60\\text{ cm}}{2} = +30\\text{ cm}',
             didacticNotes: [
-              'Como el objeto se coloca a p = 20 cm, se cumple que p < f (el objeto está entre el foco y el vértice del espejo).'
+              'Como el objeto se coloca a x = 20 cm, se cumple que x < F (el objeto está entre el foco y el vértice del espejo).'
             ],
-            keyTakeaway: 'f = +30 cm define la distancia focal del espejo cóncavo.'
+            keyTakeaway: 'F = +30 cm define la distancia focal del espejo cóncavo.'
           },
           {
             stepNumber: 2,
-            title: 'Cálculo de la Posición Imagen (q) mediante Gauss',
-            explanation: 'Aplicamos la ecuación fundamental de los espejos esféricos para despejar 1/q:',
-            formulaKatex: '\\frac{1}{f} = \\frac{1}{p} + \\frac{1}{q} \\implies \\frac{1}{q} = \\frac{1}{f} - \\frac{1}{p}',
-            substitutionKatex: '\\frac{1}{q} = \\frac{1}{\\textcolor{#c084fc}{30\\text{ cm}}} - \\frac{1}{\\textcolor{#38bdf8}{20\\text{ cm}}} = \\frac{2 - 3}{60\\text{ cm}} = -\\frac{1}{60\\text{ cm}} \\implies \\mathbf{\\textcolor{#38bdf8}{q = -60\\text{ cm}}}',
-            resultKatex: 'q = -60\\text{ cm}',
+            title: 'Cálculo de la Posición Imagen (x\') mediante Gauss',
+            explanation: 'Aplicamos la ecuación fundamental de los espejos esféricos para despejar 1/x\':',
+            formulaKatex: '\\frac{1}{x} + \\frac{1}{x\'} = \\frac{1}{F} \\implies \\frac{1}{x\'} = \\frac{1}{F} - \\frac{1}{x}',
+            substitutionKatex: '\\frac{1}{x\'} = \\frac{1}{\\textcolor{#c084fc}{30\\text{ cm}}} - \\frac{1}{\\textcolor{#38bdf8}{20\\text{ cm}}} = \\frac{2 - 3}{60\\text{ cm}} = -\\frac{1}{60\\text{ cm}} \\implies \\mathbf{\\textcolor{#38bdf8}{x\' = -60\\text{ cm}}}',
+            resultKatex: 'x\' = -60\\text{ cm}',
             didacticNotes: [
-              'El signo negativo (q = -60 cm < 0) es crucial: indica que la imagen se forma detrás del espejo. Los rayos reflejados divergen y el ojo percibe la intersección de sus prolongaciones rectilíneas.'
+              'El signo negativo (x\' = -60 cm < 0) es crucial: indica que la imagen se forma detrás del espejo. Los rayos reflejados divergen y el ojo percibe la intersección de sus prolongaciones rectilíneas.'
             ],
-            keyTakeaway: 'q = -60 cm demuestra que la imagen es virtual y se ubica 60 cm detrás del espejo.'
+            keyTakeaway: 'x\' = -60 cm demuestra que la imagen es virtual y se ubica 60 cm detrás del espejo.'
           }
         ]
       },
@@ -913,7 +913,7 @@ export const OPTICA_EXERCISES: Exercise[] = [
             stepNumber: 1,
             title: 'Fórmula del Aumento Lateral Transversal',
             explanation: 'El aumento lateral A relaciona las alturas de la imagen y del objeto con sus respectivas distancias al vértice del espejo:',
-            formulaKatex: 'A = -\\frac{q}{p}',
+            formulaKatex: 'A = -\\frac{x\'}{x}',
             substitutionKatex: 'A = -\\frac{(\\textcolor{#38bdf8}{-60\\text{ cm}})}{\\textcolor{#38bdf8}{20\\text{ cm}}} = \\mathbf{\\textcolor{#c084fc}{+3}}',
             resultKatex: 'A = +3',
             didacticNotes: [
@@ -932,12 +932,12 @@ export const OPTICA_EXERCISES: Exercise[] = [
           {
             stepNumber: 1,
             title: 'Caracterización Física y Justificación Óptica',
-            explanation: 'A partir de los signos y valores calculados (q = -60 cm, A = +3, h\' = +9 cm), se describe la imagen:',
-            formulaKatex: '\\begin{cases} q < 0 \\implies \\mathbf{\\text{Virtual}} \\\\ A > 0 \\implies \\mathbf{\\text{Derecha}} \\\\ |A| > 1 \\implies \\mathbf{\\text{Mayor (triplicada)}} \\end{cases}',
+            explanation: 'A partir de los signos y valores calculados (x\' = -60 cm, A = +3, h\' = +9 cm), se describe la imagen:',
+            formulaKatex: '\\begin{cases} x\' < 0 \\implies \\mathbf{\\text{Virtual}} \\\\ A > 0 \\implies \\mathbf{\\text{Derecha}} \\\\ |A| > 1 \\implies \\mathbf{\\text{Mayor (triplicada)}} \\end{cases}',
             didacticNotes: [
               '1. VIRTUAL: No puede proyectarse sobre una pantalla porque se forma detrás del espejo por la intersección de las prolongaciones de los rayos reflejados divergentes.',
               '2. DERECHA: No aparece cabeza abajo; mantiene la orientación erecta de la persona, indispensable para maquillarse o afeitarse.',
-              '3. DE MAYOR TAMAÑO: Triplica el tamaño angular observado (de 3 cm pasa a verse de 9 cm), facilitando la visión de detalles finos en la piel.'
+              '3. DE MAYOR TAMAÑO: Triplica el tamaño de la imagen respecto del objeto (aumento lateral: de 3 cm pasa a 9 cm), facilitando la visión de detalles finos en la piel.'
             ],
             keyTakeaway: 'La imagen es virtual, derecha, de mayor tamaño (3 veces más grande) y situada a 60 cm detrás del espejo.'
           }
@@ -946,7 +946,7 @@ export const OPTICA_EXERCISES: Exercise[] = [
     ],
     finalAnswer: {
       text: 'El aumento lateral es A = +3. La imagen resultante es VIRTUAL, DERECHA, de MAYOR TAMAÑO (triplicada, h\' = 9 cm) y se forma a 60 cm detrás del espejo cóncavo.',
-      katex: 'A = +3, \\quad q = -60\\text{ cm}, \\quad h\' = +9\\text{ cm} \\quad \\left(\\text{Virtual, Derecha y Aumentada 3x}\\right)'
+      katex: 'A = +3, \\quad x\' = -60\\text{ cm}, \\quad h\' = +9\\text{ cm} \\quad \\left(\\text{Virtual, Derecha y Aumentada 3x}\\right)'
     },
     cátedra: "UTN FRBA - Cátedra Física I",
     catedra: "UTN FRBA - Cátedra Física I",
@@ -1016,20 +1016,20 @@ c) ¿Cuál será la altura de la imagen?`,
     initialData: [
       {
         label: 'Posición del objeto',
-        symbol: 'p',
+        symbol: 'x',
         value: '6',
         unit: 'cm',
         colorKey: 'distance',
-        whyThisData: 'Es la distancia del objeto real colocado por delante del espejo (p = +6 cm).',
+        whyThisData: 'Es la distancia del objeto real colocado por delante del espejo (x = +6 cm).',
         mentionInStatement: '6cm por delante del espejo'
       },
       {
         label: 'Posición de la imagen',
-        symbol: 'q',
+        symbol: "x'",
         value: '-4',
         unit: 'cm',
         colorKey: 'distance',
-        whyThisData: 'Al formarse por detrás del espejo, se trata de una imagen virtual formada por prolongaciones, por lo que q adopta signo negativo: q = -4 cm.',
+        whyThisData: 'Al formarse por detrás del espejo, se trata de una imagen virtual formada por prolongaciones, por lo que x\' adopta signo negativo: x\' = -4 cm.',
         mentionInStatement: '4 cm por detrás del espejo'
       },
       {
@@ -1051,7 +1051,7 @@ c) ¿Cuál será la altura de la imagen?`,
     },
     glossary: [
       {
-        symbol: 'p',
+        symbol: 'x',
         name: 'Distancia objeto al vértice',
         value: '6 cm',
         colorKey: 'distance',
@@ -1059,7 +1059,7 @@ c) ¿Cuál será la altura de la imagen?`,
         description: 'Ubicación del objeto real frente a la cara reflectora.'
       },
       {
-        symbol: 'q',
+        symbol: "x'",
         name: 'Distancia imagen virtual',
         value: '-4 cm',
         colorKey: 'distance',
@@ -1075,7 +1075,7 @@ c) ¿Cuál será la altura de la imagen?`,
         description: 'Altura física del cuerpo real.'
       },
       {
-        symbol: 'f',
+        symbol: 'F',
         name: 'Distancia focal del espejo',
         value: '-12 cm',
         colorKey: 'optics',
@@ -1088,7 +1088,7 @@ c) ¿Cuál será la altura de la imagen?`,
         value: '-24 cm',
         colorKey: 'optics',
         status: 'Calculado en el ejercicio',
-        description: 'Radio geométrico del casquete esférico: R = 2·f = -24 cm.'
+        description: 'Radio geométrico del casquete esférico: R = 2·F = -24 cm.'
       },
       {
         symbol: 'y\'',
@@ -1108,14 +1108,14 @@ c) ¿Cuál será la altura de la imagen?`,
           {
             stepNumber: 1,
             title: 'Cálculo de la Distancia Focal por la Ecuación de Gauss',
-            explanation: 'Aplicamos la ley de Descartes-Gauss para despejar la distancia focal f con p = +6 cm y q = -4 cm (detrás del espejo):',
-            formulaKatex: '\\frac{1}{f} = \\frac{1}{p} + \\frac{1}{q} = \\frac{1}{6\\text{ cm}} + \\frac{1}{-4\\text{ cm}} = \\frac{2 - 3}{12\\text{ cm}} = -\\frac{1}{12\\text{ cm}}',
-            resultKatex: 'f = -12\\text{ cm}',
+            explanation: 'Aplicamos la ley de Descartes-Gauss para despejar la distancia focal F con x = +6 cm y x\' = -4 cm (detrás del espejo):',
+            formulaKatex: '\\frac{1}{F} = \\frac{1}{x} + \\frac{1}{x\'} = \\frac{1}{6\\text{ cm}} + \\frac{1}{-4\\text{ cm}} = \\frac{2 - 3}{12\\text{ cm}} = -\\frac{1}{12\\text{ cm}}',
+            resultKatex: 'F = -12\\text{ cm}',
             didacticNotes: [
-              'Al resultar la distancia focal negativa (f < 0), el foco se ubica detrás del espejo (foco virtual).',
+              'Al resultar la distancia focal negativa (F < 0), el foco se ubica detrás del espejo (foco virtual).',
               'Por definición fundamental de la óptica geométrica, un espejo con foco virtual es indefectiblemente un ESPEJO CONVEXO.'
             ],
-            keyTakeaway: 'El espejo es CONVEXO porque su distancia focal es negativa (f = -12 cm).'
+            keyTakeaway: 'El espejo es CONVEXO porque su distancia focal es negativa (F = -12 cm).'
           }
         ]
       },
@@ -1128,7 +1128,7 @@ c) ¿Cuál será la altura de la imagen?`,
             stepNumber: 1,
             title: 'Relación entre Radio y Distancia Focal',
             explanation: 'Para superficies esféricas en aproximación paraxial, el radio de curvatura es el doble de la distancia focal:',
-            formulaKatex: 'R = 2 \\cdot f = 2 \\cdot (-12\\text{ cm}) = -24\\text{ cm}',
+            formulaKatex: 'R = 2 \\cdot F = 2 \\cdot (-12\\text{ cm}) = -24\\text{ cm}',
             resultKatex: 'R = -24\\text{ cm}',
             didacticNotes: [
               'El signo negativo indica que el centro de curvatura C está ubicado detrás de la cara reflectora.'
@@ -1146,11 +1146,11 @@ c) ¿Cuál será la altura de la imagen?`,
             stepNumber: 1,
             title: 'Aumento Lateral y Altura Final',
             explanation: 'Calculamos el aumento lateral A y lo multiplicamos por la altura del objeto h = 3 cm:',
-            formulaKatex: 'A = -\\frac{q}{p} = -\\frac{-4\\text{ cm}}{6\\text{ cm}} = +\\frac{2}{3}',
+            formulaKatex: 'A = -\\frac{x\'}{x} = -\\frac{-4\\text{ cm}}{6\\text{ cm}} = +\\frac{2}{3}',
             substitutionKatex: 'y\' = A \\cdot h = \\left(+\\frac{2}{3}\\right) \\cdot (3\\text{ cm}) = \\mathbf{\\textcolor{#38bdf8}{+2\\text{ cm}}}',
             resultKatex: 'y\' = 2\\text{ cm}',
             didacticNotes: [
-              'La imagen es DERECHA (A > 0), VIRTUAL (q < 0) y MENOR que el objeto (y\' = 2 cm < 3 cm), comportamiento característico de todo espejo convexo.'
+              'La imagen es DERECHA (A > 0), VIRTUAL (x\' < 0) y MENOR que el objeto (y\' = 2 cm < 3 cm), comportamiento característico de todo espejo convexo.'
             ],
             keyTakeaway: 'La altura de la imagen es y\' = 2 cm.'
           }
@@ -1158,7 +1158,7 @@ c) ¿Cuál será la altura de la imagen?`,
       }
     ],
     finalAnswer: {
-      text: 'a) El espejo es CONVEXO (f = -12 cm). b) El radio de curvatura es R = -24 cm. c) La altura de la imagen es y\' = 2 cm (imagen virtual, derecha y de menor tamaño).',
+      text: 'a) El espejo es CONVEXO (F = -12 cm). b) El radio de curvatura es R = -24 cm. c) La altura de la imagen es y\' = 2 cm (imagen virtual, derecha y de menor tamaño).',
       katex: '\\text{a) Convexo}, \\quad R = -24\\text{ cm}, \\quad y\' = 2\\text{ cm}'
     },
     cátedra: "UTN FRBA - Cátedra Física I",
@@ -1584,8 +1584,8 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
     },
     referenceFormula: {
       formula: "\\sin(i_L) = \\frac{n_2}{n_1} \\quad (n_1 > n_2)",
-      title: "Condición Canónica de Ángulo Límite de Reflexión Total",
-      canonPage: "Página 2 de 37",
+      title: "Ángulo Límite de Reflexión Total (derivado de la Ley de Snell)",
+      canonPage: "Página 2 de 37 (Ley de Snell)",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
     examTraps: [
@@ -1763,8 +1763,8 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
     },
     referenceFormula: {
       formula: "\\sin(i_L) = \\frac{1}{n}, \\quad r = h \\cdot \\tan(i_L), \\quad D = 2r",
-      title: "Cono de Iluminación y Mancha Luminosa Superficial",
-      canonPage: "Página 2 de 37",
+      title: "Cono de Iluminación y Mancha Luminosa (ángulo límite derivado de Snell)",
+      canonPage: "Página 2 de 37 (Ley de Snell)",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
     examTraps: [
@@ -2002,9 +2002,9 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
       text: "La columna de agua de altura p actúa como una lámina de caras paralelas que produce un acercamiento aparente Δy = p(1 - 1/n). Al deducir la distancia a la imagen del espejo, combínalo con la simetría especular para llegar a 2h - p(n-1)/n.",
     },
     referenceFormula: {
-      formula: "d = \\frac{e}{\\cos r} \\sin(i - r) \\implies \\Delta y = p \\left(1 - \\frac{1}{n}\\right)",
-      title: "Lámina de Caras Paralelas y Desplazamiento Aparente",
-      canonPage: "Página 2 de 37",
+      formula: "n_1 \\sin(i) = n_2 \\sin(j) \\implies p' = \\frac{p}{n} \\implies \\Delta y = p \\left(1 - \\frac{1}{n}\\right)",
+      title: "Profundidad Aparente (Snell paraxial) y Espejo Plano",
+      canonPage: "Página 2 de 37 (Ley de Snell)",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
     examTraps: [
@@ -2051,12 +2051,21 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
     statement: `Un rayo luminoso entra por la cara izquierda del prisma de la figura cuyo índice de refracción es $n = 1{,}5$ y emerge al aire como se muestra. Calcular $\\alpha$, $\\beta$ y $\\delta$.`,
     initialData: [
       {
-        label: 'Ángulo del prisma',
-        symbol: '\\alpha',
-        value: '25',
+        label: 'Ángulo recto del prisma',
+        symbol: '\\gamma_1',
+        value: '90',
         unit: '°',
         colorKey: 'optics',
-        whyThisData: 'Es el ángulo en el vértice superior del prisma rectángulo, delimitado entre la cara vertical de entrada y la cara inclinada de salida (alpha = 25°).',
+        whyThisData: 'Ángulo recto del prisma rectángulo, entre la cara vertical de entrada y la base (dato de la figura).',
+        mentionInStatement: 'del prisma de la figura'
+      },
+      {
+        label: 'Ángulo en la base del prisma',
+        symbol: '\\gamma_2',
+        value: '65',
+        unit: '°',
+        colorKey: 'optics',
+        whyThisData: 'Ángulo entre la base y la cara inclinada de salida (dato de la figura). Junto con el ángulo recto permite hallar $\\alpha$, el ángulo del vértice superior, porque los tres ángulos interiores suman $180^\\circ$.',
         mentionInStatement: 'del prisma de la figura'
       },
       {
@@ -2105,8 +2114,8 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
           {
             stepNumber: 2,
             title: 'Deducción Geométrica del Ángulo de Incidencia en la Cara Inclinada',
-            explanation: 'En el interior del prisma, el rayo horizontal corta a la cara inclinada. La cara inclinada forma un ángulo $\\alpha = 25^\\circ$ con la vertical (cara de entrada). La recta NORMAL a la cara inclinada está rotada un ángulo $\\alpha$ respecto a la horizontal. Por consiguiente, por lados respectivamente perpendiculares:',
-            formulaKatex: '\\theta_{i2} = \\alpha = 25^\\circ',
+            explanation: 'Los datos de la figura son los ángulos de $90^\\circ$ y $65^\\circ$ del prisma. Como los ángulos interiores de un triángulo suman $180^\\circ$, el ángulo $\\alpha$ del vértice superior (entre la cara vertical de entrada y la cara inclinada) es el que falta. En el interior del prisma, el rayo horizontal corta a la cara inclinada, que forma el ángulo $\\alpha$ con la vertical. La recta NORMAL a la cara inclinada está rotada ese mismo ángulo $\\alpha$ respecto a la horizontal. Por consiguiente, por lados respectivamente perpendiculares:',
+            formulaKatex: '\\alpha = 180^\\circ - 90^\\circ - 65^\\circ = 25^\\circ \\implies \\theta_{i2} = \\alpha = 25^\\circ',
             keyTakeaway: 'El ángulo de incidencia interno con el que el haz choca contra la segunda cara es exactamente igual al ángulo del prisma: alpha = 25°.'
           }
         ]
@@ -2160,8 +2169,8 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
         name: 'Ángulo del prisma / incidencia interna',
         value: '25°',
         colorKey: 'optics',
-        status: 'Dato inicial',
-        description: 'Ángulo geométrico del vértice del prisma que coincide con el ángulo de incidencia interno sobre la segunda cara.'
+        status: 'Calculado en el ejercicio',
+        description: 'Ángulo del vértice superior del prisma (alpha = 180° − 90° − 65°); coincide con el ángulo de incidencia interno sobre la segunda cara.'
       },
       {
         symbol: '\\beta',
@@ -2195,8 +2204,8 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
     },
     referenceFormula: {
       formula: 'n_1 \\sin(i) = n_2 \\sin(j), \\quad \\delta = i_1 + i_2 - A',
-      title: 'Ley de Snell Canónica y Desviación Angular en Prisma',
-      canonPage: 'Página 2 de 37',
+      title: 'Ley de Snell (canon) y Desviación Angular en Prisma (derivada de Snell)',
+      canonPage: 'Página 2 de 37 (Ley de Snell)',
       canonDoc: 'Resumen de Cátedra Física I UTN FRBA (V.4)'
     },
     examTraps: [
@@ -2253,11 +2262,11 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
       },
       {
         label: 'Distancia objeto a la lente',
-        symbol: 's',
+        symbol: 'x',
         value: '5',
         unit: 'cm',
         colorKey: 'distance',
-        whyThisData: 'Posición del objeto respecto del plano principal de la lente (s = 5 cm < f, régimen de lupa).',
+        whyThisData: 'Posición del objeto real respecto del plano principal de la lente (x = 5 cm < F, régimen de lupa).',
         mentionInStatement: '5 cm a la derecha'
       },
       {
@@ -2283,18 +2292,18 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
         value: '+10 D',
         colorKey: 'optics',
         status: 'Dato inicial',
-        description: 'Capacidad de convergencia de la lente delgada: P = 1 / f (en metros).'
+        description: 'Capacidad de convergencia de la lente delgada: P = 1 / F (con F en metros).'
       },
       {
-        symbol: 'f',
-        name: 'Distancia focal imagen',
+        symbol: 'F',
+        name: 'Distancia focal',
         value: '10 cm',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
-        description: 'Distancia desde el centro óptico hasta los focos principales F y F\'.'
+        description: 'Distancia desde el centro óptico hasta los focos principales (a ambos lados de la lente).'
       },
       {
-        symbol: 's',
+        symbol: 'x',
         name: 'Distancia objeto',
         value: '5 cm',
         colorKey: 'distance',
@@ -2302,12 +2311,12 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
         description: 'Distancia medida sobre el eje óptico desde el objeto hasta la lente.'
       },
       {
-        symbol: "s'",
+        symbol: "x'",
         name: 'Distancia imagen',
-        value: '-10 cm',
+        value: '+10 cm',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
-        description: 'Posición donde se intersectan las prolongaciones virtuales de los rayos refractados (signo negativo = virtual).'
+        description: 'Posición donde se intersectan las prolongaciones virtuales de los rayos refractados. En lentes, x\' > 0 indica imagen virtual (del mismo lado que el objeto): está a 10 cm de la lente.'
       },
       {
         symbol: 'A',
@@ -2315,7 +2324,7 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
         value: '+2',
         colorKey: 'optics',
         status: 'Calculado en el ejercicio',
-        description: 'Cociente entre el tamaño de la imagen y del objeto: A = -s\' / s. Positivo indica imagen derecha.'
+        description: 'Cociente entre el tamaño de la imagen y del objeto: A = y\' / y = x\' / x. Positivo indica imagen derecha.'
       },
       {
         symbol: "y'",
@@ -2335,15 +2344,15 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
           {
             stepNumber: 1,
             title: 'Definición de Dioptría y Relación con la Distancia Focal',
-            explanation: 'La potencia óptica $P$ de una lente delgada se define como la inversa de su distancia focal $f$ expresada en metros:',
-            formulaKatex: 'P = \\frac{1}{f} \\implies f = \\frac{1}{P}',
-            substitutionKatex: 'f = \\frac{1}{\\textcolor{#38bdf8}{10\\text{ D}}} = 0{,}10\\text{ m} = \\mathbf{\\textcolor{#34d399}{10\\text{ cm}}}',
-            resultKatex: 'f = 10\\text{ cm}',
+            explanation: 'La potencia óptica $P$ de una lente delgada se define como la inversa de su distancia focal $F$ expresada en metros:',
+            formulaKatex: 'P = \\frac{1}{F} \\implies F = \\frac{1}{P}',
+            substitutionKatex: 'F = \\frac{1}{\\textcolor{#38bdf8}{10\\text{ D}}} = 0{,}10\\text{ m} = \\mathbf{\\textcolor{#34d399}{10\\text{ cm}}}',
+            resultKatex: 'F = 10\\text{ cm}',
             didacticNotes: [
               'Como la potencia es positiva ($P = +10\\text{ D}$), la lente es estrictamente convergente.',
               'Los focos se ubican simétricamente a $10\\text{ cm}$ a ambos lados del centro óptico de la lente.'
             ],
-            keyTakeaway: 'Una lente de 10 dioptrías tiene una distancia focal de f = 10 cm.'
+            keyTakeaway: 'Una lente de 10 dioptrías tiene una distancia focal de F = 10 cm.'
           }
         ]
       },
@@ -2355,15 +2364,15 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
           {
             stepNumber: 1,
             title: 'Aplicación de la Fórmula de las Lentes Delgadas',
-            explanation: 'La ley de Gauss relaciona la distancia objeto $s$, la distancia imagen $s\'$ y la distancia focal $f$:',
-            formulaKatex: '\\frac{1}{f} = \\frac{1}{s} + \\frac{1}{s\'} \\implies \\frac{1}{s\'} = \\frac{1}{f} - \\frac{1}{s}',
-            substitutionKatex: '\\frac{1}{s\'} = \\frac{1}{\\textcolor{#34d399}{10\\text{ cm}}} - \\frac{1}{\\textcolor{#38bdf8}{5\\text{ cm}}} = \\frac{1 - 2}{10} = -\\frac{1}{10\\text{ cm}} \\implies s\' = \\mathbf{\\textcolor{#f87171}{-10\\text{ cm}}}',
-            resultKatex: 's\' = -10\\text{ cm}',
+            explanation: 'La fórmula de las lentes delgadas de la cátedra relaciona la distancia objeto $x$, la distancia imagen $x\'$ y la distancia focal $F$:',
+            formulaKatex: '\\frac{1}{x} - \\frac{1}{x\'} = \\frac{1}{F} \\implies \\frac{1}{x\'} = \\frac{1}{x} - \\frac{1}{F}',
+            substitutionKatex: '\\frac{1}{x\'} = \\frac{1}{\\textcolor{#38bdf8}{5\\text{ cm}}} - \\frac{1}{\\textcolor{#34d399}{10\\text{ cm}}} = \\frac{2 - 1}{10} = \\frac{1}{10\\text{ cm}} \\implies x\' = \\mathbf{\\textcolor{#f87171}{+10\\text{ cm}}}',
+            resultKatex: 'x\' = +10\\text{ cm}',
             didacticNotes: [
-              'El signo negativo de $s\'$ indica de forma inequívoca que la imagen es VIRTUAL.',
-              'La imagen virtual se forma del mismo lado de la lente en el que se encuentra el objeto, a $10\\text{ cm}$ del centro óptico.'
+              'En lentes, el signo positivo de $x\'$ indica de forma inequívoca que la imagen es VIRTUAL (las imágenes reales tienen $x\' < 0$).',
+              'La imagen virtual se forma del mismo lado de la lente en el que se encuentra el objeto, a $10\\text{ cm}$ del centro óptico ($|x\'| = 10\\text{ cm}$).'
             ],
-            keyTakeaway: 's\' = -10 cm: la imagen es virtual y se ubica a 10 cm de la lente.'
+            keyTakeaway: 'x\' = +10 cm: la imagen es virtual y se ubica a 10 cm de la lente, del mismo lado que el objeto.'
           }
         ]
       },
@@ -2375,9 +2384,9 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
           {
             stepNumber: 1,
             title: 'Fórmula del Aumento Lateral Transversal (A)',
-            explanation: 'El aumento lateral $A$ para una lente delgada se define como la razón de las alturas o el cociente negativo de distancias:',
-            formulaKatex: 'A = \\frac{y\'}{y} = -\\frac{s\'}{s}',
-            substitutionKatex: 'A = -\\frac{\\textcolor{#f87171}{-10\\text{ cm}}}{\\textcolor{#38bdf8}{5\\text{ cm}}} = \\mathbf{\\textcolor{#34d399}{+2}}',
+            explanation: 'El aumento lateral $A$ para una lente delgada se define como la razón de las alturas o el cociente entre las distancias imagen y objeto:',
+            formulaKatex: 'A = \\frac{y\'}{y} = \\frac{x\'}{x}',
+            substitutionKatex: 'A = \\frac{\\textcolor{#f87171}{+10\\text{ cm}}}{\\textcolor{#38bdf8}{5\\text{ cm}}} = \\mathbf{\\textcolor{#34d399}{+2}}',
             resultKatex: 'A = 2',
             didacticNotes: [
               'El signo positivo ($A > 0$) significa que la imagen es DERECHA (conserva la misma orientación que el objeto).',
@@ -2394,7 +2403,7 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
             resultKatex: 'y\' = 4\\text{ cm}',
             didacticNotes: [
               'Coincide exactamente con la respuesta oficial de la guía UTN: A = 2; y\' = 4 cm.',
-              'Justificación física: Dado que el objeto se encuentra entre el foco y la lente ($s < f$), los rayos refractados divergen al atravesar la lente. Sus prolongaciones hacia atrás se intersectan formando una imagen VIRTUAL, DERECHA y MAYOR (principio operativo de una lupa).'
+              'Justificación física: Dado que el objeto se encuentra entre el foco y la lente ($x < F$), los rayos refractados divergen al atravesar la lente. Sus prolongaciones hacia atrás se intersectan formando una imagen VIRTUAL, DERECHA y MAYOR (principio operativo de una lupa).'
             ],
             keyTakeaway: 'El tamaño de la imagen es y\' = 4 cm (virtual, derecha y mayor).'
           }
@@ -2402,7 +2411,7 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
       }
     ],
     finalAnswer: {
-      text: 'Aumento lateral A = 2; tamaño de la imagen y\' = 4 cm.\nJustificación de características: Al ubicarse el objeto a una distancia menor que la distancia focal (s = 5 cm < f = 10 cm), la lente convergente opera como LUPA, produciendo una imagen VIRTUAL (s\' = -10 cm), DERECHA (A > 0) y MAYOR (|A| = 2).',
+      text: 'Aumento lateral A = 2; tamaño de la imagen y\' = 4 cm.\nJustificación de características: Al ubicarse el objeto a una distancia menor que la distancia focal (x = 5 cm < F = 10 cm), la lente convergente opera como LUPA, produciendo una imagen VIRTUAL (x\' = +10 cm; |x\'| = 10 cm), DERECHA (A > 0) y MAYOR (|A| = 2).',
       katex: 'A = 2, \\quad y\' = 4\\text{ cm} \\quad (\\text{Imagen virtual, derecha y mayor})'
     },
     cátedra: "UTN FRBA - Cátedra Física I",
@@ -2470,26 +2479,26 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
     initialData: [
       {
         label: 'Posición del objeto (hormiga)',
-        symbol: 's',
+        symbol: 'x',
         value: '1 m (100 cm)',
         unit: 'cm',
         colorKey: 'distance',
-        whyThisData: 'Distancia a la que se ubica la hormiga respecto del plano principal de la lente.',
+        whyThisData: 'Distancia a la que se ubica la hormiga (objeto real, x > 0) respecto del plano principal de la lente.',
         mentionInStatement: 'hormiga que está a 1 m a la derecha'
       },
       {
         label: 'Posición de la imagen virtual deseada',
-        symbol: "s'",
-        value: '-50 cm',
+        symbol: "x'",
+        value: '+50 cm',
         unit: 'cm',
         colorKey: 'optics',
-        whyThisData: 'Al ser una imagen virtual dada por una lente delgada, se localiza del mismo lado de incidencia de la luz, con signo negativo en la convención de Gauss (en la convención de la cátedra, 1/x − 1/x\' = 1/F, corresponde x\' = +50 cm).',
+        whyThisData: 'Al ser una imagen virtual dada por una lente delgada, se localiza del mismo lado que el objeto. En la convención de la cátedra (1/x − 1/x\' = 1/F) las imágenes virtuales de lentes llevan x\' > 0, por lo que x\' = +50 cm (a 50 cm de la lente).',
         mentionInStatement: 'imagen virtual a 50 cm de la lente'
       }
     ],
     glossary: [
       {
-        symbol: 's',
+        symbol: 'x',
         name: 'Distancia objeto',
         description: 'Distancia medida desde el centro óptico de la lente hasta la posición real de la hormiga.',
         value: '100 cm (1 m)',
@@ -2497,15 +2506,15 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
         status: 'Dato inicial'
       },
       {
-        symbol: "s'",
+        symbol: "x'",
         name: 'Distancia imagen',
-        description: 'Distancia desde el centro óptico hasta la posición donde converge la prolongación virtual de los rayos.',
-        value: '-50 cm',
+        description: 'Distancia desde el centro óptico hasta la posición donde converge la prolongación virtual de los rayos. En lentes, x\' > 0 indica imagen virtual.',
+        value: '+50 cm',
         colorKey: 'optics',
         status: 'Dato inicial'
       },
       {
-        symbol: 'f',
+        symbol: 'F',
         name: 'Abscisa focal (distancia focal)',
         description: 'Parámetro intrínseco de la lente. Para lentes divergentes es estrictamente negativo.',
         value: '-100 cm (-1 m)',
@@ -2515,7 +2524,7 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
       {
         symbol: 'P',
         name: 'Potencia óptica',
-        description: 'Inversa de la distancia focal expresada en metros: P = 1 / f(m). Se mide en dioptrías (D = m⁻¹).',
+        description: 'Inversa de la distancia focal expresada en metros: P = 1 / F(m). Se mide en dioptrías (D = m⁻¹).',
         value: '-1,0 D',
         colorKey: 'optics',
         status: 'Calculado en el ejercicio'
@@ -2523,7 +2532,7 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
       {
         symbol: 'A',
         name: 'Aumento lateral',
-        description: 'Razón entre la altura de la imagen y la altura del objeto: A = -s\' / s = y\' / y.',
+        description: 'Razón entre la altura de la imagen y la altura del objeto: A = x\' / x = y\' / y.',
         value: '+0,5 (reducida a la mitad y derecha)',
         colorKey: 'optics',
         status: 'Calculado en el ejercicio'
@@ -2540,27 +2549,27 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
         steps: [
           {
             stepNumber: 1,
-            title: 'Aplicación de la Ecuación de Descartes / Gauss para lentes delgadas',
-            explanation: 'En una lente delgada, la relación fundamental entre la distancia focal $f$, la distancia objeto $s$ y la distancia imagen $s\'$ es:\n\n$$\\frac{1}{f} = \\frac{1}{s} + \\frac{1}{s\'}$$\n\nDado que el enunciado especifica que la imagen es **virtual**, sus rayos refractados divergen y la imagen aparente se ubica del mismo lado de la lente que el objeto incidente, por lo que $s\' = -50\\text{ cm}$ (convención estándar):\n\n$$\\frac{1}{f} = \\frac{1}{100\\text{ cm}} + \\frac{1}{-50\\text{ cm}} = \\frac{1}{100} - \\frac{2}{100} = -\\frac{1}{100\\text{ cm}}$$',
-            formulaKatex: '\\frac{1}{f} = \\frac{1}{s} + \\frac{1}{s\'}',
-            substitutionKatex: '\\frac{1}{f} = \\frac{1}{\\textcolor{#fbbf24}{100\\text{ cm}}} - \\frac{1}{\\textcolor{#c084fc}{50\\text{ cm}}} = -\\frac{1}{100\\text{ cm}}',
-            resultKatex: 'f = -100\\text{ cm} = -1\\text{ m}',
+            title: 'Aplicación de la fórmula de las lentes delgadas de la cátedra',
+            explanation: 'En una lente delgada, la relación fundamental entre la distancia focal $F$, la distancia objeto $x$ y la distancia imagen $x\'$ es:\n\n$$\\frac{1}{x} - \\frac{1}{x\'} = \\frac{1}{F}$$\n\nDado que el enunciado especifica que la imagen es **virtual**, sus rayos refractados divergen y la imagen aparente se ubica del mismo lado de la lente que el objeto incidente; en la convención de la cátedra eso significa $x\' = +50\\text{ cm}$ (las imágenes reales de lentes llevan $x\' < 0$):\n\n$$\\frac{1}{F} = \\frac{1}{100\\text{ cm}} - \\frac{1}{50\\text{ cm}} = \\frac{1}{100} - \\frac{2}{100} = -\\frac{1}{100\\text{ cm}}$$',
+            formulaKatex: '\\frac{1}{x} - \\frac{1}{x\'} = \\frac{1}{F}',
+            substitutionKatex: '\\frac{1}{F} = \\frac{1}{\\textcolor{#fbbf24}{100\\text{ cm}}} - \\frac{1}{\\textcolor{#c084fc}{50\\text{ cm}}} = -\\frac{1}{100\\text{ cm}}',
+            resultKatex: 'F = -100\\text{ cm} = -1\\text{ m}',
             didacticNotes: [
-              'El signo negativo ($f = -100\\text{ cm}$) confirma analíticamente que la lente es DIVERGENTE (cóncava).',
-              'Con la fórmula de Gauss de la cátedra $\\frac{1}{x} - \\frac{1}{x\'} = \\frac{1}{F}$, la imagen virtual (del mismo lado que la hormiga) lleva $x\' = +50\\text{ cm}$: $\\frac{1}{F} = \\frac{1}{100} - \\frac{1}{50} = -\\frac{1}{100}$, y se obtiene el mismo resultado, $F = -100\\text{ cm}$.'
+              'El signo negativo ($F = -100\\text{ cm}$) confirma analíticamente que la lente es DIVERGENTE (cóncava).',
+              'Signos de la cátedra: objeto real $x = +100\\text{ cm}$; imagen virtual (del mismo lado que la hormiga) $x\' = +50\\text{ cm}$. Una imagen real de una lente tendría $x\' < 0$.'
             ],
-            keyTakeaway: 'La abscisa focal requerida es $f = -100\\text{ cm} = -1\\text{ m}$.'
+            keyTakeaway: 'La abscisa focal requerida es $F = -100\\text{ cm} = -1\\text{ m}$.'
           },
           {
             stepNumber: 2,
             title: 'Cálculo de la potencia óptica de la lente',
-            explanation: 'La potencia óptica $P$ mide la capacidad de refracción o divergencia del sistema y se define como la recíproca de la distancia focal expresada rigurosamente en metros ($[P] = \\text{m}^{-1} = \\text{Dioptrías (D)}$):',
-            formulaKatex: 'P = \\frac{1}{f\\text{ (m)}}',
+            explanation: 'La potencia óptica $P$ mide la capacidad de refracción o divergencia del sistema y se define como la recíproca de la distancia focal $F$ expresada rigurosamente en metros ($[P] = \\text{m}^{-1} = \\text{Dioptrías (D)}$):',
+            formulaKatex: 'P = \\frac{1}{F\\text{ (m)}}',
             substitutionKatex: 'P = \\frac{1}{\\textcolor{#f87171}{-1\\text{ m}}} = \\mathbf{\\textcolor{#f87171}{-1\\text{ D}}}',
             resultKatex: 'P = -1\\text{ D}',
             didacticNotes: [
               'Las lentes convergentes poseen potencias positivas ($P > 0$), mientras que las lentes divergentes poseen potencias negativas ($P < 0$).',
-              'El valor coincide de forma exacta con la respuesta oficial de la guía UTN: P = -1 D; f = -100 cm.'
+              'El valor coincide de forma exacta con la respuesta oficial de la guía UTN: P = -1 D; F = -100 cm.'
             ],
             keyTakeaway: 'La potencia de la lente divergente es $P = -1\\text{ D}$.'
           }
@@ -2575,8 +2584,8 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
             stepNumber: 1,
             title: 'Cálculo del aumento lateral (magnificación)',
             explanation: 'El aumento lateral $A$ determina la orientación y la proporción de tamaño de la imagen respecto del objeto:',
-            formulaKatex: 'A = -\\frac{s\'}{s} = \\frac{y\'}{y}',
-            substitutionKatex: 'A = -\\frac{\\textcolor{#c084fc}{-50\\text{ cm}}}{\\textcolor{#fbbf24}{100\\text{ cm}}} = \\mathbf{\\textcolor{#34d399}{+0{,}5}}',
+            formulaKatex: 'A = \\frac{x\'}{x} = \\frac{y\'}{y}',
+            substitutionKatex: 'A = \\frac{\\textcolor{#c084fc}{+50\\text{ cm}}}{\\textcolor{#fbbf24}{100\\text{ cm}}} = \\mathbf{\\textcolor{#34d399}{+0{,}5}}',
             resultKatex: 'A = +0{,}5 \\implies y\' = 0{,}5 \\cdot y',
             didacticNotes: [
               'Al ser $A > 0$, la imagen es DERECHA (no se invierte respecto a la hormiga).',
@@ -2598,8 +2607,8 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
       }
     ],
     finalAnswer: {
-      text: '• Abscisa focal: f = -100 cm (-1 m).\n• Potencia óptica: P = -1 D (dioptrías).\n• Aumento lateral: A = +0,5.\n• Descripción de la imagen: Virtual (formada por prolongación de rayos refractados), Derecha (A > 0) y Menor (|A| = 0,5, reducida al 50%), ubicada a 50 cm de la lente.',
-      katex: 'f = -100\\text{ cm}, \\quad P = -1\\text{ D}, \\quad A = +0{,}5 \\quad (\\text{Virtual, derecha y menor})'
+      text: '• Abscisa focal: F = -100 cm (-1 m).\n• Potencia óptica: P = -1 D (dioptrías).\n• Aumento lateral: A = +0,5.\n• Descripción de la imagen: Virtual (formada por prolongación de rayos refractados), Derecha (A > 0) y Menor (|A| = 0,5, reducida al 50%), ubicada a 50 cm de la lente (x\' = +50 cm).',
+      katex: 'F = -100\\text{ cm}, \\quad P = -1\\text{ D}, \\quad A = +0{,}5 \\quad (\\text{Virtual, derecha y menor; } x\' = +50\\text{ cm})'
     },
     cátedra: "UTN FRBA - Cátedra Física I",
     catedra: "UTN FRBA - Cátedra Física I",
@@ -2686,11 +2695,11 @@ b) El tamaño de la imagen en cada caso.`,
       },
       {
         label: 'Distancia focal de la lente',
-        symbol: 'f',
+        symbol: 'F',
         value: '4',
         unit: 'cm',
         colorKey: 'distance',
-        whyThisData: 'Distancia focal de la lente convergente utilizada (cumple la condición de Bessel D ≥ 4f ya que 18 ≥ 16).',
+        whyThisData: 'Distancia focal de la lente convergente utilizada (cumple la condición de Bessel D ≥ 4F ya que 18 ≥ 16).',
         mentionInStatement: '4 cm de distancia focal'
       }
     ],
@@ -2710,7 +2719,7 @@ b) El tamaño de la imagen en cada caso.`,
         description: 'Separación espacial total invariable entre el objeto y la pantalla de proyección.'
       },
       {
-        symbol: 'f',
+        symbol: 'F',
         name: 'Distancia focal de la lente',
         value: '4 cm',
         colorKey: 'distance',
@@ -2718,20 +2727,20 @@ b) El tamaño de la imagen en cada caso.`,
         description: 'Parámetro de curvatura de la lente convergente.'
       },
       {
-        symbol: 's_1',
+        symbol: 'x_1',
         name: 'Primera posición de la lente',
         value: '6 cm',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
-        description: 'Distancia objeto-lente para la imagen real ampliada.'
+        description: 'Distancia objeto-lente para la imagen real ampliada (x\'₁ = -12 cm, A₁ = -2).'
       },
       {
-        symbol: 's_2',
+        symbol: 'x_2',
         name: 'Segunda posición de la lente',
         value: '12 cm',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
-        description: 'Distancia objeto-lente para la imagen real reducida (posición conjugada).'
+        description: 'Distancia objeto-lente para la imagen real reducida (posición conjugada; x\'₂ = -6 cm, A₂ = -0,5).'
       },
       {
         symbol: "y'_1",
@@ -2739,7 +2748,7 @@ b) El tamaño de la imagen en cada caso.`,
         value: '10 cm',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
-        description: 'Altura de la imagen real e invertida proyectada con la lente en s1 = 6 cm.'
+        description: 'Altura de la imagen real e invertida proyectada con la lente en x1 = 6 cm.'
       },
       {
         symbol: "y'_2",
@@ -2747,7 +2756,7 @@ b) El tamaño de la imagen en cada caso.`,
         value: '2.5 cm',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
-        description: 'Altura de la imagen real e invertida proyectada con la lente en s2 = 12 cm.'
+        description: 'Altura de la imagen real e invertida proyectada con la lente en x2 = 12 cm.'
       }
     ],
     sections: [
@@ -2759,23 +2768,23 @@ b) El tamaño de la imagen en cada caso.`,
           {
             stepNumber: 1,
             title: 'Planteo de la Condición Geométrica y Ecuación de Gauss',
-            explanation: 'Sea $s$ la distancia desde el objeto hasta la lente. Como la pantalla está a una distancia total $D = 18\\text{ cm}$, la distancia desde la lente hasta la pantalla donde se forma la imagen nítida es $s\' = D - s$. Sustituimos en la ecuación de Gauss:',
-            formulaKatex: '\\frac{1}{f} = \\frac{1}{s} + \\frac{1}{s\'} = \\frac{1}{s} + \\frac{1}{D - s} = \\frac{D}{s(D - s)}',
+            explanation: 'Sea $x$ la distancia desde el objeto hasta la lente. Como la pantalla está a una distancia total $D = 18\\text{ cm}$, la imagen nítida es REAL y se forma a una distancia $D - x$ de la lente del lado opuesto al objeto; en la convención de la cátedra las imágenes reales de lentes tienen $x\' < 0$, es decir $x\' = -(D - x)$. Sustituimos en la fórmula de lentes:',
+            formulaKatex: '\\frac{1}{F} = \\frac{1}{x} - \\frac{1}{x\'} = \\frac{1}{x} + \\frac{1}{D - x} = \\frac{D}{x(D - x)}',
             didacticNotes: [
-              'Multiplicando cruzado: $s(D - s) = f \\cdot D \\implies D \\cdot s - s^2 = f \\cdot D$.',
-              'Reordenamos como una ecuación cuadrática en la incógnita $s$: $s^2 - D \\cdot s + f \\cdot D = 0$.'
+              'Multiplicando cruzado: $x(D - x) = F \\cdot D \\implies D \\cdot x - x^2 = F \\cdot D$.',
+              'Reordenamos como una ecuación cuadrática en la incógnita $x$: $x^2 - D \\cdot x + F \\cdot D = 0$.'
             ],
-            keyTakeaway: 'La condición de enfoque en pantalla fija conduce a la ecuación cuadrática s² - D·s + f·D = 0.'
+            keyTakeaway: 'La condición de enfoque en pantalla fija conduce a la ecuación cuadrática x² - D·x + F·D = 0.'
           },
           {
             stepNumber: 2,
             title: 'Resolución de la Ecuación Cuadrática de Enfoque',
-            explanation: 'Sustituimos $D = 18\\text{ cm}$ y $f = 4\\text{ cm}$:',
-            formulaKatex: 's^2 - 18 s + (4 \\cdot 18) = 0 \\implies s^2 - 18 s + 72 = 0',
-            substitutionKatex: 's = \\frac{-(-18) \\pm \\sqrt{(-18)^2 - 4 \\cdot 1 \\cdot 72}}{2} = \\frac{18 \\pm \\sqrt{324 - 288}}{2} = \\frac{18 \\pm \\sqrt{36}}{2} = \\frac{18 \\pm 6}{2}',
-            resultKatex: 's_1 = 6\\text{ cm}, \\quad s_2 = 12\\text{ cm}',
+            explanation: 'Sustituimos $D = 18\\text{ cm}$ y $F = 4\\text{ cm}$:',
+            formulaKatex: 'x^2 - 18 x + (4 \\cdot 18) = 0 \\implies x^2 - 18 x + 72 = 0',
+            substitutionKatex: 'x = \\frac{-(-18) \\pm \\sqrt{(-18)^2 - 4 \\cdot 1 \\cdot 72}}{2} = \\frac{18 \\pm \\sqrt{324 - 288}}{2} = \\frac{18 \\pm \\sqrt{36}}{2} = \\frac{18 \\pm 6}{2}',
+            resultKatex: 'x_1 = 6\\text{ cm}, \\quad x_2 = 12\\text{ cm}',
             didacticNotes: [
-              'Obtenemos dos raíces reales y positivas: $s_1 = (18 - 6)/2 = 6\\text{ cm}$ y $s_2 = (18 + 6)/2 = 12\\text{ cm}$.',
+              'Obtenemos dos raíces reales y positivas: $x_1 = (18 - 6)/2 = 6\\text{ cm}$ y $x_2 = (18 + 6)/2 = 12\\text{ cm}$.',
               'Ambas soluciones se encuentran entre el objeto ($0\\text{ cm}$) y la pantalla ($18\\text{ cm}$).',
               'Coincide exactamente con la respuesta oficial de la guía: a) 6 cm y 12 cm.'
             ],
@@ -2790,35 +2799,35 @@ b) El tamaño de la imagen en cada caso.`,
         steps: [
           {
             stepNumber: 1,
-            title: 'Caso 1: Lente en s1 = 6 cm (Posición Cercana al Objeto)',
-            explanation: 'Calculamos la distancia a la pantalla $s\'_1$, el aumento lateral $A_1$ y el tamaño $y\'_1$:',
-            formulaKatex: 's\'_1 = D - s_1 = 18\\text{ cm} - 6\\text{ cm} = 12\\text{ cm}, \\quad A_1 = -\\frac{s\'_1}{s_1}',
-            substitutionKatex: 'A_1 = -\\frac{12\\text{ cm}}{6\\text{ cm}} = -2 \\implies y\'_1 = A_1 \\cdot y = (-2) \\cdot (5\\text{ cm}) = \\mathbf{\\textcolor{#34d399}{-10\\text{ cm}}}',
+            title: 'Caso 1: Lente en x1 = 6 cm (Posición Cercana al Objeto)',
+            explanation: 'Calculamos la posición de la pantalla $x\'_1$ (imagen real: $x\'_1 < 0$, a $12\\text{ cm}$ de la lente), el aumento lateral $A_1$ y el tamaño $y\'_1$:',
+            formulaKatex: 'x\'_1 = -(D - x_1) = -(18\\text{ cm} - 6\\text{ cm}) = -12\\text{ cm}, \\quad A_1 = \\frac{x\'_1}{x_1}',
+            substitutionKatex: 'A_1 = \\frac{-12\\text{ cm}}{6\\text{ cm}} = -2 \\implies y\'_1 = A_1 \\cdot y = (-2) \\cdot (5\\text{ cm}) = \\mathbf{\\textcolor{#34d399}{-10\\text{ cm}}}',
             resultKatex: '|y\'_1| = 10\\text{ cm} \\quad (\\text{real e invertida})',
             didacticNotes: [
-              'En la primera posición, la imagen proyectada sobre la pantalla es REAL, INVERTIDA y MAYOR (tamaño 10 cm, amplificada 2 veces).'
+              'En la primera posición, la imagen proyectada sobre la pantalla es REAL ($x\'_1 = -12\\text{ cm}$), INVERTIDA ($A_1 < 0$) y MAYOR (tamaño 10 cm, amplificada 2 veces).'
             ],
-            keyTakeaway: 'En s1 = 6 cm, el tamaño de la imagen es de 10 cm (invertida).'
+            keyTakeaway: 'En x1 = 6 cm, el tamaño de la imagen es de 10 cm (invertida).'
           },
           {
             stepNumber: 2,
-            title: 'Caso 2: Lente en s2 = 12 cm (Posición Lejana del Objeto)',
-            explanation: 'Calculamos la distancia a la pantalla $s\'_2$, el aumento lateral $A_2$ y el tamaño $y\'_2$:',
-            formulaKatex: 's\'_2 = D - s_2 = 18\\text{ cm} - 12\\text{ cm} = 6\\text{ cm}, \\quad A_2 = -\\frac{s\'_2}{s_2}',
-            substitutionKatex: 'A_2 = -\\frac{6\\text{ cm}}{12\\text{ cm}} = -0{,}5 \\implies y\'_2 = A_2 \\cdot y = (-0{,}5) \\cdot (5\\text{ cm}) = \\mathbf{\\textcolor{#34d399}{-2{,}5\\text{ cm}}}',
+            title: 'Caso 2: Lente en x2 = 12 cm (Posición Lejana del Objeto)',
+            explanation: 'Calculamos la posición de la pantalla $x\'_2$ (imagen real: $x\'_2 < 0$, a $6\\text{ cm}$ de la lente), el aumento lateral $A_2$ y el tamaño $y\'_2$:',
+            formulaKatex: 'x\'_2 = -(D - x_2) = -(18\\text{ cm} - 12\\text{ cm}) = -6\\text{ cm}, \\quad A_2 = \\frac{x\'_2}{x_2}',
+            substitutionKatex: 'A_2 = \\frac{-6\\text{ cm}}{12\\text{ cm}} = -0{,}5 \\implies y\'_2 = A_2 \\cdot y = (-0{,}5) \\cdot (5\\text{ cm}) = \\mathbf{\\textcolor{#34d399}{-2{,}5\\text{ cm}}}',
             resultKatex: '|y\'_2| = 2{,}5\\text{ cm} \\quad (\\text{real e invertida})',
             didacticNotes: [
-              'En la segunda posición, la imagen proyectada sobre la pantalla es REAL, INVERTIDA y MENOR (tamaño 2,5 cm, reducida a la mitad).',
+              'En la segunda posición, la imagen proyectada sobre la pantalla es REAL ($x\'_2 = -6\\text{ cm}$), INVERTIDA ($A_2 < 0$) y MENOR (tamaño 2,5 cm, reducida a la mitad).',
               'Teorema notable de Bessel: Nótese que $y = \\sqrt{|y\'_1| \\cdot |y\'_2|} = \\sqrt{10 \\cdot 2{,}5} = \\sqrt{25} = 5\\text{ cm}$, confirmando la relación clásica de la óptica geométrica.'
             ],
-            keyTakeaway: 'En s2 = 12 cm, el tamaño de la imagen es de 2,5 cm (invertida).'
+            keyTakeaway: 'En x2 = 12 cm, el tamaño de la imagen es de 2,5 cm (invertida).'
           }
         ]
       }
     ],
     finalAnswer: {
-      text: 'a) La lente delgada convergente puede colocarse a 6 cm o a 12 cm del objeto (posiciones conjugadas de Bessel entre el objeto y la pantalla).\nb) Tamaño de la imagen:\n• En s1 = 6 cm: |y\'1| = 10 cm (imagen real, invertida y mayor, A1 = -2).\n• En s2 = 12 cm: |y\'2| = 2,5 cm (imagen real, invertida y menor, A2 = -0,5).',
-      katex: 's_1 = 6\\text{ cm} \\implies |y\'_1| = 10\\text{ cm}; \\quad s_2 = 12\\text{ cm} \\implies |y\'_2| = 2{,}5\\text{ cm} \\quad (\\text{reales e invertidas})'
+      text: 'a) La lente delgada convergente puede colocarse a 6 cm o a 12 cm del objeto (posiciones conjugadas de Bessel entre el objeto y la pantalla).\nb) Tamaño de la imagen:\n• En x1 = 6 cm: |y\'1| = 10 cm (imagen real, x\'1 = -12 cm, invertida y mayor, A1 = -2).\n• En x2 = 12 cm: |y\'2| = 2,5 cm (imagen real, x\'2 = -6 cm, invertida y menor, A2 = -0,5).',
+      katex: 'x_1 = 6\\text{ cm} \\implies |y\'_1| = 10\\text{ cm}; \\quad x_2 = 12\\text{ cm} \\implies |y\'_2| = 2{,}5\\text{ cm} \\quad (\\text{reales e invertidas})'
     },
     cátedra: "UTN FRBA - Cátedra Física I",
     catedra: "UTN FRBA - Cátedra Física I",
@@ -2888,20 +2897,20 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
     initialData: [
       {
         label: 'Abscisa focal de la primera lente',
-        symbol: 'f_1',
+        symbol: 'F_1',
         value: '+12',
         unit: 'cm',
         colorKey: 'optics',
-        whyThisData: 'Distancia focal de la primera lente delgada convergente ($f_1 > 0$ por ser convergente).',
+        whyThisData: 'Distancia focal de la primera lente delgada convergente ($F_1 > 0$ por ser convergente).',
         mentionInStatement: '12 cm y 8 cm respectivamente de abscisas focales'
       },
       {
         label: 'Abscisa focal de la segunda lente',
-        symbol: 'f_2',
+        symbol: 'F_2',
         value: '+8',
         unit: 'cm',
         colorKey: 'optics',
-        whyThisData: 'Distancia focal de la segunda lente delgada convergente ($f_2 > 0$ por ser convergente).',
+        whyThisData: 'Distancia focal de la segunda lente delgada convergente ($F_2 > 0$ por ser convergente).',
         mentionInStatement: '8 cm respectivamente de abscisas focales'
       },
       {
@@ -2910,7 +2919,7 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
         value: '40',
         unit: 'cm',
         colorKey: 'distance',
-        whyThisData: 'Distancia fija sobre el eje óptico entre los centros geométricos de ambas lentes. Determina la posición del objeto para la segunda lente: $x_2 = d - x\'_1$.',
+        whyThisData: 'Distancia fija sobre el eje óptico entre los centros geométricos de ambas lentes. Determina la posición del objeto para la segunda lente: $x_2 = d + x\'_1$ (con $x\'_1 < 0$ por ser imagen real).',
         mentionInStatement: 'se encuentran a 40 cm de distancia'
       },
       {
@@ -2919,7 +2928,7 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
         value: '20',
         unit: 'cm',
         colorKey: 'distance',
-        whyThisData: 'Posición del objeto real situado en el espacio objeto (a la izquierda) de la primera lente ($x_1 > 0$ según convención habitual de Gauss).',
+        whyThisData: 'Posición del objeto real situado en el espacio objeto (a la izquierda) de la primera lente ($x_1 > 0$ para un objeto real, según la convención de la cátedra).',
         mentionInStatement: 'Delante de la primera, a 20 cm de ella, se ubica un objeto'
       }
     ],
@@ -2935,10 +2944,10 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
       {
         symbol: 'x\'_1',
         name: 'Posición de la primera imagen intermedia',
-        value: '30 cm',
+        value: '-30 cm',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
-        description: 'Distancia desde la primera lente hasta la imagen intermedia $I_1$ formada por ella.'
+        description: 'Posición de la imagen intermedia $I_1$ formada por la primera lente. Es real ($x\'_1 < 0$) y está a $30\\text{ cm}$ de la lente, del lado opuesto al objeto.'
       },
       {
         symbol: 'A_1',
@@ -2946,7 +2955,7 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
         value: '-1,5',
         colorKey: 'optics',
         status: 'Calculado en el ejercicio',
-        description: 'Cociente $-x\'_1 / x_1$. Indica que la primera imagen es invertida y $1{,}5$ veces mayor.'
+        description: 'Cociente $x\'_1 / x_1$. Indica que la primera imagen es invertida y $1{,}5$ veces mayor.'
       },
       {
         symbol: 'x_2',
@@ -2954,15 +2963,15 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
         value: '10 cm',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
-        description: 'Distancia desde la imagen intermedia $I_1$ hasta la segunda lente: $x_2 = d - x\'_1 = 40\\text{ cm} - 30\\text{ cm} = 10\\text{ cm}$.'
+        description: 'Distancia desde la imagen intermedia $I_1$ hasta la segunda lente: $x_2 = d + x\'_1 = 40\\text{ cm} + (-30\\text{ cm}) = 10\\text{ cm}$.'
       },
       {
         symbol: 'x\'_2',
         name: 'Posición de la imagen final',
-        value: '40 cm',
+        value: '-40 cm',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
-        description: 'Distancia desde la segunda lente hasta la imagen final $I_2$ producida por el sistema.'
+        description: 'Posición de la imagen final $I_2$ producida por el sistema. Es real ($x\'_2 < 0$) y está a $40\\text{ cm}$ de la segunda lente, del lado opuesto al objeto.'
       },
       {
         symbol: 'A_2',
@@ -2970,7 +2979,7 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
         value: '-4',
         colorKey: 'optics',
         status: 'Calculado en el ejercicio',
-        description: 'Cociente $-x\'_2 / x_2$. La segunda lente invierte nuevamente la imagen intermedia y la amplifica $4$ veces.'
+        description: 'Cociente $x\'_2 / x_2$. La segunda lente invierte nuevamente la imagen intermedia y la amplifica $4$ veces.'
       },
       {
         symbol: 'A',
@@ -2990,10 +2999,10 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
           {
             stepNumber: 1,
             title: 'Planteo de la Ecuación de Gauss para Lente Delgada 1',
-            explanation: 'Para la primera lente delgada convergente, disponemos de $f_1 = +12\\text{ cm}$ y la distancia objeto $x_1 = 20\\text{ cm}$. Aplicamos la fórmula fundamental de las lentes delgadas (ecuación de Descartes-Gauss):',
-            formulaKatex: '\\frac{1}{f_1} = \\frac{1}{x_1} + \\frac{1}{x\'_1} \\implies \\frac{1}{x\'_1} = \\frac{1}{f_1} - \\frac{1}{x_1}',
+            explanation: 'Para la primera lente delgada convergente, disponemos de $F_1 = +12\\text{ cm}$ y la distancia objeto $x_1 = 20\\text{ cm}$. Aplicamos la fórmula de las lentes delgadas de la cátedra:',
+            formulaKatex: '\\frac{1}{x_1} - \\frac{1}{x\'_1} = \\frac{1}{F_1} \\implies \\frac{1}{x\'_1} = \\frac{1}{x_1} - \\frac{1}{F_1}',
             didacticNotes: [
-              'La convención gaussiana adoptada en la UTN considera positivas las distancias focales convergentes y las distancias objeto de objetos reales.'
+              'La convención de la cátedra considera positivas las distancias focales convergentes y las distancias objeto de objetos reales. En lentes, las imágenes reales tienen $x\' < 0$ y las virtuales $x\' > 0$.'
             ],
             keyTakeaway: 'La ecuación de Gauss permite calcular la posición x\'1 de la imagen intermedia.'
           },
@@ -3001,14 +3010,14 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
             stepNumber: 2,
             title: 'Cálculo Numérico de la Posición x\'1',
             explanation: 'Sustituimos los valores numéricos y resolvemos la resta de fracciones con común denominador 60:',
-            formulaKatex: '\\frac{1}{x\'_1} = \\frac{1}{12} - \\frac{1}{20} = \\frac{5 - 3}{60} = \\frac{2}{60} = \\frac{1}{30}',
-            substitutionKatex: 'x\'_1 = \\mathbf{\\textcolor{#38bdf8}{30\\text{ cm}}}',
-            resultKatex: 'x\'_1 = 30\\text{ cm}',
+            formulaKatex: '\\frac{1}{x\'_1} = \\frac{1}{20} - \\frac{1}{12} = \\frac{3 - 5}{60} = -\\frac{2}{60} = -\\frac{1}{30}',
+            substitutionKatex: 'x\'_1 = \\mathbf{\\textcolor{#38bdf8}{-30\\text{ cm}}}',
+            resultKatex: 'x\'_1 = -30\\text{ cm}',
             didacticNotes: [
-              'Como $x\'_1 > 0$, la primera imagen $I_1$ se forma a $30\\text{ cm}$ detrás de la primera lente (a su derecha).',
-              'Es una imagen **real** (los rayos de luz convergen físicamente en ese punto del espacio).'
+              'Como $x\'_1 < 0$, la primera imagen $I_1$ es **real**: se forma a $30\\text{ cm}$ detrás de la primera lente (a su derecha, del lado opuesto al objeto), con $|x\'_1| = 30\\text{ cm}$.',
+              'Los rayos de luz convergen físicamente en ese punto del espacio.'
             ],
-            keyTakeaway: 'La imagen intermedia se ubica a 30 cm a la derecha de la primera lente.'
+            keyTakeaway: 'x\'1 = -30 cm: la imagen intermedia es real y se ubica a 30 cm a la derecha de la primera lente.'
           }
         ]
       },
@@ -3020,8 +3029,8 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
           {
             stepNumber: 1,
             title: 'Determinación de la Distancia Objeto para la Segunda Lente (x2)',
-            explanation: 'En los sistemas ópticos compuestos, la imagen intermedia dada por la primera lente ($I_1$) actúa como el objeto para la segunda lente. Como ambas lentes están a una distancia $d = 40\\text{ cm}$, y la imagen $I_1$ se halla a $30\\text{ cm}$ de $L_1$ (entre ambas lentes), la distancia objeto $x_2$ respecto de $L_2$ es:',
-            formulaKatex: 'x_2 = d - x\'_1 = 40\\text{ cm} - 30\\text{ cm} = \\mathbf{\\textcolor{#38bdf8}{10\\text{ cm}}}',
+            explanation: 'En los sistemas ópticos compuestos, la imagen intermedia dada por la primera lente ($I_1$) actúa como el objeto para la segunda lente. Como ambas lentes están a una distancia $d = 40\\text{ cm}$, y la imagen $I_1$ se halla a $30\\text{ cm}$ de $L_1$ (entre ambas lentes), la distancia objeto $x_2$ respecto de $L_2$ es (con $x\'_1 = -30\\text{ cm}$, porque $I_1$ es real):',
+            formulaKatex: 'x_2 = d + x\'_1 = 40\\text{ cm} + (-30\\text{ cm}) = \\mathbf{\\textcolor{#38bdf8}{10\\text{ cm}}}',
             didacticNotes: [
               'Como $I_1$ se encuentra en el espacio de incidencia de la luz para la lente 2 (a su izquierda), constituye un objeto **real** para la segunda lente con $x_2 = +10\\text{ cm}$.'
             ],
@@ -3030,15 +3039,15 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
           {
             stepNumber: 2,
             title: 'Aplicación de la Ecuación de Gauss en la Segunda Lente',
-            explanation: 'Para la segunda lente convergente, tenemos $f_2 = +8\\text{ cm}$ y $x_2 = 10\\text{ cm}$. Aplicamos nuevamente la ecuación de Gauss:',
-            formulaKatex: '\\frac{1}{f_2} = \\frac{1}{x_2} + \\frac{1}{x\'_2} \\implies \\frac{1}{x\'_2} = \\frac{1}{f_2} - \\frac{1}{x_2}',
-            substitutionKatex: '\\frac{1}{x\'_2} = \\frac{1}{8} - \\frac{1}{10} = \\frac{5 - 4}{40} = \\frac{1}{40} \\implies x\'_2 = \\mathbf{\\textcolor{#34d399}{40\\text{ cm}}}',
-            resultKatex: 'x\'_2 = 40\\text{ cm}',
+            explanation: 'Para la segunda lente convergente, tenemos $F_2 = +8\\text{ cm}$ y $x_2 = 10\\text{ cm}$. Aplicamos nuevamente la fórmula de las lentes delgadas de la cátedra:',
+            formulaKatex: '\\frac{1}{x_2} - \\frac{1}{x\'_2} = \\frac{1}{F_2} \\implies \\frac{1}{x\'_2} = \\frac{1}{x_2} - \\frac{1}{F_2}',
+            substitutionKatex: '\\frac{1}{x\'_2} = \\frac{1}{10} - \\frac{1}{8} = \\frac{4 - 5}{40} = -\\frac{1}{40} \\implies x\'_2 = \\mathbf{\\textcolor{#34d399}{-40\\text{ cm}}}',
+            resultKatex: 'x\'_2 = -40\\text{ cm}',
             didacticNotes: [
-              'Al ser $x\'_2 > 0$, la imagen final se forma a $40\\text{ cm}$ detrás de la segunda lente (a su derecha).',
-              'Es una imagen **real** proyectable sobre una pantalla situada a $40\\text{ cm}$ de la segunda lente.'
+              'Al ser $x\'_2 < 0$, la imagen final es **real** y se forma a $40\\text{ cm}$ detrás de la segunda lente (a su derecha), con $|x\'_2| = 40\\text{ cm}$.',
+              'Es proyectable sobre una pantalla situada a $40\\text{ cm}$ de la segunda lente.'
             ],
-            keyTakeaway: 'La posición de la imagen final dada por la segunda lente es $x\'_2 = 40\\text{ cm}$.'
+            keyTakeaway: 'La posición de la imagen final dada por la segunda lente es $x\'_2 = -40\\text{ cm}$ (real, a 40 cm de $L_2$).'
           }
         ]
       },
@@ -3050,9 +3059,9 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
           {
             stepNumber: 1,
             title: 'Cálculo de los Aumentos Laterales Parciales y Total',
-            explanation: 'El aumento lateral $A_i$ de cada lente delgada se define como $A_i = -x\'_i / x_i$. El aumento total $A$ del sistema combinado es el producto de los aumentos individuales:',
-            formulaKatex: 'A_1 = -\\frac{x\'_1}{x_1}, \\qquad A_2 = -\\frac{x\'_2}{x_2}, \\qquad A = A_1 \\cdot A_2',
-            substitutionKatex: '\\begin{cases} A_1 = -\\frac{30\\text{ cm}}{20\\text{ cm}} = \\mathbf{\\textcolor{#fbbf24}{-1{,}5}} \\\\ A_2 = -\\frac{40\\text{ cm}}{10\\text{ cm}} = \\mathbf{\\textcolor{#fbbf24}{-4}} \\\\ A = (-1{,}5) \\cdot (-4) = \\mathbf{\\textcolor{#34d399}{+6}} \\end{cases}',
+            explanation: 'El aumento lateral $A_i$ de cada lente delgada se define como $A_i = x\'_i / x_i$. El aumento total $A$ del sistema combinado es el producto de los aumentos individuales:',
+            formulaKatex: 'A_1 = \\frac{x\'_1}{x_1}, \\qquad A_2 = \\frac{x\'_2}{x_2}, \\qquad A = A_1 \\cdot A_2',
+            substitutionKatex: '\\begin{cases} A_1 = \\frac{-30\\text{ cm}}{20\\text{ cm}} = \\mathbf{\\textcolor{#fbbf24}{-1{,}5}} \\\\ A_2 = \\frac{-40\\text{ cm}}{10\\text{ cm}} = \\mathbf{\\textcolor{#fbbf24}{-4}} \\\\ A = (-1{,}5) \\cdot (-4) = \\mathbf{\\textcolor{#34d399}{+6}} \\end{cases}',
             resultKatex: 'A = 6',
             didacticNotes: [
               'El aumento total $A = +6$ es estrictamente positivo. Esto revela que la imagen final resulta **derecha** respecto del objeto original (se invirtió dos veces: primero por la lente 1 y luego por la lente 2).',
@@ -3066,8 +3075,8 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
             explanation: 'Resumen descriptivo de las propiedades ópticas:',
             formulaKatex: '\\begin{aligned} \\textbf{Primera Imagen } (I_1): & \\quad \\text{Real, Invertida y Mayor } (|A_1| = 1{,}5). \\\\ \\textbf{Segunda Imagen } (I_2): & \\quad \\text{Real, Derecha respecto al objeto original y Mayor } (A = +6). \\end{aligned}',
             didacticNotes: [
-              'Primera imagen $I_1$: Real (rayos convergentes en $x\'_1 = 30\\text{ cm}$), invertida respecto al objeto (signo de $A_1 < 0$), y aumentada $1{,}5$ veces.',
-              'Segunda imagen (final) $I_2$: Real (rayos emergentes convergen en $x\'_2 = 40\\text{ cm}$), derecha respecto al objeto original (signo de $A > 0$), y aumentada $6$ veces.',
+              'Primera imagen $I_1$: Real (rayos convergentes en $x\'_1 = -30\\text{ cm}$, $x\'_1 < 0$), invertida respecto al objeto (signo de $A_1 < 0$), y aumentada $1{,}5$ veces.',
+              'Segunda imagen (final) $I_2$: Real (rayos emergentes convergen en $x\'_2 = -40\\text{ cm}$, $x\'_2 < 0$), derecha respecto al objeto original (signo de $A > 0$), y aumentada $6$ veces.',
               'Esta configuración de dos lentes delgadas convergentes constituye el principio óptico básico de instrumentos como el microscopio compuesto y el telescopio terrestre.'
             ],
             keyTakeaway: '$I_1$ es real, invertida y $1{,}5\\times$; $I_2$ es real, derecha respecto al objeto original y $6\\times$.'
@@ -3076,8 +3085,8 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
       }
     ],
     finalAnswer: {
-      text: 'a) x\'1 = 30 cm de la primera lente (imagen real e invertida).\nb) x\'2 = 40 cm de la segunda lente (imagen real).\nc) A = 6. Características: la primera imagen I1 es real, invertida y de mayor tamaño (|A1| = 1,5); la imagen final I2 es real, derecha respecto al objeto original (al invertirse dos veces) y 6 veces mayor (A = 6).',
-      katex: 'x\'_1 = 30\\text{ cm}, \\quad x\'_2 = 40\\text{ cm}, \\quad A = 6 \\quad (\\text{imagen final real, derecha y 6 veces mayor})'
+      text: 'a) x\'1 = -30 cm: la imagen está a 30 cm de la primera lente (imagen real e invertida).\nb) x\'2 = -40 cm: la imagen está a 40 cm de la segunda lente (imagen real).\nc) A = 6. Características: la primera imagen I1 es real, invertida y de mayor tamaño (|A1| = 1,5); la imagen final I2 es real, derecha respecto al objeto original (al invertirse dos veces) y 6 veces mayor (A = 6).',
+      katex: 'x\'_1 = -30\\text{ cm}, \\quad x\'_2 = -40\\text{ cm}, \\quad A = 6 \\quad (\\text{imagen final real, derecha y 6 veces mayor})'
     },
     cátedra: "UTN FRBA - Cátedra Física I",
     catedra: "UTN FRBA - Cátedra Física I",
@@ -3094,7 +3103,7 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
       text: "Regla de oro para sistemas centrados de dos lentes: LA IMAGEN DE LA PRIMERA LENTE ACTÚA COMO OBJETO DE LA SEGUNDA. La posición relativa es x2 = d - x'1 = 40 cm - 30 cm = 10 cm.",
     },
     referenceFormula: {
-      formula: "A_{\\text{total}} = A_1 \\cdot A_2, \\quad x_2 = d - x'_1",
+      formula: "A_{\\text{total}} = A_1 \\cdot A_2, \\quad x_2 = d + x'_1 \\; (x'_1 < 0)",
       title: "Sistemas Ópticos Compuestos e Imágenes Sucesivas",
       canonPage: "Página 2 y 5 de 37",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
@@ -3148,16 +3157,16 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
         value: '24',
         unit: '',
         colorKey: 'optics',
-        whyThisData: 'Para que la imagen se forme nítidamente sobre una pantalla física opaca, debe ser una imagen **real** producida por la convergencia efectiva de los rayos de luz. En lentes delgadas, toda imagen real formada a partir de un objeto real es **invertida**, por lo que el aumento lateral algebraico es necesariamente negativo: $A = -24$.',
+        whyThisData: 'Para que la imagen se forme nítidamente sobre una pantalla física opaca, debe ser una imagen **real** producida por la convergencia efectiva de los rayos de luz. En lentes delgadas, toda imagen real formada a partir de un objeto real es **invertida** y tiene $x\' < 0$, por lo que el aumento lateral algebraico es necesariamente negativo: $A = x\'/x = -24$.',
         mentionInStatement: 'amplificada 24 veces'
       },
       {
         label: 'Distancia focal de la lente',
-        symbol: 'f',
+        symbol: 'F',
         value: '9,6',
         unit: 'cm',
         colorKey: 'optics',
-        whyThisData: 'Un proyector óptico utiliza una lente **convergente** para hacer converger los haces luminosos sobre la pantalla lejana. Por convención gaussiana de signos, la distancia focal de una lente convergente es estrictamente positiva: $f = +9{,}6\\text{ cm}$.',
+        whyThisData: 'Un proyector óptico utiliza una lente **convergente** para hacer converger los haces luminosos sobre la pantalla lejana. En la convención de la cátedra, la distancia focal de una lente convergente es estrictamente positiva: $F = +9{,}6\\text{ cm}$.',
         mentionInStatement: 'abscisa focal de la lente del proyector es de 9,6 cm'
       }
     ],
@@ -3169,12 +3178,12 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
     },
     glossary: [
       {
-        symbol: 'f',
+        symbol: 'F',
         name: 'Abscisa focal de la lente',
         value: '+9,6 cm',
         colorKey: 'optics',
         status: 'Dato inicial',
-        description: 'Distancia entre el centro óptico de la lente convergente y sus focos principales. Es positiva ($f > 0$).'
+        description: 'Distancia entre el centro óptico de la lente convergente y sus focos principales. Es positiva ($F > 0$).'
       },
       {
         symbol: 'A',
@@ -3182,7 +3191,7 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
         value: '-24',
         colorKey: 'optics',
         status: 'Dato inicial',
-        description: 'Cociente entre el tamaño de la imagen y el del objeto: $A = y\'/y = -x\'/x$. El signo negativo indica inversión en pantalla.'
+        description: 'Cociente entre el tamaño de la imagen y el del objeto: $A = y\'/y = x\'/x$. El signo negativo indica inversión en pantalla.'
       },
       {
         symbol: 'x',
@@ -3195,10 +3204,10 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
       {
         symbol: 'x\'',
         name: 'Distancia imagen (lente a pantalla)',
-        value: '240 cm',
+        value: '-240 cm',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
-        description: 'Distancia medida sobre el eje óptico desde la lente hasta el plano donde se sitúa la pantalla.'
+        description: 'Posición de la imagen real sobre el eje óptico. Es negativa ($x\' < 0$, imagen real) y su módulo $|x\'| = 240\\text{ cm}$ es la distancia desde la lente hasta la pantalla.'
       },
       {
         symbol: 'd',
@@ -3206,7 +3215,7 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
         value: '250 cm (2,5 m)',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
-        description: 'Distancia geométrica total entre el soporte de la diapositiva y el lienzo de la pantalla: $d = x + x\'$.'
+        description: 'Distancia geométrica total entre el soporte de la diapositiva y el lienzo de la pantalla: $d = x + |x\'|$.'
       }
     ],
     sections: [
@@ -3218,33 +3227,33 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
           {
             stepNumber: 1,
             title: 'Relación entre Distancias y Aumento Lateral',
-            explanation: 'En una lente delgada convergente, la imagen proyectada sobre la pantalla es **real e invertida** ($A < 0$). El aumento lateral algebraico relaciona la distancia objeto $x$ y la distancia imagen $x\'$:',
-            formulaKatex: 'A = -\\frac{x\'}{x} = -24 \\implies x\' = \\mathbf{\\textcolor{#38bdf8}{24x}}',
+            explanation: 'En una lente delgada convergente, la imagen proyectada sobre la pantalla es **real e invertida** ($A < 0$). El aumento lateral algebraico relaciona la distancia objeto $x$ y la distancia imagen $x\'$ (negativa por ser imagen real):',
+            formulaKatex: 'A = \\frac{x\'}{x} = -24 \\implies x\' = \\mathbf{\\textcolor{#38bdf8}{-24x}}',
             didacticNotes: [
               'La imagen en la pantalla es real y por ende invertida respecto de la diapositiva original. Por esta razón, en los proyectores reales la diapositiva se coloca físicamente de cabeza ("boca abajo") en el portaplacas para que al proyectarse en la pared la audiencia la observe al derecho.',
-              'De la ecuación de aumento deducimos que la distancia lente-pantalla debe ser exactamente $24$ veces mayor que la distancia diapositiva-lente.'
+              'De la ecuación de aumento deducimos que el módulo de la distancia lente-pantalla debe ser exactamente $24$ veces mayor que la distancia diapositiva-lente: $|x\'| = 24x$.'
             ],
-            keyTakeaway: 'La distancia imagen es 24 veces la distancia objeto: $x\' = 24x$.'
+            keyTakeaway: 'La distancia imagen es $x\' = -24x$ (su módulo es 24 veces la distancia objeto).'
           },
           {
             stepNumber: 2,
-            title: 'Aplicación de la Ecuación de Gauss / Descartes de las Lentes Delgadas',
-            explanation: 'Reemplazamos $x\' = 24x$ y la distancia focal $f = 9{,}6\\text{ cm}$ en la relación fundamental de Gauss para despejar la posición de la lente respecto a la transparencia:',
-            formulaKatex: '\\frac{1}{f} = \\frac{1}{x} + \\frac{1}{x\'} = \\frac{1}{x} + \\frac{1}{24x}',
+            title: 'Aplicación de la Fórmula de las Lentes Delgadas de la Cátedra',
+            explanation: 'Reemplazamos $x\' = -24x$ y la distancia focal $F = 9{,}6\\text{ cm}$ en la fórmula de lentes para despejar la posición de la lente respecto a la transparencia:',
+            formulaKatex: '\\frac{1}{F} = \\frac{1}{x} - \\frac{1}{x\'} = \\frac{1}{x} + \\frac{1}{24x}',
             substitutionKatex: '\\frac{1}{9{,}6\\text{ cm}} = \\frac{24 + 1}{24x} = \\frac{25}{24x} \\implies 24x = 25 \\cdot 9{,}6\\text{ cm} = 240\\text{ cm} \\implies x = \\mathbf{\\textcolor{#34d399}{10\\text{ cm}}}',
             resultKatex: 'x = 10\\text{ cm}',
             didacticNotes: [
-              'Observa que $x = 10\\text{ cm} > f = 9{,}6\\text{ cm}$. El objeto está situado apenas por delante del foco objeto $F$, lo cual produce una imagen real situada a gran distancia ($x\' \\gg f$).',
-              'Si $x$ fuera menor o igual que $f$, los rayos divergirían o saldrían paralelos, impidiendo formar una imagen real en una pantalla.'
+              'Observa que $x = 10\\text{ cm} > F = 9{,}6\\text{ cm}$. El objeto está situado apenas por delante del foco, lo cual produce una imagen real situada a gran distancia ($|x\'| \\gg F$).',
+              'Si $x$ fuera menor o igual que $F$, los rayos divergirían o saldrían paralelos, impidiendo formar una imagen real en una pantalla.'
             ],
             keyTakeaway: 'La lente del proyector debe situarse a $x = 10\\text{ cm}$ de la transparencia.'
           },
           {
             stepNumber: 3,
             title: 'Cálculo de la Distancia Lente - Pantalla y Distancia Total Diapositiva - Pantalla',
-            explanation: 'Habiendo hallado $x = 10\\text{ cm}$, calculamos la distancia $x\'$ a la pantalla y la distancia total $d$ entre la diapositiva y la pantalla:',
-            formulaKatex: 'x\' = 24x = 24 \\cdot 10\\text{ cm} = \\mathbf{\\textcolor{#38bdf8}{240\\text{ cm}}}',
-            substitutionKatex: 'd = x + x\' = 10\\text{ cm} + 240\\text{ cm} = \\mathbf{\\textcolor{#fbbf24}{250\\text{ cm}}} = \\mathbf{\\textcolor{#34d399}{2{,}5\\text{ m}}}',
+            explanation: 'Habiendo hallado $x = 10\\text{ cm}$, calculamos la posición de la imagen $x\'$ (real, negativa) y la distancia total $d$ entre la diapositiva y la pantalla, que es la suma de $x$ y del módulo $|x\'|$:',
+            formulaKatex: 'x\' = -24x = -24 \\cdot 10\\text{ cm} = \\mathbf{\\textcolor{#38bdf8}{-240\\text{ cm}}}',
+            substitutionKatex: 'd = x + |x\'| = 10\\text{ cm} + 240\\text{ cm} =\\mathbf{\\textcolor{#fbbf24}{250\\text{ cm}}} = \\mathbf{\\textcolor{#34d399}{2{,}5\\text{ m}}}',
             resultKatex: 'd = 250\\text{ cm} = 2{,}5\\text{ m}',
             didacticNotes: [
               'La distancia total entre la transparencia (objeto) y la pantalla (donde se forma la imagen nítida) es $d = 250\\text{ cm} = 2{,}5\\text{ m}$.',
@@ -3256,8 +3265,8 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
       }
     ],
     finalAnswer: {
-      text: 'd = 250 cm (distancia diapositiva a pantalla = 250 cm, con x = 10 cm y x\' = 240 cm).',
-      katex: 'd = x + x\' = 10\\text{ cm} + 240\\text{ cm} = 250\\text{ cm} = 2{,}5\\text{ m}'
+      text: 'd = 250 cm (distancia diapositiva a pantalla = 250 cm, con x = 10 cm y x\' = -240 cm: la pantalla está a 240 cm de la lente).',
+      katex: 'd = x + |x\'| = 10\\text{ cm} + 240\\text{ cm} = 250\\text{ cm} = 2{,}5\\text{ m}'
     },
     cátedra: "UTN FRBA - Cátedra Física I",
     catedra: "UTN FRBA - Cátedra Física I",
@@ -3274,7 +3283,7 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
       text: "El proyector proyecta sobre pantalla, por lo que la imagen es real e invertida (A = -24 => x' = 24x). La distancia solicitada entre la diapositiva y la pantalla es d = x + x' = 10 cm + 240 cm = 250 cm.",
     },
     referenceFormula: {
-      formula: "|A| = \\frac{x'}{x} = 24, \\quad \\frac{1}{x} - \\frac{1}{x'} = \\frac{1}{F}, \\quad d = x + x'",
+      formula: "A = \\frac{x'}{x} = -24, \\quad \\frac{1}{x} - \\frac{1}{x'} = \\frac{1}{F}, \\quad d = x + |x'|",
       title: "Aumento Lateral y Distancia Objeto-Pantalla en Proyección",
       canonPage: "Página 2 y 5 de 37",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
