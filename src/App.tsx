@@ -1,18 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Navbar } from '@/components/common/Navbar';
 import { Footer } from '@/components/common/Footer';
-import { SearchModal } from '@/components/common/SearchModal';
 import { HomeView } from '@/views/HomeView';
-import { UnitView } from '@/views/UnitView';
-import { ExerciseDetailView } from '@/views/ExerciseDetailView';
-import { CommunityView } from '@/views/CommunityView';
-import { SubjectsView } from '@/views/SubjectsView';
-import { GuidesSelectionView } from '@/views/GuidesSelectionView';
-import { ExamsView } from '@/views/ExamsView';
-import { CheatsheetsView } from '@/views/CheatsheetsView';
-import { StudentDashboardView } from '@/views/StudentDashboardView';
-import { CatedraMaterialView } from '@/views/CatedraMaterialView';
-import { FavoritesView } from '@/views/FavoritesView';
 
 // Modales Universitarios Figma
 import { LoginModal } from '@/components/auth/LoginModal';
@@ -24,6 +13,20 @@ import { PublicationReviewModal } from '@/components/guides/PublicationReviewMod
 import { NotificationsDrawer } from '@/components/notifications/NotificationsDrawer';
 
 import { AppView } from '@/types/navigation';
+
+// Vistas secundarias en chunks propios: la home no descarga ejercicios ni simulaciones.
+const UnitView = lazy(() => import('@/views/UnitView').then((m) => ({ default: m.UnitView })));
+const ExerciseDetailView = lazy(() => import('@/views/ExerciseDetailView').then((m) => ({ default: m.ExerciseDetailView })));
+const CommunityView = lazy(() => import('@/views/CommunityView').then((m) => ({ default: m.CommunityView })));
+const SubjectsView = lazy(() => import('@/views/SubjectsView').then((m) => ({ default: m.SubjectsView })));
+const GuidesSelectionView = lazy(() => import('@/views/GuidesSelectionView').then((m) => ({ default: m.GuidesSelectionView })));
+const ExamsView = lazy(() => import('@/views/ExamsView').then((m) => ({ default: m.ExamsView })));
+const CheatsheetsView = lazy(() => import('@/views/CheatsheetsView').then((m) => ({ default: m.CheatsheetsView })));
+const StudentDashboardView = lazy(() => import('@/views/StudentDashboardView').then((m) => ({ default: m.StudentDashboardView })));
+const CatedraMaterialView = lazy(() => import('@/views/CatedraMaterialView').then((m) => ({ default: m.CatedraMaterialView })));
+const FavoritesView = lazy(() => import('@/views/FavoritesView').then((m) => ({ default: m.FavoritesView })));
+const SearchModal = lazy(() => import('@/components/common/SearchModal').then((m) => ({ default: m.SearchModal })));
+
 export type { AppView };
 
 export const App: React.FC = () => {
@@ -187,6 +190,7 @@ export const App: React.FC = () => {
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        <Suspense fallback={<div className="py-24" aria-busy="true" />}>
         {route.view === 'home' && (
           <HomeView
             onSelectUnit={navigateUnit}
@@ -286,15 +290,20 @@ export const App: React.FC = () => {
             onNavigateHome={navigateHome}
           />
         )}
+        </Suspense>
       </main>
 
       <Footer />
 
-      <SearchModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        onSelectExercise={navigateExercise}
-      />
+      {isSearchOpen && (
+        <Suspense fallback={null}>
+          <SearchModal
+            isOpen
+            onClose={() => setIsSearchOpen(false)}
+            onSelectExercise={navigateExercise}
+          />
+        </Suspense>
+      )}
 
       {/* 1. Modal de Inicio de Sesión Universitario (1:2 / 1:135) */}
       <LoginModal

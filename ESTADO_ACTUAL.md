@@ -4,7 +4,7 @@
 **Metodología:** BMAD Method (6.13) + Antigravity + React/Vite/Tailwind + KaTeX  
 **Diseño de Referencia:** Figma en `IdeasFigma/` (Dual: Modo Claro + Warm Amber Dark)  
 **Canon Matemático Oficial:** `C:\Users\User\Desktop\Pagina web fisica UTN\Guias sin resolver\Resumen - Física*.pdf` (páginas 2 a 7)  
-**Estado de Compilación:** `npm run build` ejecutado exitosamente con **0 errores** (1742 módulos compilados limpiamente en dist/ con TypeScript estricto).
+**Estado de Compilación:** `npm run build` limpio, 0 errores (2026-10-09). Code splitting activo: entrada inicial 207 kB (35 kB gzip).
 
 ---
 
@@ -484,6 +484,17 @@
     5. `InclineUpwardLaunchFrictionCanvas.tsx` (P45): Lanzamiento hacia arriba con retorno ($f_r = 5{,}2\text{ N}$, $t = 2{,}9\text{ s}$ subida, $t = 5{,}16\text{ s}$ bajada, $v = 12{,}33\text{ m/s}$).
   * **Compilación Limpia:** `npm run build` verificado exitosamente con **0 errores** (1742 módulos compilados).
 * **Sprint 5.10 (Próximo):** Unidad 2: Dinámica del Punto Material (Batch 10: Problemas 46 al 50 - Dinámica con rozamiento en planos horizontales, inclinados y poleas acopladas).
+
+---
+
+## ⚡ Optimización de Carga — Code Splitting (2026-10-09)
+* **Control de versiones:** repositorio git inicializado (`main`), con `.gitignore` que excluye `node_modules/`, `dist/`, `.figma_cache.json`, `*.bin`, `*.zip`, `scratch/` y `temp_pdf_inspect/`.
+* **Registro de simulaciones:** `src/components/simulations/registry.ts` mapea cada `SimulationConfig['type']` a su canvas con `React.lazy`. El mapeo es exhaustivo y tipado: si se agrega un tipo nuevo sin registrarlo, o se lo asocia al canvas equivocado, `tsc` falla.
+  * **Para agregar una simulación nueva:** sumar su config a la unión `SimulationConfig` y agregar una línea `'tipo': load(() => import('./Archivo'), 'NombreExportado')` en el registro. Ya **no** se edita `ExerciseDetailView.tsx`.
+* **Vistas diferidas:** `App.tsx` carga con `lazy` todas las vistas excepto `HomeView`, y monta `SearchModal` recién al abrirlo. Los datos de ejercicios (chunk de ~956 kB) se descargan sólo al entrar a una unidad, a un ejercicio o al buscador.
+* **Resultado:** bundle inicial 2.614 kB (530 kB gzip) → 207 kB (35 kB gzip). Cada canvas es un chunk propio de 5–40 kB.
+* **Verificación:** los 96 tipos de simulación usados por ejercicios se recorrieron en el navegador y todos renderizaron sin errores de consola. `kinematics-trajectory` (`TrajectoryCanvas`) está registrado pero ningún ejercicio lo usa.
+* **Próximo paso posible:** separar los datos por unidad (carga asíncrona) para que entrar a Óptica no descargue Dinámica.
 
 ---
 
