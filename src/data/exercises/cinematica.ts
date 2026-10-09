@@ -107,7 +107,7 @@ c) la ecuación de la trayectoria en el plano $x, y$.`,
         steps: [
           {
             stepNumber: 1,
-            title: 'Definición Cinematográfica y Derivada Temporal',
+            title: 'Definición Cinemática y Derivada Temporal',
             explanation: 'La velocidad instantánea es la derivada del vector posición respecto del tiempo. Derivamos miembro a miembro cada una de sus componentes cartesianas:',
             formulaKatex: '\\vec{v}(t) = \\frac{d\\vec{r}}{dt} = \\frac{dx}{dt} \\check{i} + \\frac{dy}{dt} \\check{j}',
             didacticNotes: [
@@ -196,17 +196,17 @@ c) la ecuación de la trayectoria en el plano $x, y$.`,
     cátedraAdvice: {
       professor: "Ing. Alejandro Gómez",
       role: "Profesor Titular - Cátedra Física I UTN FRBA",
-      text: "En cinemática vectorial, la velocidad instantánea es la derivada temporal del vector posición $\\vec{v} = d\\vec{r}/dt$, y la aceleración es $\\vec{a} = d\\vec{v}/dt$. Para hallar la ecuación de la trayectoria cartesiana $y(x)$, despeja siempre el tiempo $t$ de la componente $x$ y sustitúyelo en $y$.",
+      text: "En cinemática vectorial, la velocidad instantánea es la derivada temporal del vector posición $\\vec{v} = d\\vec{r}/dt$, y la aceleración es $\\vec{a} = d\\vec{v}/dt$. Para hallar la ecuación de la trayectoria, despejá el tiempo $t$ de la componente más simple (acá $y = -2t$) y sustituilo en la otra.",
     },
     catedraAdvice: {
       professor: "Ing. Alejandro Gómez",
       role: "Profesor Titular - Cátedra Física I UTN FRBA",
-      text: "En cinemática vectorial, la velocidad instantánea es la derivada temporal del vector posición $\\vec{v} = d\\vec{r}/dt$, y la aceleración es $\\vec{a} = d\\vec{v}/dt$. Para hallar la ecuación de la trayectoria cartesiana $y(x)$, despeja siempre el tiempo $t$ de la componente $x$ y sustitúyelo en $y$.",
+      text: "En cinemática vectorial, la velocidad instantánea es la derivada temporal del vector posición $\\vec{v} = d\\vec{r}/dt$, y la aceleración es $\\vec{a} = d\\vec{v}/dt$. Para hallar la ecuación de la trayectoria, despejá el tiempo $t$ de la componente más simple (acá $y = -2t$) y sustituilo en la otra.",
     },
     referenceFormula: {
       formula: "\\vec{v}(t) = \\frac{d\\vec{r}}{dt}, \\quad \\vec{a}(t) = \\frac{d\\vec{v}}{dt}, \\quad y(x) = f(x)",
       title: "Definición Diferencial de Velocidad, Aceleración y Trayectoria",
-      canonPage: "Página 6 de 37",
+      canonPage: "Definición (no figura en el Resumen)",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
     examTraps: [
@@ -218,7 +218,7 @@ c) la ecuación de la trayectoria en el plano $x, y$.`,
       {
         title: "Omitir versores canónicos en respuestas vectoriales",
         mistakeType: "Error de Notación",
-        explanation: "Escribir la velocidad como escalar en lugar de expresar $\\vec{v}(t) = 2\\hat{i} + 8t\\hat{j}$ con sus respectivos versores $\\hat{i}, \\hat{j}$.",
+        explanation: "Escribir la velocidad como escalar en lugar de expresar $\\vec{v}(t) = 4t\\,\\check{i} - 2\\,\\check{j}$ con sus versores $\\check{i}, \\check{j}$.",
       },
     ],
     qaDiscussion: [
@@ -234,7 +234,7 @@ c) la ecuación de la trayectoria en el plano $x, y$.`,
             author: "Ing. Alejandro Gómez",
             role: "Profesor Titular",
             isTeacher: true,
-            text: "Sí, cuando la aceleración es constante en una dirección y la velocidad en la otra dirección perpendicular es constante (o no nula), la curva es una parábola cuadrática $y = Ax^2 + B$.",
+            text: "No siempre. Con aceleración constante, la trayectoria es una parábola si la velocidad inicial no es paralela a la aceleración: acá $\\vec{v}(0) = -2\\check{j}$ y $\\vec{a} = 4\\check{i}$, y resulta $x = \\frac{1}{2} y^2$. Si la velocidad inicial es nula o paralela a la aceleración, el movimiento es rectilíneo.",
             votes: 26,
           },
         ],
@@ -383,7 +383,7 @@ c) la ecuación de la trayectoria en el plano $x, y$.`,
           {
             stepNumber: 1,
             title: 'Definición Operacional del Vector Desplazamiento',
-            explanation: 'El vector desplazamiento \\Delta \\vec{r} representa el cambio neto de posición de la partícula entre dos instantes de tiempo, definido como la resta vectorial entre el vector posición final \\vec{r}_B y el vector posición inicial \\vec{r}_A:',
+            explanation: 'El vector desplazamiento $\\Delta \\vec{r}$ representa el cambio neto de posición de la partícula entre dos instantes de tiempo, definido como la resta vectorial entre el vector posición final $\\vec{r}_B$ y el vector posición inicial $\\vec{r}_A$:',
             formulaKatex: '\\Delta \\vec{r} = \\vec{r}_B - \\vec{r}_A = (x_B - x_A) \\check{i} + (y_B - y_A) \\check{j}',
             didacticNotes: [
               'El desplazamiento es una cantidad vectorial independiente del camino o curva real que haya seguido el móvil entre A y B.',
@@ -414,7 +414,7 @@ c) la ecuación de la trayectoria en el plano $x, y$.`,
           {
             stepNumber: 1,
             title: 'Definición y Cálculo del Vector Velocidad Media (v⃗m)',
-            explanation: 'La velocidad media \\vec{v}_m se define como el cociente entre el vector desplazamiento neto \\Delta \\vec{r} y el intervalo temporal transcurrido \\Delta t:',
+            explanation: 'La velocidad media $\\vec{v}_m$ se define como el cociente entre el vector desplazamiento neto $\\Delta \\vec{r}$ y el intervalo temporal transcurrido $\\Delta t$:',
             formulaKatex: '\\vec{v}_m = \\frac{\\Delta \\vec{r}}{\\Delta t} = \\frac{\\Delta x}{\\Delta t} \\check{i} + \\frac{\\Delta y}{\\Delta t} \\check{j}',
             substitutionKatex: '\\vec{v}_m = \\frac{\\textcolor{#34d399}{8\\text{ m} \\check{i} + 10\\text{ m} \\check{j}}}{\\textcolor{#f59e0b}{10\\text{ s}}} = \\left(\\frac{8}{10}\\right) \\check{i} + \\left(\\frac{10}{10}\\right) \\check{j} = \\textcolor{#38bdf8}{\\mathbf{0,8\\text{ m/s} \\check{i} + 1\\text{ m/s} \\check{j}}}',
             resultKatex: '\\vec{v}_m = 0,8\\text{ m/s} \\check{i} + 1\\text{ m/s} \\check{j}',
@@ -427,7 +427,7 @@ c) la ecuación de la trayectoria en el plano $x, y$.`,
           {
             stepNumber: 2,
             title: 'Cálculo de la Variación Vectorial de Velocidad (Δv⃗)',
-            explanation: 'Para hallar la aceleración media, primero determinamos la diferencia vectorial entre el vector velocidad final \\vec{v}_B en el punto B y el vector velocidad inicial \\vec{v}_A en el punto A:',
+            explanation: 'Para hallar la aceleración media, primero determinamos la diferencia vectorial entre el vector velocidad final $\\vec{v}_B$ en el punto B y el vector velocidad inicial $\\vec{v}_A$ en el punto A:',
             formulaKatex: '\\Delta \\vec{v} = \\vec{v}_B - \\vec{v}_A = (v_{Bx} - v_{Ax}) \\check{i} + (v_{By} - v_{Ay}) \\check{j}',
             substitutionKatex: '\\Delta \\vec{v} = (\\textcolor{#fbbf24}{3\\text{ m/s} \\check{i} + 0\\text{ m/s} \\check{j}}) - (\\textcolor{#38bdf8}{0\\text{ m/s} \\check{i} + 3\\text{ m/s} \\check{j}}) = \\textcolor{#f87171}{\\mathbf{3\\text{ m/s} \\check{i} - 3\\text{ m/s} \\check{j}}}',
             resultKatex: '\\Delta \\vec{v} = 3\\text{ m/s} \\check{i} - 3\\text{ m/s} \\check{j}',
@@ -440,7 +440,7 @@ c) la ecuación de la trayectoria en el plano $x, y$.`,
           {
             stepNumber: 3,
             title: 'Cálculo del Vector Aceleración Media (a⃗m)',
-            explanation: 'La aceleración media \\vec{a}_m es el cociente entre el vector variación de velocidad \\Delta \\vec{v} y el intervalo temporal \\Delta t:',
+            explanation: 'La aceleración media $\\vec{a}_m$ es el cociente entre el vector variación de velocidad $\\Delta \\vec{v}$ y el intervalo temporal $\\Delta t$:',
             formulaKatex: '\\vec{a}_m = \\frac{\\Delta \\vec{v}}{\\Delta t} = \\frac{\\Delta v_x}{\\Delta t} \\check{i} + \\frac{\\Delta v_y}{\\Delta t} \\check{j}',
             substitutionKatex: '\\vec{a}_m = \\frac{\\textcolor{#f87171}{3\\text{ m/s} \\check{i} - 3\\text{ m/s} \\check{j}}}{\\textcolor{#f59e0b}{10\\text{ s}}} = \\textcolor{#f87171}{\\mathbf{0,3\\text{ m/s}^2 \\check{i} - 0,3\\text{ m/s}^2 \\check{j}}}',
             resultKatex: '\\vec{a}_m = 0,3\\text{ m/s}^2 \\check{i} - 0,3\\text{ m/s}^2 \\check{j}',
@@ -474,7 +474,7 @@ c) la ecuación de la trayectoria en el plano $x, y$.`,
     referenceFormula: {
       formula: "\\vec{v}_m = \\frac{\\Delta\\vec{r}}{\\Delta t} = \\frac{\\vec{r}_B - \\vec{r}_A}{t_B - t_A}, \\quad \\vec{a}_m = \\frac{\\Delta\\vec{v}}{\\Delta t}",
       title: "Velocidad Media y Aceleración Media Vectorial",
-      canonPage: "Página 6 de 37",
+      canonPage: "Definición (no figura en el Resumen)",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
     examTraps: [
@@ -558,6 +558,15 @@ c) Halle el desplazamiento final y la distancia total recorrida.`,
         colorKey: 'velocity',
         whyThisData: 'Entre t = 40 s y t = 50 s, el caminante regresa desde x = 40 m hasta x = 10 m, desplazándose en sentido negativo.',
         mentionInStatement: 'D'
+      },
+      {
+        label: 'Gráfico II: posiciones en los quiebres',
+        symbol: 'x_{II}(t)',
+        value: '4 → 8 → 5 → 5 → 1',
+        unit: 'm (en t = 0, 40, 60, 120 y 140 s)',
+        colorKey: 'distance',
+        whyThisData: 'Lectura del segundo gráfico de la figura: el caminante parte de $x = 4\\text{ m}$, llega a $8\\text{ m}$ en $t = 40\\text{ s}$, retrocede a $5\\text{ m}$ en $t = 60\\text{ s}$, queda quieto hasta $t = 120\\text{ s}$ y termina en $1\\text{ m}$ en $t = 140\\text{ s}$.',
+        mentionInStatement: 'Los gráficos de la figura'
       }
     ],
     glossary: [
@@ -579,17 +588,41 @@ c) Halle el desplazamiento final y la distancia total recorrida.`,
       },
       {
         symbol: '\\Delta x',
-        name: 'Desplazamiento neto final',
-        description: 'Diferencia vectorial entre la posición final y la posición inicial: x(50 s) - x(0 s).',
+        name: 'Desplazamiento neto final (gráfico I)',
+        description: 'Diferencia entre la posición final y la inicial: x(50 s) - x(0 s).',
         value: '10 m',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio'
       },
       {
         symbol: 'L',
-        name: 'Distancia total recorrida',
+        name: 'Distancia total recorrida (gráfico I)',
         description: 'Longitud escalar del camino transitado acumulado, sumando los módulos de todos los desplazamientos parciales.',
         value: '70 m',
+        colorKey: 'distance',
+        status: 'Calculado en el ejercicio'
+      },
+      {
+        symbol: 'v_{II}',
+        name: 'Velocidades por tramo (gráfico II)',
+        description: 'Pendientes de los cuatro tramos rectos del segundo gráfico.',
+        value: 'v_A = 0,1 m/s, v_B = -0,15 m/s, v_C = 0 m/s, v_D = -0,2 m/s',
+        colorKey: 'velocity',
+        status: 'Calculado en el ejercicio'
+      },
+      {
+        symbol: '\\Delta x_{II}',
+        name: 'Desplazamiento neto final (gráfico II)',
+        description: 'x(140 s) - x(0 s) = 1 m - 4 m. La guía imprime 3 m: falta el signo.',
+        value: '-3 m',
+        colorKey: 'distance',
+        status: 'Calculado en el ejercicio'
+      },
+      {
+        symbol: 'L_{II}',
+        name: 'Distancia total recorrida (gráfico II)',
+        description: 'Suma de los módulos de los desplazamientos de cada tramo: 4 + 3 + 0 + 4.',
+        value: '11 m',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio'
       }
@@ -605,7 +638,7 @@ c) Halle el desplazamiento final y la distancia total recorrida.`,
         steps: [
           {
             stepNumber: 1,
-            title: 'Tramo A (0 < t < 10 s): Movimiento con velocidad constante',
+            title: 'Gráfico I — Tramo A (0 < t < 10 s): Movimiento con velocidad constante',
             explanation: 'En el primer tramo, la gráfica x(t) es una recta que une el origen $(0\\text{ s}, 0\\text{ m})$ con el punto $(10\\text{ s}, 20\\text{ m})$. La pendiente de la recta representa la velocidad constante $v_A$:',
             formulaKatex: 'v_A = \\frac{x(10\\text{ s}) - x(0)}{10\\text{ s} - 0\\text{ s}} = \\frac{20\\text{ m} - 0\\text{ m}}{10\\text{ s}} = 2\\text{ m/s}',
             substitutionKatex: 'x_A(t) = x_0 + v_A \\cdot t = 0\\text{ m} + 2\\text{ m/s} \\cdot t',
@@ -618,20 +651,20 @@ c) Halle el desplazamiento final y la distancia total recorrida.`,
           },
           {
             stepNumber: 2,
-            title: 'Tramo B (10 s < t < 30 s): Segundo avance a menor velocidad',
+            title: 'Gráfico I — Tramo B (10 s < t < 30 s): Segundo avance a menor velocidad',
             explanation: 'La recta conecta $(10\\text{ s}, 20\\text{ m})$ con $(30\\text{ s}, 40\\text{ m})$. La pendiente en este tramo es:',
             formulaKatex: 'v_B = \\frac{x(30\\text{ s}) - x(10\\text{ s})}{30\\text{ s} - 10\\text{ s}} = \\frac{40\\text{ m} - 20\\text{ m}}{20\\text{ s}} = 1\\text{ m/s}',
             substitutionKatex: 'x_B(t) = x(10\\text{ s}) + v_B \\cdot (t - 10\\text{ s}) = 20\\text{ m} + 1\\text{ m/s} \\cdot (t - 10\\text{ s})',
             resultKatex: 'x_B(t) = 20\\text{ m} + 1\\text{ m/s} \\cdot (t - 10\\text{ s}) \\quad (10\\text{ s} < t < 30\\text{ s})',
             didacticNotes: [
               'También se puede escribir en forma reducida desarrollando el paréntesis: $x_B(t) = 1\\text{ m/s} \\cdot t + 10\\text{ m}$.',
-              'La forma desplazada $x_0 + v(t - t_0)$ es la recomendada en cátedras de UTN porque resalta directamente las condiciones iniciales del tramo.'
+              'La forma desplazada $x_0 + v(t - t_0)$ es la más práctica porque muestra directamente la posición y el instante en que empieza el tramo.'
             ],
             keyTakeaway: 'Para $10\\text{ s} < t < 30\\text{ s}$: $x_B(t) = 20\\text{ m} + 1\\text{ m/s} \\cdot (t - 10\\text{ s})$.'
           },
           {
             stepNumber: 3,
-            title: 'Tramo C (30 s < t < 40 s): Estado de reposo',
+            title: 'Gráfico I — Tramo C (30 s < t < 40 s): Estado de reposo',
             explanation: 'En el intervalo entre $30\\text{ s}$ y $40\\text{ s}$, la gráfica es una recta horizontal a la altura $x = 40\\text{ m}$. Al no variar la posición en el tiempo, la pendiente es nula:',
             formulaKatex: 'v_C = \\frac{40\\text{ m} - 40\\text{ m}}{40\\text{ s} - 30\\text{ s}} = 0\\text{ m/s}',
             substitutionKatex: 'x_C(t) = 40\\text{ m}',
@@ -643,7 +676,7 @@ c) Halle el desplazamiento final y la distancia total recorrida.`,
           },
           {
             stepNumber: 4,
-            title: 'Tramo D (40 s < t < 50 s): Movimiento de retroceso',
+            title: 'Gráfico I — Tramo D (40 s < t < 50 s): Movimiento de retroceso',
             explanation: 'El caminante se traslada desde $(40\\text{ s}, 40\\text{ m})$ hasta $(50\\text{ s}, 10\\text{ m})$. La pendiente resulta negativa:',
             formulaKatex: 'v_D = \\frac{x(50\\text{ s}) - x(40\\text{ s})}{50\\text{ s} - 40\\text{ s}} = \\frac{10\\text{ m} - 40\\text{ m}}{10\\text{ s}} = -3\\text{ m/s}',
             substitutionKatex: 'x_D(t) = x(40\\text{ s}) + v_D \\cdot (t - 40\\text{ s}) = 40\\text{ m} - 3\\text{ m/s} \\cdot (t - 40\\text{ s})',
@@ -653,6 +686,18 @@ c) Halle el desplazamiento final y la distancia total recorrida.`,
               'Desarrollando: $x_D(t) = -3\\text{ m/s} \\cdot t + 160\\text{ m}$. Al evaluar en $t = 50\\text{ s}$: $x_D(50) = -150 + 160 = 10\\text{ m}$.'
             ],
             keyTakeaway: 'Para $40\\text{ s} < t < 50\\text{ s}$: $x_D(t) = 40\\text{ m} - 3\\text{ m/s} \\cdot (t - 40\\text{ s})$.'
+          },
+          {
+            stepNumber: 5,
+            title: 'Gráfico II — Ecuaciones de los cuatro tramos',
+            explanation: 'El segundo gráfico se resuelve igual: en cada tramo recto la velocidad es la pendiente y la ecuación horaria es $x(t) = x(t_0) + v \\cdot (t - t_0)$. Los quiebres están en $(0\\text{ s}, 4\\text{ m})$, $(40\\text{ s}, 8\\text{ m})$, $(60\\text{ s}, 5\\text{ m})$, $(120\\text{ s}, 5\\text{ m})$ y $(140\\text{ s}, 1\\text{ m})$:',
+            formulaKatex: 'v_A = \\frac{8 - 4}{40} = 0{,}1\\text{ m/s}, \\quad v_B = \\frac{5 - 8}{60 - 40} = -0{,}15\\text{ m/s}, \\quad v_C = 0, \\quad v_D = \\frac{1 - 5}{140 - 120} = -0{,}2\\text{ m/s}',
+            resultKatex: '\\begin{cases} x_A(t) = 4\\text{ m} + 0{,}1\\text{ m/s} \\cdot t & (0 < t < 40\\text{ s}) \\\\ x_B(t) = 8\\text{ m} - 0{,}15\\text{ m/s} \\cdot (t - 40\\text{ s}) & (40\\text{ s} < t < 60\\text{ s}) \\\\ x_C(t) = 5\\text{ m} & (60\\text{ s} < t < 120\\text{ s}) \\\\ x_D(t) = 5\\text{ m} - 0{,}2\\text{ m/s} \\cdot (t - 120\\text{ s}) & (120\\text{ s} < t < 140\\text{ s}) \\end{cases}',
+            didacticNotes: [
+              'A diferencia del gráfico I, el caminante no parte del origen: $x(0) = 4\\text{ m}$, por eso el tramo A tiene término independiente.',
+              'Coincide con la respuesta de la guía para el gráfico II.'
+            ],
+            keyTakeaway: 'Gráfico II: $x_A = 4 + 0{,}1\\,t$; $x_B = 8 - 0{,}15\\,(t - 40)$; $x_C = 5$; $x_D = 5 - 0{,}2\\,(t - 120)$ (en m y s).'
           }
         ]
       },
@@ -663,7 +708,7 @@ c) Halle el desplazamiento final y la distancia total recorrida.`,
         steps: [
           {
             stepNumber: 1,
-            title: 'Función velocidad a trozos y construcción de la gráfica escalonada',
+            title: 'Gráfico I — Función velocidad a trozos y construcción de la gráfica escalonada',
             explanation: 'La velocidad en cada tramo es la derivada de la posición respecto del tiempo, resultando en constantes escalonadas:\n\n$$v(t) = \\begin{cases} 2\\text{ m/s} & 0 < t < 10\\text{ s} \\\\ 1\\text{ m/s} & 10\\text{ s} < t < 30\\text{ s} \\\\ 0\\text{ m/s} & 30\\text{ s} < t < 40\\text{ s} \\\\ -3\\text{ m/s} & 40\\text{ s} < t < 50\\text{ s} \\end{cases}$$\n\nEn los instantes de cambio de tramo ($t = 10, 30, 40\\text{ s}$) ocurren discontinuidades ideales donde la aceleración teórica sería infinita (impulsiva).',
             formulaKatex: 'v(t) = \\frac{dx}{dt}',
             graph: {
@@ -700,6 +745,45 @@ c) Halle el desplazamiento final y la distancia total recorrida.`,
               'El área absoluta (suma de magnitudes sin signo) representa la distancia total recorrida $L$.'
             ],
             keyTakeaway: 'La velocidad es una función constante por tramos con valores $2, 1, 0, -3\\text{ m/s}$.'
+          },
+          {
+            stepNumber: 2,
+            title: 'Gráfico II — Gráfica escalonada de v(t)',
+            explanation: 'Con las pendientes del paso a5, la velocidad del gráfico II también es constante por tramos:\n\n$$v(t) = \\begin{cases} 0{,}1\\text{ m/s} & 0 < t < 40\\text{ s} \\\\ -0{,}15\\text{ m/s} & 40\\text{ s} < t < 60\\text{ s} \\\\ 0 & 60\\text{ s} < t < 120\\text{ s} \\\\ -0{,}2\\text{ m/s} & 120\\text{ s} < t < 140\\text{ s} \\end{cases}$$',
+            formulaKatex: 'v(t) = \\frac{dx}{dt}',
+            graph: {
+              title: 'Gráfico II: v(t) escalonada',
+              xLabel: 't (s)',
+              yLabel: 'v (m/s)',
+              tMin: 0,
+              tMax: 140,
+              yMin: -0.3,
+              yMax: 0.2,
+              curves: [
+                {
+                  id: 'v_walker_II',
+                  name: 'v(t)',
+                  color: '#38bdf8',
+                  fn: (t: number) => {
+                    if (t < 40) return 0.1;
+                    if (t < 60) return -0.15;
+                    if (t < 120) return 0;
+                    return -0.2;
+                  },
+                  katexFormula: 'v(t)'
+                }
+              ],
+              keyPoints: [
+                { t: 20, val: 0.1, label: 'Tramo A: v = +0,1 m/s', color: '#38bdf8', katexCoords: '(20\\text{ s}, 0{,}1\\text{ m/s})' },
+                { t: 50, val: -0.15, label: 'Tramo B: v = -0,15 m/s', color: '#34d399', katexCoords: '(50\\text{ s}, -0{,}15\\text{ m/s})' },
+                { t: 90, val: 0, label: 'Tramo C: v = 0 m/s', color: '#fbbf24', katexCoords: '(90\\text{ s}, 0\\text{ m/s})' },
+                { t: 130, val: -0.2, label: 'Tramo D: v = -0,2 m/s', color: '#f87171', katexCoords: '(130\\text{ s}, -0{,}2\\text{ m/s})' }
+              ]
+            },
+            didacticNotes: [
+              'El área bajo cada escalón es el desplazamiento del tramo: $+4$, $-3$, $0$ y $-4\\text{ m}$.'
+            ],
+            keyTakeaway: 'Gráfico II: $v = 0{,}1$; $-0{,}15$; $0$; $-0{,}2\\text{ m/s}$.'
           }
         ]
       },
@@ -710,7 +794,7 @@ c) Halle el desplazamiento final y la distancia total recorrida.`,
         steps: [
           {
             stepNumber: 1,
-            title: 'Cálculo del desplazamiento final neto',
+            title: 'Gráfico I — Cálculo del desplazamiento final neto',
             explanation: 'El desplazamiento $\\Delta x$ es una magnitud vectorial que sólo depende de las posiciones inicial y final, independientemente del camino seguido:',
             formulaKatex: '\\Delta x = x_f - x_0 = x(50\\text{ s}) - x(0\\text{ s})',
             substitutionKatex: '\\Delta x = 10\\text{ m} - 0\\text{ m}',
@@ -722,7 +806,7 @@ c) Halle el desplazamiento final y la distancia total recorrida.`,
           },
           {
             stepNumber: 2,
-            title: 'Cálculo de la distancia total recorrida (longitud de trayectoria)',
+            title: 'Gráfico I — Cálculo de la distancia total recorrida (longitud de trayectoria)',
             explanation: 'La distancia total recorrida $L$ es una magnitud escalar estrictamente positiva que acumula todos los metros transitados por el móvil en sus avances y retrocesos:',
             formulaKatex: 'L = \\sum |\\Delta x_i| = |\\Delta x_A| + |\\Delta x_B| + |\\Delta x_C| + |\\Delta x_D|',
             substitutionKatex: 'L = |20\\text{ m}| + |20\\text{ m}| + |0\\text{ m}| + |-30\\text{ m}| = 20\\text{ m} + 20\\text{ m} + 0\\text{ m} + 30\\text{ m}',
@@ -732,13 +816,38 @@ c) Halle el desplazamiento final y la distancia total recorrida.`,
               'En términos integrales: $\\Delta x = \\int_0^{50} v(t)\\,dt = 10\\text{ m}$, mientras que $L = \\int_0^{50} |v(t)|\\,dt = 70\\text{ m}$.'
             ],
             keyTakeaway: 'La distancia total recorrida es $L = 70\\text{ m}$ frente a un desplazamiento neto de $\\Delta x = 10\\text{ m}$.'
+          },
+          {
+            stepNumber: 3,
+            title: 'Gráfico II — Desplazamiento final',
+            explanation: 'El caminante del gráfico II empieza en $x = 4\\text{ m}$ y termina en $x = 1\\text{ m}$:',
+            formulaKatex: '\\Delta x = x(140\\text{ s}) - x(0) = 1\\text{ m} - 4\\text{ m}',
+            substitutionKatex: '\\Delta x = (+4) + (-3) + 0 + (-4)\\text{ m}',
+            resultKatex: '\\Delta x = -3\\text{ m}',
+            didacticNotes: [
+              'La guía imprime $\\Delta x = 3\\text{ m}$. Es una errata de signo: como la posición final ($1\\text{ m}$) es menor que la inicial ($4\\text{ m}$), el desplazamiento es negativo.',
+              'El signo indica que el caminante terminó $3\\text{ m}$ hacia el sentido negativo del eje respecto de donde empezó.'
+            ],
+            keyTakeaway: 'Gráfico II: $\\Delta x = -3\\text{ m}$ (la guía omite el signo).'
+          },
+          {
+            stepNumber: 4,
+            title: 'Gráfico II — Distancia total recorrida',
+            explanation: 'Sumamos los módulos de los desplazamientos de cada tramo:',
+            formulaKatex: 'L = |\\Delta x_A| + |\\Delta x_B| + |\\Delta x_C| + |\\Delta x_D|',
+            substitutionKatex: 'L = |+4\\text{ m}| + |-3\\text{ m}| + |0| + |-4\\text{ m}| = 4 + 3 + 0 + 4',
+            resultKatex: 'L = 11\\text{ m}',
+            didacticNotes: [
+              'Coincide con la respuesta de la guía: $L = 11\\text{ m}$.'
+            ],
+            keyTakeaway: 'Gráfico II: $L = 11\\text{ m}$ y $\\Delta x = -3\\text{ m}$.'
           }
         ]
       }
     ],
     finalAnswer: {
-      text: 'a) Ecuaciones horarias por tramos:\nTramo A (0 < t < 10 s): $x_A(t) = 2\\text{ m/s} \\cdot t$\nTramo B (10 s < t < 30 s): $x_B(t) = 20\\text{ m} + 1\\text{ m/s} \\cdot (t - 10\\text{ s})$\nTramo C (30 s < t < 40 s): $x_C(t) = 40\\text{ m}$\nTramo D (40 s < t < 50 s): $x_D(t) = 40\\text{ m} - 3\\text{ m/s} \\cdot (t - 40\\text{ s})$\nb) Velocidades escalonadas: $v_A = 2\\text{ m/s}$, $v_B = 1\\text{ m/s}$, $v_C = 0\\text{ m/s}$, $v_D = -3\\text{ m/s}$.\nc) Desplazamiento final neto: $\\Delta x = 10\\text{ m}$; Distancia total recorrida: $L = 70\\text{ m}$.',
-      katex: 'x_A=2t, \\; x_B=20+1(t-10), \\; x_C=40, \\; x_D=40-3(t-40), \\quad \\Delta x = 10\\text{ m}, \\quad L = 70\\text{ m}'
+      text: 'a) Ecuaciones horarias por tramos:\nTramo A (0 < t < 10 s): $x_A(t) = 2\\text{ m/s} \\cdot t$\nTramo B (10 s < t < 30 s): $x_B(t) = 20\\text{ m} + 1\\text{ m/s} \\cdot (t - 10\\text{ s})$\nTramo C (30 s < t < 40 s): $x_C(t) = 40\\text{ m}$\nTramo D (40 s < t < 50 s): $x_D(t) = 40\\text{ m} - 3\\text{ m/s} \\cdot (t - 40\\text{ s})$\nb) Velocidades escalonadas: $v_A = 2\\text{ m/s}$, $v_B = 1\\text{ m/s}$, $v_C = 0\\text{ m/s}$, $v_D = -3\\text{ m/s}$.\nc) Desplazamiento final neto: $\\Delta x = 10\\text{ m}$; Distancia total recorrida: $L = 70\\text{ m}$.\nGráfico II:\na) $x_A(t) = 4\\text{ m} + 0{,}1\\text{ m/s} \\cdot t$; $x_B(t) = 8\\text{ m} - 0{,}15\\text{ m/s} \\cdot (t - 40\\text{ s})$; $x_C(t) = 5\\text{ m}$; $x_D(t) = 5\\text{ m} - 0{,}2\\text{ m/s} \\cdot (t - 120\\text{ s})$\nb) $v_A = 0{,}1\\text{ m/s}$, $v_B = -0{,}15\\text{ m/s}$, $v_C = 0$, $v_D = -0{,}2\\text{ m/s}$.\nc) $\\Delta x = -3\\text{ m}$ (la guía imprime 3 m: falta el signo); $L = 11\\text{ m}$.',
+      katex: '\\text{I: } \\Delta x = 10\\text{ m}, \\; L = 70\\text{ m}; \\quad \\text{II: } \\Delta x = -3\\text{ m}, \\; L = 11\\text{ m}'
     },
     cátedra: "UTN FRBA - Cátedra Física I",
     catedra: "UTN FRBA - Cátedra Física I",
@@ -994,7 +1103,7 @@ c) el alcance máximo logrado por el móvil.`,
           {
             stepNumber: 2,
             title: 'Verificación Independiente por Relación de Torricelli',
-            explanation: 'Verificamos el alcance máximo sin depender del parámetro temporal utilizando la ecuación independiente del tiempo:',
+            explanation: 'Verificamos el alcance máximo sin depender del parámetro temporal utilizando la ecuación independiente del tiempo (se obtiene eliminando $t$ entre las dos ecuaciones del MRUV, pág. 6):',
             formulaKatex: 'v_f^2 - v_0^2 = 2 \\cdot a \\cdot \\Delta x \\implies 0^2 - (100)^2 = 2 \\cdot (-10) \\cdot x_{\\max}',
             substitutionKatex: '-10000 = -20 \\cdot x_{\\max} \\implies x_{\\max} = \\frac{-10000}{-20} = \\mathbf{\\textcolor{#34d399}{500\\text{ m}}}',
             resultKatex: 'x_{\\max} = 500\\text{ m}',
@@ -1096,7 +1205,7 @@ c) el alcance máximo logrado por el móvil.`,
       {
         title: "Omitir el signo negativo de la aceleración",
         mistakeType: "Error de Signo Crítico",
-        explanation: "Poner $a = +2\\text{ m/s}^2$ cuando el móvil está frenando, lo que cambia la parábola a convexa y elimina el vértice de retorno.",
+        explanation: "Poner $a = +10\\text{ m/s}^2$ cuando el móvil está frenando, lo que cambia la parábola a convexa y elimina el vértice de retorno.",
       },
     ],
     qaDiscussion: [
@@ -1112,7 +1221,7 @@ c) el alcance máximo logrado por el móvil.`,
             author: "Ing. Horacio Martínez",
             role: "Profesor Adjunto",
             isTeacher: true,
-            text: "Por simetría parabólica de la energía, tiene exactamente la misma rapidez pero con signo contrario: $v(t_2) = -v(t_1)$.",
+            text: "Por la simetría de la parábola $x(t)$ respecto de $t = 10\\text{ s}$, tiene exactamente la misma rapidez pero con signo contrario: $v(t_2) = -v(t_1)$.",
             votes: 28,
           },
         ],
@@ -1159,7 +1268,7 @@ d) Grafique la posición x(t) como función del tiempo.`,
         unit: 's',
         colorKey: 'time',
         whyThisData: 'El corte de la recta de velocidad con el eje temporal ocurre en t = 3 s, donde v = 0 y la partícula invierte su sentido.',
-        mentionInStatement: 'v(t)'
+        mentionInStatement: 'El gráfico de la figura'
       }
     ],
     glossary: [
@@ -1330,7 +1439,7 @@ d) Grafique la posición x(t) como función del tiempo.`,
       }
     ],
     finalAnswer: {
-      text: 'a) El desplazamiento máximo alcanzado a la izquierda del origen es \\Delta x = -9,5 m (en t = 3 s cuando v = 0).\nb) Pasa por x = 0 en el instante t = 7,36 s.\nc) Su aceleración en t = 4 s es a = 1 m/s².\nd) La gráfica x(t) es una parábola con vértice en (3 s, -9,5 m) y corte con el origen en t = 7,36 s.',
+      text: 'a) El desplazamiento máximo alcanzado a la izquierda del origen es $\\Delta x = -9{,}5\\text{ m}$ (en t = 3 s cuando v = 0).\nb) Pasa por x = 0 en el instante t = 7,36 s.\nc) Su aceleración en t = 4 s es a = 1 m/s².\nd) La gráfica x(t) es una parábola con vértice en (3 s, -9,5 m) y corte con el origen en t = 7,36 s.',
       katex: '\\Delta x = -9{,}5\\text{ m}, \\quad t = 7{,}36\\text{ s}, \\quad a = 1\\text{ m/s}^2'
     },
     cátedra: "UTN FRBA - Cátedra Física I",
@@ -1350,7 +1459,7 @@ d) Grafique la posición x(t) como función del tiempo.`,
     referenceFormula: {
       formula: "\\Delta x = \\int_{t_1}^{t_2} v(t)\\,dt = \\text{Área bajo la curva con signo}",
       title: "Integral Canónica de Velocidad e Interpretación Geométrica",
-      canonPage: "Página 6 de 37",
+      canonPage: "Definición (no figura en el Resumen)",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
     examTraps: [
@@ -1371,14 +1480,14 @@ d) Grafique la posición x(t) como función del tiempo.`,
         author: "Lucas Benavídez",
         university: "UTN FRBA",
         timeAgo: "hace 3 días",
-        question: "¿En qué instante el móvil alcanza su posición más alejada del origen?",
+        question: "¿En qué instante el móvil alcanza su posición más alejada a la izquierda del origen?",
         votes: 24,
         answers: [
           {
             author: "Ing. Marcelo Rossi",
             role: "Profesor Adjunto",
             isTeacher: true,
-            text: "Exactamente en el instante en que la velocidad se anula ($v = 0$), cuando la curva corta al eje horizontal antes de cambiar de signo.",
+            text: "En el instante en que la velocidad se anula ($v = 0$, $t = 3\\text{ s}$), donde la recta $v(t)$ corta al eje $t$. Ojo: después la partícula avanza hacia la derecha sin límite, y desde $t \\approx 9{,}2\\text{ s}$ queda más lejos del origen que esos $9{,}5\\text{ m}$.",
             votes: 33,
           },
         ],
@@ -1585,8 +1694,8 @@ b) el máximo alejamiento del origen en sentido positivo.`,
       text: "En el plano inclinado, la aceleración efectiva a lo largo del plano es $a = -g \\sin\\theta$. La condición física del vértice de máxima altura es velocidad nula ($v = 0$), lo que permite calcular $t_{\\text{vértice}} = -v_0/a$.",
     },
     referenceFormula: {
-      formula: "v^2 - v_0^2 = 2 a \\Delta x \\implies x_{\\text{máx}} = -\\frac{v_0^2}{2a}",
-      title: "Ecuación de Torricelli y Alcance Máximo en Plano Inclinado",
+      formula: "v(t_v) = v_0 + a\\,t_v = 0 \\implies t_v = -\\frac{v_0}{a}, \\quad x_{\\text{máx}} = x(t_v)",
+      title: "Condición de Vértice en MRUV: v = 0",
       canonPage: "Página 6 de 37",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
@@ -1615,7 +1724,7 @@ b) el máximo alejamiento del origen en sentido positivo.`,
             author: "Ing. Alejandro Gómez",
             role: "Profesor Titular",
             isTeacher: true,
-            text: "En ausencia de rozamiento (como en esta unidad), el movimiento es perfectamente simétrico y $t_{\\text{subida}} = t_{\\text{bajada}}$.",
+            text: "Solo si se compara con el mismo punto. Sin rozamiento, la bolita tarda lo mismo en subir de $7$ a $16\\text{ cm}$ ($3\\text{ s}$) que en volver de $16$ a $7\\text{ cm}$ ($3\\text{ s}$, hasta $t = 6\\text{ s}$). Pero hasta la base baja $16\\text{ cm}$ y tarda $4\\text{ s}$, porque partió $7\\text{ cm}$ más arriba.",
             votes: 25,
           },
         ],
@@ -1669,7 +1778,7 @@ b) Repita lo anterior suponiendo que ambos móviles marchan en el mismo sentido.
         unit: 'km (5400 m)',
         colorKey: 'distance',
         whyThisData: 'Distancia total entre los mojones A y B (5,4 km = 5400 m). Define la posición inicial del mojón B cuando A es el origen.',
-        mentionInStatement: 'distancia de 5 , 4 km'
+        mentionInStatement: 'distancia de 5,4 km'
       }
     ],
     simulation: {
@@ -2215,24 +2324,24 @@ b) Confeccione el gráfico x(t) para ambos móviles.`,
     cátedraAdvice: {
       professor: "Ing. Horacio Martínez",
       role: "Profesor Adjunto - Cátedra Física I",
-      text: "Encuentro MRU vs MRUV con partida del reposo: $v_1 t = 1/2 a_2 t^2$. Al simplificar $t \\neq 0$, se obtiene directamente $t_e = 2 v_1 / a_2$. La velocidad del patrullero en el alcance es exactamente el DOBLE de la del infractor ($v_2 = 2 v_1$).",
+      text: "Cuando un móvil cambia de régimen (MRUV y después MRU), antes de igualar posiciones fijate en qué tramo ocurre el encuentro. Acá, a los $12\\text{ s}$ el auto lleva $117\\text{ m}$ de ventaja, así que el alcance ocurre en el tramo de MRU de la moto: $216 + 36(t - 12) = 27{,}78\\,t$.",
     },
     catedraAdvice: {
       professor: "Ing. Horacio Martínez",
       role: "Profesor Adjunto - Cátedra Física I",
-      text: "Encuentro MRU vs MRUV con partida del reposo: $v_1 t = 1/2 a_2 t^2$. Al simplificar $t \\neq 0$, se obtiene directamente $t_e = 2 v_1 / a_2$. La velocidad del patrullero en el alcance es exactamente el DOBLE de la del infractor ($v_2 = 2 v_1$).",
+      text: "Cuando un móvil cambia de régimen (MRUV y después MRU), antes de igualar posiciones fijate en qué tramo ocurre el encuentro. Acá, a los $12\\text{ s}$ el auto lleva $117\\text{ m}$ de ventaja, así que el alcance ocurre en el tramo de MRU de la moto: $216 + 36(t - 12) = 27{,}78\\,t$.",
     },
     referenceFormula: {
-      formula: "x_1(t) = v_1 t, \\quad x_2(t) = \\frac{1}{2} a_2 t^2 \\implies t_e = \\frac{2 v_1}{a_2}, \\quad v_2(t_e) = 2 v_1",
-      title: "Persecución Canónica MRU vs MRUV con Partida desde el Reposo",
+      formula: "x_{\\text{pol}}(t) = \\tfrac{1}{2} a t_1^2 + a t_1 (t - t_1) \\;\\; (t > t_1), \\quad x_{\\text{pol}}(t_e) = v_{\\text{auto}}\\, t_e",
+      title: "Encuentro con Cambio de Régimen (MRUV + MRU)",
       canonPage: "Página 6 de 37",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
     examTraps: [
       {
-        title: "Olvidar el factor 1/2 en la aceleración",
-        mistakeType: "Error de Fórmula",
-        explanation: "Escribir $x_2 = a t^2$ en lugar de $\\frac{1}{2} a t^2$, obteniendo un tiempo de alcance reducido a la mitad.",
+        title: "Igualar con la ecuación del MRUV sin verificar el tramo",
+        mistakeType: "Error de Planteo",
+        explanation: "Plantear $\\frac{1}{2} \\cdot 3\\, t^2 = 27{,}78\\, t$ da $t = 18{,}5\\text{ s}$, pero a esa altura la moto ya no acelera (solo lo hace hasta los $12\\text{ s}$). Esa solución no vale: hay que usar la ecuación del tramo de MRU.",
       },
       {
         title: "Creer que alcanzan a la misma velocidad",
@@ -2246,14 +2355,14 @@ b) Confeccione el gráfico x(t) para ambos móviles.`,
         author: "Emiliano Rossi",
         university: "UTN FRBA",
         timeAgo: "hace 2 días",
-        question: "¿Qué significa la solución t = 0 al igualar las posiciones?",
+        question: "¿Por qué no sirve la fórmula $t_e = 2v/a$?",
         votes: 15,
         answers: [
           {
             author: "Ing. Horacio Martínez",
             role: "Profesor Adjunto",
             isTeacher: true,
-            text: "Representa el instante inicial en que el infractor pasa justo al lado del patrullero detenido en el origen.",
+            text: "Porque supone que la moto acelera durante toda la persecución. Da $t_e = 2 \\cdot 27{,}78 / 3 = 18{,}5\\text{ s}$, más que los $12\\text{ s}$ de aceleración, así que no corresponde a este problema.",
             votes: 23,
           },
         ],
@@ -2409,8 +2518,8 @@ b) Confeccione el gráfico x(t) para ambos móviles.`,
             explanation: 'Convertimos las velocidades dadas en km/h a m/s dividiendo por el factor 3,6:',
             formulaKatex: 'v_{0,auto} = \\frac{108}{3,6} = 30\\text{ m/s}, \\quad v_{bici} = \\frac{18}{3,6} = 5\\text{ m/s}',
             didacticNotes: [
-              'Ecuación horaria del automóvil en MRUV: x_auto(t) = v_{0,auto} t + 1/2 a t² = 30 t - 0,5 t² (válida mientras v ≥ 0).',
-              'Ecuación horaria del ciclista en MRU: x_bici(t) = x_{0,bici} + v_{bici} t = 200 + 5 t.'
+              'Ecuación horaria del automóvil en MRUV: $x_{\\text{auto}}(t) = v_0\\, t + \\frac{1}{2} a t^2 = 30 t - 0{,}5 t^2$ (válida mientras $v \\ge 0$).',
+              'Ecuación horaria del ciclista en MRU: $x_{\\text{bici}}(t) = x_{0,\\text{bici}} + v_{\\text{bici}}\\, t = 200 + 5 t$.'
             ],
             keyTakeaway: 'Ecuaciones: x_auto(t) = 30 t - 0,5 t² y x_bici(t) = 200 + 5 t.'
           },
@@ -2530,24 +2639,24 @@ b) Confeccione el gráfico x(t) para ambos móviles.`,
     cátedraAdvice: {
       professor: "Ing. Marcelo Rossi",
       role: "Profesor Adjunto - Cátedra Física I",
-      text: "Problema de discriminante nulo: para que el automóvil no choque a la bicicleta, la distancia de frenado debe permitir que cuando el auto reduzca su velocidad a la de la bicicleta ($v_{\\text{auto}} = v_{\\text{bici}}$), la distancia de separación no sea menor a cero.",
+      text: "Antes de aceptar una raíz de la ecuación de encuentro, verificá que esté dentro del intervalo en que vale cada ecuación horaria. El auto frena solo hasta $t_{\\text{stop}} = 30\\text{ s}$ y después queda detenido en $450\\text{ m}$, así que la raíz $t = 40\\text{ s}$ no es física.",
     },
     catedraAdvice: {
       professor: "Ing. Marcelo Rossi",
       role: "Profesor Adjunto - Cátedra Física I",
-      text: "Problema de discriminante nulo: para que el automóvil no choque a la bicicleta, la distancia de frenado debe permitir que cuando el auto reduzca su velocidad a la de la bicicleta ($v_{\\text{auto}} = v_{\\text{bici}}$), la distancia de separación no sea menor a cero.",
+      text: "Antes de aceptar una raíz de la ecuación de encuentro, verificá que esté dentro del intervalo en que vale cada ecuación horaria. El auto frena solo hasta $t_{\\text{stop}} = 30\\text{ s}$ y después queda detenido en $450\\text{ m}$, así que la raíz $t = 40\\text{ s}$ no es física.",
     },
     referenceFormula: {
-      formula: "v_{\\text{rel}} = v_1(t) - v_2 = 0 \\iff \\Delta = b^2 - 4ac = 0",
-      title: "Condición de No Colisión y Tangencia en Ecuaciones de Encuentro",
+      formula: "x_{\\text{auto}}(t) = v_0 t + \\tfrac{1}{2} a t^2 \\;\\; (0 \\le t \\le t_{\\text{stop}} = -v_0/a), \\quad x_{\\text{auto}} = x_{\\text{stop}} \\;\\; (t > t_{\\text{stop}})",
+      title: "Validez del MRUV de Frenado",
       canonPage: "Página 6 de 37",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
     examTraps: [
       {
-        title: "Exigir que el auto se detenga por completo",
-        mistakeType: "Condición Falsa",
-        explanation: "Plantear $v_{\\text{auto}} = 0$ para evitar el choque. Como la bicicleta sigue moviéndose, basta con que el auto iguale la velocidad de la bicicleta.",
+        title: "Aceptar la raíz t = 40 s",
+        mistakeType: "Solución Espuria",
+        explanation: "La ecuación $x = 30t - 0{,}5t^2$ supone que el auto sigue con $a = -1\\text{ m/s}^2$ después de detenerse, es decir, que retrocede. Para $t > 30\\text{ s}$ el auto está quieto en $450\\text{ m}$ y el segundo encuentro es a los $50\\text{ s}$.",
       },
       {
         title: "Error de signo en la desaceleración del auto",
@@ -2561,14 +2670,14 @@ b) Confeccione el gráfico x(t) para ambos móviles.`,
         author: "Valentina Morales",
         university: "UTN FRBA",
         timeAgo: "hace 3 días",
-        question: "¿Qué pasa físicamente si el discriminante Delta es mayor que cero?",
+        question: "¿Qué representa la raíz t = 40 s?",
         votes: 18,
         answers: [
           {
             author: "Ing. Marcelo Rossi",
             role: "Profesor Adjunto",
             isTeacher: true,
-            text: "Si $\\Delta > 0$, hay dos soluciones reales: el auto sobrepasa a la bicicleta y luego, al seguir frenando, la bicicleta vuelve a superarlo.",
+            text: "Es el instante en que la parábola $x = 30t - 0{,}5t^2$ vuelve a cortar la recta del ciclista. Pero esa parábola describe un auto que, después de detenerse a los $30\\text{ s}$, retrocede. Como el auto queda quieto en $450\\text{ m}$, el ciclista lo alcanza recién a los $50\\text{ s}$.",
             votes: 27,
           },
         ],
@@ -2819,7 +2928,7 @@ c) Confeccione el gráfico x(t) de la posición como función del tiempo.`,
             substitutionKatex: 'x_{2\\text{máx}} = \\textcolor{#f59e0b}{30} + \\textcolor{#f59e0b}{15} \\cdot (\\textcolor{#fbbf24}{15}) - 0,5 \\cdot (\\textcolor{#fbbf24}{15})^2 = 30 + 225 - 112,5 = \\mathbf{\\textcolor{#34d399}{142,5\\text{ m}}}',
             resultKatex: 'x_{2\\text{máx}} = 142,5\\text{ m}',
             didacticNotes: [
-              'Método alternativo con ecuación independiente del tiempo (Torricelli):',
+              'Método alternativo con la ecuación de Torricelli (se obtiene eliminando $t$ entre las dos ecuaciones del MRUV, pág. 6):',
               '$v^2 - v_0^2 = 2 a \\Delta x \\implies 0^2 - 15^2 = 2(-1) (x_{2\\text{máx}} - 30) \\implies -225 = -2(x_{2\\text{máx}} - 30) \\implies x_{2\\text{máx}} - 30 = 112{,}5 \\implies x_{2\\text{máx}} = 142{,}5\\text{ m}$.',
               'El resultado coincide rigurosamente con la respuesta oficial de la guía: x2max = 142,5 m.'
             ],
@@ -2922,24 +3031,24 @@ c) Confeccione el gráfico x(t) de la posición como función del tiempo.`,
     cátedraAdvice: {
       professor: "Ing. Alejandro Gómez",
       role: "Profesor Titular - Cátedra Física I",
-      text: "La condición matemática para el máximo o mínimo alejamiento entre dos móviles es que su derivada respecto al tiempo sea nula: $d(x_1 - x_2)/dt = 0 \\implies v_1(t^*) = v_2(t^*)$. El alejamiento máximo ocurre cuando IGUALAN SUS VELOCIDADES.",
+      text: "Distinguí dos preguntas. El máximo alejamiento de un móvil respecto del origen ocurre cuando su velocidad se anula ($v_2 = 0$, $t = 15\\text{ s}$). La máxima separación entre los dos móviles ocurre cuando sus velocidades se igualan ($v_1 = v_2$, $t = 5\\text{ s}$). El inciso b) pide lo primero.",
     },
     catedraAdvice: {
       professor: "Ing. Alejandro Gómez",
       role: "Profesor Titular - Cátedra Física I",
-      text: "La condición matemática para el máximo o mínimo alejamiento entre dos móviles es que su derivada respecto al tiempo sea nula: $d(x_1 - x_2)/dt = 0 \\implies v_1(t^*) = v_2(t^*)$. El alejamiento máximo ocurre cuando IGUALAN SUS VELOCIDADES.",
+      text: "Distinguí dos preguntas. El máximo alejamiento de un móvil respecto del origen ocurre cuando su velocidad se anula ($v_2 = 0$, $t = 15\\text{ s}$). La máxima separación entre los dos móviles ocurre cuando sus velocidades se igualan ($v_1 = v_2$, $t = 5\\text{ s}$). El inciso b) pide lo primero.",
     },
     referenceFormula: {
-      formula: "\\frac{d}{dt}(x_1 - x_2) = v_1(t) - v_2(t) = 0 \\implies v_1(t^*) = v_2(t^*)",
-      title: "Condición Extrema de Alejamiento entre Dos Móviles",
+      formula: "v_2(t^*) = v_{02} + a_2 t^* = 0 \\implies x_{2\\,\\text{máx}} = x_2(t^*)",
+      title: "Máximo Alejamiento del Origen: v = 0",
       canonPage: "Página 6 de 37",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
     examTraps: [
       {
-        title: "Buscar el máximo alejamiento igualando aceleraciones",
-        mistakeType: "Error de Cálculo Diferencial",
-        explanation: "Plantear $a_1 = a_2$ en lugar de igualar las velocidades. El máximo de la distancia relativa ocurre cuando la velocidad relativa es cero.",
+        title: "Confundir alejamiento del origen con separación entre móviles",
+        mistakeType: "Error de Interpretación",
+        explanation: "Plantear $v_1 = v_2$ ($t = 5\\text{ s}$) da la máxima separación entre los móviles ($67{,}5\\text{ m}$), no el máximo alejamiento del móvil 2 respecto del origen, que ocurre cuando $v_2 = 0$ ($t = 15\\text{ s}$, $x_2 = 142{,}5\\text{ m}$).",
       },
       {
         title: "Confundir el instante de encuentro con el de máximo alejamiento",
@@ -2960,7 +3069,7 @@ c) Confeccione el gráfico x(t) de la posición como función del tiempo.`,
             author: "Ing. Alejandro Gómez",
             role: "Profesor Titular",
             isTeacher: true,
-            text: "Es exactamente el punto donde se intersectan las curvas $v_1(t)$ y $v_2(t)$. A partir de ese cruce, el móvil rezagado empieza a descontar distancia.",
+            text: "Depende de qué alejamiento. El del móvil 2 respecto del origen está donde la recta (2) corta el eje $t$ ($t = 15\\text{ s}$). El cruce de las rectas (1) y (2) ($t = 5\\text{ s}$) marca otra cosa: la máxima separación entre los móviles; desde ahí el móvil 1 empieza a descontar distancia.",
             votes: 30,
           },
         ],
@@ -3478,7 +3587,7 @@ b) grafique las posiciones del globo y del objeto como funciones del tiempo.`,
       {
         title: "Ignorar el tiempo que tarda el sonido en subir",
         mistakeType: "Error Conceptual Crítico",
-        explanation: "Calcular $h = 1/2 g t_{\\text{total}}^2$, asumiendo velocidad del sonido infinita, lo que introduce un error de varios metros de profundidad.",
+        explanation: "Calcular $h = 1/2 g t_{\\text{total}}^2$, asumiendo velocidad del sonido infinita, lo que da $h = 180\\text{ m}$: $26\\text{ m}$ más que la profundidad real.",
       },
       {
         title: "Elevar al cuadrado la suma de tiempos incorrectamente",
@@ -3669,7 +3778,7 @@ b) grafique las posiciones del globo y del objeto como funciones del tiempo.`,
           {
             stepNumber: 3,
             title: 'Cálculo de la Altura Máxima Total (h)',
-            explanation: 'Calculamos la distancia vertical adicional $\\Delta y$ que asciende por inercia mediante la ecuación de Torricelli y la sumamos a la altura de corte $y_1$:',
+            explanation: 'Calculamos la distancia vertical adicional $\\Delta y$ que asciende por inercia mediante la ecuación de Torricelli (se obtiene eliminando $t$ entre las dos ecuaciones del MRUV, pág. 6) y la sumamos a la altura de corte $y_1$:',
             formulaKatex: 'h = y_1 + \\Delta y = y_1 + \\frac{v_1^2}{2 g}',
             substitutionKatex: 'h = \\textcolor{#38bdf8}{35100\\text{ m}} + \\frac{(\\textcolor{#38bdf8}{1170\\text{ m/s}})^2}{2 \\cdot (\\textcolor{#f87171}{10\\text{ m/s}^2})} = 35100 + \\frac{1368900}{20} = 35100 + 68445 = \\mathbf{\\textcolor{#34d399}{103545\\text{ m}}}',
             resultKatex: 'h = 103545\\text{ m} = 103,55\\text{ km}',
@@ -3984,14 +4093,14 @@ b) grafique las posiciones del globo y del objeto como funciones del tiempo.`,
             substitutionKatex: 'v_1 = \\frac{2 - \\frac{1}{2}(10)(0{,}15)^2}{0{,}15} = \\frac{2 - 5 \\cdot 0{,}0225}{0{,}15} = \\frac{2 - 0{,}1125}{0{,}15} = \\frac{1{,}8875}{0{,}15} = \\mathbf{\\textcolor{#38bdf8}{12{,}583\\text{ m/s}}}',
             resultKatex: 'v_1 = 12{,}583\\text{ m/s}',
             didacticNotes: [
-              'Si se utilizara $g = 9{,}8\\text{ m/s}^2$: $v_1 = \\frac{2 - 4{,}9 \\cdot 0{,}0225}{0{,}15} = \\frac{1{,}88975}{0{,}15} = 12{,}598\\text{ m/s}$ (diferencia menor al $0{,}1\\%$).'
+              'Si se utilizara $g = 9{,}8\\text{ m/s}^2$: $v_1 = \\frac{2 - 4{,}9 \\cdot 0{,}0225}{0{,}15} = \\frac{1{,}88975}{0{,}15} = 12{,}598\\text{ m/s}$ (diferencia del $0{,}12\\%$).'
             ],
             keyTakeaway: 'Al cruzar el borde superior de la puerta a $2\\text{ m}$ del suelo, la rapidez de caída es de $v_1 = 12{,}58\\text{ m/s}$.'
           },
           {
             stepNumber: 3,
             title: 'Cálculo de la Distancia Previa Caída y Altura Total (h)',
-            explanation: 'El objeto cayó desde el reposo ($v_0 = 0$) desde la ventana del niño hasta el dintel superior adquiriendo $v_1 = 12{,}583\\text{ m/s}$. Aplicando la ecuación de Torricelli para caída libre $v_1^2 = 2 g h_1$:',
+            explanation: 'El objeto cayó desde el reposo ($v_0 = 0$) desde la ventana del niño hasta el dintel superior adquiriendo $v_1 = 12{,}583\\text{ m/s}$. Aplicando la ecuación de Torricelli para caída libre $v_1^2 = 2 g h_1$, que se obtiene eliminando $t$ entre $v = g t$ y $h = \\frac{1}{2} g t^2$:',
             formulaKatex: 'h_1 = \\frac{v_1^2}{2g}, \\qquad h = h_1 + h_{\\text{puerta}}',
             substitutionKatex: 'h_1 = \\frac{(12{,}583)^2}{2 \\cdot 10} = \\frac{158{,}34}{20} = \\mathbf{\\textcolor{#fbbf24}{7{,}917\\text{ m}}} \\implies h = 7{,}917\\text{ m} + 2\\text{ m} = \\mathbf{\\textcolor{#34d399}{9{,}917\\text{ m}}} \\approx 9{,}9\\text{ m}',
             resultKatex: 'h = 9{,}9\\text{ m}',
@@ -4050,12 +4159,12 @@ b) grafique las posiciones del globo y del objeto como funciones del tiempo.`,
     cátedraAdvice: {
       professor: "Ing. Alejandro Gómez",
       role: "Profesor Titular - Cátedra Física I",
-      text: "Para determinar desde qué piso cayó la maceta a partir del tiempo $\\Delta t = 0{,}15\\text{ s}$ que tardó en pasar la puerta de $2\\text{ m}$, plantea la ecuación de la puerta $h_{\\text{puerta}} = v_1 \\Delta t + 1/2 g (\\Delta t)^2$. Despejas $v_1$ en el dintel y con Torricelli hallas la altura total previa.",
+      text: "Para determinar desde qué piso caen los objetos a partir del tiempo $\\Delta t = 0{,}15\\text{ s}$ que tardó en pasar la puerta de $2\\text{ m}$, plantea la ecuación de la puerta $h_{\\text{puerta}} = v_1 \\Delta t + 1/2 g (\\Delta t)^2$. Despejas $v_1$ en el dintel y con Torricelli hallas la altura total previa.",
     },
     catedraAdvice: {
       professor: "Ing. Alejandro Gómez",
       role: "Profesor Titular - Cátedra Física I",
-      text: "Para determinar desde qué piso cayó la maceta a partir del tiempo $\\Delta t = 0{,}15\\text{ s}$ que tardó en pasar la puerta de $2\\text{ m}$, plantea la ecuación de la puerta $h_{\\text{puerta}} = v_1 \\Delta t + 1/2 g (\\Delta t)^2$. Despejas $v_1$ en el dintel y con Torricelli hallas la altura total previa.",
+      text: "Para determinar desde qué piso caen los objetos a partir del tiempo $\\Delta t = 0{,}15\\text{ s}$ que tardó en pasar la puerta de $2\\text{ m}$, plantea la ecuación de la puerta $h_{\\text{puerta}} = v_1 \\Delta t + 1/2 g (\\Delta t)^2$. Despejas $v_1$ en el dintel y con Torricelli hallas la altura total previa.",
     },
     referenceFormula: {
       formula: "h_{\\text{puerta}} = v_1 \\Delta t + \\frac{1}{2} g (\\Delta t)^2 \\implies v_1, \\quad y_1 = \\frac{v_1^2}{2g}",
@@ -4099,11 +4208,11 @@ b) grafique las posiciones del globo y del objeto como funciones del tiempo.`,
     id: 'cinematica-15',
     unitId: 'cinematica',
     number: 15,
-    title: 'Encuentro Vertical de Dos Piedras y Comparación de Sistemas de Referencia',
+    title: 'Encuentro Vertical de Dos Piedras y Comparación de Sistemas de Coordenadas',
     sourcePdf: 'Guia-de-problemas-cinematica.pdf',
     officialExerciseRef: 'Problema 15 (Guía de Cinemática)',
     difficulty: 'Avanzado',
-    tags: ['Tiro Vertical', 'Caída Libre', 'Encuentro', 'Cambio de Sistema de Referencia', 'MRUV'],
+    tags: ['Tiro Vertical', 'Caída Libre', 'Encuentro', 'Cambio de Sistema de Coordenadas', 'MRUV'],
     statement: `15. Se arroja verticalmente una piedra (A) desde el piso y hacia arriba con una velocidad inicial de 30 m/s. Dos segundos más tarde se suelta otra (B) desde una altura de 60 m. Halle, tomando el origen del sistema de coordenadas en el piso y sentido positivo hacia arriba:
 a) el instante en que se encuentran en la misma posición;
 b) el valor de dicha posición;
@@ -4135,7 +4244,7 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
         value: '60',
         unit: 'm',
         colorKey: 'distance',
-        whyThisData: 'Posición vertical de partida de la piedra B medida desde el piso en el primer sistema de referencia ($h_B = 60\\text{ m}$).',
+        whyThisData: 'Posición vertical de partida de la piedra B medida desde el piso en el primer sistema de coordenadas ($h_B = 60\\text{ m}$).',
         mentionInStatement: 'desde una altura de 60 m'
       },
       {
@@ -4175,11 +4284,11 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
       },
       {
         symbol: 'y_e',
-        name: 'Posición espacial del encuentro (SR1)',
+        name: 'Posición espacial del encuentro (SC1)',
         value: '40 m',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
-        description: 'Altura sobre el nivel del suelo a la que se cruzan ambas piedras en el primer sistema de referencia ($y_e = 40\\text{ m}$).'
+        description: 'Altura sobre el nivel del suelo a la que se cruzan ambas piedras en el primer sistema de coordenadas ($y_e = 40\\text{ m}$).'
       },
       {
         symbol: 'v_A(t_e)',
@@ -4187,7 +4296,7 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
         value: '-10 m/s',
         colorKey: 'velocity',
         status: 'Calculado en el ejercicio',
-        description: 'Velocidad vectorial de la piedra A a los $4\\text{ s}$ (va descendiendo, de allí el signo negativo en SR1: $v_A = -10\\text{ m/s}$).'
+        description: 'Velocidad vectorial de la piedra A a los $4\\text{ s}$ (va descendiendo, de allí el signo negativo en SC1: $v_A = -10\\text{ m/s}$).'
       },
       {
         symbol: 'v_B(t_e)',
@@ -4215,7 +4324,7 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
       },
       {
         symbol: 'y\'_e',
-        name: 'Posición de encuentro en SR2',
+        name: 'Posición de encuentro en SC2',
         value: '20 m',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
@@ -4225,18 +4334,18 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
     sections: [
       {
         letter: 'a',
-        title: 'Instante de Encuentro en SR 1 (Origen en el Piso, +y hacia arriba)',
+        title: 'Instante de Encuentro en SC 1 (Origen en el Piso, +y hacia arriba)',
         questionPrompt: 'Halle el instante en que se encuentran en la misma posición tomando el origen en el piso y sentido positivo hacia arriba.',
         steps: [
           {
             stepNumber: 1,
-            title: 'Ecuaciones Horarias de Posición para Ambas Piedras en SR 1',
-            explanation: 'En el SR 1, el origen $y = 0$ está en el suelo y el sentido $+y$ apunta hacia arriba, por lo que la aceleración es $a = -g = -10\\text{ m/s}^2$. Para la piedra A (lanzada en $t = 0$ desde $y_{A0} = 0$ con $v_{0A} = +30\\text{ m/s}$) y la piedra B (soltada en $t = 2\\text{ s}$ desde $y_{B0} = 60\\text{ m}$ con $v_{0B} = 0$):',
+            title: 'Ecuaciones Horarias de Posición para Ambas Piedras en SC 1',
+            explanation: 'En el SC 1, el origen $y = 0$ está en el suelo y el sentido $+y$ apunta hacia arriba, por lo que la aceleración es $a = -g = -10\\text{ m/s}^2$. Para la piedra A (lanzada en $t = 0$ desde $y_{A0} = 0$ con $v_{0A} = +30\\text{ m/s}$) y la piedra B (soltada en $t = 2\\text{ s}$ desde $y_{B0} = 60\\text{ m}$ con $v_{0B} = 0$):',
             formulaKatex: '\\begin{cases} y_A(t) = 30 t - \\frac{1}{2}(10) t^2 = 30 t - 5 t^2 \\\\ y_B(t) = 60 - \\frac{1}{2}(10) (t - 2)^2 = 60 - 5 (t - 2)^2 \\quad (t \\ge 2\\text{ s}) \\end{cases}',
             didacticNotes: [
               'Nótese el retardo temporal $(t - 2\\text{ s})$ en la ecuación de B: la piedra B no se mueve durante el intervalo $0 \\le t < 2\\text{ s}$, permaneciendo en $y_B = 60\\text{ m}$.'
             ],
-            keyTakeaway: 'Leyes horarias en SR 1: $y_A(t) = 30t - 5t^2$; $y_B(t) = 60 - 5(t-2)^2$.'
+            keyTakeaway: 'Leyes horarias en SC 1: $y_A(t) = 30t - 5t^2$; $y_B(t) = 60 - 5(t-2)^2$.'
           },
           {
             stepNumber: 2,
@@ -4246,7 +4355,7 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
             substitutionKatex: '30 t_e - 5 t_e^2 = 40 - 5 t_e^2 + 20 t_e \\implies 30 t_e = 40 + 20 t_e \\implies 10 t_e = 40 \\implies t_e = \\mathbf{\\textcolor{#fbbf24}{4\\text{ s}}}',
             resultKatex: 't_e = 4\\text{ s}',
             graph: {
-              title: 'Gráfico Oficial y(t): Encuentro Vertical en SR 1 (Piso, +y hacia arriba)',
+              title: 'Gráfico Oficial y(t): Encuentro Vertical en SC 1 (Piso, +y hacia arriba)',
               xLabel: 't (s)',
               yLabel: 'y (m)',
               tMin: 0,
@@ -4291,7 +4400,7 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
       },
       {
         letter: 'b',
-        title: 'Posición Espacial del Encuentro en SR 1',
+        title: 'Posición Espacial del Encuentro en SC 1',
         questionPrompt: 'Halle el valor de dicha posición.',
         steps: [
           {
@@ -4324,7 +4433,7 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
             didacticNotes: [
               'Ambas velocidades son negativas, lo que significa físicamente que ambas piedras se encuentran descendiendo (hacia el suelo) en el instante del cruce.',
               'La piedra A ya alcanzó previamente su cénit ($v_A = 0$ a los $3\\text{ s}$ en $y = 45\\text{ m}$) y está regresando al piso.',
-              'La piedra B cae más rápido ($20\\text{ m/s}$ contra $10\\text{ m/s}$) porque partió desde mayor altura.'
+              'La piedra B cae más rápido ($20\\text{ m/s}$ contra $10\\text{ m/s}$) porque a los $4\\text{ s}$ lleva $2\\text{ s}$ cayendo, mientras que A lleva $1\\text{ s}$ descendiendo desde su cénit ($t = 3\\text{ s}$).'
             ],
             keyTakeaway: 'En el cruce ($t = 4\\text{ s}$): $v_A = -10\\text{ m/s}$ y $v_B = -20\\text{ m/s}$ (ambas bajando).'
           }
@@ -4342,7 +4451,7 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
             formulaKatex: 'v_A(6) = 30 - 10(6) = 30 - 60 = \\mathbf{\\textcolor{#38bdf8}{-30\\text{ m/s}}}',
             resultKatex: 'v_{A,\\text{piso}} = -30\\text{ m/s}',
             didacticNotes: [
-              'Por simetría parabólica de la caída libre y conservación de la energía, la rapidez con la que regresa al nivel de lanzamiento coincide con la rapidez inicial: $|v_A| = 30\\text{ m/s}$, con sentido hacia abajo.'
+              'Por la simetría de la parábola $y_A(t)$, la rapidez con la que regresa al nivel de lanzamiento coincide con la rapidez inicial: $|v_A| = 30\\text{ m/s}$, con sentido hacia abajo.'
             ],
             keyTakeaway: 'La piedra A llega al piso a los $6\\text{ s}$ con una velocidad $v_A = -30\\text{ m/s}$.'
           },
@@ -4354,8 +4463,8 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
             substitutionKatex: 'v_B = -10(t - 2) = -10 \\sqrt{12} = -10 \\cdot 3{,}4641 = \\mathbf{\\textcolor{#fb923c}{-34{,}64\\text{ m/s}}} \\approx -34{,}6\\text{ m/s}',
             resultKatex: 'v_{B,\\text{piso}} = -34{,}6\\text{ m/s}',
             didacticNotes: [
-              'Alternativamente mediante Torricelli: $v_B^2 = 2 g h_B = 2(10)(60) = 1200 \\implies |v_B| = \\sqrt{1200} \\approx 34{,}64\\text{ m/s}$.',
-              'Al dirigirse hacia abajo en el SR 1, su componente vectorial es $v_B = -34{,}6\\text{ m/s}$. Coincide letra por letra con la respuesta oficial de la guía.'
+              'Alternativamente, con la ecuación de Torricelli (deducida de las ecuaciones del MRUV): $v_B^2 = 2 g h_B = 2(10)(60) = 1200 \\implies |v_B| = \\sqrt{1200} \\approx 34{,}64\\text{ m/s}$.',
+              'Al dirigirse hacia abajo en el SC 1, su componente vectorial es $v_B = -34{,}6\\text{ m/s}$. Coincide letra por letra con la respuesta oficial de la guía.'
             ],
             keyTakeaway: 'La piedra B llega al piso a los $5{,}46\\text{ s}$ con una velocidad $v_B = -34{,}6\\text{ m/s}$.'
           }
@@ -4363,28 +4472,28 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
       },
       {
         letter: 'e',
-        title: 'Repetición en SR 2 (Origen en Piedra B, +y hacia abajo) y Comparación',
+        title: 'Repetición en SC 2 (Origen en Piedra B, +y hacia abajo) y Comparación',
         questionPrompt: 'Repita los cálculos anteriores tomando el origen del sistema de coordenadas en la posición inicial de la piedra B y sentido positivo hacia abajo. Compare los resultados.',
         steps: [
           {
             stepNumber: 1,
-            title: 'Definición de las Nuevas Ecuaciones Horarias en SR 2',
-            explanation: 'En el nuevo sistema de referencia (SR 2): el origen $y\' = 0$ está en la posición inicial de la piedra B (a $60\\text{ m}$ sobre el suelo) y el sentido $+y\'$ apunta HACIA ABAJO. En consecuencia: el suelo está en $y\' = +60\\text{ m}$, la aceleración gravitatoria es positiva ($a\' = +g = +10\\text{ m/s}^2$), la piedra B parte del origen en reposo ($y\'_{B0} = 0, v\'_{B0} = 0$), y la piedra A parte desde el suelo ($y\'_{A0} = +60\\text{ m}$) con velocidad inicial hacia arriba, que ahora es sentido NEGATIVO ($v\'_{A0} = -30\\text{ m/s}$):',
+            title: 'Definición de las Nuevas Ecuaciones Horarias en SC 2',
+            explanation: 'En el nuevo sistema de coordenadas (SC 2): el origen $y\' = 0$ está en la posición inicial de la piedra B (a $60\\text{ m}$ sobre el suelo) y el sentido $+y\'$ apunta HACIA ABAJO. En consecuencia: el suelo está en $y\' = +60\\text{ m}$, la aceleración gravitatoria es positiva ($a\' = +g = +10\\text{ m/s}^2$), la piedra B parte del origen en reposo ($y\'_{B0} = 0, v\'_{B0} = 0$), y la piedra A parte desde el suelo ($y\'_{A0} = +60\\text{ m}$) con velocidad inicial hacia arriba, que ahora es sentido NEGATIVO ($v\'_{A0} = -30\\text{ m/s}$):',
             formulaKatex: '\\begin{cases} y\'_A(t) = 60 - 30 t + \\frac{1}{2}(10) t^2 = 60 - 30 t + 5 t^2 \\\\ y\'_B(t) = \\frac{1}{2}(10) (t - 2)^2 = 5 (t - 2)^2 \\quad (t \\ge 2\\text{ s}) \\end{cases}',
             didacticNotes: [
-              'Las velocidades en SR 2 resultan: $v\'_A(t) = -30 + 10 t$ y $v\'_B(t) = 10(t - 2)$.'
+              'Las velocidades en SC 2 resultan: $v\'_A(t) = -30 + 10 t$ y $v\'_B(t) = 10(t - 2)$.'
             ],
-            keyTakeaway: 'En SR 2: $y\'_A(t) = 60 - 30t + 5t^2$; $y\'_B(t) = 5(t-2)^2$ con sentido positivo hacia abajo.'
+            keyTakeaway: 'En SC 2: $y\'_A(t) = 60 - 30t + 5t^2$; $y\'_B(t) = 5(t-2)^2$ con sentido positivo hacia abajo.'
           },
           {
             stepNumber: 2,
-            title: 'Recálculo de los Incisos a), b), c) y d) en SR 2',
+            title: 'Recálculo de los Incisos a), b), c) y d) en SC 2',
             explanation: 'Aplicamos las condiciones cinemáticas con las nuevas variables primadas:',
             formulaKatex: 'y\'_A(t_e) = y\'_B(t_e) \\implies 60 - 30 t_e + 5 t_e^2 = 5 (t_e - 2)^2 = 5 t_e^2 - 20 t_e + 20',
             substitutionKatex: '60 - 30 t_e = 20 - 20 t_e \\implies 10 t_e = 40 \\implies \\mathbf{\\textcolor{#fbbf24}{t_e = 4\\text{ s}}}',
             resultKatex: 't_e = 4\\text{ s}, \\quad y\'_e = 20\\text{ m}, \\quad v\'_A = +10\\text{ m/s}, \\quad v\'_B = +20\\text{ m/s}',
             graph: {
-              title: 'Gráfico Oficial y\'(t): Encuentro Vertical en SR 2 (Torre B, +y\' hacia abajo)',
+              title: 'Gráfico Oficial y\'(t): Encuentro Vertical en SC 2 (Torre B, +y\' hacia abajo)',
               xLabel: 't (s)',
               yLabel: "y' (m)",
               tMin: 0,
@@ -4430,11 +4539,11 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
           {
             stepNumber: 3,
             title: 'Comparación Metodológica y Conclusión Física',
-            explanation: 'Comparación sistemática de ambos sistemas de referencia:',
-            formulaKatex: '\\begin{array}{|c|c|c|} \\hline \\textbf{Magnitud Física} & \\textbf{SR 1 (Piso, } +y \\uparrow) & \\textbf{SR 2 (B, } +y\' \\downarrow) \\\\ \\hline \\text{Instante de encuentro } t_e & 4\\text{ s} & 4\\text{ s} \\\\ \\hline \\text{Posición de encuentro} & y = 40\\text{ m (del piso)} & y\' = 20\\text{ m (bajo B)} \\\\ \\hline \\text{Velocidad } v_A(t_e) & -10\\text{ m/s (bajando)} & +10\\text{ m/s (bajando)} \\\\ \\hline \\text{Velocidad } v_B(t_e) & -20\\text{ m/s (bajando)} & +20\\text{ m/s (bajando)} \\\\ \\hline \\text{Velocidad } v_A \\text{ al piso} & -30\\text{ m/s} & +30\\text{ m/s} \\\\ \\hline \\text{Velocidad } v_B \\text{ al piso} & -34{,}6\\text{ m/s} & +34{,}6\\text{ m/s} \\\\ \\hline \\end{array}',
+            explanation: 'Comparación sistemática de ambos sistemas de coordenadas:',
+            formulaKatex: '\\begin{array}{|c|c|c|} \\hline \\textbf{Magnitud Física} & \\textbf{SC 1 (Piso, } +y \\uparrow) & \\textbf{SC 2 (B, } +y\' \\downarrow) \\\\ \\hline \\text{Instante de encuentro } t_e & 4\\text{ s} & 4\\text{ s} \\\\ \\hline \\text{Posición de encuentro} & y = 40\\text{ m (del piso)} & y\' = 20\\text{ m (bajo B)} \\\\ \\hline \\text{Velocidad } v_A(t_e) & -10\\text{ m/s (bajando)} & +10\\text{ m/s (bajando)} \\\\ \\hline \\text{Velocidad } v_B(t_e) & -20\\text{ m/s (bajando)} & +20\\text{ m/s (bajando)} \\\\ \\hline \\text{Velocidad } v_A \\text{ al piso} & -30\\text{ m/s} & +30\\text{ m/s} \\\\ \\hline \\text{Velocidad } v_B \\text{ al piso} & -34{,}6\\text{ m/s} & +34{,}6\\text{ m/s} \\\\ \\hline \\end{array}',
             didacticNotes: [
-              'Conclusión fundamental de la mecánica clásica: Los eventos físicos reales (instantes de cruce o choque) y los módulos de los vectores cinemáticos (rapideces, aceleraciones relativas y distancias euclídeas) son **invariantes** frente a la traslación y orientación de los sistemas de coordenadas inerciales.',
-              'La elección del sistema de referencia es puramente convencional y metodológica; un buen físico elige el sistema que simplifique el álgebra del problema.'
+              'Conclusión: el instante del encuentro y el módulo de las velocidades no dependen del sistema de coordenadas elegido; las coordenadas y el signo de las componentes sí. Ambos sistemas describen el mismo movimiento en el mismo referencial (la Tierra).',
+              'La elección del sistema de coordenadas es una convención: conviene el que simplifique el álgebra del problema.'
             ],
             keyTakeaway: 'El fenómeno físico es invariante: solo cambian los signos de orientación y el origen de coordenadas.'
           }
@@ -4442,7 +4551,7 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
       }
     ],
     finalAnswer: {
-      text: 'a) t = 4 s.\nb) h = 40 m sobre el suelo (en SR2: y\' = 20 m bajo B).\nc) vA = -10 m/s, vB = -20 m/s (en SR2: v\'A = +10 m/s, v\'B = +20 m/s).\nd) vA = -30 m/s, vB = -34,6 m/s (en SR2: v\'A = +30 m/s, v\'B = +34,6 m/s).\ne) Los tiempos y los módulos de las velocidades son exactamente invariantes. Solo cambian los signos de sentido y las cotas de posición.',
+      text: 'a) t = 4 s.\nb) h = 40 m sobre el suelo (en SC2: y\' = 20 m bajo B).\nc) vA = -10 m/s, vB = -20 m/s (en SC2: v\'A = +10 m/s, v\'B = +20 m/s).\nd) vA = -30 m/s, vB = -34,6 m/s (en SC2: v\'A = +30 m/s, v\'B = +34,6 m/s).\ne) Los tiempos y los módulos de las velocidades son exactamente invariantes. Solo cambian los signos de sentido y las cotas de posición.',
       katex: 't_e = 4\\text{ s}, \\quad h = 40\\text{ m}, \\quad v_A = -10\\text{ m/s}, \\quad v_B = -20\\text{ m/s}, \\quad v_{A,\\text{piso}} = -30\\text{ m/s}, \\quad v_{B,\\text{piso}} = -34{,}6\\text{ m/s}'
     },
     cátedra: "UTN FRBA - Cátedra Física I",
@@ -4452,29 +4561,29 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
     cátedraAdvice: {
       professor: "Dra. Viviana Sánchez",
       role: "JTP Física I",
-      text: "Al comparar dos sistemas de referencia para el encuentro (ej. origen en el suelo vs origen en la terraza), las posiciones numéricas $y(t_e)$ cambian pero EL TIEMPO DE ENCUENTRO $t_e$ Y LAS VELOCIDADES SON IDÉNTICAS en ambos sistemas inerciales.",
+      text: "Al cambiar el sistema de coordenadas (origen en el suelo con $+y$ hacia arriba, u origen en B con $+y$ hacia abajo), el instante de encuentro y el módulo de las velocidades no cambian. Sí cambian las coordenadas y el signo de las componentes: $v_A = -10\\text{ m/s}$ en un sistema y $+10\\text{ m/s}$ en el otro. El movimiento es el mismo; solo cambia cómo lo describimos.",
     },
     catedraAdvice: {
       professor: "Dra. Viviana Sánchez",
       role: "JTP Física I",
-      text: "Al comparar dos sistemas de referencia para el encuentro (ej. origen en el suelo vs origen en la terraza), las posiciones numéricas $y(t_e)$ cambian pero EL TIEMPO DE ENCUENTRO $t_e$ Y LAS VELOCIDADES SON IDÉNTICAS en ambos sistemas inerciales.",
+      text: "Al cambiar el sistema de coordenadas (origen en el suelo con $+y$ hacia arriba, u origen en B con $+y$ hacia abajo), el instante de encuentro y el módulo de las velocidades no cambian. Sí cambian las coordenadas y el signo de las componentes: $v_A = -10\\text{ m/s}$ en un sistema y $+10\\text{ m/s}$ en el otro. El movimiento es el mismo; solo cambia cómo lo describimos.",
     },
     referenceFormula: {
-      formula: "y_A(t_e) = y_B(t_e), \\quad t_e \\text{ es un invariante de Galileo}",
-      title: "Invarianza del Tiempo de Encuentro bajo Traslación Espacial",
+      formula: "y' = 60\\text{ m} - y, \\quad v'_y = -v_y, \\quad t'_e = t_e",
+      title: "Cambio de Sistema de Coordenadas (mismo referencial)",
       canonPage: "Página 6 de 37",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
     examTraps: [
       {
-        title: "Mezclar sistemas de referencia al igualar ecuaciones",
+        title: "Mezclar sistemas de coordenadas al igualar ecuaciones",
         mistakeType: "Error Metodológico Fatal",
-        explanation: "Plantear la ecuación de la piedra A con origen en el piso y la piedra B con origen en la terraza e igualarlas sin homogeneizar el SR.",
+        explanation: "Plantear la ecuación de la piedra A con origen en el piso y la piedra B con origen en la terraza e igualarlas sin usar el mismo sistema de coordenadas.",
       },
       {
         title: "Signos discordantes en la gravedad",
         mistakeType: "Error de Signo",
-        explanation: "Poner $g$ positivo para una piedra y negativo para la otra dentro del mismo sistema de referencia cartesiano.",
+        explanation: "Poner $g$ positivo para una piedra y negativo para la otra dentro del mismo sistema de coordenadas.",
       },
     ],
     qaDiscussion: [
@@ -4483,7 +4592,7 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
         author: "Esteban Morales",
         university: "UTN FRBA",
         timeAgo: "hace 3 días",
-        question: "¿Cuál sistema de referencia es más recomendable en el parcial?",
+        question: "¿Cuál sistema de coordenadas es más recomendable en el parcial?",
         votes: 20,
         answers: [
           {
@@ -4684,7 +4793,7 @@ c) la velocidad con la que alcanza el piso.`,
             substitutionKatex: 'y_{\\max} = 15\\text{ m} + 22 \\cdot 2{,}2 - 5 \\cdot (2{,}2)^2 = 15 + 48{,}4 - 24{,}2 = \\mathbf{\\textcolor{#34d399}{39{,}2\\text{ m}}}',
             resultKatex: 'y_{\\max} = 39{,}2\\text{ m}',
             didacticNotes: [
-              'También se puede verificar por conservación de energía o ecuación de Torricelli respecto de la plataforma: $\\Delta y = v_{0y}^2 / (2g) = 22^2 / 20 = 24{,}2\\text{ m}$. Sumando la plataforma: $y_{\\max} = 15 + 24{,}2 = 39{,}2\\text{ m}$.'
+              'También se puede verificar con la ecuación de Torricelli (deducida de las ecuaciones del MRUV) respecto de la plataforma: $\\Delta y = v_{0y}^2 / (2g) = 22^2 / 20 = 24{,}2\\text{ m}$. Sumando la plataforma: $y_{\\max} = 15 + 24{,}2 = 39{,}2\\text{ m}$.'
             ],
             keyTakeaway: 'Las coordenadas de la altura máxima son $(35{,}2\\text{ m};\\, 39{,}2\\text{ m})$.'
           }

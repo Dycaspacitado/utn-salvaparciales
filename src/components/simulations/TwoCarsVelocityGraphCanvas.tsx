@@ -52,7 +52,8 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
 
   const car1 = useMemo(() => getCar1State(t), [t, a1]);
   const car2 = useMemo(() => getCar2State(t), [t, x02, v02, a2]);
-  const distBetween = car2.x - car1.x;
+  const rawDist = car2.x - car1.x;
+  const distBetween = Math.abs(rawDist) < 0.05 ? 0 : rawDist; // evita mostrar -0.0
 
   // Bucle de animación
   useEffect(() => {

@@ -555,11 +555,11 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
           </div>
         </div>
 
-        {/* Toggle de Sistema de Coordenadas (SR 1 vs SR 2) */}
+        {/* Toggle de Sistema de Coordenadas (SC 1 vs SC 2) */}
         <div className="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
           <span className="text-slate-400 px-1 font-semibold flex items-center gap-1">
             <Compass className="w-3.5 h-3.5 text-sky-400" />
-            SR:
+            Coordenadas:
           </span>
           <button
             onClick={() => setCoordSystem('ground_up')}

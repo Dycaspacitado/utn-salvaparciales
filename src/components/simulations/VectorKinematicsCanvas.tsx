@@ -268,6 +268,17 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
     }
     ctx.stroke();
 
+    // El enunciado no define la trayectoria entre A y B: se rotula como ilustrativa
+    {
+      const lbl = getSplinePoint(totalTime * 0.3);
+      ctx.save();
+      ctx.font = 'italic 10px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.9)';
+      ctx.textAlign = 'right';
+      ctx.fillText('Trayectoria ilustrativa (el enunciado no la define)', toPxX(lbl.x) - 10, toPxY(lbl.y));
+      ctx.restore();
+    }
+
     // 3. Displacement Vector Δr⃗ = r⃗B - r⃗A = (8î + 10ĵ) m
     if (showDisplacement) {
       // Component triangle projections

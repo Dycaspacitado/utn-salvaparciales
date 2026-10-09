@@ -3,6 +3,58 @@ import { WalkerMotionSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, FastForward, LineChart } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
 
+type GraphId = 'I' | 'II';
+interface Tramo {
+  name: string;
+  t0: number;
+  t1: number;
+  x0: number;
+  v: number;
+}
+interface WalkerGraph {
+  tramos: Tramo[];
+  maxMeters: number;
+  marks: number[];
+  keyMarks: number[];
+  lampAt: number;
+}
+
+// Tramos leídos de los dos gráficos x(t) de la guía (Problema 3)
+const GRAPHS: Record<GraphId, WalkerGraph> = {
+  I: {
+    tramos: [
+      { name: 'A', t0: 0, t1: 10, x0: 0, v: 2 },
+      { name: 'B', t0: 10, t1: 30, x0: 20, v: 1 },
+      { name: 'C', t0: 30, t1: 40, x0: 40, v: 0 },
+      { name: 'D', t0: 40, t1: 50, x0: 40, v: -3 },
+    ],
+    maxMeters: 44,
+    marks: [0, 10, 20, 30, 40],
+    keyMarks: [10, 40],
+    lampAt: 20,
+  },
+  II: {
+    tramos: [
+      { name: 'A', t0: 0, t1: 40, x0: 4, v: 0.1 },
+      { name: 'B', t0: 40, t1: 60, x0: 8, v: -0.15 },
+      { name: 'C', t0: 60, t1: 120, x0: 5, v: 0 },
+      { name: 'D', t0: 120, t1: 140, x0: 5, v: -0.2 },
+    ],
+    maxMeters: 8.8,
+    marks: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+    keyMarks: [1, 4, 5, 8],
+    lampAt: 2,
+  },
+};
+
+const PRESET_STYLES = [
+  'bg-cyan-950/60 hover:bg-cyan-900 border-cyan-500/40 text-cyan-300',
+  'bg-emerald-950/60 hover:bg-emerald-900 border-emerald-500/40 text-emerald-300',
+  'bg-amber-950/60 hover:bg-amber-900 border-amber-500/40 text-amber-300',
+  'bg-purple-950/60 hover:bg-purple-900 border-purple-500/40 text-purple-300',
+];
+const CURVE_COLORS = ['#38bdf8', '#34d399', '#fbbf24', '#c084fc'];
+
 interface WalkerMotionCanvasProps {
   config?: WalkerMotionSimulationConfig;
 }
@@ -10,48 +62,45 @@ interface WalkerMotionCanvasProps {
 export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
+  const [graph, setGraph] = useState<GraphId>('I');
   const [t, setT] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<'scenario' | 'graphX' | 'graphV'>('scenario');
 
-  // Funciones cinemáticas por tramos
+  const g = GRAPHS[graph];
+  const tEnd = g.tramos[g.tramos.length - 1].t1;
+  const tramoAt = (time: number): Tramo =>
+    g.tramos.find((tr) => time < tr.t1) ?? g.tramos[g.tramos.length - 1];
+
+  // Funciones cinemáticas por tramos (MRU en cada tramo: x = x0 + v (t - t0))
   const getX = (time: number): number => {
-    if (time <= 10) {
-      return 2 * time;
-    } else if (time <= 30) {
-      return 20 + 1 * (time - 10);
-    } else if (time <= 40) {
-      return 40;
-    } else {
-      return Math.max(10, 40 - 3 * (time - 40));
-    }
+    const tc = Math.min(time, tEnd);
+    const tr = tramoAt(tc);
+    return tr.x0 + tr.v * (tc - tr.t0);
   };
-
-  const getV = (time: number): number => {
-    if (time < 10) return 2;
-    if (time >= 10 && time < 30) return 1;
-    if (time >= 30 && time < 40) return 0;
-    return -3;
-  };
-
+  const getV = (time: number): number => tramoAt(time).v;
+  const getDistanceL = (time: number): number =>
+    g.tramos.reduce((L, tr) => L + Math.abs(tr.v) * Math.max(0, Math.min(time, tr.t1) - tr.t0), 0);
+  const fmt = (n: number, d: number) => n.toFixed(d).replace('.', ',');
   const getTramo = (time: number): string => {
-    if (time < 10) return 'Tramo A (0 < t < 10 s): MRU con v = +2 m/s';
-    if (time < 30) return 'Tramo B (10 < t < 30 s): MRU con v = +1 m/s';
-    if (time < 40) return 'Tramo C (30 < t < 40 s): En Reposo (v = 0 m/s)';
-    return 'Tramo D (40 < t < 50 s): MRU en Retroceso con v = -3 m/s';
-  };
-
-  const getDistanceL = (time: number): number => {
-    if (time <= 10) return 2 * time;
-    if (time <= 30) return 20 + 1 * (time - 10);
-    if (time <= 40) return 40;
-    return 40 + 3 * (time - 40);
+    const tr = tramoAt(time);
+    const mov = tr.v === 0 ? 'En reposo (v = 0 m/s)' : `MRU con v = ${tr.v > 0 ? '+' : ''}${fmt(tr.v, 2)} m/s`;
+    return `Tramo ${tr.name} (${tr.t0} < t < ${tr.t1} s): ${mov}`;
   };
 
   const currentX = getX(t);
   const currentV = getV(t);
   const currentL = getDistanceL(t);
-  const currentDeltaX = currentX - 0;
+  const currentDeltaX = currentX - g.tramos[0].x0;
+  const vMaxAbs = Math.max(...g.tramos.map((tr) => Math.abs(tr.v)));
+  const totalL = getDistanceL(tEnd);
+  const totalDeltaX = getX(tEnd) - g.tramos[0].x0;
+
+  const selectGraph = (id: GraphId) => {
+    setGraph(id);
+    setT(0);
+    setIsPlaying(false);
+  };
 
   // Loop de reproducción temporal
   useEffect(() => {
@@ -64,10 +113,10 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
 
       if (isPlaying) {
         setT((prev) => {
-          const next = prev + dt * 2.5; // Velocidad de animación
-          if (next >= 50) {
+          const next = prev + dt * (tEnd / 20); // ~20 s de animación
+          if (next >= tEnd) {
             setIsPlaying(false);
-            return 50;
+            return tEnd;
           }
           return next;
         });
@@ -78,7 +127,7 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, [isPlaying]);
+  }, [isPlaying, tEnd]);
 
   // Dibujo en el Canvas
   useEffect(() => {
@@ -112,10 +161,10 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
     ctx.fillStyle = pathGrad;
     ctx.fillRect(0, groundY, width, height * 0.45);
 
-    // Escala métrica: 0 a 45 metros
+    // Escala métrica según el gráfico (I: 0–44 m, II: 0–8,8 m)
     const paddingX = 40;
     const availableW = width - paddingX * 2;
-    const maxMeters = 44;
+    const maxMeters = g.maxMeters;
     const toPx = (m: number) => paddingX + (m / maxMeters) * availableW;
 
     // Sendero adoquinado
@@ -126,10 +175,10 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
     ctx.lineTo(width - paddingX + 10, groundY + 45);
     ctx.stroke();
 
-    // Mojones métricos (0, 10, 20, 30, 40 m)
-    [0, 10, 20, 30, 40].forEach((m) => {
+    // Mojones métricos
+    g.marks.forEach((m) => {
       const px = toPx(m);
-      const isEndpoint = m === 10 || m === 40;
+      const isEndpoint = g.keyMarks.includes(m);
 
       // Poste
       ctx.fillStyle = isEndpoint ? '#38bdf8' : '#475569';
@@ -150,12 +199,12 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
       ctx.fillText(`${m}m`, px, groundY + 60);
     });
 
-    // Banco de descanso en x = 40 m
-    const benchX = toPx(40);
-    drawParkBench(ctx, benchX + 10, groundY + 12);
+    // Banco de descanso en la posición del tramo de reposo
+    const rest = g.tramos.find((tr) => tr.v === 0);
+    if (rest) drawParkBench(ctx, toPx(rest.x0) + 10, groundY + 12, `Reposo (${fmt(rest.x0, 0)}m)`);
 
-    // Farola en x = 20 m
-    drawLampPost(ctx, toPx(20), groundY);
+    // Farola de ambientación
+    drawLampPost(ctx, toPx(g.lampAt), groundY);
 
     // Caminante animado
     const walkerPx = toPx(currentX);
@@ -176,7 +225,7 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
     // Vector velocidad sobre el caminante
     if (Math.abs(currentV) > 0) {
       const dir = currentV > 0 ? 1 : -1;
-      const vLen = Math.abs(currentV) * 20 * dir;
+      const vLen = (Math.abs(currentV) / vMaxAbs) * 60 * dir;
       ctx.strokeStyle = '#34d399';
       ctx.fillStyle = '#34d399';
       ctx.lineWidth = 2.5;
@@ -194,11 +243,11 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
 
       ctx.font = 'bold 10px monospace';
       ctx.textAlign = dir > 0 ? 'left' : 'right';
-      ctx.fillText(`v = ${currentV > 0 ? '+' : ''}${currentV} m/s`, walkerPx + vLen + 6 * dir, walkerY - 47);
+      ctx.fillText(`v = ${currentV > 0 ? '+' : ''}${fmt(currentV, 2)} m/s`, walkerPx + vLen + 6 * dir, walkerY - 47);
     }
-  }, [t, currentX, currentV, activeTab]);
+  }, [t, currentX, currentV, activeTab, graph]);
 
-  const drawParkBench = (ctx: CanvasRenderingContext2D, x: number, y: number) => {
+  const drawParkBench = (ctx: CanvasRenderingContext2D, x: number, y: number, label: string) => {
     ctx.save();
     ctx.fillStyle = '#78350f';
     ctx.fillRect(x - 14, y - 10, 28, 4);
@@ -217,7 +266,7 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
     ctx.font = '8px Inter, sans-serif';
     ctx.fillStyle = '#94a3b8';
     ctx.textAlign = 'center';
-    ctx.fillText('Reposo (40m)', x, y + 20);
+    ctx.fillText(label, x, y + 20);
     ctx.restore();
   };
 
@@ -307,12 +356,27 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
             </h3>
           </div>
           <p className="text-xs text-slate-400">
-            MRU por Tramos A, B, C y D | Distancia total L = 70 m vs Desplazamiento Δx = 10 m
+            Gráfico {graph}: MRU por tramos A, B, C y D | Distancia total L = {fmt(totalL, 0)} m vs Desplazamiento Δx = {fmt(totalDeltaX, 0)} m
           </p>
         </div>
 
         {/* Pestañas */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="p-1 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-1">
+            {(['I', 'II'] as GraphId[]).map((id) => (
+              <button
+                key={id}
+                onClick={() => selectGraph(id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  graph === id
+                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30 shadow-sm'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Gráfico {id}
+              </button>
+            ))}
+          </div>
           <div className="p-1 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-1">
             <button
               onClick={() => setActiveTab('scenario')}
@@ -370,23 +434,23 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
             <div className="absolute top-3 right-3 bg-slate-900/90 backdrop-blur-md border border-slate-800 p-3.5 rounded-xl shadow-lg text-xs space-y-1.5 font-mono pointer-events-none">
               <div className="flex items-center justify-between gap-4">
                 <span className="text-amber-400">Tiempo t:</span>
-                <span className="text-white font-extrabold text-sm">{t.toFixed(1)} s / 50 s</span>
+                <span className="text-white font-extrabold text-sm">{t.toFixed(1)} s / {tEnd} s</span>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <span className="text-cyan-400">Posición actual x(t):</span>
-                <span className="text-cyan-300 font-bold">{currentX.toFixed(1)} m</span>
+                <span className="text-cyan-300 font-bold">{fmt(currentX, 2)} m</span>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <span className="text-emerald-400">Velocidad instantánea v(t):</span>
-                <span className="text-emerald-300 font-bold">{currentV > 0 ? '+' : ''}{currentV} m/s</span>
+                <span className="text-emerald-300 font-bold">{currentV > 0 ? '+' : ''}{fmt(currentV, 2)} m/s</span>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <span className="text-purple-400">Distancia recorrida L:</span>
-                <span className="text-purple-300 font-bold">{currentL.toFixed(1)} m</span>
+                <span className="text-purple-300 font-bold">{fmt(currentL, 2)} m</span>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <span className="text-rose-400">Desplazamiento neto Δx:</span>
-                <span className="text-rose-300 font-bold">{currentDeltaX.toFixed(1)} m</span>
+                <span className="text-rose-300 font-bold">{fmt(currentDeltaX, 2)} m</span>
               </div>
               <div className="pt-1.5 border-t border-slate-800 text-[11px] text-amber-300 font-semibold">
                 {getTramo(t)}
@@ -413,8 +477,8 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
                 <input
                   type="range"
                   min="0"
-                  max="50"
-                  step="0.5"
+                  max={tEnd}
+                  step={tEnd / 100}
                   value={t}
                   onChange={(e) => {
                     setIsPlaying(false);
@@ -443,42 +507,18 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
                 >
                   t = 0s (Inicio)
                 </button>
-                <button
-                  onClick={() => {
-                    setT(10);
-                    setIsPlaying(false);
-                  }}
-                  className="px-2.5 py-1 rounded-lg bg-cyan-950/60 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition-colors"
-                >
-                  Tramo A (10s, 20m)
-                </button>
-                <button
-                  onClick={() => {
-                    setT(30);
-                    setIsPlaying(false);
-                  }}
-                  className="px-2.5 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-colors"
-                >
-                  Tramo B (30s, 40m)
-                </button>
-                <button
-                  onClick={() => {
-                    setT(40);
-                    setIsPlaying(false);
-                  }}
-                  className="px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900 border border-amber-500/40 text-amber-300 text-xs font-bold transition-colors"
-                >
-                  Tramo C: Fin Reposo (40s)
-                </button>
-                <button
-                  onClick={() => {
-                    setT(50);
-                    setIsPlaying(false);
-                  }}
-                  className="px-2.5 py-1 rounded-lg bg-purple-950/60 hover:bg-purple-900 border border-purple-500/40 text-purple-300 text-xs font-bold transition-colors"
-                >
-                  Tramo D: Final (50s, 10m)
-                </button>
+                {g.tramos.map((tr, i) => (
+                  <button
+                    key={tr.name}
+                    onClick={() => {
+                      setT(tr.t1);
+                      setIsPlaying(false);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg border text-xs font-bold transition-colors ${PRESET_STYLES[i % PRESET_STYLES.length]}`}
+                  >
+                    Fin tramo {tr.name} ({tr.t1}s, {fmt(getX(tr.t1), 0)}m)
+                  </button>
+                ))}
               </div>
             </div>
           </div>
@@ -489,14 +529,15 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
       {activeTab === 'graphX' && (
         <div className="my-2">
           <KinematicGraphPlot
+            key={`x-${graph}`}
             config={{
-              title: 'Gráfico Cartesiano de Posición x(t) del Caminante',
+              title: `Gráfico ${graph}: posición x(t) del caminante`,
               xLabel: 't (s)',
               yLabel: 'x (m)',
               tMin: 0,
-              tMax: 50,
+              tMax: tEnd,
               yMin: 0,
-              yMax: 45,
+              yMax: g.maxMeters,
               curves: [
                 {
                   id: 'walkerX',
@@ -507,11 +548,13 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
                 },
               ],
               keyPoints: [
-                { t: 0, val: 0, label: 'Origen (0s, 0m)', color: '#38bdf8' },
-                { t: 10, val: 20, label: 'Fin Tramo A (10s, 20m)', color: '#38bdf8' },
-                { t: 30, val: 40, label: 'Fin Tramo B (30s, 40m)', color: '#34d399' },
-                { t: 40, val: 40, label: 'Fin Tramo C Reposo (40s, 40m)', color: '#fbbf24' },
-                { t: 50, val: 10, label: 'Llegada Final (50s, 10m)', color: '#c084fc' },
+                { t: 0, val: g.tramos[0].x0, label: `Inicio (0s, ${fmt(g.tramos[0].x0, 0)}m)`, color: '#38bdf8' },
+                ...g.tramos.map((tr, i) => ({
+                  t: tr.t1,
+                  val: getX(tr.t1),
+                  label: `Fin tramo ${tr.name} (${tr.t1}s, ${fmt(getX(tr.t1), 0)}m)`,
+                  color: CURVE_COLORS[i % CURVE_COLORS.length],
+                })),
               ],
             }}
           />
@@ -522,14 +565,15 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
       {activeTab === 'graphV' && (
         <div className="my-2">
           <KinematicGraphPlot
+            key={`v-${graph}`}
             config={{
-              title: 'Gráfico Cartesiano de Velocidad v(t) por Tramos',
+              title: `Gráfico ${graph}: velocidad v(t) por tramos`,
               xLabel: 't (s)',
               yLabel: 'v (m/s)',
               tMin: 0,
-              tMax: 50,
-              yMin: -4,
-              yMax: 3,
+              tMax: tEnd,
+              yMin: -vMaxAbs * 1.3,
+              yMax: vMaxAbs * 1.3,
               curves: [
                 {
                   id: 'walkerV',
@@ -539,12 +583,12 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
                   fn: (time: number) => getV(time),
                 },
               ],
-              keyPoints: [
-                { t: 5, val: 2, label: 'vA = +2 m/s', color: '#34d399' },
-                { t: 20, val: 1, label: 'vB = +1 m/s', color: '#34d399' },
-                { t: 35, val: 0, label: 'vC = 0 m/s', color: '#fbbf24' },
-                { t: 45, val: -3, label: 'vD = -3 m/s', color: '#f87171' },
-              ],
+              keyPoints: g.tramos.map((tr, i) => ({
+                t: (tr.t0 + tr.t1) / 2,
+                val: tr.v,
+                label: `v${tr.name} = ${tr.v > 0 ? '+' : ''}${fmt(tr.v, 2)} m/s`,
+                color: CURVE_COLORS[i % CURVE_COLORS.length],
+              })),
             }}
           />
         </div>

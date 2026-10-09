@@ -12,10 +12,15 @@ Las líneas citadas corresponden al commit `3f01eac`.
 |---|---|---|
 | 1 | P8: t_e y x_e | ✅ Corregido: t_e = 26,27 s, x_e = 729,7 m, con nota sobre el redondeo de la guía; `PoliceChaseCanvas` calcula el encuentro |
 | 2 | P10: x_e | ✅ Corregido: x_e = 137,1 m, con nota sobre el redondeo de la guía; `TwoCarsVelocityGraphCanvas` calcula el encuentro |
-| 3–19 | Resto | ⏳ Pendiente |
-| 20 | Docentes, Q&A y sellos | 🗓️ Decisión del usuario: se reemplazan más adelante |
+| 3 | P3: gráfico II | ✅ Resuelto en los incisos a5, b2, c3 y c4, con Δx = −3 m y nota de errata; `WalkerMotionCanvas` tiene un selector Gráfico I / II |
+| 4–8 | Tarjetas que contradicen al ejercicio (P6, P8, P9, P10, P15) | ✅ Reescritas: fórmula de referencia, consejo, trampa y Q&A coherentes con cada ejercicio; en P15, "SC 1 / SC 2" (sistemas de coordenadas) en el texto y en el canvas |
+| 9–16 | Menores | ✅ Corregidos; Torricelli se presenta como deducido del MRUV y se quitaron las menciones a la energía. Las definiciones vectoriales (P1, P2, P5) se rotulan "Definición (no figura en el Resumen)" |
+| 17 | P2: trayectoria | ✅ Rotulada "Trayectoria ilustrativa (el enunciado no la define)" |
+| 18 | LaTeX sin `$...$` | ✅ Corregido en P2, P5 y P9 |
+| 19 | Pastillas del enunciado | ✅ P5 y P7. Quedan P3 (letras A–D, de un solo carácter) y P16 (g no figura en el enunciado), sin cambio |
+| 20 | Docentes, Q&A y sellos | 🗓️ Decisión del usuario: se reemplazan más adelante. Se corrigió el contenido de las tarjetas, sin cambiar su formato |
 
-Después de los arreglos, `verify_cinematica.py` da 5 discrepancias de 78; todas corresponden a hallazgos pendientes (#3, #4, #5, #9 y #14).
+Después de los arreglos, `verify_cinematica.py` da 0 discrepancias de 85.
 
 ## Resumen
 
