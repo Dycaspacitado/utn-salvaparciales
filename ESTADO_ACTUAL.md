@@ -30,6 +30,39 @@
 
 ### 1. Unidad 0: Óptica Geométrica (16 ejercicios oficiales) — ¡100% CERRADA Y CANÓNICA! 🏆
 * **Estado:** 16 de 16 ejercicios completados y verificados con simulación física interactiva 1:1 y campos enriquecidos de cátedra.
+* **Auditoría 2026-10-09:** ver [`auditorias/AUDITORIA_OPTICA.md`](auditorias/AUDITORIA_OPTICA.md). ✅ Corregidos: P9 (D = 4,536 m; la guía imprime 4,356 por errata), la trampa del P6, la nota del P13 y el LaTeX sin `# Estado Actual del Proyecto y Traspaso de Contexto (Handoff)
+**Proyecto:** Plataforma Universitaria UTN SalvaParciales  
+**Workspace:** `C:\Users\User\Desktop\Pagina web UTN SalvaParciales`  
+**Metodología:** BMAD Method (6.13) + Antigravity + React/Vite/Tailwind + KaTeX  
+**Diseño de Referencia:** Figma en `IdeasFigma/` (Dual: Modo Claro + Warm Amber Dark)  
+**Canon Matemático Oficial:** `C:\Users\User\Desktop\Pagina web fisica UTN\Guias sin resolver\Resumen - Física*.pdf` (páginas 2 a 7)  
+**Estado de Compilación:** `npm run build` limpio, 0 errores (2026-10-09). Code splitting activo: entrada inicial 207 kB (35 kB gzip).
+
+---
+
+## 👥 Equipo BMAD Activo
+* 🏗️ **Winston (System Architect):** Arquitectura modular, persistencia, stack Vite + React + Tailwind + KaTeX.
+* 📋 **John (Product Manager):** Backlog, priorización de Física I (MVP) y catálogo de materias futuras.
+* 🎨 **Sally (UX/UI Designer):** Sistema de diseño dual (Crisp Light / Warm Amber Dark) y visor enriquecido de ejercicios.
+* 💻 **Amelia (Lead Software Engineer):** Implementación técnica, componentes de simulación 1:1, tipado estricto.
+* 📊 **Mary (Business Analyst):** Auditoría matemática contra los resúmenes oficiales de UTN y control de calidad.
+
+---
+
+## 📐 Reglas de Oro Activas (en `GEMINI.md`)
+1. **Regla #0:** Canon Matemático Estricto de Cátedra (Resúmenes UTN). Prohibidas fórmulas inventadas.
+2. **Regla #1:** Sistema de Diseño Dual Obligatorio (Modo Claro + Warm Amber Dark de Figma).
+3. **Regla #2:** Fidelidad Física 1:1 en Canvas/Simulaciones (sin cajas genéricas, con telemetría y controles).
+4. **Regla #3:** Estructura Completa del Visor de Ejercicios (Breadcrumbs, Canvas, Pasos 01-05, Trampas de Examen, Q&A).
+5. **Regla #4:** Protocolo Anti-Caídas: Registro obligatorio de avances en este archivo + builds verificados.
+
+---
+
+## 📊 Censo de Avance y Estado de los Ejercicios de Física I
+
+### 1. Unidad 0: Óptica Geométrica (16 ejercicios oficiales) — ¡100% CERRADA Y CANÓNICA! 🏆
+* **Estado:** 16 de 16 ejercicios completados y verificados con simulación física interactiva 1:1 y campos enriquecidos de cátedra.
+. ⏳ Pendiente: reescribir los pasos de lentes de P12–P16 con la convención canónica (`1/x − 1/x' = 1/F`, `A = x'/x`); ver `auditorias/PROMPT_SONNET_LENTES.md`. Recálculo: `python scripts/audit/verify_optica.py` (0 errores).
 * **Censo de Ejercicios:**
   * **Problema 1:** Cámara Oscura: Proyección Invertida de un Árbol Iluminado ($h' = 45\text{ cm}$).
   * **Problema 2:** Retro-Reflector a 90°: Demostración Analítica del Paralelismo del Rayo Emergente ($\delta = 180^\circ$).
@@ -39,7 +72,7 @@
   * **Problema 6:** Espejo Esférico: Identificación de Concavidad, Radio y Altura ($R = -24\text{ cm}$, convexo, $y' = 2\text{ cm}$).
   * **Problema 7:** Velocidad de la Luz en Diamante ($v = c/n = 1{,}24 \cdot 10^8\text{ m/s}$ con $n = 2{,}42$ y simulación `DiamondLightSpeedCanvas`).
   * **Problema 8:** Reflexión Total Interna y Dispersión Cromática en Dióptra Vidrio-Aire ($i_{L,\text{rojo}} = 41{,}47^\circ$, $i_{L,\text{violeta}} = 40{,}81^\circ$).
-  * **Problema 9:** Refracción en Piscina: Foco Subacuático y Mancha Luminosa ($D = 4{,}356\text{ m}$).
+  * **Problema 9:** Refracción en Piscina: Foco Subacuático y Mancha Luminosa ($D = 4{,}536\text{ m}$; la guía imprime 4,356 por errata).
   * **Problema 10:** Moneda en Fondo de Vaso con Agua y Espejo Plano Superior ($d = 2h$, $d = 2h - p(n-1)/n$).
   * **Problema 11:** Refracción y Desviación Angular en Prisma Óptico ($n = 1{,}5$, $\alpha = 25^\circ$, $\beta = 39^\circ 20'$, $\delta = 14^\circ 20'$ y simulación `PrismRefractionCanvas`).
   * **Problema 12:** Lente Delgada Convergente y Efecto Lupa ($P = 10\text{ D}$, $A = 2$, $y' = 4\text{ cm}$, virtual y mayor).

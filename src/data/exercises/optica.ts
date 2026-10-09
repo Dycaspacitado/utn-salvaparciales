@@ -274,7 +274,7 @@ export const OPTICA_EXERCISES: Exercise[] = [
           {
             stepNumber: 1,
             title: 'Leyes de la Reflexión en el Primer Espejo (E)',
-            explanation: 'Consideremos un rayo luminoso que incide sobre el espejo horizontal E con un ángulo de incidencia \\alpha respecto a la normal \\vec{N}_1. De acuerdo con la Primera y Segunda Ley de Snell-Descartes para la reflexión:',
+            explanation: 'Consideremos un rayo luminoso que incide sobre el espejo horizontal E con un ángulo de incidencia $\\alpha$ respecto a la normal $\\vec{N}_1$. De acuerdo con la Primera y Segunda Ley de Snell-Descartes para la reflexión:',
             formulaKatex: "\\alpha' = \\alpha \\quad \\text{y el rayo reflejado yace en el mismo plano de incidencia}",
             didacticNotes: [
               'El ángulo de reflexión α\' es idéntico al ángulo de incidencia α.',
@@ -285,7 +285,7 @@ export const OPTICA_EXERCISES: Exercise[] = [
           {
             stepNumber: 2,
             title: "Geometría del Triángulo y Ángulo de Incidencia en el Segundo Espejo (E')",
-            explanation: "El espejo vertical E' es perpendicular al espejo horizontal E, lo que significa que sus rectas normales \\vec{N}_1 y \\vec{N}_2 son también mutuamente perpendiculares (forman un ángulo de 90° entre sí). Analizando el triángulo rectángulo que forman el rayo intermedio y las dos normales:",
+            explanation: "El espejo vertical E' es perpendicular al espejo horizontal E, lo que significa que sus rectas normales $\\vec{N}_1$ y $\\vec{N}_2$ son también mutuamente perpendiculares (forman un ángulo de 90° entre sí). Analizando el triángulo rectángulo que forman el rayo intermedio y las dos normales:",
             formulaKatex: '\\alpha + \\beta = 90^\\circ \\implies \\beta = 90^\\circ - \\alpha',
             didacticNotes: [
               'Al ser las normales ortogonales, el ángulo que el rayo reflejado forma con la normal del segundo espejo N₂ es el complemento exacto de α.',
@@ -296,7 +296,7 @@ export const OPTICA_EXERCISES: Exercise[] = [
           {
             stepNumber: 3,
             title: "Leyes de la Reflexión en el Segundo Espejo (E') y Desviación Total",
-            explanation: "En el segundo espejo E', la ley de reflexión exige que el ángulo de reflexión sea \\beta' = \\beta = 90^\\circ - \\alpha. Calculamos ahora la desviación angular total \\delta sufrida por el rayo como la suma de los desvíos angulares en cada reflexión:",
+            explanation: "En el segundo espejo E', la ley de reflexión exige que el ángulo de reflexión sea $\\beta' = \\beta = 90^\\circ - \\alpha$. Calculamos ahora la desviación angular total $\\delta$ sufrida por el rayo como la suma de los desvíos angulares en cada reflexión:",
             formulaKatex: '\\delta = \\delta_1 + \\delta_2 = (180^\\circ - 2\\alpha) + (180^\\circ - 2\\beta)',
             substitutionKatex: '\\delta = 360^\\circ - 2(\\textcolor{#38bdf8}{\\alpha} + \\textcolor{#fbbf24}{\\beta}) = 360^\\circ - 2(\\textcolor{#34d399}{90^\\circ}) = 360^\\circ - 180^\\circ = \\mathbf{\\textcolor{#c084fc}{180^\\circ}}',
             resultKatex: '\\delta = 180^\\circ \\implies \\text{Rayo emergente antiparalelo}',
@@ -309,7 +309,7 @@ export const OPTICA_EXERCISES: Exercise[] = [
           {
             stepNumber: 4,
             title: 'Demostración Vectorial Invariante (Formalismo con Coordenadas Cartesianas)',
-            explanation: "Ubicando el espejo E en el plano y = 0 (normal N₁ = (0, 1)) y el espejo E' en el plano x = 0 (normal N₂ = (1, 0)), un rayo incidente con vector unitario \\vec{u} = (u_x, u_y) experimenta reflexiones sucesivas:",
+            explanation: "Ubicando el espejo E en el plano y = 0 (normal N₁ = (0, 1)) y el espejo E' en el plano x = 0 (normal N₂ = (1, 0)), un rayo incidente con vector unitario $\\vec{u} = (u_x, u_y)$ experimenta reflexiones sucesivas:",
             formulaKatex: "\\vec{u}^{(1)} = (u_x, -u_y) \\quad \\xrightarrow{\\text{Reflexión en } E'} \\quad \\vec{u}^{(2)} = (-u_x, -u_y) = -\\vec{u}",
             didacticNotes: [
               'La primera reflexión invierte el signo de la componente y (uy → -uy).',
@@ -481,7 +481,7 @@ export const OPTICA_EXERCISES: Exercise[] = [
           {
             stepNumber: 1,
             title: 'Propiedades del Espejo Plano y Posición de la Imagen Virtual',
-            explanation: 'En un espejo plano ideal, la imagen de un objeto es virtual, derecha, del mismo tamaño y simétrica respecto al plano del espejo. Si el árbol se encuentra a una distancia total al espejo de d_a = 2\\text{ m} + 1\\text{ m} = 3\\text{ m}, su imagen virtual se forma a una profundidad simétrica:',
+            explanation: 'En un espejo plano ideal, la imagen de un objeto es virtual, derecha, del mismo tamaño y simétrica respecto al plano del espejo. Si el árbol se encuentra a una distancia total al espejo de $d_a = 2\\text{ m} + 1\\text{ m} = 3\\text{ m}$, su imagen virtual se forma a una profundidad simétrica:',
             formulaKatex: "s' = d_a = d_p + d_{a/p} = 2\\text{ m} + 1\\text{ m} = 3\\text{ m} \\quad (\\text{detrás del espejo})",
             didacticNotes: [
               'La imagen virtual no emite luz física, pero las prolongaciones de los rayos reflejados parecen converger desde un punto ubicado a 3 m detrás de la superficie del espejo.',
@@ -492,7 +492,7 @@ export const OPTICA_EXERCISES: Exercise[] = [
           {
             stepNumber: 2,
             title: 'Semejanza de Triángulos entre el Ojo, el Espejo y la Imagen Virtual',
-            explanation: 'Para que la persona vea simultáneamente la copa superior y la base inferior del árbol, los rayos extremos reflejados deben ingresar a la pupila del observador. Trazamos las líneas de visión desde el ojo hacia la cúspide y la base de la imagen virtual. El espejo intercepta este haz cónico visual a una distancia d_p = 2\\text{ m} del ojo:',
+            explanation: 'Para que la persona vea simultáneamente la copa superior y la base inferior del árbol, los rayos extremos reflejados deben ingresar a la pupila del observador. Trazamos las líneas de visión desde el ojo hacia la cúspide y la base de la imagen virtual. El espejo intercepta este haz cónico visual a una distancia $d_p = 2\\text{ m}$ del ojo:',
             formulaKatex: "\\frac{L_{\\text{mín}}}{H} = \\frac{d_p}{d_p + s'} = \\frac{d_p}{d_p + d_a}",
             didacticNotes: [
               "Se forman dos triángulos semejantes: el triángulo pequeño con base en el espejo L_mín y altura d_p, y el triángulo grande con base en la imagen virtual H y altura total (d_p + s').",
@@ -516,7 +516,7 @@ export const OPTICA_EXERCISES: Exercise[] = [
           {
             stepNumber: 4,
             title: 'Ubicación Vertical del Espejo en la Pared (Cotas Inferior y Superior)',
-            explanation: 'Si consideramos que los ojos de la persona están a una altura típica h_ojo = 1,6\\text{ m} del suelo, calculamos las alturas de los bordes del espejo mediante interpolación lineal de los rayos extremos:',
+            explanation: 'Si consideramos que los ojos de la persona están a una altura típica $h_{\\text{ojo}} = 1{,}6\\text{ m}$ del suelo, calculamos las alturas de los bordes del espejo mediante interpolación lineal de los rayos extremos:',
             formulaKatex: 'y_{\\text{borde superior}} = h_{\\text{ojo}} + \\frac{d_p}{d_p + d_a} (H - h_{\\text{ojo}}) = 1,6 + 0,4 \\cdot (3 - 1,6) = 2,16\\text{ m}',
             didacticNotes: [
               'Para el borde inferior (rayo proveniente de la base del árbol y = 0): y_inf = 1,6 + 0,4 · (0 - 1,6) = 1,6 - 0,64 = 0,96 m.',
@@ -1185,7 +1185,7 @@ c) ¿Cuál será la altura de la imagen?`,
       {
         title: "Signo de la imagen detrás del espejo",
         mistakeType: "Error de Signo Crítico",
-        explanation: "Escribir x' = +4 cm, lo que daría R = +48 cm (cóncavo), anulando completamente la resolución del problema.",
+        explanation: "Escribir x' = +4 cm, lo que daría 1/F = 1/6 + 1/4 = 5/12 → F = 2,4 cm y R = +4,8 cm (cóncavo), anulando completamente la resolución del problema.",
       },
       {
         title: "Inversión de la imagen virtual",
@@ -1538,7 +1538,7 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
           {
             stepNumber: 2,
             title: 'Reflexión Total de las Componentes Azules y Violetas',
-            explanation: 'Para la radiación violeta, el ángulo de incidencia supera su ángulo límite ($\\\\theta_i = 41^\\circ > 40{,}81^\\circ$). Por lo tanto, el rayo violeta sufre REFLEXIÓN TOTAL INTERNA:',
+            explanation: 'Para la radiación violeta, el ángulo de incidencia supera su ángulo límite ($\\theta_i = 41^\\circ > 40{,}81^\\circ$). Por lo tanto, el rayo violeta sufre REFLEXIÓN TOTAL INTERNA:',
             formulaKatex: '\\theta_i > \\theta_{L,\\text{violeta}} \\implies \\text{Reflexión Total Interna (TIR)}',
             substitutionKatex: '\\theta_r = \\theta_i = \\textcolor{#c084fc}{\\mathbf{41^\\circ}} \\quad [\\text{hacia el interior del vidrio}]',
             resultKatex: '\\text{Violeta: Reflexión total a } 41^\\circ',
@@ -1653,7 +1653,7 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
     simulation: {
       type: 'pool-light-cone',
       depthMeters: 2.0,
-      refractiveIndexWater: 1.333,
+      refractiveIndexWater: 4 / 3,
     },
     glossary: [
       {
@@ -1683,7 +1683,7 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
       {
         symbol: 'R',
         name: 'Radio de la mancha luminosa',
-        value: '2.178 m',
+        value: '2.268 m',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
         description: 'Radio del círculo de luz en la superficie: R = h · tan(θc).'
@@ -1691,7 +1691,7 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
       {
         symbol: 'D',
         name: 'Diámetro de la mancha luminosa',
-        value: '4.356 m',
+        value: '4.536 m',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
         description: 'Diámetro total de la mancha circular observada desde arriba: D = 2 · R.'
@@ -1721,31 +1721,31 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
             title: 'Geometría del Cono y Radio de la Mancha (R)',
             explanation: 'La intersección del cono de luz con el plano horizontal de la superficie del agua forma un círculo cuyo radio R se obtiene por trigonometría elemental:',
             formulaKatex: 'R = h \\cdot \\tan(\\theta_c)',
-            substitutionKatex: 'R = (\\textcolor{#38bdf8}{2\\text{ m}}) \\cdot \\tan(\\textcolor{#c084fc}{48,59^\\circ}) = 2 \\cdot 1,0890 = \\mathbf{\\textcolor{#34d399}{2,178\\text{ m}}}',
-            resultKatex: 'R = 2,178\\text{ m}',
+            substitutionKatex: 'R = (\\textcolor{#38bdf8}{2\\text{ m}}) \\cdot \\tan(\\textcolor{#c084fc}{48,59^\\circ}) = 2 \\cdot 1,1339 = \\mathbf{\\textcolor{#34d399}{2,268\\text{ m}}}',
+            resultKatex: 'R = 2,268\\text{ m}',
             didacticNotes: [
-              'También puede calcularse exactamente como R = h / sqrt(n^2 - 1) = 2 / sqrt(1,333^2 - 1) = 2 / 0,8819 = 2,178 m.'
+              'También puede calcularse sin pasar por el ángulo: $R = \\frac{h}{\\sqrt{n^2 - 1}} = \\frac{2\\text{ m}}{\\sqrt{16/9 - 1}} = \\frac{2\\text{ m}}{\\sqrt{7}/3} = 2,268\\text{ m}$.'
             ],
-            keyTakeaway: 'El radio del círculo de luz en la superficie es de 2,178 m.'
+            keyTakeaway: 'El radio del círculo de luz en la superficie es de 2,268 m.'
           },
           {
             stepNumber: 3,
             title: 'Cálculo del Diámetro Total (D)',
             explanation: 'El diámetro D es el doble del radio:',
             formulaKatex: 'D = 2 \\cdot R',
-            substitutionKatex: 'D = 2 \\cdot (\\textcolor{#34d399}{2,178\\text{ m}}) = \\mathbf{\\textcolor{#34d399}{4,356\\text{ m}}}',
-            resultKatex: 'D = 4,356\\text{ m}',
+            substitutionKatex: 'D = 2 \\cdot (\\textcolor{#34d399}{2,268\\text{ m}}) = \\mathbf{\\textcolor{#34d399}{4,536\\text{ m}}}',
+            resultKatex: 'D = 4,536\\text{ m}',
             didacticNotes: [
-              'Coincide con la respuesta oficial de la guía UTN: D = 4,356 m.'
+              'Errata de la guía: la respuesta impresa dice D = 4,356 m, pero con n = 4/3 el cálculo da 4,536 m. Es una transposición de dígitos (4,536 → 4,356): ningún índice de refracción usual del agua lleva a 4,356 m.'
             ],
-            keyTakeaway: 'El diámetro de la mancha luminosa es D = 4,356 m.'
+            keyTakeaway: 'El diámetro de la mancha luminosa es D = 4,536 m (la guía informa 4,356 m por errata).'
           }
         ]
       }
     ],
     finalAnswer: {
-      text: 'El diámetro de la mancha luminosa circular que se observa en la superficie del agua es D = 4,356 m (radio R = 2,178 m, determinado por el cono de luz en ángulo límite de reflexión total θc = 48,6° a 2 m de profundidad).',
-      katex: 'D = 4,356\\text{ m} \\quad (R = 2,178\\text{ m}, \\; \\theta_c = 48,59^\\circ)'
+      text: 'El diámetro de la mancha luminosa circular que se observa en la superficie del agua es D = 4,536 m (radio R = 2,268 m, determinado por el cono de luz en ángulo límite de reflexión total θc = 48,6° a 2 m de profundidad). Nota: la respuesta impresa en la guía (4,356 m) es una errata por transposición de dígitos.',
+      katex: 'D = 4,536\\text{ m} \\quad (R = 2,268\\text{ m}, \\; \\theta_c = 48,59^\\circ)'
     },
     cátedra: "UTN FRBA - Cátedra Física I",
     catedra: "UTN FRBA - Cátedra Física I",
@@ -1754,12 +1754,12 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
     cátedraAdvice: {
       professor: "Dra. Viviana Sánchez",
       role: "JTP Física I",
-      text: "¡Cuidado con la trampa más común de la guía! El problema pide el DIÁMETRO de la mancha luminosa circular en la superficie. Primero calculas el radio con r = h tan(i_L) y luego lo multiplicas obligatoriamente por 2 (D = 2r = 4,356 m).",
+      text: "¡Cuidado con la trampa más común de la guía! El problema pide el DIÁMETRO de la mancha luminosa circular en la superficie. Primero calculas el radio con r = h tan(i_L) y luego lo multiplicas obligatoriamente por 2 (D = 2r = 4,536 m).",
     },
     catedraAdvice: {
       professor: "Dra. Viviana Sánchez",
       role: "JTP Física I",
-      text: "¡Cuidado con la trampa más común de la guía! El problema pide el DIÁMETRO de la mancha luminosa circular en la superficie. Primero calculas el radio con r = h tan(i_L) y luego lo multiplicas obligatoriamente por 2 (D = 2r = 4,356 m).",
+      text: "¡Cuidado con la trampa más común de la guía! El problema pide el DIÁMETRO de la mancha luminosa circular en la superficie. Primero calculas el radio con r = h tan(i_L) y luego lo multiplicas obligatoriamente por 2 (D = 2r = 4,536 m).",
     },
     referenceFormula: {
       formula: "\\sin(i_L) = \\frac{1}{n}, \\quad r = h \\cdot \\tan(i_L), \\quad D = 2r",
@@ -1771,7 +1771,7 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
       {
         title: "Informar el radio en lugar del diámetro",
         mistakeType: "Pérdida del 50% de Puntaje",
-        explanation: "Calcular correctamente r = 2,178 m pero olvidar duplicarlo, perdiendo la mitad de la nota del ejercicio en el parcial.",
+        explanation: "Calcular correctamente r = 2,268 m pero olvidar duplicarlo, perdiendo la mitad de la nota del ejercicio en el parcial.",
       },
       {
         title: "Usar seno en vez de tangente en la geometría",
@@ -2483,7 +2483,7 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
         value: '-50 cm',
         unit: 'cm',
         colorKey: 'optics',
-        whyThisData: 'Al ser una imagen virtual dada por una lente delgada, se localiza del mismo lado de incidencia de la luz, con signo negativo en la convención de Gauss (o x\' = 50 cm en convención cartesiana hacia la derecha).',
+        whyThisData: 'Al ser una imagen virtual dada por una lente delgada, se localiza del mismo lado de incidencia de la luz, con signo negativo en la convención de Gauss (en la convención de la cátedra, 1/x − 1/x\' = 1/F, corresponde x\' = +50 cm).',
         mentionInStatement: 'imagen virtual a 50 cm de la lente'
       }
     ],
@@ -2547,7 +2547,7 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
             resultKatex: 'f = -100\\text{ cm} = -1\\text{ m}',
             didacticNotes: [
               'El signo negativo ($f = -100\\text{ cm}$) confirma analíticamente que la lente es DIVERGENTE (cóncava).',
-              'Si se utiliza la convención de signos cartesiana con eje positivo hacia la derecha donde está la hormiga ($x = +1\\text{ m}$, $x\' = +0{,}5\\text{ m}$), la fórmula de Gauss de la cátedra $\\frac{1}{f} = \\frac{1}{x\'} - \\frac{1}{x}$ da idéntico resultado: $f = -1\\text{ m}$.'
+              'Con la fórmula de Gauss de la cátedra $\\frac{1}{x} - \\frac{1}{x\'} = \\frac{1}{F}$, la imagen virtual (del mismo lado que la hormiga) lleva $x\' = +50\\text{ cm}$: $\\frac{1}{F} = \\frac{1}{100} - \\frac{1}{50} = -\\frac{1}{100}$, y se obtiene el mismo resultado, $F = -100\\text{ cm}$.'
             ],
             keyTakeaway: 'La abscisa focal requerida es $f = -100\\text{ cm} = -1\\text{ m}$.'
           },

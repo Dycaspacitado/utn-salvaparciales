@@ -337,7 +337,7 @@ export const TotalReflectionDispersionCanvas: React.FC<TotalReflectionDispersion
         {/* Slider de Ángulo */}
         <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
-            <span>Variar Ángulo de Incidencia $\theta_i$:</span>
+            <span>Variar Ángulo de Incidencia θᵢ:</span>
             <span className="font-mono text-cyan-400 font-bold">{incidentAngleDeg.toFixed(1)}°</span>
           </div>
           <input

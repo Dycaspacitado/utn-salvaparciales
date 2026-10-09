@@ -4,7 +4,7 @@ import { Sparkles, RotateCcw, Waves, Eye } from 'lucide-react';
 export interface PoolLightConeSimulationConfig {
   type: 'pool-light-cone';
   depthMeters?: number; // h = 2 m
-  refractiveIndexWater?: number; // n = 1.333
+  refractiveIndexWater?: number; // n = 4/3
 }
 
 interface PoolLightConeCanvasProps {
@@ -15,16 +15,16 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const depth = config?.depthMeters || 2.0; // 2 metros
-  const nWater = config?.refractiveIndexWater || 1.333;
+  const nWater = config?.refractiveIndexWater || 4 / 3;
   const nAir = 1.0;
 
-  // Ángulo límite / crítico: sin(theta_c) = nAir / nWater = 1 / 1.333 = 0.75
+  // Ángulo límite / crítico: sin(theta_c) = nAir / nWater = 3/4 = 0.75
   const thetaCRad = Math.asin(nAir / nWater);
-  const thetaCDeg = (thetaCRad * 180) / Math.PI; // 48.6°
+  const thetaCDeg = (thetaCRad * 180) / Math.PI; // 48.59°
 
   // Radio y Diámetro de la mancha luminosa: R = h * tan(theta_c)
-  const radiusMeters = depth * Math.tan(thetaCRad); // 2 * tan(48.6°) = 2.178 m
-  const diameterMeters = radiusMeters * 2; // 4.356 m
+  const radiusMeters = depth * Math.tan(thetaCRad); // 2 * tan(48.59°) = 2.268 m
+  const diameterMeters = radiusMeters * 2; // 4.536 m (la guía imprime 4,356 por errata)
 
   // Rayo explorador interactivo
   const [rayAngleDeg, setRayAngleDeg] = useState<number>(35);
@@ -163,7 +163,7 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
     ctx.stroke();
     ctx.restore();
 
-    // Cota del diámetro de la mancha (D = 4.356 m)
+    // Cota del diámetro de la mancha (D = 4.536 m)
     ctx.strokeStyle = '#34d399';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -282,7 +282,7 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
               </span>
             </h3>
             <p className="text-xs text-slate-400">
-              Profundidad h = 2 m. Solo los rayos con θ ≤ θc logran emerger al aire, formando una mancha circular de diámetro D = 4,356 m.
+              Profundidad h = 2 m. Solo los rayos con θ ≤ θc logran emerger al aire, formando una mancha circular de diámetro D = 4,536 m.
             </p>
           </div>
         </div>

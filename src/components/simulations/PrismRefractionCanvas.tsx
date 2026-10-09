@@ -304,7 +304,7 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
               </span>
             </h3>
             <p className="text-xs text-slate-400">
-              Deducción geométrica rigurosa de los ángulos $\alpha$, $\beta$ y el ángulo de desviación $\delta = \beta - \alpha$.
+              Deducción geométrica rigurosa de los ángulos α, β y el ángulo de desviación δ = β − α.
             </p>
           </div>
         </div>
@@ -327,7 +327,7 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
         <div className="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-700/60 space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-300 font-medium">Ángulo del prisma ($\alpha$):</span>
+            <span className="text-slate-300 font-medium">Ángulo del prisma (α):</span>
             <span className="font-mono font-bold text-cyan-300">{alphaDeg}°</span>
           </div>
           <input
