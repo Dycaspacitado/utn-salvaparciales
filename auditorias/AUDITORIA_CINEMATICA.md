@@ -1,10 +1,12 @@
-# Auditoría matemática — Unidad 1: Cinemática (P1–P16)
+# Auditoría matemática — Unidad 1: Cinemática
 
-**Fecha:** 2026-10-09 · **Alcance:** los ejercicios 1 a 16 de `src/data/exercises/cinematica.ts` (líneas 1–4795) y sus 16 simulaciones.
+**Fecha:** 2026-10-09 · **Alcance:** los 31 problemas de `src/data/exercises/cinematica.ts`, el ejercicio integrador y sus 32 simulaciones. La **parte 1** cubre P1–P16 y la **parte 2** ([ver abajo](#parte-2--p17p31-y-ejercicio-integrador)), P17–P31 y el integrador.
 **Fuentes:** `Guia-de-problemas-cinematica.pdf` (enunciados, figuras y respuestas) y `Resumen - Física 16.12.12 V.4.pdf`, págs. 6–7 (canon).
-**Verificación numérica:** `python scripts/audit/verify_cinematica.py` recalcula 78 valores (los publicados más algunos derivados). Hay 9 discrepancias, agrupadas en los hallazgos 1, 2, 3, 4, 5 y 14.
+**Verificación numérica:** `python scripts/audit/verify_cinematica.py` recalcula 139 valores (los publicados más algunos derivados). En la primera pasada, P1–P16 tenía 9 discrepancias (hallazgos 1, 2, 3, 4, 5 y 14), hoy corregidas. Hoy quedan 3, todas en la parte 2 (hallazgos 21 y 22).
 
-Las líneas citadas corresponden al commit `3f01eac`.
+# Parte 1 — P1–P16
+
+Las líneas citadas en la parte 1 corresponden al commit `3f01eac`.
 
 ## Estado de los hallazgos (actualizado 2026-10-09)
 
@@ -159,3 +161,89 @@ Ninguno de estos hallazgos cambia el resultado de los pasos. El problema es que 
 - **P7, P11, P12, P13 y P16:** todos los valores coinciden con la guía y con el recálculo.
 - **P1, P2, P4, P5, P6, P9, P14 y P15:** los resultados de los pasos son correctos; solo tienen las observaciones de arriba.
 - **Simulaciones:** salvo `PoliceChaseCanvas` (#1), `TwoCarsVelocityGraphCanvas` (#2) y `WalkerMotionCanvas` (#3), calculan con las mismas ecuaciones del ejercicio y coinciden con el texto. `StoneWellAcousticCanvas` (líneas 23–24) y `ObliqueProjectilePlatformCanvas` (líneas 14–15) fijan coeficientes a mano en lugar de derivarlos de `config`. Hoy dan bien, pero dejarían de hacerlo si cambian los datos.
+
+---
+
+# Parte 2 — P17–P31 y ejercicio integrador
+
+Las líneas citadas en la parte 2 corresponden al commit `9913287`. Esta parte **no aplica arreglos**.
+
+**Resultado general:** los 31 problemas publican los mismos resultados numéricos que la guía y que el recálculo. Usan g = 10 m/s² y los ángulos notables de la guía (sen 37° = cos 53° = 0,6). Los problemas de esta parte están en las simulaciones que contradicen su propio texto, en errores de render, en un ejercicio que no pertenece a la guía y en un enunciado modificado.
+
+## Resumen
+
+| # | Hallazgo | Gravedad |
+|---|---|---|
+| 21 | P23 y P19: los canvas calculan con trigonometría exacta y contradicen los valores del texto | 🔴 |
+| 22 | Integrador: x_e = 533,25 m en el glosario y el canvas (es 533,33 m) | 🔴 |
+| 23 | El "integrador ferroviario" no figura en la guía, pero se presenta como si lo hiciera | 🟠 |
+| 24 | P18: el enunciado agrega un pedido que no está en la guía | 🟠 |
+| 25 | P29 f): concluye v_b ≥ v_c; la condición es estricta (v_b > v_c) | 🟠 |
+| 26–31 | Menores | 🟡 |
+| 32–34 | Render y pastillas | 🔵 |
+
+## 🔴 Valores contradictorios en pantalla
+
+### 21. P23 y P19: los canvas calculan con trigonometría exacta y el texto con la del triángulo 3-4-5
+- **P23, `CurvatureRadiusTrajectoryCanvas.tsx`** (líneas 17–29): usa `Math.cos(53°) = 0,6018`. Por eso la telemetría muestra **R = 598,2 m** en t = 0 (verificado en el navegador), mientras la tarjeta fija de la misma pantalla y todo el ejercicio dicen 600 m. El rótulo dibujado del vértice (línea 193) da R = 130,4 m contra 129,6 m del texto (líneas 345, 363, 410 y 464), y la altura máxima, 114,8 m contra 115,2 m.
+- **P19, `DualArrowsComplementaryCanvas.tsx`** (líneas 19–34): pasa lo mismo con 37° y 53°. A los 6 s la flecha 1 está en x = 239,6 m y y = 0,5 m, mientras el blanco está en 240 m; la telemetría calculada no coincide con los rótulos fijos de "45 m" y "80 m".
+- **Corrección propuesta:** usar los mismos valores que la guía (cos 53° = 0,6, sen 53° = 0,8, y al revés para 37°), como ya hacen `ProjectileWallCanvas` y `ObliqueProjectilePlatformCanvas`.
+
+### 22. Integrador: x_e = 533,25 m en el glosario y en el canvas
+- Con t_e = 80/3 s, **x_e = 0,75 · (80/3)² = 1600/3 = 533,33 m**. Los pasos lo calculan bien (líneas 8505–8511), pero el glosario (8428) dice **533,25 m**, igual que `TrainEncounterCanvas.tsx` (líneas 25, 27, 199, 226 y 508).
+
+## 🟠 Contenido que no corresponde a la guía
+
+### 23. El "integrador ferroviario" no figura en la guía
+- `cinematica-ferroviario` (línea 8321) declara `sourcePdf: 'Guia-de-problemas-cinematica.pdf'`, lleva el sello "Validado por Cátedra" y una "frecuencia en exámenes" del 75 %, pero la guía no tiene ese problema: termina en el 31 y en los complementarios.
+- Además, el enunciado dice que los trenes "se cruzan", mientras el consejo (8584), la fórmula de referencia (8593, "Choque Frontal Ferroviario") y el Q&A (8622, "impacto de altísima energía cinética") hablan de un choque en vía única. La energía, además, no corresponde a esta unidad.
+- **Corrección propuesta:** rotularlo como "Ejercicio adicional (no pertenece a la guía oficial)" sin sello de cátedra, y unificar el planteo como cruce.
+
+### 24. P18: el enunciado agrega un pedido que la guía no tiene
+- La línea 5180 agrega "Grafique la trayectoria y las curvas x(t), y(t) y v(t)." La guía solo pide a), b) y c). La Regla #3 exige el enunciado idéntico al oficial.
+- Además, el inciso d) que responde a ese pedido solo grafica y(x), no x(t), y(t) ni v(t).
+- **Corrección propuesta:** quitar la frase del enunciado y presentar el gráfico de trayectorias como complemento ("Gráfico adicional"), no como un inciso de la guía.
+
+### 25. P29 f): concluye v_b ≥ v_c, pero la condición es estricta
+- Las líneas 7864, 7867 y 7873 concluyen `v_b ≥ v_c`. Si v_b = v_c, entonces β = 90° y la componente que cruza el río es v'_y = √(v_b² − v_c²) = 0: el bote nunca llega a la otra orilla. Por eso la guía pide mostrar que v_b debe ser **mayor**.
+- **Corrección propuesta:** sen β = v_c/v_b < 1 (si fuera 1, v'_y = 0 y el bote no avanzaría hacia la orilla), de donde v_b > v_c.
+
+## 🟡 Menores
+
+26. **P26, punto A:** en la figura de la guía, A es un punto de la **correa** (en el tramo recto entre las poleas) y v_A está dibujada a lo largo de la correa. El sitio lo ubica "en la periferia de la polea 1" (líneas 7172 y 7189), y `BeltPulleyTransmissionCanvas` lo dibuja sobre la polea (líneas 220–253). El módulo es el mismo (62,8 cm/s), pero la dirección cambia: a lo largo de la correa, no tangente a la polea en otro punto.
+27. **Fórmulas atribuidas al Resumen que no figuran en él:**
+    - P19 (5685): presenta el alcance `X = v₀² sen 2θ / g` como "fórmula canónica presente en el Resumen Oficial", y no lo es. La deducción del paso d1, a partir del MRUV, sí es correcta.
+    - Fórmulas de referencia de P17 (5130, ecuación de la trayectoria), P18 (5445) y P19 (5719): se citan en la "Página 6", donde no están.
+    - Corrección propuesta: igual que en la parte 1 (#15), "se deduce de las ecuaciones del MRUV".
+28. **Páginas mal citadas:**
+    - El movimiento relativo está en la **pág. 6**, pero P28 (7526, 7601), P29 (7893), P30 (8108) y P31 (8285) citan la pág. 7.
+    - P24 (6815) ubica `v = ωR` en la pág. 6, y está en la 7.
+29. **P31:**
+    - Afirmaciones inventadas sobre los exámenes: 8256–8257 ("algunos profesores solicitan… para garantizar la aprobación total sin importar el criterio del docente") y Q&A 8313 ("se interpreta históricamente…; en los exámenes actuales se acepta tanto…"). Se pueden mostrar las dos magnitudes, pero sin atribuirle criterios a la cátedra.
+    - La línea 8219 habla de "caída libre vertical uniforme a rapidez terminal". Es contradictorio: con velocidad terminal la caída no es libre. Corrección propuesta: "caen con velocidad constante".
+30. **P25:**
+    - El Q&A (7066) enumera mal las superposiciones ("…, 11:00 no se superponen sino que coinciden de nuevo exactamente a las 12:00"). En 12 h hay 11 superposiciones; la última antes de las 12:00 es a las 10:54:33.
+    - La trampa 2 (7050) atribuye a la cátedra que "exige los 27 segundos exactos en sus resoluciones oficiales", sin fuente.
+31. **P29, Q&A (7921):** habla de "la fuerza o velocidad de la corriente". La fuerza no corresponde en cinemática.
+
+## 🔵 Render y enunciado
+
+32. **Barras invertidas simples en fórmulas** (el escáner de la parte 1 no las detectaba; ahora se revisa con `python scripts/audit/scan_escapes.py`):
+    - **P17**, líneas 5039, 5100, 5101 y 5113: `^\circ` con una sola barra. JavaScript convierte `\c` en `c` y la página muestra **"53circ"** y **"−18,43circ"** (verificado en el navegador).
+    - **P18**, línea 5419: `$\tan(-68{,}2^\circ)$`. `\t` se convierte en un tabulador y KaTeX recibe "␉an(−68,2^circ)".
+    - (Para la auditoría de Dinámica: `dinamica.ts` 7659 y 7923 usan `\;`, que JavaScript convierte en `;`. Solo se pierde un espacio.)
+33. **P25 (6980):** el `cases` separa las filas con `\\ ` (una barra y un espacio) en lugar de `\\\\`, así que las dos ecuaciones salen en una sola fila.
+34. **Pastillas `mentionInStatement` que no se encuentran en el enunciado:**
+    - P21 (6084): `'…base del arbol'` sin tilde; el enunciado del sitio dice "árbol".
+    - P24 (6709, 6718): el enunciado escribe 30° y 0,5 s en LaTeX.
+    - P25 (6924, 6933): `'aguja minutera'` y `'aguja horaria'`, pero el enunciado dice "agujas horaria y minutera".
+    - P26 (7091, 7100) y P27 (7285, 7294): `'r1 = 10 cm'` contra `$r_1 = 10\text{ cm}$` en el enunciado.
+    - Además, g no tiene pastilla en P16, P18–P21 y P23, porque no figura en los enunciados. Es esperable.
+
+## ⚪ Integridad
+Es el mismo caso que el hallazgo #20, con un agravante: el sello "Validado por Cátedra" aparece en un ejercicio que no pertenece a la guía (#23).
+
+## ✅ Sin observaciones
+- **P17–P31:** todos los valores numéricos coinciden con la guía y con el recálculo, incluidos P20 (con el avión a 2000 m sobre la meseta, como en la figura), P22 (identificación de vectores contra la figura) y P30.
+- **Simulaciones sin observaciones:** `ProjectileWallCanvas`, `HorizontalThrowBuildingCanvas`, `BomberCliffTargetCanvas`, `HunterTargetDropCanvas` (usa datos de ejemplo, d = 40 m y h = 30 m, porque el problema es literal), `IntrinsicAccelerationVectorsCanvas`, `CircularMotionTrajectoryCanvas`, `ClockHandsEncounterCanvas`, `GearRackMechanismCanvas`, `RelativeMotionTrainCarCanvas`, `BoatRiverCrossingCanvas`, `AirplaneCrosswindCanvas` y `RainTrainRelativeAngleCanvas`.
+- **LaTeX sin delimitar:** no hay casos en P17–P31.

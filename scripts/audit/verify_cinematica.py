@@ -68,6 +68,55 @@ chk('P16','v0 [m/s]',27.2,hypot(vx,vy0)); chk('P16','alfa [°]',54,d(atan2(vy0,v
 chk('P16','x(ymax) [m]',35.2,vx*vy0/g); chk('P16','ymax [m]',39.2,15+vy0**2/(2*g))
 tf=(vy0+sqrt(vy0**2+4*5*15))/10
 chk('P16','t vuelo [s]',5,tf); chk('P16','|v| piso [m/s]',32.25,hypot(vx,vy0-g*tf)); chk('P16','ángulo piso [°]',-60.25,d(atan2(vy0-g*tf,vx)))
+# ---- P17–P31 e integrador (sen 37° = cos 53° = 0,6 y cos 37° = sen 53° = 0,8, como la guía) ----
+# P17
+v0=30/0.6; vy=v0*0.8
+chk('P17','v0 [m/s]',50,v0); chk('P17','t pared [s]',5,150/30); chk('P17','h [m]',75,vy*5-5*25)
+chk('P17','|v| [m/s]',31.62,hypot(30,vy-50)); chk('P17','ángulo [°]',-18.43,d(atan2(vy-50,30)))
+chk('P17','ymax [m]',80,vy**2/20)
+# P18
+chk('P18','t [s]',2,sqrt(2*20/g)); chk('P18','v0 [m/s]',3,6/2); chk('P18','v0y forzado [m/s]',-15,-(20-5))
+chk('P18','|v0| forzado [m/s]',16.15,hypot(6,15)); chk('P18','ángulo [°]',-68.2,d(atan2(-15,6)))
+# P19
+v0=240/6/0.8
+chk('P19','v0 [m/s]',50,v0); chk('P19','h1 [m]',45,(v0*0.6)**2/20); chk('P19','beta [°] (cos = 30/50)',53,d(acos(30/50)),tol=0.01)
+chk('P19','h2 [m]',80,(v0*0.8)**2/20); chk('P19','vuelo 2 [s]',8,2*v0*0.8/g); chk('P19','alcance 2 [m]',240,30*8)
+# P20 (avión a 2000 m sobre la meseta)
+tB=sqrt(2*2000/g); t=tB+0.2
+chk('P20','t vuelo [s]',20.2,t); chk('P20','h [m]',40.2,5*(t**2-tB**2)); chk('P20','H [m]',2040.2,2000+5*(t**2-tB**2))
+chk('P20','AC [m]',36,180*0.2); chk('P20','OC [m]',3636,180*t)
+# P21 (simulación con d = 40, h = 30, v0 = 50): la bala y el gato coinciden
+al=atan2(30,40); ti=40/(50*cos(al))
+chk('P21 sim','y bala = y gato en x = d [m]',30-5*ti**2,50*sin(al)*ti-5*ti**2)
+# P23
+chk('P23','R vértice [m]',129.6,36**2/g); chk('P23','R inicial [m]',600,60**2/(g*0.6))
+chk('P23 canvas','R vértice con cos(53°) exacto [m] (el canvas lo muestra)',129.6,(60*cos(radians(53)))**2/g,tol=5e-4)
+chk('P23 canvas','R inicial con cos(53°) exacto [m]',600,60**2/(g*cos(radians(53))),tol=5e-4)
+# P24
+w_=(pi/6)/0.5
+chk('P24','omega [1/s]',pi/3,w_); chk('P24','T [s]',6,2*pi/w_); chk('P24','v [m/s]',pi,w_*3); chk('P24','a [m/s²]',pi**2/3,w_**2*3)
+# P25
+th=12/11; s_=(th-1)*3600
+chk('P25','t [h]',12/11,360/330); chk('P25','min',5,floor(s_/60)); chk('P25','s',27.27,s_-5*60)
+# P26
+chk('P26','f2 [rpm]',300,60*10/2); chk('P26','vA [cm/s]',62.8,2*pi*1*10)
+# P27
+chk('P27','omega2 [1/s]',62.8,2*pi*50*3/15); chk('P27','v cremallera [m/s]',9.42,2*pi*50*0.03)
+# P28
+chk('P28','v persona/T [km/h]',45,50-5); chk('P28','v tren/auto [km/h]',140,50+90); chk('P28','v auto/persona [km/h]',-135,-90-45)
+# P29
+vc=15/30
+chk('P29','tAB [s]',30,54/1.8); chk('P29','vc [m/s]',0.5,vc); chk('P29','|v B/T| [m/s]',1.87,hypot(1.8,vc))
+chk('P29','alfa [°]',15.52,d(atan(vc/1.8))); chk('P29','beta [°]',16.1,d(asin(vc/1.8))); chk('P29',"t'AB [s]",31.2,54/sqrt(1.8**2-vc**2))
+# P30
+wx,wy=60*cos(radians(45)),-60*sin(radians(45)); ax_,ay_=260-wx,-wy
+chk('P30','|v aire| [km/h]',221.6,hypot(ax_,ay_)); chk('P30','rumbo [°]',11,d(atan2(ay_,ax_)),tol=0.01)
+# P31
+chk('P31','v lluvia [km/h]',59.6,50/tan(radians(40))); chk('P31','v relativa [km/h]',77.8,50/sin(radians(40)))
+# Integrador ferroviario (no figura en la guía)
+te=(-25+sqrt(625+4*0.75*1200))/1.5
+chk('Integrador','te [s]',26.67,te); chk('Integrador','xe [m] (pasos)',533.33,0.75*te**2)
+chk('Integrador','xe [m] (glosario y canvas)',533.25,0.75*te**2,tol=5e-5)
 w=max(len(r[1]) for r in rows)
 for e,q,s,c,st in rows: print(f'{e:<13} {q:<{w}}  sitio={s:<9} calculado={c:<10} {st}')
 print('\nERRORES:',sum(1 for r in rows if 'ERROR' in r[4]),'de',len(rows))
