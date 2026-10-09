@@ -26,9 +26,10 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
   const vPoliceCruise = aPolice * tAccel; // 36 m/s
   const dPoliceAccel = 0.5 * aPolice * tAccel * tAccel; // 216 m
 
-  // Encuentro:
-  const tEncounter = 26.25;
-  const xEncounter = 729;
+  // Encuentro (t > 12 s): 216 + 36 (t - 12) = vCar t  =>  t = (36·12 - 216) / (36 - vCar) = 26,27 s
+  const tEncounter = (vPoliceCruise * tAccel - dPoliceAccel) / (vPoliceCruise - vCar);
+  const xEncounter = vCar * tEncounter; // 729,7 m
+  const fmt = (n: number, d: number) => n.toFixed(d).replace('.', ',');
   const tMax = 32.0;
 
   const [currentTime, setCurrentTime] = useState<number>(0);
@@ -74,9 +75,9 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
         color: '#f59e0b',
       },
       {
-        t: 26.25,
-        val: 729,
-        label: '🚩 Alcance (26.25s, 729m)',
+        t: tEncounter,
+        val: xEncounter,
+        label: `🚩 Alcance (${fmt(tEncounter, 2)}s, ${fmt(xEncounter, 1)}m)`,
         color: '#34d399',
       },
     ],
@@ -188,7 +189,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
       ctx.fillText(`${m}m`, px, roadY - 8);
     }
 
-    // Marca de encuentro a los 729 m
+    // Marca de encuentro (729,7 m)
     const encPx = toPx(xEncounter);
     ctx.strokeStyle = '#34d399';
     ctx.lineWidth = 2;
@@ -202,7 +203,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
     ctx.fillStyle = '#34d399';
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`🚩 Alcance xe = 729 m`, encPx, roadY + roadH + 15);
+    ctx.fillText(`🚩 Alcance xe = ${fmt(xEncounter, 1)} m`, encPx, roadY + roadH + 15);
 
     // 1. Dibujar Auto Infractor Deportivo (Carril Superior)
     const carPxX = toPx(xCar);
@@ -626,7 +627,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
               </span>
             </h3>
             <p className="text-xs text-slate-400">
-              Auto a 100 km/h (27,8 m/s). Moto acelera durante 12s hasta 36 m/s y lo alcanza a los 26,25 s a 729 metros.
+              Auto a 100 km/h (27,8 m/s). Moto acelera durante 12s hasta 36 m/s y lo alcanza a los {fmt(tEncounter, 2)} s a {fmt(xEncounter, 1)} metros.
             </p>
           </div>
         </div>
@@ -660,7 +661,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
 
           {isEncountered && (
             <div className="hidden sm:flex px-3.5 py-1 rounded-full bg-emerald-950 border border-emerald-500 text-emerald-300 text-xs font-mono font-bold animate-pulse items-center gap-1.5">
-              <Flag className="w-3.5 h-3.5" /> ¡Alcanzado en x = 729 m!
+              <Flag className="w-3.5 h-3.5" /> ¡Alcanzado en x = {fmt(xEncounter, 1)} m!
             </div>
           )}
         </div>
@@ -703,7 +704,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
                 className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-mono font-semibold transition-all"
               >
                 <Zap className="w-3.5 h-3.5" />
-                <span>Saltar al Alcance (te = 26,25s)</span>
+                <span>Saltar al Alcance (te = {fmt(tEncounter, 2)}s)</span>
               </button>
             </div>
 

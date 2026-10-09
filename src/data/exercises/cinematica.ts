@@ -2076,7 +2076,7 @@ b) Confeccione el gráfico x(t) para ambos móviles.`,
       {
         symbol: 't_e',
         name: 'Instante de alcance',
-        value: '26.25 s',
+        value: '26,27 s',
         colorKey: 'time',
         status: 'Calculado en el ejercicio',
         description: 'Tiempo total empleado por el policía en alcanzar al automóvil.'
@@ -2084,10 +2084,10 @@ b) Confeccione el gráfico x(t) para ambos móviles.`,
       {
         symbol: 'x_e',
         name: 'Distancia total recorrida al alcance',
-        value: '729 m',
+        value: '729,7 m',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
-        description: 'xe = v_auto · te = 27.778 · 26.25 = 729 m.'
+        description: 'xe = v_auto · te = 27,778 · 26,27 = 729,7 m.'
       }
     ],
     sections: [
@@ -2115,25 +2115,25 @@ b) Confeccione el gráfico x(t) para ambos móviles.`,
             explanation: 'Para $t \\ge 12\\text{ s}$, la moto viaja en MRU a $36\\text{ m/s}$ partiendo desde $x = 216\\text{ m}$. Planteamos las ecuaciones horarias con origen común en $t = 0$:',
             formulaKatex: '\\begin{cases} x_{\\text{auto}}(t) = 27,778 \\cdot t \\\\ x_{\\text{pol}}(t) = 216 + 36 \\cdot (t - 12) = 36 \\cdot t - 216 \\end{cases}',
             substitutionKatex: '27,778 \\cdot t_e = 36 \\cdot t_e - 216 \\implies (36 - 27,778) \\cdot t_e = 216 \\implies 8,222 \\cdot t_e = 216',
-            resultKatex: 't_e = \\frac{216}{8,222} = \\mathbf{\\textcolor{#fbbf24}{26,25\\text{ s}}}',
+            resultKatex: 't_e = \\frac{216}{8,222} = \\mathbf{\\textcolor{#fbbf24}{26,27\\text{ s}}}',
             didacticNotes: [
               'La velocidad relativa de acercamiento en la segunda etapa es $36 - 27{,}778 = 8{,}222\\text{ m/s}$.',
-              'El tiempo adicional tras finalizar la aceleración es $\\Delta t = 117{,}33 / 8{,}222 = 14{,}25\\text{ s}$.',
-              'Tiempo total: $t_e = 12 + 14{,}25 = 26{,}25\\text{ s}$.'
+              'El tiempo adicional tras finalizar la aceleración es $\\Delta t = 117{,}33 / 8{,}222 = 14{,}27\\text{ s}$.',
+              'Tiempo total: $t_e = 12 + 14{,}27 = 26{,}27\\text{ s}$.'
             ],
-            keyTakeaway: 'El policía alcanza al infractor a los te = 26,25 s.'
+            keyTakeaway: 'El policía alcanza al infractor a los te = 26,27 s.'
           },
           {
             stepNumber: 3,
             title: 'Cálculo de la Distancia Total xe',
             explanation: 'Evaluamos la posición del encuentro con la velocidad del auto:',
-            formulaKatex: 'x_e = v_{\\text{auto}} \\cdot t_e = (27,778\\text{ m/s}) \\cdot (26,25\\text{ s}) = \\mathbf{\\textcolor{#38bdf8}{729\\text{ m}}}',
-            resultKatex: 'x_e = 729\\text{ m}',
+            formulaKatex: 'x_e = v_{\\text{auto}} \\cdot t_e = (27,778\\text{ m/s}) \\cdot (26,27\\text{ s}) = \\mathbf{\\textcolor{#38bdf8}{729{,}7\\text{ m}}}',
+            resultKatex: 'x_e = 729{,}7\\text{ m}',
             didacticNotes: [
-              'Verificación con la moto: x_pol(26.25) = 216 + 36 · (26.25 - 12) = 216 + 36 · 14.25 = 216 + 513 = 729 m.',
-              'Coincide exactamente con la respuesta oficial de la cátedra: xe = 729 m, te = 26,25 s.'
+              'Verificación con la moto: x_pol(26,27) = 216 + 36 · (26,27 - 12) = 216 + 36 · 14,27 = 216 + 513,7 = 729,7 m.',
+              'La guía informa $t_e = 26{,}25\\text{ s}$ y $x_e = 729\\text{ m}$: son valores redondeados. Con $v = 100/3{,}6\\text{ m/s}$ exacto resulta $t_e = 216/8{,}222 = 26{,}27\\text{ s}$ y $x_e = 729{,}7\\text{ m}$.'
             ],
-            keyTakeaway: 'Ambos vehículos recorren 729 metros desde el punto de partida.'
+            keyTakeaway: 'Ambos vehículos recorren 729,7 metros desde el punto de partida.'
           }
         ]
       },
@@ -2145,10 +2145,10 @@ b) Confeccione el gráfico x(t) para ambos móviles.`,
           {
             stepNumber: 1,
             title: 'Trazado de las Curvas en el Plano Cartesiano (t, x)',
-            explanation: 'Para el automóvil infractor, la gráfica $x_{\\text{auto}}(t)$ es una recta continua que parte del origen $(0,0)$ con pendiente constante $v = 27{,}78\\text{ m/s}$ (MRU). Para la moto policial, durante los primeros $12\\text{ s}$ describe una rama de parábola cóncava hacia arriba (MRUV con aceleración $a = 3\\text{ m/s}^2$), alcanzando $(12\\text{ s}, 216\\text{ m})$. A partir de ese instante continúa con una recta tangente de mayor pendiente ($36\\text{ m/s}$), cortando a la recta del auto en el punto de encuentro exacto $(26{,}25\\text{ s}, 729\\text{ m})$.',
+            explanation: 'Para el automóvil infractor, la gráfica $x_{\\text{auto}}(t)$ es una recta continua que parte del origen $(0,0)$ con pendiente constante $v = 27{,}78\\text{ m/s}$ (MRU). Para la moto policial, durante los primeros $12\\text{ s}$ describe una rama de parábola cóncava hacia arriba (MRUV con aceleración $a = 3\\text{ m/s}^2$), alcanzando $(12\\text{ s}, 216\\text{ m})$. A partir de ese instante continúa con una recta tangente de mayor pendiente ($36\\text{ m/s}$), cortando a la recta del auto en el punto de encuentro exacto $(26{,}27\\text{ s}, 729{,}7\\text{ m})$.',
             formulaKatex: '\\begin{cases} x_{\\text{auto}}(t) = 27,778 \\cdot t \\quad (\\text{Recta MRU}) \\\\ x_{\\text{pol}}(t) = \\begin{cases} 1,5 \\cdot t^2 & (0 \\le t \\le 12\\text{ s}) \\\\ 216 + 36(t - 12) & (t > 12\\text{ s}) \\end{cases} \\end{cases}',
-            substitutionKatex: '\\text{Punto de Encuentro: } t_e = 26,25\\text{ s}, \\quad x_e = 729\\text{ m}',
-            resultKatex: '(t_e, x_e) = (26,25\\text{ s}, \\; 729\\text{ m})',
+            substitutionKatex: '\\text{Punto de Encuentro: } t_e = 26,27\\text{ s}, \\quad x_e = 729{,}7\\text{ m}',
+            resultKatex: '(t_e, x_e) = (26,27\\text{ s}, \\; 729{,}7\\text{ m})',
             graph: {
               title: 'Gráfico Oficial x(t): Encuentro de Auto Infractor y Motocicleta Policial',
               xLabel: 't (s)',
@@ -2187,26 +2187,26 @@ b) Confeccione el gráfico x(t) para ambos móviles.`,
                   color: '#f59e0b',
                 },
                 {
-                  t: 26.25,
-                  val: 729,
-                  label: '🚩 Alcance (26.25s, 729m)',
+                  t: 26.27,
+                  val: 729.7,
+                  label: '🚩 Alcance (26,27s, 729,7m)',
                   color: '#34d399',
                 },
               ],
             },
             didacticNotes: [
               'En el punto de cambio de régimen $t = 12\\text{ s}$ la parábola y la recta comparten la misma derivada ($v = 36\\text{ m/s}$), por lo que la curva es suave y sin vértices angulosos.',
-              'Durante los primeros $26{,}25\\text{ s}$ la recta del auto está por encima de la curva de la moto; a partir de $t = 26{,}25\\text{ s}$ la moto toma la delantera.',
+              'Durante los primeros $26{,}27\\text{ s}$ la recta del auto está por encima de la curva de la moto; a partir de $t = 26{,}27\\text{ s}$ la moto toma la delantera.',
               'Usa el control deslizante y el botón de reproducción del gráfico interactivo para inspeccionar las posiciones en cualquier instante temporal.'
             ],
-            keyTakeaway: 'La recta de velocidad constante de 36 m/s cruza a la recta del auto en (26.25 s, 729 m).'
+            keyTakeaway: 'La recta de velocidad constante de 36 m/s cruza a la recta del auto en (26,27 s, 729,7 m).'
           }
         ]
       }
     ],
     finalAnswer: {
-      text: 'a) El policía tarda te = 26,25 s en alcanzar al automóvil y ambos recorren una distancia de xe = 729 m. b) Gráfico x(t) trazado interactivamente con la recta del infractor y la curva suave (parábola + recta tangente) del patrullero.',
-      katex: 't_e = 26,25\\text{ s}, \\quad x_e = 729\\text{ m}'
+      text: 'a) El policía tarda te = 26,27 s en alcanzar al automóvil y ambos recorren una distancia de xe = 729,7 m (la guía informa 26,25 s y 729 m, valores redondeados). b) Gráfico x(t) trazado interactivamente con la recta del infractor y la curva suave (parábola + recta tangente) del patrullero.',
+      katex: 't_e = 26,27\\text{ s}, \\quad x_e = 729{,}7\\text{ m}'
     },
     cátedra: "UTN FRBA - Cátedra Física I",
     catedra: "UTN FRBA - Cátedra Física I",
@@ -2711,7 +2711,7 @@ c) Confeccione el gráfico x(t) de la posición como función del tiempo.`,
       {
         symbol: 'x_e',
         name: 'Posición del encuentro',
-        value: '136,9 m',
+        value: '137,1 m',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
         description: 'Coordenada espacial común donde ambos móviles se cruzan respecto del origen.'
@@ -2783,14 +2783,14 @@ c) Confeccione el gráfico x(t) de la posición como función del tiempo.`,
             title: 'Cálculo de la Posición del Encuentro (xe)',
             explanation: 'Evaluamos la coordenada de encuentro sustituyendo $t_e = 11{,}708\\text{ s}$ (o el valor redondeado $11{,}7\\text{ s}$) en la ecuación de cualquiera de los dos móviles:',
             formulaKatex: 'x_e = x_1(t_e) = t_e^2',
-            substitutionKatex: 'x_e = (\\textcolor{#fbbf24}{11,708\\text{ s}})^2 \\approx \\mathbf{\\textcolor{#38bdf8}{136,9\\text{ m}}} \\quad [\\text{o } (11,7)^2 = 136,89\\text{ m}]',
-            resultKatex: 'x_e = 136,9\\text{ m}',
+            substitutionKatex: 'x_e = (\\textcolor{#fbbf24}{11,708\\text{ s}})^2 = 70 + 30\\sqrt{5} \\approx \\mathbf{\\textcolor{#38bdf8}{137,1\\text{ m}}}',
+            resultKatex: 'x_e = 137,1\\text{ m}',
             didacticNotes: [
               'Verificación con la ecuación horaria del Móvil 2:',
-              '$x_2(11{,}7) = 30 + 15(11{,}7) - 0{,}5(11{,}7)^2 = 30 + 175{,}5 - 68{,}445 = 137{,}05\\text{ m} \\approx 136{,}9\\text{ m}$.',
-              'Ambos móviles coinciden perfectamente en la coordenada $x = 136{,}9\\text{ m}$.'
+              '$x_2(11{,}708) = 30 + 15(11{,}708) - 0{,}5(11{,}708)^2 = 30 + 175{,}62 - 68{,}54 = 137{,}08\\text{ m}$.',
+              'Ambos móviles coinciden en la coordenada $x = 137{,}1\\text{ m}$.', 'La guía informa $x_e = 136{,}9\\text{ m}$ porque eleva al cuadrado el tiempo ya redondeado: $(11{,}7)^2 = 136{,}89$. Con $t_e = 5 + 3\\sqrt{5} = 11{,}708\\text{ s}$ exacto resulta $x_e = 70 + 30\\sqrt{5} = 137{,}08\\text{ m}$.'
             ],
-            keyTakeaway: 'La posición de encuentro es xe = 136,9 m.'
+            keyTakeaway: 'La posición de encuentro es xe = 137,1 m.'
           }
         ]
       },
@@ -2835,9 +2835,9 @@ c) Confeccione el gráfico x(t) de la posición como función del tiempo.`,
           {
             stepNumber: 1,
             title: 'Trazado y Análisis Cartesiano de las Curvas de Posición x(t)',
-            explanation: 'Graficamos las funciones continuas de posición en el plano $(t, x)$ para $t \\in [0, 18\\text{ s}]$. La curva del Móvil 1 es una parábola cóncava hacia arriba que nace en $(0\\text{ s}, 0\\text{ m})$. La curva del Móvil 2 es una parábola cóncava hacia abajo que nace en $(0\\text{ s}, 30\\text{ m})$ y alcanza su vértice superior en $(15\\text{ s}, 142{,}5\\text{ m})$. Ambas trayectorias se intersectan en el punto de encuentro $(11{,}7\\text{ s}, 136{,}9\\text{ m})$.',
+            explanation: 'Graficamos las funciones continuas de posición en el plano $(t, x)$ para $t \\in [0, 18\\text{ s}]$. La curva del Móvil 1 es una parábola cóncava hacia arriba que nace en $(0\\text{ s}, 0\\text{ m})$. La curva del Móvil 2 es una parábola cóncava hacia abajo que nace en $(0\\text{ s}, 30\\text{ m})$ y alcanza su vértice superior en $(15\\text{ s}, 142{,}5\\text{ m})$. Ambas trayectorias se intersectan en el punto de encuentro $(11{,}7\\text{ s}, 137{,}1\\text{ m})$.',
             formulaKatex: '\\begin{cases} x_1(t) = t^2 \\quad (\\text{Parábola convexa}) \\\\ x_2(t) = 30 + 15 t - 0,5 t^2 \\quad (\\text{Parábola cóncava con vértice en } t = 15\\text{ s}) \\end{cases}',
-            resultKatex: '(t_e, x_e) = (11,7\\text{ s}, \\; 136,9\\text{ m}), \\quad (t_{\\text{vértice}}, x_{2\\text{máx}}) = (15\\text{ s}, \\; 142,5\\text{ m})',
+            resultKatex: '(t_e, x_e) = (11,7\\text{ s}, \\; 137,1\\text{ m}), \\quad (t_{\\text{vértice}}, x_{2\\text{máx}}) = (15\\text{ s}, \\; 142,5\\text{ m})',
             graph: {
               title: 'Gráfico Oficial x(t): Encuentro de Móvil 1 y Móvil 2',
               xLabel: 't (s)',
@@ -2888,9 +2888,9 @@ c) Confeccione el gráfico x(t) de la posición como función del tiempo.`,
                   color: '#a78bfa',
                 },
                 {
-                  t: 11.71,
-                  val: 136.9,
-                  label: '🚩 Cruce e Intersección (11,7s, 136,9m)',
+                  t: 11.708,
+                  val: 137.08,
+                  label: '🚩 Cruce e Intersección (11,7s, 137,1m)',
                   color: '#34d399',
                 },
                 {
@@ -2906,14 +2906,14 @@ c) Confeccione el gráfico x(t) de la posición como función del tiempo.`,
               'A partir de $t = 5\\text{ s}$, el Móvil 1 pasa a ser más veloz que el Móvil 2 ($v_1 > v_2$), reduciendo la brecha hasta darle alcance en $t = 11{,}7\\text{ s}$.',
               'Usa el cursor interactivo para explorar el valor numérico en cada segundo del movimiento.'
             ],
-            keyTakeaway: 'Las parábolas intersectan en (11,7 s, 136,9 m) y la parábola 2 tiene vértice en (15 s, 142,5 m).'
+            keyTakeaway: 'Las parábolas intersectan en (11,7 s, 137,1 m) y la parábola 2 tiene vértice en (15 s, 142,5 m).'
           }
         ]
       }
     ],
     finalAnswer: {
-      text: 'a) El instante de encuentro es te = 11,7 s y la posición del mismo es xe = 136,9 m.\nb) El máximo alejamiento respecto del origen alcanzado por el móvil 2 es x2máx = 142,5 m (en t = 15 s).\nc) Gráfico x(t) confeccionado interactivamente con ambas ramas parabólicas y sus puntos críticos.',
-      katex: 't_e = 11,7\\text{ s}, \\quad x_e = 136,9\\text{ m}, \\quad x_{2\\text{máx}} = 142,5\\text{ m}'
+      text: 'a) El instante de encuentro es te = 11,7 s y la posición del mismo es xe = 137,1 m (la guía informa 136,9 m porque eleva al cuadrado el tiempo redondeado 11,7 s).\nb) El máximo alejamiento respecto del origen alcanzado por el móvil 2 es x2máx = 142,5 m (en t = 15 s).\nc) Gráfico x(t) confeccionado interactivamente con ambas ramas parabólicas y sus puntos críticos.',
+      katex: 't_e = 11,7\\text{ s}, \\quad x_e = 137,1\\text{ m}, \\quad x_{2\\text{máx}} = 142,5\\text{ m}'
     },
     cátedra: "UTN FRBA - Cátedra Física I",
     catedra: "UTN FRBA - Cátedra Física I",

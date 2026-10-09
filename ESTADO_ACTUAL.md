@@ -53,7 +53,7 @@
 
 ### 2. Unidad 1: Cinemática del Punto Material (31 ejercicios oficiales + 1 integrador) — ¡100% CERRADA Y CANÓNICA! 🏆
 * **Estado:** 31 de 31 problemas oficiales de la guía de cátedra completados y auditados (más el ejercicio integrador ferroviario = 32 ejercicios en total). Todos disponen de simulación física 1:1, telemetría en tiempo real, scrubber continuo, pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
-* **Auditoría P1–P16 (2026-10-09):** ver [`auditorias/AUDITORIA_CINEMATICA.md`](auditorias/AUDITORIA_CINEMATICA.md). Recálculo: `python scripts/audit/verify_cinematica.py` (9 discrepancias de 78). ⏳ Sin aplicar: P8 (t_e = 26,27 s, no 26,25), P10 (x_e = 137,1 m, no 136,9), P3 (falta el gráfico II; la guía imprime Δx = 3 m y es −3 m), y fórmulas de referencia y consejos que contradicen al ejercicio en P6, P8, P9, P10 y P15. P17–P31 sin auditar.
+* **Auditoría P1–P16 (2026-10-09):** ver [`auditorias/AUDITORIA_CINEMATICA.md`](auditorias/AUDITORIA_CINEMATICA.md). Recálculo: `python scripts/audit/verify_cinematica.py` (quedan 5 de 78, todas pendientes). ✅ Corregidos: P8 (t_e = 26,27 s, x_e = 729,7 m) y P10 (x_e = 137,1 m), con nota sobre el redondeo de la guía. ⏳ Sin aplicar: P3 (falta el gráfico II; la guía imprime Δx = 3 m y es −3 m), y fórmulas de referencia y consejos que contradicen al ejercicio en P6, P8, P9, P10 y P15. P17–P31 sin auditar.
 * **Censo Completo de Cinemática:**
   * **Problema 1:** Movimiento rectilíneo uniforme (MRU) y concepto de velocidad media vs instantánea.
   * **Problema 2:** Análisis de trayectoria y ecuaciones horarias escalares y vectoriales.

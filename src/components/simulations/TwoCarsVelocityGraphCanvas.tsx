@@ -22,8 +22,8 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
 
   // Tiempos clave
   const tVEqual = 5.0; // Instante donde v1 = v2 = 10 m/s
-  const tEncounter = 11.7082; // Instante del cruce
-  const xEncounter = 136.9; // Posición de cruce
+  const tEncounter = 5 + 3 * Math.sqrt(5); // Instante del cruce: t² - 10t - 20 = 0 => 11,708 s
+  const xEncounter = x01 + v01 * tEncounter + 0.5 * a1 * tEncounter * tEncounter; // 137,08 m (la guía redondea a 136,9)
   const tMax2 = 15.0; // Instante de detención momentánea de Móvil 2 (v2 = 0)
   const xMax2 = 142.5; // Máximo alejamiento de Móvil 2
 
@@ -171,7 +171,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
       { x: 50, label: '50 m', color: '#64748b', key: false },
       { x: 92.5, label: 'x₂ = 92,5 m (Máx separación Δx=67,5m)', color: '#a78bfa', key: true },
       { x: 100, label: '100 m', color: '#64748b', key: false },
-      { x: 136.9, label: 'xₑ = 136,9 m (Encuentro)', color: '#34d399', key: true },
+      { x: xEncounter, label: 'xₑ = 137,1 m (Encuentro)', color: '#34d399', key: true },
       { x: 142.5, label: 'x₂máx = 142,5 m (Detención 2)', color: '#f87171', key: true },
       { x: 200, label: '200 m', color: '#64748b', key: false },
     ];
@@ -229,7 +229,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
       ctx.fillStyle = '#34d399';
       ctx.font = 'bold 13px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText(`🚩 ¡ENCUENTRO! x = 136,9 m (t = 11,7 s)`, pxEncounter, roadY - roadH / 2 - 25);
+      ctx.fillText(`🚩 ¡ENCUENTRO! x = 137,1 m (t = 11,7 s)`, pxEncounter, roadY - roadH / 2 - 25);
       ctx.restore();
     }
 
@@ -785,9 +785,9 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
                   color: '#a78bfa',
                 },
                 {
-                  t: 11.71,
-                  val: 136.9,
-                  label: '🚩 Cruce e Intersección (11,7s, 136,9m)',
+                  t: tEncounter,
+                  val: xEncounter,
+                  label: '🚩 Cruce e Intersección (11,7s, 137,1m)',
                   color: '#34d399',
                 },
                 {
