@@ -19,3 +19,6 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+
+# Renders de guías escaneadas (se regeneran con scripts/audit/render_guia.py)
+auditorias/guia_*/
