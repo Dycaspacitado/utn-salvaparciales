@@ -91,7 +91,11 @@
 
 ---
 
-### 3. Unidad 2: Dinámica del Punto Material (Batch 1: Problemas 1 al 5) — ¡COMPLETADO, REFACTORIZADO Y AUDITADO! 🚀
+### 3. Unidad 2: Dinámica del Punto Material (79 ejercicios oficiales) — ¡100% CERRADA Y CANÓNICA! 🏆
+* **Estado:** 79 de 79 problemas oficiales de la guía de cátedra (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`) completados y verificados al 100% con simulación interactiva 1:1, DCL desacoplado bajo la Regla #5 (Cero Superposición), pasos metodológicos 01 a 05 con KaTeX cromático, trampas de examen y consejos de cátedra.
+* **Censo Total de Física I Resuelto:** 127 ejercicios (Óptica: 16 + Cinemática: 32 + Dinámica: 79 = 127).
+
+#### Batch 1: Problemas 1 al 5 — ¡COMPLETADO, REFACTORIZADO Y AUDITADO! 🚀
 * **Estado:** 5 de 5 ejercicios del Batch 1 implementados con rigurosidad de cátedra, DCL interactivo, pasos 01 a 05, trampas de examen y verificación completa.
 * **Corrección Visual Crítica y Estandarización de UX/UI en Simulaciones:**
   * **Fix de Desvío Diagonal de Rótulos (`VectorUtils.ts`):** Se corrigió el bug matemático en `drawVectorArrow` donde `labelPosition === 'above'` asignaba la coordenada `X` a `textY`. Se calibró el motor de etiquetas con alineación estricta por cuadrantes (`left`, `right`, `above`, `below`) y márgenes calculados para evitar cualquier solapamiento con vástagos de vectores.
@@ -274,6 +278,142 @@
     - $m = 2\text{ kg}$, rampa a $30^\circ$, $v_0 = 22\text{ m/s}$, $\mu_c = 0{,}3$.
     - Respuestas oficiales: a) $f_r = 5{,}2\text{ N}$ (hacia abajo); b) $t = 2{,}9\text{ s}$; c) $d = 31{,}8\text{ m}$; d) $t = 5{,}16\text{ s}$ (bajada); e) $v = 12{,}33\text{ m/s}$ (retorno); f) La masa $m = 5\text{ kg}$ no varía cinemática ($a$, $t$, $d$, $v$ independientes de $m$).
     - Simulación 1:1 `InclineUpwardLaunchFrictionCanvas` con animación completa de ida y vuelta, inversión de $\vec{f}_r$ en DCL y selector de masa comparativo (2 kg vs 5 kg).
+
+### 12. Unidad 2: Dinámica del Punto Material (Batch 10: Problemas 46 al 50) — ¡COMPLETADO AL 100% Y COTEJADO CON CÁTEDRA! 🚀
+* **Estado:** 5 de 5 ejercicios del Batch 10 implementados con rigurosidad de cátedra (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 13, 14 y respuestas en pág. 43), simuladores 1:1 bajo la Regla #5 (Cero Superposición en DCL), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+* **Censo de Ejercicios Batch 10:**
+  * **Problema 46:** Bloque en Plano Inclinado con Ascenso a MRU y Descenso Libre:
+    - Rampa a $37^\circ$. Con $F = 40\text{ N}$ sube a $v=\text{cte}$; con $F = 0$ baja $8\text{ m}$ en $2\text{ s}$ ($a = 4\text{ m/s}^2$).
+    - Respuestas oficiales: a) $m = 5\text{ kg}$; b) $f_r = 10\text{ N}$.
+    - Simulación 1:1 `InclineForceBrakingDescentCanvas` con selector de casos y DCL en ejes $X'-Y'$.
+  * **Problema 47:** Plano Inclinado con Bloque en Rampa y Masa Colgante Descendiendo:
+    - $m_1 = 5\text{ kg}$, $m_2 = 10\text{ kg}$ suspendido bajando $8\text{ m}$ en $2\text{ s} \implies a = 4\text{ m/s}^2$.
+    - Respuestas oficiales: a) $a = 4\text{ m/s}^2$; b) $T = 60\text{ N}$; c) $f_r = 10\text{ N}$.
+    - Simulación 1:1 `InclinePulleyHangingTwoBlocksCanvas` con animación sincrónica y DCL desacoplado.
+  * **Problema 48:** Dos Bloques Horizontales con Rozamientos Independientes Tirados por Cuerda:
+    - $m_1 = 5\text{ kg}$ ($f_{r1} = 20\text{ N}$), $m_2 = 8\text{ kg}$ ($f_{r2} = 30\text{ N}$), $a = 1\text{ m/s}^2$.
+    - Respuestas oficiales: a) $F = 63\text{ N}$; b) $T = 25\text{ N}$.
+    - Simulación 1:1 `TwoTableBlocksStringFrictionCanvas` con DCL desacoplado de ambos bloques.
+  * **Problema 49:** Cinemática Invertida con Rozamiento y Bloqueo Estático ("No Vuelve"):
+    - $m_1 = 60\text{ kg}$ ($\mu_c = 0,2, \mu_e = 0,7$), $m_2 = 40\text{ kg}$ colgado, $v_0 = 2\text{ m/s}$ hacia la izquierda.
+    - Respuestas oficiales: a) $a = 5{,}2\text{ m/s}^2$; b) $T = 192\text{ N}$; c) $t = 0{,}385\text{ s}$, $h = 0{,}39\text{ m}$; d) no vuelve ($f_{e,\text{máx}} = 420\text{ N} > 400\text{ N}$).
+    - Simulación 1:1 `InvertedKinematicsStaticLockCanvas` con badge de traba estática y salto a reposo.
+  * **Problema 50:** Canasto con Fuerza Oblicua Ascendente y Alivio de la Normal:
+    - $m = 18\text{ kg}$, $F = 100\text{ N}$ a $37^\circ$ hacia arriba ($N = 120\text{ N}$).
+    - Respuestas oficiales: a) $\mu_e = 0{,}66$; b) $\mu_c = 0{,}29$ (para $a = 2{,}5\text{ m/s}^2$).
+    - Simulación 1:1 `BasketPullFrictionAnglesCanvas` con slider continuo de $F$ y DCL desacoplado.
+
+### 13. Unidad 2: Dinámica del Punto Material (Batch 11: Problemas 51 al 55) — ¡COMPLETADO AL 100% Y COTEJADO CON CÁTEDRA! 🚀
+* **Estado:** 5 de 5 ejercicios del Batch 11 implementados con rigurosidad de cátedra (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 14, 15 y respuestas en pág. 43), simuladores 1:1 bajo la Regla #5 (Cero Superposición en DCL), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+* **Censo de Ejercicios Batch 11:**
+  * **Problema 51:** Sistema de Dos Cajas en Rampa con Cuatro Variantes de Masa y Rozamiento:
+    - Rampa a $37^\circ$, $m_1 = 4\text{ kg}, m_2 = 2\text{ kg}, \mu_e = 0{,}3, \mu_c = 0{,}2$.
+    - Respuestas oficiales: a) Reposo ($a = 0$), $T = 20\text{ N}, f_r = 4\text{ N}$ hacia arriba; b) $m_1' = 6\text{ kg} \implies a = 0{,}8\text{ m/s}^2, T = 21{,}6\text{ N}, f_r = 9{,}6\text{ N}$; c) $m_2' = 3\text{ kg} \implies a = 0, T = 30\text{ N}, f_r = 6\text{ N}$ rampa abajo; d) Masa crítica $m' = 1{,}36\text{ kg} \implies a = 0{,}435\text{ m/s}^2, T = 32{,}14\text{ N}, f_r = 6{,}4\text{ N}$.
+    - Simulación 1:1 `InclineTwoBoxesFrictionCasesCanvas` con selector de las 4 variantes y DCL desacoplado.
+  * **Problema 52:** Dos Carritos Vinculados en Rampa y Mesa Lisa con Corte de Cuerda:
+    - $m_1 = 6\text{ kg}$ en rampa a $37^\circ$ con $\mu_c = 0{,}5$; $m_2 = 14\text{ kg}$ en mesa horizontal lisa.
+    - Respuestas oficiales: a) Reposo ($T = 0$): $f_r = 36\text{ N}, \mu_{e,\min} = 0{,}75$; b) Fuerzas aplicadas ($F_1 = 10\text{ N}, F_2 = 80\text{ N}$): $a = 0{,}5\text{ m/s}^2$; c) Corte de cuerda: $|a_2| = 5{,}71\text{ m/s}^2$ a la izquierda, $m_1$ asciende desacelerando a $|a_1| = 11{,}66\text{ m/s}^2$ y desciende a $|a_1| = 3{,}66\text{ m/s}^2$.
+    - Simulación 1:1 `InclineTwoCartsStringCutCanvas` con botón interactivo de "Cortar Cuerda" y DCL desacoplado.
+  * **Problema 53:** Bloques en Rampa a $37^\circ$ Bajo Dos Regímenes Distintos de Rozamiento:
+    - $m_1 = 40\text{ kg}$ en rampa, $m_2 = 10\text{ kg}$ suspendido.
+    - Respuestas oficiales: Régimen I ($\mu_c = 0{,}1, \mu_e = 0{,}2$): $f_r = 32\text{ N}, a = 2{,}16\text{ m/s}^2, T = 121{,}6\text{ N}$; Régimen II ($\mu_c = 0{,}5, \mu_e = 0{,}6$): reposo ($a = 0$), $f_r = 140\text{ N}, T = 100\text{ N}$.
+    - Simulación 1:1 `InclineDoubleBlocksFrictionRegimesCanvas` con selector de regímenes I y II y DCL canónico en ejes rotados.
+  * **Problema 54:** Bloques en Contacto Ascendiendo por Rampa Rugosa a $30^\circ$:
+    - $m_A = 2\text{ kg}$ ($\mu_A = 0{,}3$) y $m_B = 3\text{ kg}$ ($\mu_B = 0{,}2$) empujados con $F = 47\text{ N}$.
+    - Respuestas oficiales: a) $a = 2{,}32\text{ m/s}^2 \implies x(t) = 1{,}16\, t^2$; b) Fuerza de contacto $F_{AB} = 27\text{ N}$.
+    - Simulación 1:1 `InclineContactBlocksAscentCanvas` con separación explícita de bloques y par de contacto $F_{AB} = -F_{BA}$.
+  * **Problema 55:** Bloques Superpuestos con Rozamiento Interlaminar en Tres Configuraciones:
+    - $m_A = 4\text{ kg}$ sobre $m_B = 8\text{ kg}$, $\mu_c = 0{,}25$ en todas las superficies, $v = \text{cte}$.
+    - Respuestas oficiales: a) A sobre B sin fijar: $F = 30\text{ N}$; b) A atado a la pared: $F = 40\text{ N}$; c) A y B unidos por cuerda y polea fija: $F = 50\text{ N}$.
+    - Simulación 1:1 `StackedBlocksPulleyFrictionCanvas` con selector de las 3 figuras de cátedra y DCL desacoplado.
+
+### 14. Unidad 2: Dinámica del Punto Material (Batch 12: Problemas 56 al 60) — ¡COMPLETADO AL 100% Y COTEJADO CON CÁTEDRA! 🚀
+* **Estado:** 5 de 5 ejercicios del Batch 12 implementados con rigurosidad de cátedra (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 16, 17 y respuestas en pág. 44), simuladores 1:1 bajo la Regla #5 (Cero Superposición en DCL), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+* **Censo de Ejercicios Batch 12:**
+  * **Problema 56:** Cajas Anidadas en Rampa con Rozamiento y Frenado en Plano Horizontal:
+    - Caja exterior $M = 20\text{ kg}$ con interior $m = 10\text{ kg}$. En rampa a $37^\circ$ baja a $v = 5\text{ m/s}$ cte $\implies \mu_c = \tan 37^\circ = 0{,}75$.
+    - En plano horizontal: desaceleración $a = -\mu_c g = -7{,}5\text{ m/s}^2$.
+    - Respuestas oficiales: a) $d = 1{,}67\text{ m}$; b) Fuerza sobre la interior: $\vec{f} = -75\text{ N }\check{i} + 100\text{ N }\check{j}$.
+    - Simulación 1:1 `NestedBoxInclineDecelerationCanvas` con animación continua, salto a detención ($1{,}67\text{ m}$) y DCL desacoplado con ambas componentes ortogonales.
+  * **Problema 57:** Dinámica Circular Vertical y Velocidad Mínima para no Derramar Agua:
+    - Pequeño balde con agua girando en plano vertical con $R = 1\text{ m}$.
+    - Condición de despegue en el cénit: $N = 0 \implies v_{\min} = \sqrt{g R} = \sqrt{10} \approx 3{,}16\text{ m/s}$.
+    - Respuesta oficial: $v = 3{,}16\text{ m/s}$.
+    - Simulación 1:1 `VerticalBucketWaterSpinCanvas` con animación de agua confinada vs derrame subcrítico y DCL comparativo cénit vs nadir.
+  * **Problema 58:** Moneda sobre Plato de Tocadiscos y Umbral de Rozamiento Estático:
+    - Tocadiscos a $33 \frac{1}{3}\text{ rpm}$ ($\omega = \frac{10\pi}{9}\text{ rad/s} \approx 3{,}491\text{ rad/s}$). Radio límite sin deslizar $r_{\max} = 9{,}2\text{ cm}$.
+    - Respuesta oficial: $\mu_e = \frac{\omega^2 r_{\max}}{g} = 0{,}11$.
+    - Simulación 1:1 `TurntableCoinFrictionThresholdCanvas` con disco de vinilo rotando, anillo dorado de radio crítico, animación de patinamiento exterior y DCL transversal.
+  * **Problema 59:** Cilindro Deslizante sobre Varilla Vertical Giratoria con Tope:
+    - Motor a $60\text{ rpm}$ ($\omega = 2\pi\text{ rad/s}$), tope en $R$. Fuerzas medidas: $T_A = 50\text{ N}$ (cénit), $T_B = 95\text{ N}$ (nadir).
+    - Deducción analítica: $T_B - T_A = 2mg \implies 45 = 20m \implies m = 2{,}25\text{ kg}$; $R = \frac{72{,}5}{2{,}25 \cdot 4\pi^2} = 0{,}82\text{ m}$.
+    - Respuestas oficiales: $m = 2{,}25\text{ kg}$; $R = 0{,}82\text{ m}$.
+    - Simulación 1:1 `RotatingRodCylinderThresholdCanvas` con botones de salto a A y B, y DCL desacoplado comparativo.
+  * **Problema 60:** Dos Masas Concéntricas Girando en Plano Horizontal Vinculadas por Hilos:
+    - $m_1 = 100\text{ g}$ en $L_1 = 10\text{ cm}$ y $m_2 = 200\text{ g}$ con cota $L_2 = 60\text{ cm}$ girando a $\omega = 2\text{ s}^{-1}$.
+    - Respuestas oficiales del canon de cátedra: $T_2 = 0{,}48\text{ N}, T_1 = 0{,}52\text{ N}$.
+    - Simulación 1:1 `LinkedMassesHorizontalCircularCanvas` con selector de convención de cota, tensiómetros dinámicos y DCL desacoplado de ambas masas.
+
+### 15. Unidad 2: Dinámica del Punto Material (Batch 13: Problemas 61 al 65) — ¡COMPLETADO AL 100% Y COTEJADO CON CÁTEDRA! 🚀
+* **Estado:** 5 de 5 ejercicios del Batch 13 implementados con rigurosidad de cátedra (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 17, 18 y respuestas en pág. 44), simuladores 1:1 bajo la Regla #5 (Cero Superposición en DCL), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+* **Censo de Ejercicios Batch 13:**
+  * **Problema 61:** Curva Vial con Peralte y Aceleración Centrípeta:
+    - $R = 310\text{ m}, v = 25\text{ m/s} \implies \theta = 11{,}39^\circ$. Simulación 1:1 `BankedCurveHighwayCanvas`.
+  * **Problema 62:** Péndulo Cónico: Rapidez Tangencial y Tensión del Hilo:
+    - $L = 2\text{ m}, \alpha = 30^\circ, m = 0{,}4\text{ kg} \implies v = 2{,}4\text{ m/s}, T = 4{,}6\text{ N}$. Simulación 1:1 `ConicalPendulumMotionCanvas`.
+  * **Problema 63:** Período de Revolución de Péndulo Cónico:
+    - $l = 1\text{ m}, \theta = 30^\circ \implies T = 1{,}85\text{ s}$. Simulación 1:1 `ConicalPendulumPeriodCanvas`.
+  * **Problema 64:** Determinación de la Masa de la Tierra con Gravitación Universal:
+    - $R_T = 6400\text{ km}, g = 10\text{ m/s}^2 \implies M_T \approx 6 \cdot 10^{24}\text{ kg}$. Simulación 1:1 `EarthGravitationalMassCanvas`.
+  * **Problema 65:** Satélite en Órbita Circular Terrestre a Altura $h = 600\text{ km}$:
+    - $r = 7000\text{ km} \implies g_p = 8{,}1\text{ m/s}^2, v \approx 7{,}56\text{ km/s}$. Simulación 1:1 `SatelliteOrbitGravityCanvas`.
+
+### 16. Unidad 2: Dinámica del Punto Material (Batch 14: Problemas 66 al 70) — ¡COMPLETADO AL 100% Y COTEJADO CON CÁTEDRA! 🚀
+* **Estado:** 5 de 5 ejercicios del Batch 14 implementados con rigurosidad de cátedra (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 18, 19 y respuestas en pág. 44), simuladores 1:1 bajo la Regla #5, pasos 01 a 05, trampas de examen y foros Q&A.
+* **Censo de Ejercicios Batch 14:**
+  * **Problema 66:** Deducción de la Tercera Ley de Kepler para Órbitas Circulares:
+    - $T^2 = \frac{4\pi^2}{G M_s} R^3$. Simulación 1:1 `KeplerThirdLawOrbitCanvas`.
+  * **Problema 67:** Satélite Geoestacionario Sincrónico:
+    - $T = 24\text{ h} \implies r \approx 4{,}2 \cdot 10^7\text{ m}, v = 11113\text{ km/h}$. Simulación 1:1 `GeostationarySatelliteOrbitCanvas`.
+  * **Problema 68:** Satélite en Órbita Baja Terrestre (LEO):
+    - $h = 630\text{ km} \implies r = 7030\text{ km}, v = 7{,}5\text{ km/s}$. Simulación 1:1 `LowEarthOrbitVelocityCanvas`.
+  * **Problema 69:** Punto de Gravedad Nula entre Dos Masas Aisladas:
+    - $m_1 = 90\text{ kg}, m_2 = 40\text{ kg}, d = 12\text{ m} \implies x = 7{,}2\text{ m}$ de $m_1$. Simulación 1:1 `TwoBodiesZeroGravityPointCanvas`.
+  * **Problema 70:** Determinación de la Masa Solar a partir de la Órbita Terrestre:
+    - $r = 1{,}5 \cdot 10^8\text{ km} \implies M_s \approx 2 \cdot 10^{30}\text{ kg}$. Simulación 1:1 `SolarMassEarthOrbitCanvas`.
+
+### 17. Unidad 2: Dinámica del Punto Material (Batch 15: Problemas 71 al 75) — ¡COMPLETADO AL 100% Y COTEJADO CON CÁTEDRA! 🚀
+* **Estado:** 5 de 5 ejercicios del Batch 15 implementados con rigurosidad de cátedra (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, pág. 19 y respuestas en pág. 44), simuladores 1:1 bajo la Regla #5, pasos 01 a 05, trampas de examen y foros Q&A.
+* **Censo de Ejercicios Batch 15:**
+  * **Problema 71:** Exoplaneta y Tercera Ley de Kepler:
+    - $T = 5\text{ años} \implies d = 4{,}386 \cdot 10^8\text{ km} \approx 2{,}93\text{ UA}$. Simulación 1:1 `ExoplanetOrbitKeplerCanvas`.
+  * **Problema 72:** Marco Rectangular con Cuatro Masas Gravitatorias:
+    - Marco $4\text{ m} \times 5\text{ m} \implies \vec{F}_1 = (2{,}65\hat{i} + 2{,}48\hat{j})\cdot 10^{-11}\text{ N}, \vec{F}_4 = (-7{,}37\hat{i} - 15\hat{j})\cdot 10^{-11}\text{ N}$. Simulación 1:1 `FourMassesGravitationalGridCanvas`.
+  * **Problema 73:** Punto de Equilibrio Gravitatorio Nulo Tierra-Luna:
+    - $d = 3{,}45 \cdot 10^5\text{ km}$ desde el centro de la Tierra. Simulación 1:1 `EarthMoonLagrangeZeroGravityCanvas`.
+  * **Problema 74:** Comparación Planetaria de Gravedad y Radio con Balanza de Resorte:
+    - Planeta P con masa $4 M_T$ y peso cuádruple $\implies R_P = R_T$. Simulación 1:1 `PlanetaryGravityRadiusComparisonCanvas`.
+  * **Problema 75:** Caída con Rozamiento Viscoso Lineal de Paracaidista:
+    - $P = 700\text{ N}, v_L = 7\text{ m/s} \implies k_v = 100\text{ N s/m}$. Simulación 1:1 `ParachuteTerminalVelocityViscosityCanvas`.
+
+### 18. Unidad 2: Dinámica del Punto Material (Batch 16: Problemas 76 al 79) — ¡GUÍA OFICIAL 100% CERRADA Y COMPLETA! 🏆
+* **Estado:** 4 de 4 ejercicios del Batch 16 implementados con rigurosidad de cátedra (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 19, 20 y respuestas en pág. 44), simuladores 1:1 bajo la Regla #5 (Cero Superposición en DCL), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+* **Censo de Ejercicios Batch 16 (Cierre de Guía):**
+  * **Problema 76:** Esfera Maciza en Líquido Viscoso, Velocidad Límite y Ley de Stokes:
+    - $R = 5\text{ mm}, \delta_e = 7{,}2\text{ g/cm}^3, \delta_l = 0{,}7\text{ g/cm}^3, v_L = 0{,}45\text{ m/s}$.
+    - Respuestas oficiales: a) $f = 3{,}33 \cdot 10^{-2}\text{ N}$; b) $k_v = 7{,}4 \cdot 10^{-2}\text{ N s/m}$; c) $\eta = 0{,}79\text{ N s/m}^2$.
+    - Simulación 1:1 `StokesFallingSphereViscosityCanvas` con probeta de líquido, velocidad límite, empuje de Arquímedes y DCL vertical.
+  * **Problema 77:** Teorema del Impulso y Fuerza Media en Tres Casos de Impacto:
+    - Respuestas oficiales: a) Proyectil en tronco: $250\text{ N}$, en sentido contrario a $\vec{v}$; b) Rebote vertical: $4 \cdot 10^3\text{ N}$, hacia arriba; c) Rebote oblicuo en zócalo: $10\text{ N}$, hacia la izquierda.
+    - Simulación 1:1 `ImpulseAverageForceCasesCanvas` con pestañas para los 3 casos, vectores $\Delta\vec{p}$ y $\vec{F}_{\text{med}}$ y cronómetro del impacto.
+  * **Problema 78:** Impulso y Fuerza a partir del Gráfico Escalar $v(t)$:
+    - $m = 2\text{ g}$, curva $v(t)$ por tramos simétricos.
+    - Respuestas oficiales: b) $F_{[0; 0{,}4\text{ s}]} = -2 \cdot 10^{-3}\text{ N}$ ; $F_{[0; 0{,}8\text{ s}]} = 0$.
+    - Simulación 1:1 `VelocityGraphImpulseForceCanvas` con gráficos simultáneos $v(t)$ y $F(t)$, cursor móvil y cálculo interactivo de $\Delta p$.
+  * **Problema 79:** Fuerza Variable en el Tiempo, Impulso Vectorial e Integración 2D:
+    - $\vec{F}(t) = -1(t - 2)\hat{i} + 3(1 - t^2)\hat{j}\text{ N}$, $m = 10\text{ kg}, \vec{v}(1\text{ s}) = -2\hat{i} + 3\hat{j}\text{ m/s}$.
+    - Respuestas oficiales: a) $\vec{I} = -20\text{ Ns }\hat{j}$; b) $\vec{p}(3\text{ s}) = -20\hat{i} + 10\hat{j}\text{ Ns}$; c) $\vec{v}(3\text{ s}) = -2\hat{i} + 1\hat{j}\text{ m/s}$.
+    - Simulación 1:1 `TimeVaryingForceImpulseCanvas` con trayectoria 2D, vector $\vec{F}(t)$ instantáneo, integrales de área sombreada y telemetría de momento lineal.
 
 ---
 
@@ -486,7 +626,65 @@
     4. `DownwardAnglePushCanvas.tsx` (P44): Empuje a $30^\circ$ con la vertical ($F = 44\text{ N}$ para $a = 0{,}5\text{ m/s}^2$; $F = 36{,}8\text{ N}$ para MRU).
     5. `InclineUpwardLaunchFrictionCanvas.tsx` (P45): Lanzamiento hacia arriba con retorno ($f_r = 5{,}2\text{ N}$, $t = 2{,}9\text{ s}$ subida, $t = 5{,}16\text{ s}$ bajada, $v = 12{,}33\text{ m/s}$).
   * **Compilación Limpia:** `npm run build` verificado exitosamente con **0 errores** (1742 módulos compilados).
-* **Sprint 5.10 (Próximo):** Unidad 2: Dinámica del Punto Material (Batch 10: Problemas 46 al 50 - Dinámica con rozamiento en planos horizontales, inclinados y poleas acopladas).
+* **Sprint 5.10 (Completado al 100%):** Unidad 2: Dinámica del Punto Material (Batch 10: Problemas 46 al 50):
+  * **Problemas 46 a 50 Canónicos:** Implementación completa en `src/data/exercises/dinamica.ts` con enunciados oficiales verbatim, pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+  * **5 Simuladores 1:1 en Canvas bajo la Regla #5:**
+    1. `InclineForceBrakingDescentCanvas.tsx` (P46): Ascenso a $v=\text{cte}$ con $F=40\text{ N}$ y descenso libre ($m = 5\text{ kg}, f_r = 10\text{ N}$).
+    2. `InclinePulleyHangingTwoBlocksCanvas.tsx` (P47): Rampa a $37^\circ$ con bloque y masa colgante ($a = 4\text{ m/s}^2, T = 60\text{ N}, f_r = 10\text{ N}$).
+    3. `TwoTableBlocksStringFrictionCanvas.tsx` (P48): Dos bloques con fricción tirados en mesa ($F = 63\text{ N}, T = 25\text{ N}$).
+    4. `InvertedKinematicsStaticLockCanvas.tsx` (P49): Cinemática invertida con trampa de bloqueo estático ("no vuelve", $f_{e,\text{máx}} = 420\text{ N} > 400\text{ N}$).
+    5. `BasketPullFrictionAnglesCanvas.tsx` (P50): Canasto con tiro oblicuo hacia arriba ($N = 120\text{ N}, \mu_e = 0{,}66, \mu_c = 0{,}29$).
+  * **Compilación Limpia:** `npm run build` verificado exitosamente con **0 errores** (1747 módulos compilados).
+* **Sprint 5.11 (Completado al 100%):** Unidad 2: Dinámica del Punto Material (Batch 11: Problemas 51 al 55):
+  * **Problemas 51 a 55 Canónicos:** Implementación completa en `src/data/exercises/dinamica.ts` con enunciados oficiales verbatim (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 14, 15 y respuestas canónicas en pág. 41), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+  * **5 Simuladores 1:1 en Canvas bajo la Regla #5:**
+    1. `InclineTwoBoxesFrictionCasesCanvas.tsx` (P51): Dos cajas en rampa a $37^\circ$ con 4 casos oficiales e identificación de masa crítica ($m' = 1{,}36\text{ kg}, a = 0{,}435\text{ m/s}^2$).
+    2. `InclineTwoCartsStringCutCanvas.tsx` (P52): Carritos vinculados en rampa y plano liso con corte interactivo de cuerda ($|a_2| = 5{,}71\text{ m/s}^2$, ascenso frenado $|a_1| = 11{,}66\text{ m/s}^2$ y descenso $|a_1| = 3{,}66\text{ m/s}^2$).
+    3. `InclineDoubleBlocksFrictionRegimesCanvas.tsx` (P53): Bloques vinculados bajo dos regímenes de rozamiento (Régimen I: $a = 2{,}16\text{ m/s}^2, T = 121{,}6\text{ N}, f_r = 32\text{ N}$; Régimen II: $a = 0, T = 100\text{ N}, f_r = 140\text{ N}$).
+    4. `InclineContactBlocksAscentCanvas.tsx` (P54): Bloques adyacentes en rampa a $30^\circ$ empujados por $F = 47\text{ N}$ con par acción-reacción ($x(t) = 1{,}16\, t^2, F_{AB} = 27\text{ N}$).
+    5. `StackedBlocksPulleyFrictionCanvas.tsx` (P55): Bloques superpuestos a velocidad constante bajo 3 configuraciones de vínculo ($F = 30\text{ N}, F = 40\text{ N}, F = 50\text{ N}$).
+  * **Compilación Limpia:** `npm run build` verificado exitosamente con **0 errores** (1752 módulos compilados, vite build limpio).
+* **Sprint 5.13 (Completado al 100%):** Unidad 2: Dinámica del Punto Material (Batch 13: Problemas 61 al 65):
+  * **Problemas 61 a 65 Canónicos:** Implementación completa en `src/data/exercises/dinamica.ts` con enunciados oficiales verbatim (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 16, 17 y respuestas canónicas en págs. 42 y 43), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+  * **5 Simuladores 1:1 en Canvas bajo la Regla #5:**
+    1. `BankedCurveHighwayCanvas.tsx` (P61): Peralte de autopista en curva circular de radio $R = 310\text{ m}$ a $v = 25\text{ m/s}$ ($\theta = 11{,}39^\circ$) con DCL y modo físico.
+    2. `ConicalPendulumMotionCanvas.tsx` (P62): Péndulo cónico de $L = 2\text{ m}$ a $\alpha = 30^\circ$ ($v = 2{,}4\text{ m/s}, T = 4{,}6\text{ N}$) con cono de giro 3D proyectado.
+    3. `ConicalPendulumPeriodCanvas.tsx` (P63): Período del péndulo cónico ($l = 1\text{ m}, \theta = 30^\circ \implies T = 1{,}85\text{ s}$).
+    4. `EarthGravitationalMassCanvas.tsx` (P64): Determinación de la masa terrestre con ley de gravitación y $R_T = 6400\text{ km}$ ($M_T \approx 6 \cdot 10^{24}\text{ kg}$).
+    5. `SatelliteOrbitGravityCanvas.tsx` (P65): Satélite a $h = 600\text{ km}$ con aceleración gravitatoria $g_p = 8{,}1\text{ m/s}^2$ y velocidad orbital $v \approx 7{,}56\text{ km/s}$.
+  * **Compilación Limpia:** `npm run build` verificado exitosamente con **0 errores** (1757 módulos compilados, vite build limpio en 9.95s).
+* **Sprint 5.14 (Completado al 100%):** Unidad 2: Dinámica del Punto Material (Batch 14: Problemas 66 al 70):
+  * **Problemas 66 a 70 Canónicos:** Implementación completa en `src/data/exercises/dinamica.ts` con enunciados oficiales verbatim (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 17, 18 y respuestas canónicas en pág. 42), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+  * **5 Simuladores 1:1 en Canvas bajo la Regla #5:**
+    1. `KeplerThirdLawOrbitCanvas.tsx` (P66): Deducción interactiva de la Tercera Ley de Kepler ($T^2 = \frac{4\pi^2}{G M_s} R^3$) con control de radio $R$ (1 a 3,5 UA) y DCL radial inercial.
+    2. `GeostationarySatelliteOrbitCanvas.tsx` (P67): Satélite sincrónico terrestre ($T = 24\text{ h}$, $r \approx 4{,}2 \cdot 10^7\text{ m}$, $v = 11113\text{ km/h}$) con enlace a estación terrena y comparación contra órbita LEO asincrónica.
+    3. `LowEarthOrbitVelocityCanvas.tsx` (P68): Satélite LEO a $h = 630\text{ km}$ ($r = 7030\text{ km}$, $v = 7{,}5\text{ km/s}$) con slider continuo de altitud.
+    4. `TwoBodiesZeroGravityPointCanvas.tsx` (P69): Dos masas ($90\text{ kg}$ y $40\text{ kg}$ a $12\text{ m}$) con punto de equilibrio gravitatorio nulo en $d = 7{,}2\text{ m}$ de la masa mayor y sonda interactiva.
+    5. `SolarMassEarthOrbitCanvas.tsx` (P70): Determinación de la masa del Sol ($M_s \approx 2 \cdot 10^{30}\text{ kg}$) a partir del radio orbital terrestre ($r = 1{,}5 \cdot 10^8\text{ km}$).
+  * **Compilación Limpia:** `npm run build` verificado exitosamente con **0 errores** (1762 módulos compilados, vite build limpio en 13.94s).
+* **Sprint 5.15 (Completado al 100%):** Unidad 2: Dinámica del Punto Material (Batch 15: Problemas 71 al 75):
+  * **Problemas 71 a 75 Canónicos:** Implementación completa en `src/data/exercises/dinamica.ts` con enunciados oficiales verbatim (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, pág. 18 y respuestas canónicas en pág. 42), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+  * **5 Simuladores 1:1 en Canvas bajo la Regla #5:**
+    1. `ExoplanetOrbitKeplerCanvas.tsx` (P71): Exoplaneta con $T = 5\text{ años}$ ($d = 4{,}386 \cdot 10^8\text{ km} = 2{,}93\text{ UA}$) y comparador orbital respecto de la Tierra.
+    2. `FourMassesGravitationalGridCanvas.tsx` (P72): Marco rectangular $5\text{ m} \times 4\text{ m}$ con 4 masas puntuales, cálculo vectorial sobre $m_1$ ($\vec{F}_1 = (2{,}65\hat{i} + 2{,}48\hat{j})\cdot 10^{-11}\text{ N}$) y sobre $m_4$ ($\vec{F}_4 = (-7{,}37\hat{i} - 15\hat{j})\cdot 10^{-11}\text{ N}$).
+    3. `EarthMoonLagrangeZeroGravityCanvas.tsx` (P73): Punto de campo gravitatorio nulo en línea Tierra-Luna a $d = 3{,}45 \cdot 10^5\text{ km}$ de la Tierra y demostración de unicidad.
+    4. `PlanetaryGravityRadiusComparisonCanvas.tsx` (P74): Planeta P con masa $4 M_T$ y peso cuadruplicado, demostración analítica de $R_P = R_T$.
+    5. `ParachuteTerminalVelocityViscosityCanvas.tsx` (P75): Caída con resistencia viscosa lineal, paracaidista a velocidad límite $v_L = 7\text{ m/s}$ y constante viscosa $k_v = 100\text{ N s/m}$.
+  * **Compilación Limpia:** `npm run build` verificado exitosamente con **0 errores** (1767 módulos compilados, vite build limpio en 10.31s).
+* **Sprint 5.16 (Completado al 100% — ¡CIERRE DEFINITIVO DE LA GUÍA OFICIAL!):** Unidad 2: Dinámica del Punto Material (Batch 16: Problemas 76 al 79 — ¡100% de la Guía Oficial de Dinámica de Física I UTN FRBA Cerrada!):
+  * **Problemas 76 a 79 Canónicos:** Implementación completa en `src/data/exercises/dinamica.ts` con enunciados oficiales verbatim (`BF1AP4 2007 - DinamProblemPtoMaterial.pdf`, págs. 19, 20 y respuestas en pág. 44), pasos 01 a 05 con KaTeX cromático, trampas de examen y foros Q&A.
+  * **4 Simuladores 1:1 en Canvas bajo la Regla #5:**
+    1. `StokesFallingSphereViscosityCanvas.tsx` (P76): Esfera en líquido viscoso, velocidad límite y Ley de Stokes ($f_v = 3{,}33 \cdot 10^{-2}\text{ N}, k_v = 7{,}4 \cdot 10^{-2}\text{ N s/m}, \eta = 0{,}79\text{ N s/m}^2$).
+    2. `ImpulseAverageForceCasesCanvas.tsx` (P77): Teorema del Impulso en 3 casos de colisión: proyectil en tronco ($-250\hat{i}\text{ N}$), rebote vertical ($+4000\hat{j}\text{ N}$) y rebote oblicuo en zócalo ($-10\hat{i}\text{ N}$).
+    3. `VelocityGraphImpulseForceCanvas.tsx` (P78): Impulso a partir de gráfica escalar $v(t)$ simétrica ($F_{\text{med}} = -2 \cdot 10^{-3}\text{ N}$ en $[0; 0{,}4\text{ s}]$ y $F_{\text{med}} = 0$ en $[0; 0{,}8\text{ s}]$).
+    4. `TimeVaryingForceImpulseCanvas.tsx` (P79): Fuerza variable en el tiempo $\vec{F}(t)$, integración 2D e impulso vectorial ($\vec{I} = -20\hat{j}\text{ Ns}, \vec{p} = -20\hat{i} + 10\hat{j}\text{ Ns}, \vec{v}(3\text{ s}) = -2\hat{i} + 1\hat{j}\text{ m/s}$).
+  * **Compilación Limpia:** `npm run build` verificado exitosamente con **0 errores** (1771 módulos compilados, bundle de producción limpio en 9.77s).
+* **Estado Final de Guía 02 (Dinámica del Punto Material):** **79 de 79 ejercicios completados al 100%**.
+* **Estado Consolidado Física I (MVP):**
+  - Unidad 0 (Óptica Geométrica): 16 de 16 ejercicios (100% Completa).
+  - Unidad 1 (Cinemática del Punto Material): 32 de 32 ejercicios (31 oficiales + 1 integrador) (100% Completa).
+  - Unidad 2 (Dinámica del Punto Material): 79 de 79 ejercicios oficiales (100% Completa).
+  - **TOTAL RESUELTO EN LA PLATAFORMA:** **127 ejercicios universitarios de excelencia con simulación física 1:1, DCL desacoplado y sistema dual Figma.**
 
 ---
 

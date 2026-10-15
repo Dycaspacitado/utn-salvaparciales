@@ -805,6 +805,201 @@ export interface BasketPullFrictionAnglesSimulationConfig {
   accelMs2?: number; // 2.5 m/s^2
 }
 
+export interface InclineTwoBoxesFrictionCasesSimulationConfig {
+  type: 'incline-two-boxes-friction-cases';
+  m1Kg?: number; // 4 kg
+  m2Kg?: number; // 2 kg
+  muE?: number; // 0.3
+  muC?: number; // 0.2
+  angleDeg?: number; // 37 deg
+  activeCase?: 'a' | 'b' | 'c' | 'd';
+}
+
+export interface InclineTwoCartsStringCutSimulationConfig {
+  type: 'incline-two-carts-string-cut';
+  m1Kg?: number; // 6 kg
+  m2Kg?: number; // 14 kg
+  muC?: number; // 0.5
+  angleDeg?: number; // 37 deg
+  f1N?: number; // 10 N
+  f2N?: number; // 80 N
+  stage?: 'rest' | 'pulled' | 'cut';
+}
+
+export interface InclineDoubleBlocksFrictionRegimesSimulationConfig {
+  type: 'incline-double-blocks-friction-regimes';
+  m1Kg?: number; // 40 kg
+  m2Kg?: number; // 10 kg
+  angleDeg?: number; // 37 deg
+  regime?: 'I' | 'II';
+}
+
+export interface InclineContactBlocksAscentSimulationConfig {
+  type: 'incline-contact-blocks-ascent';
+  maKg?: number; // 2 kg
+  mbKg?: number; // 3 kg
+  angleDeg?: number; // 30 deg
+  forceN?: number; // 47 N
+  muA?: number; // 0.3
+  muB?: number; // 0.2
+}
+
+export interface StackedBlocksPulleyFrictionSimulationConfig {
+  type: 'stacked-blocks-pulley-friction';
+  maKg?: number; // 4 kg
+  mbKg?: number; // 8 kg
+  muC?: number; // 0.25
+  setupCase?: 'a' | 'b' | 'c';
+}
+
+export interface NestedBoxInclineDecelerationSimulationConfig {
+  type: 'nested-box-incline-deceleration';
+  outerMassKg?: number; // 20 kg
+  innerMassKg?: number; // 10 kg
+  angleDeg?: number; // 37 deg
+  v0Ms?: number; // 5 m/s
+}
+
+export interface VerticalBucketWaterSpinSimulationConfig {
+  type: 'vertical-bucket-water-spin';
+  radiusM?: number; // 1 m
+  speedV?: number; // 3.16 m/s
+}
+
+export interface TurntableCoinFrictionThresholdSimulationConfig {
+  type: 'turntable-coin-friction-threshold';
+  rpm?: number; // 33.33 rpm
+  radiusCm?: number; // 9.2 cm
+}
+
+export interface RotatingRodCylinderThresholdSimulationConfig {
+  type: 'rotating-rod-cylinder-threshold';
+  rpm?: number; // 60 rpm
+  taN?: number; // 50 N
+  tbN?: number; // 95 N
+}
+
+export interface LinkedMassesHorizontalCircularSimulationConfig {
+  type: 'linked-masses-horizontal-circular';
+  m1Kg?: number; // 0.1 kg
+  m2Kg?: number; // 0.2 kg
+  omega?: number; // 2 rad/s
+  l1Cm?: number; // 10 cm
+  l2Cm?: number; // 60 cm
+}
+
+export interface BankedCurveHighwaySimulationConfig {
+  type: 'banked-curve-highway';
+  radiusM?: number; // 310 m
+  speedV?: number; // 25 m/s
+  gravity?: number; // 10 m/s^2
+}
+
+export interface ConicalPendulumMotionSimulationConfig {
+  type: 'conical-pendulum-motion';
+  lengthM?: number; // 2 m
+  angleDeg?: number; // 30 deg
+  massKg?: number; // 0.4 kg
+}
+
+export interface ConicalPendulumPeriodSimulationConfig {
+  type: 'conical-pendulum-period';
+  lengthM?: number; // 1 m
+  angleDeg?: number; // 30 deg
+}
+
+export interface EarthGravitationalMassSimulationConfig {
+  type: 'earth-gravitational-mass';
+  earthRadiusKm?: number; // 6400 km
+  gravity?: number; // 10 m/s^2
+}
+
+export interface SatelliteOrbitGravitySimulationConfig {
+  type: 'satellite-orbit-gravity';
+  altitudeKm?: number; // 600 km
+  earthRadiusKm?: number; // 6400 km
+}
+
+export interface KeplerThirdLawOrbitSimulationConfig {
+  type: 'kepler-third-law-orbit';
+  radiusAU?: number;
+}
+
+export interface GeostationarySatelliteOrbitSimulationConfig {
+  type: 'geostationary-satellite-orbit';
+  altitudeKm?: number;
+}
+
+export interface LowEarthOrbitVelocitySimulationConfig {
+  type: 'low-earth-orbit-velocity';
+  altitudeKm?: number; // 630 km
+}
+
+export interface TwoBodiesZeroGravityPointSimulationConfig {
+  type: 'two-bodies-zero-gravity-point';
+  m1Kg?: number; // 90 kg
+  m2Kg?: number; // 40 kg
+  distM?: number; // 12 m
+}
+
+export interface SolarMassEarthOrbitSimulationConfig {
+  type: 'solar-mass-earth-orbit';
+  orbitRadiusKm?: number; // 1.5e8 km
+}
+
+export interface ExoplanetOrbitKeplerSimulationConfig {
+  type: 'exoplanet-orbit-kepler';
+  periodYears?: number;
+}
+
+export interface FourMassesGravitationalGridSimulationConfig {
+  type: 'four-masses-gravitational-grid';
+  targetMass?: 'm1' | 'm4';
+}
+
+export interface EarthMoonLagrangeZeroGravitySimulationConfig {
+  type: 'earth-moon-lagrange-zero-gravity';
+  distanceKm?: number;
+}
+
+export interface PlanetaryGravityRadiusComparisonSimulationConfig {
+  type: 'planetary-gravity-radius-comparison';
+  massRatio?: number;
+}
+
+export interface ParachuteTerminalVelocityViscositySimulationConfig {
+  type: 'parachute-terminal-velocity-viscosity';
+  weightN?: number; // 700 N
+  terminalSpeedMs?: number; // 7 m/s
+}
+
+export interface StokesFallingSphereViscositySimulationConfig {
+  type: 'stokes-falling-sphere-viscosity';
+  sphereRadiusMm?: number;
+  rhoSphere?: number;
+  rhoLiquid?: number;
+  vTerminal?: number;
+}
+
+export interface ImpulseAverageForceCasesSimulationConfig {
+  type: 'impulse-average-force-cases';
+  activeCase?: 'a' | 'b' | 'c';
+  timeDurationS?: number;
+}
+
+export interface VelocityGraphImpulseForceSimulationConfig {
+  type: 'velocity-graph-impulse-force';
+  massKg?: number;
+  vMax?: number;
+}
+
+export interface TimeVaryingForceImpulseSimulationConfig {
+  type: 'time-varying-force-impulse';
+  massKg?: number;
+  t1?: number;
+  t2?: number;
+}
+
 export type SimulationConfig =
   | OpticsSimulationConfig
   | KinematicsSimulationConfig
@@ -902,7 +1097,36 @@ export type SimulationConfig =
   | InclinePulleyHangingTwoBlocksSimulationConfig
   | TwoTableBlocksStringFrictionSimulationConfig
   | InvertedKinematicsStaticLockSimulationConfig
-  | BasketPullFrictionAnglesSimulationConfig;
+  | BasketPullFrictionAnglesSimulationConfig
+  | InclineTwoBoxesFrictionCasesSimulationConfig
+  | InclineTwoCartsStringCutSimulationConfig
+  | InclineDoubleBlocksFrictionRegimesSimulationConfig
+  | InclineContactBlocksAscentSimulationConfig
+  | StackedBlocksPulleyFrictionSimulationConfig
+  | NestedBoxInclineDecelerationSimulationConfig
+  | VerticalBucketWaterSpinSimulationConfig
+  | TurntableCoinFrictionThresholdSimulationConfig
+  | RotatingRodCylinderThresholdSimulationConfig
+  | LinkedMassesHorizontalCircularSimulationConfig
+  | BankedCurveHighwaySimulationConfig
+  | ConicalPendulumMotionSimulationConfig
+  | ConicalPendulumPeriodSimulationConfig
+  | EarthGravitationalMassSimulationConfig
+  | SatelliteOrbitGravitySimulationConfig
+  | KeplerThirdLawOrbitSimulationConfig
+  | GeostationarySatelliteOrbitSimulationConfig
+  | LowEarthOrbitVelocitySimulationConfig
+  | TwoBodiesZeroGravityPointSimulationConfig
+  | SolarMassEarthOrbitSimulationConfig
+  | ExoplanetOrbitKeplerSimulationConfig
+  | FourMassesGravitationalGridSimulationConfig
+  | EarthMoonLagrangeZeroGravitySimulationConfig
+  | PlanetaryGravityRadiusComparisonSimulationConfig
+  | ParachuteTerminalVelocityViscositySimulationConfig
+  | StokesFallingSphereViscositySimulationConfig
+  | ImpulseAverageForceCasesSimulationConfig
+  | VelocityGraphImpulseForceSimulationConfig
+  | TimeVaryingForceImpulseSimulationConfig;
 
 export interface ExamTrap {
   title: string;

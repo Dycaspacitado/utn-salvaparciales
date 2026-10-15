@@ -1,0 +1,271 @@
+import React, { useRef, useEffect, useState } from 'react';
+import { Eye, Layers, RotateCcw } from 'lucide-react';
+import { useTheme } from '@/context/ThemeContext';
+import { drawTechnicalGrid, drawVectorArrow } from './VectorUtils';
+import { EarthGravitationalMassSimulationConfig } from '@/types/exercise';
+
+interface Props {
+  config?: EarthGravitationalMassSimulationConfig;
+}
+
+export const EarthGravitationalMassCanvas: React.FC<Props> = ({ config }) => {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  // States
+  const [gVal, setGVal] = useState<number>(9.8); // m/s^2 (or 10)
+  const [showHud, setShowHud] = useState<boolean>(true);
+  const [viewMode, setViewMode] = useState<'physical' | 'dcl'>('physical');
+
+  // Constants
+  const R_T_km = 6400; // km
+  const R_T_m = 6.4e6; // m
+  const G = 6.67e-11; // N m^2 / kg^2
+
+  // Mass of Earth: M = (g * R^2) / G
+  const M_T = (gVal * R_T_m * R_T_m) / G; // ~ 6.018e24 kg (g=9.8)
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const width = canvas.width;
+    const height = canvas.height;
+
+    ctx.clearRect(0, 0, width, height);
+    drawTechnicalGrid(ctx, width, height, 32, isDark);
+
+    const earthCenterX = width / 2 - (viewMode === 'physical' ? 30 : 0);
+    const earthCenterY = height / 2 + 20;
+    const earthRadiusPx = 150;
+
+    if (viewMode === 'physical') {
+      // Draw Earth globe
+      const earthGrad = ctx.createRadialGradient(
+        earthCenterX - 30,
+        earthCenterY - 40,
+        20,
+        earthCenterX,
+        earthCenterY,
+        earthRadiusPx
+      );
+      earthGrad.addColorStop(0, '#38bdf8');
+      earthGrad.addColorStop(0.7, '#0369a1');
+      earthGrad.addColorStop(1, '#0c4a6e');
+
+      ctx.beginPath();
+      ctx.arc(earthCenterX, earthCenterY, earthRadiusPx, 0, 2 * Math.PI);
+      ctx.fillStyle = earthGrad;
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Atmospheric glow
+      ctx.beginPath();
+      ctx.arc(earthCenterX, earthCenterY, earthRadiusPx + 8, 0, 2 * Math.PI);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      // Continents stylization (simplified green blobs)
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath();
+      ctx.arc(earthCenterX - 45, earthCenterY - 30, 35, 0, 2 * Math.PI);
+      ctx.arc(earthCenterX + 40, earthCenterY + 20, 45, 0, 2 * Math.PI);
+      ctx.arc(earthCenterX - 20, earthCenterY + 50, 28, 0, 2 * Math.PI);
+      ctx.fill();
+
+      // Earth Center
+      ctx.beginPath();
+      ctx.arc(earthCenterX, earthCenterY, 5, 0, 2 * Math.PI);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fill();
+
+      // Radius dimension line R_T = 6400 km
+      ctx.beginPath();
+      ctx.moveTo(earthCenterX, earthCenterY);
+      ctx.lineTo(earthCenterX + earthRadiusPx, earthCenterY);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 11px monospace';
+      ctx.fillText('RT = 6.400 km', earthCenterX + 35, earthCenterY - 8);
+
+      // Test mass m on surface (North Pole area)
+      const testMassX = earthCenterX;
+      const testMassY = earthCenterY - earthRadiusPx;
+
+      ctx.beginPath();
+      ctx.arc(testMassX, testMassY, 8, 0, 2 * Math.PI);
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#fca5a5';
+      ctx.lineWidth = 2;
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('m', testMassX, testMassY - 12);
+
+      // Gravity force vector P = mg towards center
+      drawVectorArrow(
+        ctx,
+        testMassX,
+        testMassY,
+        testMassX,
+        testMassY + 70,
+        '#ef4444',
+        `Fg = G·(MT·m)/RT² = m·g`,
+        { labelPosition: 'end', labelOffset: 16 }
+      );
+    } else {
+      // DCL & DERIVATION VIEW
+      const cx = width / 2;
+      const cy = height / 2 - 20;
+
+      ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Deducción Universal de la Masa Terrestre', cx, cy - 120);
+
+      // Mass m isolated
+      ctx.beginPath();
+      ctx.arc(cx, cy - 30, 16, 0, 2 * Math.PI);
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#fca5a5';
+      ctx.lineWidth = 2;
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText('m', cx, cy - 26);
+
+      // Gravitational attraction towards Earth center
+      drawVectorArrow(ctx, cx, cy - 14, cx, cy + 65, '#38bdf8', 'Fg = G·MT·m / RT²', {
+        labelPosition: 'end',
+        labelOffset: 16,
+      });
+
+      // Equivalent weight
+      drawVectorArrow(ctx, cx + 35, cy - 14, cx + 35, cy + 65, '#f87171', 'P = m·g', {
+        labelPosition: 'end',
+        labelOffset: 16,
+      });
+
+      // Deduction formulas
+      ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
+      ctx.font = '11px monospace';
+      ctx.fillText('m·g = G·(MT·m) / RT²  ⇒  g = G·MT / RT²', cx, cy + 105);
+      ctx.fillText('MT = (g · RT²) / G', cx, cy + 125);
+      ctx.fillText(`MT = (${gVal} · (6,4·10⁶)²) / (6,67·10⁻¹¹) ≈ 6·10²⁴ kg`, cx, cy + 145);
+    }
+
+    // Telemetry HUD
+    if (showHud) {
+      const hudW = 245;
+      const hudH = 135;
+      const hudX = width - hudW - 15;
+      const hudY = 15;
+
+      ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)';
+      ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(hudX, hudY, hudW, hudH, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('TELEMETRÍA GRAVITACIONAL', hudX + 12, hudY + 20);
+
+      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+      ctx.font = '10px monospace';
+      ctx.fillText(`Radio Terrestre RT: 6.400 km`, hudX + 12, hudY + 40);
+      ctx.fillText(`Cte. Gravitación G: 6.67·10⁻¹¹`, hudX + 12, hudY + 58);
+      ctx.fillText(`Gravedad Superficial g: ${gVal} m/s²`, hudX + 12, hudY + 76);
+      ctx.fillText(`Masa Exacta: ${(M_T / 1e24).toFixed(2)}·10²⁴ kg`, hudX + 12, hudY + 94);
+
+      ctx.fillStyle = '#10b981';
+      ctx.font = 'bold 11px monospace';
+      ctx.fillText(`Canon Cátedra: mT ≈ 6·10²⁴ kg`, hudX + 12, hudY + 115);
+    }
+  }, [isDark, viewMode, showHud, gVal, M_T]);
+
+  return (
+    <div className="w-full flex flex-col items-center bg-slate-900 border border-slate-800 rounded-xl p-4 text-white">
+      {/* Controls Bar */}
+      <div className="w-full flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setGVal(9.8)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+              gVal === 9.8 ? 'bg-blue-600 text-white' : 'bg-slate-700 hover:bg-slate-600 text-slate-300'
+            }`}
+          >
+            g = 9.8 m/s² (6.02·10²⁴ kg)
+          </button>
+          <button
+            onClick={() => setGVal(10)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+              gVal === 10 ? 'bg-blue-600 text-white' : 'bg-slate-700 hover:bg-slate-600 text-slate-300'
+            }`}
+          >
+            g = 10 m/s² (6.14·10²⁴ kg)
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="flex bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+            <button
+              onClick={() => setViewMode('physical')}
+              className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium transition ${
+                viewMode === 'physical' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Layers size={12} />
+              Geometría 1:1
+            </button>
+            <button
+              onClick={() => setViewMode('dcl')}
+              className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium transition ${
+                viewMode === 'dcl' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Deducción Analítica
+            </button>
+          </div>
+
+          <button
+            onClick={() => setShowHud(!showHud)}
+            className={`p-1.5 rounded-lg border text-xs font-medium transition ${
+              showHud
+                ? 'bg-blue-500/20 border-blue-500/40 text-blue-400'
+                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+            }`}
+            title="Alternar Telemetría"
+          >
+            <Eye size={15} />
+          </button>
+        </div>
+      </div>
+
+      {/* Canvas */}
+      <div className="relative w-full h-[480px] sm:h-[520px] bg-slate-950 rounded-lg overflow-hidden border border-slate-800">
+        <canvas
+          ref={canvasRef}
+          width={800}
+          height={520}
+          className="w-full h-full object-contain"
+        />
+      </div>
+    </div>
+  );
+};

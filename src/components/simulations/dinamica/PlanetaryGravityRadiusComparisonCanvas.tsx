@@ -1,0 +1,272 @@
+import React, { useRef, useEffect, useState } from 'react';
+import { Eye, Layers } from 'lucide-react';
+import { useTheme } from '@/context/ThemeContext';
+import { drawTechnicalGrid, drawVectorArrow } from './VectorUtils';
+import { PlanetaryGravityRadiusComparisonSimulationConfig } from '@/types/exercise';
+
+interface Props {
+  config?: PlanetaryGravityRadiusComparisonSimulationConfig;
+}
+
+export const PlanetaryGravityRadiusComparisonCanvas: React.FC<Props> = ({ config }) => {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  // States
+  const [showHud, setShowHud] = useState<boolean>(true);
+  const [viewMode, setViewMode] = useState<'planets' | 'dcl'>('planets');
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const width = canvas.width;
+    const height = canvas.height;
+
+    ctx.clearRect(0, 0, width, height);
+    drawTechnicalGrid(ctx, width, height, 32, isDark);
+
+    const centerY = height * 0.48;
+    const earthCenterX = width * 0.28;
+    const planetCenterX = width * 0.72;
+    const radiusPx = 75; // Identical radius: RP = RT!
+
+    if (viewMode === 'planets') {
+      // Planet 1: Tierra (MT, RT, Peso = 100 N)
+      ctx.save();
+      const gradT = ctx.createRadialGradient(earthCenterX - 20, centerY - 20, 10, earthCenterX, centerY, radiusPx);
+      gradT.addColorStop(0, '#60a5fa');
+      gradT.addColorStop(0.7, '#2563eb');
+      gradT.addColorStop(1, '#1e3a8a');
+      ctx.fillStyle = gradT;
+      ctx.beginPath();
+      ctx.arc(earthCenterX, centerY, radiusPx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TIERRA', earthCenterX, centerY - 10);
+      ctx.font = '11px monospace';
+      ctx.fillText('Masa: MT', earthCenterX, centerY + 10);
+      ctx.fillText('Radio: RT', earthCenterX, centerY + 26);
+      ctx.restore();
+
+      // Dynamometer on Earth surface
+      const dynX1 = earthCenterX;
+      const dynY1 = centerY - radiusPx - 30;
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(dynX1 - 10, dynY1 - 25, 20, 50);
+      ctx.strokeStyle = '#64748b';
+      ctx.strokeRect(dynX1 - 10, dynY1 - 25, 20, 50);
+
+      ctx.fillStyle = '#dc2626';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('100 N', dynX1, dynY1 + 5);
+
+      drawVectorArrow(
+        ctx,
+        dynX1,
+        dynY1 + 25,
+        dynX1,
+        dynY1 + 65,
+        isDark ? '#ec4899' : '#be185d',
+        'PT = 100 N',
+        { labelPosition: 'end', labelOffset: 14 }
+      );
+
+      // Planet 2: Planeta P (MP = 4 MT, RP = RT, Peso = 400 N)
+      ctx.save();
+      const gradP = ctx.createRadialGradient(planetCenterX - 20, centerY - 20, 10, planetCenterX, centerY, radiusPx);
+      gradP.addColorStop(0, '#f87171');
+      gradP.addColorStop(0.7, '#dc2626');
+      gradP.addColorStop(1, '#991b1b');
+      ctx.fillStyle = gradP;
+      ctx.beginPath();
+      ctx.arc(planetCenterX, centerY, radiusPx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('PLANETA P', planetCenterX, centerY - 10);
+      ctx.font = '11px monospace';
+      ctx.fillText('Masa: 4 MT', planetCenterX, centerY + 10);
+      ctx.fillText('Radio: RP = RT', planetCenterX, centerY + 26);
+      ctx.restore();
+
+      // Dynamometer on Planet P surface
+      const dynX2 = planetCenterX;
+      const dynY2 = centerY - radiusPx - 30;
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(dynX2 - 10, dynY2 - 25, 20, 50);
+      ctx.strokeStyle = '#64748b';
+      ctx.strokeRect(dynX2 - 10, dynY2 - 25, 20, 50);
+
+      ctx.fillStyle = '#dc2626';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('400 N', dynX2, dynY2 + 5);
+
+      drawVectorArrow(
+        ctx,
+        dynX2,
+        dynY2 + 25,
+        dynX2,
+        dynY2 + 85,
+        isDark ? '#ec4899' : '#be185d',
+        'PP = 400 N (4×)',
+        { labelPosition: 'end', labelOffset: 14 }
+      );
+
+      // Visual equivalence indicator
+      ctx.save();
+      ctx.strokeStyle = isDark ? '#fbbf24' : '#d97706';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(earthCenterX + radiusPx, centerY);
+      ctx.lineTo(planetCenterX - radiusPx, centerY);
+      ctx.stroke();
+
+      ctx.fillStyle = isDark ? '#fbbf24' : '#d97706';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Mismo Radio Geométrico: RP = RT', width * 0.50, centerY - 8);
+      ctx.restore();
+    } else {
+      // DCL Mode
+      ctx.save();
+      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Comparación DCL de Dinamómetros en Superficie', width * 0.50, 45);
+
+      // Left: Earth
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('En la Tierra (P = 100 N)', earthCenterX, 100);
+      drawVectorArrow(
+        ctx,
+        earthCenterX,
+        220,
+        earthCenterX,
+        140,
+        isDark ? '#38bdf8' : '#0284c7',
+        'T_dinamómetro = 100 N',
+        { labelPosition: 'end', labelOffset: 16 }
+      );
+      drawVectorArrow(
+        ctx,
+        earthCenterX,
+        220,
+        earthCenterX,
+        300,
+        isDark ? '#ec4899' : '#be185d',
+        'P_T = m·g_T = 100 N',
+        { labelPosition: 'end', labelOffset: 16 }
+      );
+
+      // Right: Planet P
+      ctx.fillText('En Planeta P (P = 400 N)', planetCenterX, 100);
+      drawVectorArrow(
+        ctx,
+        planetCenterX,
+        220,
+        planetCenterX,
+        100,
+        isDark ? '#38bdf8' : '#0284c7',
+        'T_dinamómetro = 400 N',
+        { labelPosition: 'end', labelOffset: 16 }
+      );
+      drawVectorArrow(
+        ctx,
+        planetCenterX,
+        220,
+        planetCenterX,
+        340,
+        isDark ? '#ec4899' : '#be185d',
+        'P_P = m·g_P = 400 N',
+        { labelPosition: 'end', labelOffset: 16 }
+      );
+      ctx.restore();
+    }
+
+    // Telemetry HUD
+    if (showHud) {
+      const hudW = 295;
+      const hudH = 175;
+      const hudX = width - hudW - 20;
+      const hudY = 20;
+
+      ctx.save();
+      ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.92)';
+      ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(hudX, hudY, hudW, hudH, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('Deducción Canónica del Radio RP', hudX + 14, hudY + 22);
+
+      ctx.font = '11px monospace';
+      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+      ctx.fillText('Razón de pesos: PP / PT = 400 / 100 = 4', hudX + 14, hudY + 44);
+      ctx.fillText('Gravedad superficial: gP = 4 gT', hudX + 14, hudY + 64);
+      ctx.fillText('g = G·M / R²  ⇒  gP/gT = (MP/MT)·(RT/RP)²', hudX + 14, hudY + 84);
+      ctx.fillText('4 = 4 · (RT / RP)²  ⇒  (RT / RP)² = 1', hudX + 14, hudY + 104);
+
+      ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+      ctx.font = 'bold 12px monospace';
+      ctx.fillText('RP = RT (Radios Idénticos)', hudX + 14, hudY + 130);
+
+      ctx.fillStyle = isDark ? '#10b981' : '#059669';
+      ctx.font = '10px sans-serif';
+      ctx.fillText('Respuesta canónica: RP = RT', hudX + 14, hudY + 152);
+      ctx.fillText('Guía UTN FRBA: Pág. 18 y 42 (Problema 74)', hudX + 14, hudY + 168);
+      ctx.restore();
+    }
+  }, [theme, isDark, showHud, viewMode]);
+
+  return (
+    <div className="flex flex-col gap-3 w-full">
+      <div className="relative w-full h-[480px] sm:h-[520px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12]">
+        <canvas ref={canvasRef} width={800} height={520} className="w-full h-full block" />
+
+        <div className="absolute top-3 left-3 flex gap-2">
+          <button
+            onClick={() => setViewMode((prev) => (prev === 'planets' ? 'dcl' : 'planets'))}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/90 dark:bg-neutral-800/90 text-slate-800 dark:text-neutral-100 shadow border border-slate-200 dark:border-neutral-700 hover:bg-slate-100 dark:hover:bg-neutral-700 transition-colors"
+          >
+            <Layers className="w-3.5 h-3.5" />
+            {viewMode === 'planets' ? 'Ver DCL Comparativo' : 'Ver Vista Planetaria'}
+          </button>
+          <button
+            onClick={() => setShowHud((prev) => !prev)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/90 dark:bg-neutral-800/90 text-slate-800 dark:text-neutral-100 shadow border border-slate-200 dark:border-neutral-700 hover:bg-slate-100 dark:hover:bg-neutral-700 transition-colors"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            {showHud ? 'Ocultar Telemetría' : 'Mostrar Telemetría'}
+          </button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl text-xs font-mono text-slate-600 dark:text-neutral-300">
+        <div>Planeta P: Densidad cuádruple de la Tierra a igual radio (ρ_P = 4 ρ_T)</div>
+        <div className="text-amber-600 dark:text-amber-400 font-bold">RP = RT</div>
+      </div>
+    </div>
+  );
+};
