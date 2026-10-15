@@ -7,6 +7,10 @@ interface DualArrowsComplementaryCanvasProps {
   config?: DualArrowsComplementarySimulationConfig;
 }
 
+// Trigonometría de la guía: sen 37° = cos 53° = 0,6 y cos 37° = sen 53° = 0,8 (triángulo 3-4-5)
+const notableCos = (deg: number) => (deg === 37 ? 0.8 : deg === 53 ? 0.6 : Math.cos((deg * Math.PI) / 180));
+const notableSin = (deg: number) => (deg === 37 ? 0.6 : deg === 53 ? 0.8 : Math.sin((deg * Math.PI) / 180));
+
 export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -20,15 +24,15 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
   const betaRad = (betaDeg * Math.PI) / 180;
 
   // Flecha 1 (37°): cos 37° = 0.8, sen 37° = 0.6
-  const v0x1 = v0 * Math.cos(alphaRad); // 40 m/s
-  const v0y1 = v0 * Math.sin(alphaRad); // 30 m/s
+  const v0x1 = v0 * notableCos(alphaDeg); // 40 m/s
+  const v0y1 = v0 * notableSin(alphaDeg); // 30 m/s
   const tApogee1 = v0y1 / g; // 3.0 s
   const hMax1 = config?.h1Max ?? (v0y1 * v0y1) / (2 * g); // 45 m
   const tImpact1 = config?.tFlight1 ?? 2 * tApogee1; // 6.0 s
 
   // Flecha 2 (53°): cos 53° = 0.6, sen 53° = 0.8
-  const v0x2 = v0 * Math.cos(betaRad); // 30 m/s
-  const v0y2 = v0 * Math.sin(betaRad); // 40 m/s
+  const v0x2 = v0 * notableCos(betaDeg); // 30 m/s
+  const v0y2 = v0 * notableSin(betaDeg); // 40 m/s
   const tApogee2 = v0y2 / g; // 4.0 s
   const hMax2 = config?.h2Max ?? (v0y2 * v0y2) / (2 * g); // 80 m
   const tImpact2 = config?.tFlight2 ?? 2 * tApogee2; // 8.0 s

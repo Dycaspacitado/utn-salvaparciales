@@ -90,8 +90,9 @@ al=atan2(30,40); ti=40/(50*cos(al))
 chk('P21 sim','y bala = y gato en x = d [m]',30-5*ti**2,50*sin(al)*ti-5*ti**2)
 # P23
 chk('P23','R vértice [m]',129.6,36**2/g); chk('P23','R inicial [m]',600,60**2/(g*0.6))
-chk('P23 canvas','R vértice con cos(53°) exacto [m] (el canvas lo muestra)',129.6,(60*cos(radians(53)))**2/g,tol=5e-4)
-chk('P23 canvas','R inicial con cos(53°) exacto [m]',600,60**2/(g*cos(radians(53))),tol=5e-4)
+chk('P23 canvas','R vértice con cos 53° = 0,6 [m]',129.6,(60*0.6)**2/g,tol=5e-4)
+chk('P23 canvas','R inicial con cos 53° = 0,6 [m]',600,60**2/(g*0.6),tol=5e-4)
+chk('P23 canvas','h max con sen 53° = 0,8 [m]',115.2,(60*0.8)**2/(2*g),tol=5e-4)
 # P24
 w_=(pi/6)/0.5
 chk('P24','omega [1/s]',pi/3,w_); chk('P24','T [s]',6,2*pi/w_); chk('P24','v [m/s]',pi,w_*3); chk('P24','a [m/s²]',pi**2/3,w_**2*3)
@@ -116,7 +117,8 @@ chk('P31','v lluvia [km/h]',59.6,50/tan(radians(40))); chk('P31','v relativa [km
 # Integrador ferroviario (no figura en la guía)
 te=(-25+sqrt(625+4*0.75*1200))/1.5
 chk('Integrador','te [s]',26.67,te); chk('Integrador','xe [m] (pasos)',533.33,0.75*te**2)
-chk('Integrador','xe [m] (glosario y canvas)',533.25,0.75*te**2,tol=5e-5)
+chk('Integrador','xe [m] (glosario y canvas)',533.33,0.75*te**2,tol=5e-5)
+chk('Integrador','v relativa en el cruce [m/s]',65,1.5*te+25)
 w=max(len(r[1]) for r in rows)
 for e,q,s,c,st in rows: print(f'{e:<13} {q:<{w}}  sitio={s:<9} calculado={c:<10} {st}')
 print('\nERRORES:',sum(1 for r in rows if 'ERROR' in r[4]),'de',len(rows))

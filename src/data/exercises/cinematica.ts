@@ -5036,7 +5036,7 @@ c) Calcule el vector velocidad en el impacto.`,
             stepNumber: 2,
             title: 'Despeje del Módulo de la Velocidad Inicial v₀',
             explanation: 'Despejamos v0 con el ángulo de elevación α = 53° (cos(53°) = 0,6):',
-            formulaKatex: 'v_0 = \\frac{v_x}{\\cos(\\alpha)} = \\frac{30\\text{ m/s}}{\\cos(53^\circ)} = \\frac{30\\text{ m/s}}{0,6} = \\mathbf{\\textcolor{#34d399}{50\\text{ m/s}}}',
+            formulaKatex: 'v_0 = \\frac{v_x}{\\cos(\\alpha)} = \\frac{30\\text{ m/s}}{\\cos(53^\\circ)} = \\frac{30\\text{ m/s}}{0,6} = \\mathbf{\\textcolor{#34d399}{50\\text{ m/s}}}',
             substitutionKatex: 'v_0 = \\frac{\\textcolor{#34d399}{30\\text{ m/s}}}{\\textcolor{#c084fc}{0,6}} = \\mathbf{\\textcolor{#34d399}{50\\text{ m/s}}}',
             resultKatex: 'v_0 = 50\\text{ m/s}',
             didacticNotes: [
@@ -5097,8 +5097,8 @@ c) Calcule el vector velocidad en el impacto.`,
             title: 'Módulo y Dirección del Vector Velocidad de Impacto',
             explanation: 'Calculamos el módulo mediante Pitágoras y el ángulo con la horizontal:',
             formulaKatex: '|\\vec{v}| = \\sqrt{v_x^2 + v_y^2} = \\sqrt{30^2 + (-10)^2} = \\sqrt{1000} \\approx \\mathbf{\\textcolor{#34d399}{31,62\\text{ m/s}}}',
-            substitutionKatex: '\\tan(\\alpha_{\\text{imp}}) = \\frac{v_y}{v_x} = \\frac{-10}{30} = -\\frac{1}{3} \\implies \\alpha_{\\text{imp}} = \\arctan(-0,333) = \\mathbf{-18,43^\circ}',
-            resultKatex: '|\\vec{v}| = 31,62\\text{ m/s}, \\quad \\alpha = -18,43^\circ',
+            substitutionKatex: '\\tan(\\alpha_{\\text{imp}}) = \\frac{v_y}{v_x} = \\frac{-10}{30} = -\\frac{1}{3} \\implies \\alpha_{\\text{imp}} = \\arctan(-0,333) = \\mathbf{-18,43^\\circ}',
+            resultKatex: '|\\vec{v}| = 31,62\\text{ m/s}, \\quad \\alpha = -18,43^\\circ',
             didacticNotes: [
               'El ángulo α = -18,4° indica que la velocidad apunta 18,4° por debajo de la horizontal hacia la pared.',
               'Coincide exactamente con la respuesta oficial de la guía: v = 31,6 m/s, α = -18,4°.'
@@ -5110,7 +5110,7 @@ c) Calcule el vector velocidad en el impacto.`,
     ],
     finalAnswer: {
       text: 'a) La velocidad inicial es v0 = 50 m/s (con vx = 30 m/s y v0y = 40 m/s). b) El impacto ocurre a los 5 s a una altura h = 75 m. c) El vector velocidad de impacto es v = 30 î - 10 ĵ m/s (módulo 31,6 m/s y ángulo de -18,4° con la horizontal).',
-      katex: 'v_0 = 50\\text{ m/s}, \\quad h = 75\\text{ m}, \\quad \\vec{v} = 30\\check{i} - 10\\check{j}\\text{ m/s} \\; (31,6\\text{ m/s}, \\; -18,4^\circ)'
+      katex: 'v_0 = 50\\text{ m/s}, \\quad h = 75\\text{ m}, \\quad \\vec{v} = 30\\check{i} - 10\\check{j}\\text{ m/s} \\; (31,6\\text{ m/s}, \\; -18,4^\\circ)'
     },
     cátedra: "UTN FRBA - Cátedra Física I",
     catedra: "UTN FRBA - Cátedra Física I",
@@ -5129,7 +5129,7 @@ c) Calcule el vector velocidad en el impacto.`,
     referenceFormula: {
       formula: "t_{\\text{pared}} = \\frac{x_{\\text{pared}}}{v_0 \\cos\\alpha}, \\quad y(x) = x \\tan\\alpha - \\frac{g x^2}{2 v_0^2 \\cos^2\\alpha}",
       title: "Ecuación de la Trayectoria Cartesiana con Obstáculo Vertical",
-      canonPage: "Página 6 de 37",
+      canonPage: "Deducida de las ecuaciones del MRUV (pág. 6)",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
     examTraps: [
@@ -5176,8 +5176,7 @@ c) Calcule el vector velocidad en el impacto.`,
     statement: `Desde lo alto de un edificio de 20 metros de altura se arroja una piedra en dirección horizontal con velocidad inicial v0. La piedra golpea en la calle a una distancia de 6 metros del pie del edificio. Calcule:
 a) El tiempo que tardó la piedra en golpear el piso;
 b) la velocidad inicial v0.
-c) ¿Con qué velocidad inicial, en módulo, dirección y sentido, habrá que lanzarla para que llegue al piso en la misma posición anterior en un tiempo de 1 segundo?
-Grafique la trayectoria y las curvas x(t), y(t) y v(t).`,
+c) ¿Con qué velocidad inicial, en módulo, dirección y sentido, habrá que lanzarla para que llegue al piso en la misma posición anterior en un tiempo de 1 segundo?`,
     initialData: [
       {
         label: 'Altura de la azotea del edificio',
@@ -5269,7 +5268,7 @@ Grafique la trayectoria y las curvas x(t), y(t) y v(t).`,
         value: '16,15 m/s (-68,2°)',
         colorKey: 'velocity',
         status: 'Calculado en el ejercicio',
-        description: 'Vector velocidad inicial en módulo ($16{,}15\\text{ m/s}$) y ángulo ($\-68{,}2^\\circ$) apuntando hacia el suelo.'
+        description: 'Vector velocidad inicial en módulo ($16{,}15\\text{ m/s}$) y ángulo ($-68{,}2^\\circ$) apuntando hacia el suelo.'
       }
     ],
     sections: [
@@ -5360,17 +5359,10 @@ Grafique la trayectoria y las curvas x(t), y(t) y v(t).`,
               'Coincide exactamente con la respuesta oficial de la cátedra: $v_0 = 16{,}15\\text{ m/s}, \\alpha = -68{,}2^\\circ$.'
             ],
             keyTakeaway: 'Debe lanzarse con $v\'_0 = 16{,}15\\text{ m/s}$ apuntando a $-68{,}2^\\circ$ bajo la horizontal.'
-          }
-        ]
-      },
-      {
-        letter: 'd',
-        title: 'Gráficos de la Trayectoria y Curvas Horarias x(t), y(t) y v(t)',
-        questionPrompt: 'Grafique la trayectoria y las curvas x(t), y(t) y v(t).',
-        steps: [
+          },
           {
-            stepNumber: 1,
-            title: 'Comparación Cartesiana de Trayectorias y(x)',
+            stepNumber: 4,
+            title: 'Complemento (no lo pide la guía): comparación de las dos trayectorias y(x)',
             explanation: 'Despejando el tiempo $t = x / v_{0x}$ obtenemos la ecuación de la trayectoria parabólica $y(x)$ para ambos casos:',
             formulaKatex: '\\begin{cases} \\textbf{Caso 1 (Horizontal):} & y_1(x) = 20 - \\frac{5}{3^2} x^2 = 20 - \\frac{5}{9} x^2 \\\\ \\textbf{Caso 2 (Forzado):} & y_2(x) = 20 - \\frac{15}{6} x - \\frac{5}{6^2} x^2 = 20 - 2{,}5 x - \\frac{5}{36} x^2 \\end{cases}',
             graph: {
@@ -5416,7 +5408,7 @@ Grafique la trayectoria y las curvas x(t), y(t) y v(t).`,
             },
             didacticNotes: [
               'En el caso 1, la parábola tiene tangente horizontal en el origen ($dy/dx = 0$ en $x = 0$).',
-              'En el caso 2, la parábola sale inclinada hacia abajo con pendiente inicial $-2{,}5$ ($\tan(-68{,}2^\circ) = -2{,}5$), impactando con mayor velocidad en el mismo punto de la calle.'
+              'En el caso 2, la parábola sale inclinada hacia abajo con pendiente inicial $-2{,}5$ ($\\tan(-68{,}2^\\circ) = -2{,}5$), impactando con mayor velocidad en el mismo punto de la calle.'
             ],
             keyTakeaway: 'Ambas trayectorias parten del mismo punto $(0, 20\\text{ m})$ y convergen en el mismo impacto $(6\\text{ m}, 0)$.'
           }
@@ -5444,7 +5436,7 @@ Grafique la trayectoria y las curvas x(t), y(t) y v(t).`,
     referenceFormula: {
       formula: "t_c = \\sqrt{\\frac{2h}{g}}, \\quad x_{\\text{alcance}} = v_0 \\cdot t_c",
       title: "Composición Canónica de Lanzamiento Horizontal de Galileo",
-      canonPage: "Página 6 de 37",
+      canonPage: "Deducida de las ecuaciones del MRUV (pág. 6)",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
     examTraps: [
@@ -5682,7 +5674,7 @@ d) Demuestre que los disparos con el mismo módulo de la velocidad inicial y con
             explanation: 'En un tiro parabólico plano que parte y aterriza al mismo nivel horizontal ($y_0 = y_f = 0$), el tiempo de vuelo es $t_{\\text{vuelo}} = \\frac{2 v_0 \\sin\\theta}{g}$. Sustituyendo en la ecuación de avance horizontal:',
             formulaKatex: 'X(\\theta) = v_{0x} \\cdot t_{\\text{vuelo}} = (v_0 \\cos\\theta) \\cdot \\left(\\frac{2 v_0 \\sin\\theta}{g}\\right) = \\frac{v_0^2 \\cdot (2 \\sin\\theta \\cos\\theta)}{g} = \\frac{v_0^2 \\sin(2\\theta)}{g}',
             didacticNotes: [
-              'Esta es la célebre fórmula canónica del alcance horizontal en tiro oblicuo presente en el Resumen Oficial de Física I UTN FRBA.'
+              'Esta fórmula no figura en el Resumen: se deduce de las ecuaciones del MRUV (pág. 6) y vale solo si el proyectil sale y llega al mismo nivel.'
             ],
             keyTakeaway: 'El alcance es proporcional a $\\sin(2\\theta)$.'
           },
@@ -5718,7 +5710,7 @@ d) Demuestre que los disparos con el mismo módulo de la velocidad inicial y con
     referenceFormula: {
       formula: "X = \\frac{v_0^2 \\sin(2\\alpha)}{g}, \\quad h_{\\text{máx}} = \\frac{v_{0y}^2}{2g}",
       title: "Alcance Balístico Horizontal y Vértice de Tiro Oblicuo",
-      canonPage: "Página 6 de 37",
+      canonPage: "Deducida de las ecuaciones del MRUV (pág. 6)",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
     examTraps: [
@@ -6081,7 +6073,7 @@ c) Si el gato sube a una rama superior ubicada a una altura 2 h, ¿con qué áng
         unit: 'm',
         colorKey: 'distance',
         whyThisData: 'Posición fija del árbol en la coordenada horizontal: el cazador se sitúa en x = 0 y el árbol en x = d.',
-        mentionInStatement: 'distancia d de la base del arbol'
+        mentionInStatement: 'distancia d de la base del árbol'
       },
       {
         label: 'Altura de la rama del árbol',
@@ -6706,7 +6698,7 @@ b) la velocidad tangencial y la aceleración.`,
         unit: 'rad',
         colorKey: 'optics',
         whyThisData: 'Desplazamiento angular recorrido en el intervalo temporal dado.',
-        mentionInStatement: 'barre un ángulo de 30°'
+        mentionInStatement: '30^\\circ'
       },
       {
         label: 'Intervalo de tiempo',
@@ -6715,7 +6707,7 @@ b) la velocidad tangencial y la aceleración.`,
         unit: 's',
         colorKey: 'time',
         whyThisData: 'Tiempo en el cual se produce el barrido del ángulo de 30°.',
-        mentionInStatement: 'en 0,5 segundos'
+        mentionInStatement: '0{,}5'
       }
     ],
     glossary: [
@@ -6812,7 +6804,7 @@ b) la velocidad tangencial y la aceleración.`,
           {
             stepNumber: 1,
             title: 'Relación Canónica entre Velocidad Tangencial y Angular',
-            explanation: 'La rapidez tangencial $|\\vec{v}|$ vincula la velocidad de giro con el radio físico de la trayectoria (Resumen de Cátedra, pág. 6):',
+            explanation: 'La rapidez tangencial $|\\vec{v}|$ vincula la velocidad de giro con el radio físico de la trayectoria (Resumen de Cátedra, pág. 7):',
             formulaKatex: '|\\vec{v}| = \\omega \\cdot R',
             substitutionKatex: '|\\vec{v}| = \\left(\\frac{\\pi}{3}\\text{ s}^{-1}\\right) \\cdot (3\\text{ m}) = \\mathbf{\\textcolor{#34d399}{\\pi\\text{ m/s}}} \\approx 3{,}1416\\text{ m/s}',
             resultKatex: '|\\vec{v}| = \\pi\\text{ m/s}',
@@ -6859,7 +6851,7 @@ b) la velocidad tangencial y la aceleración.`,
     referenceFormula: {
       formula: '\\omega = \\frac{\\Delta \\alpha}{\\Delta t}, \\quad T = \\frac{2\\pi}{\\omega}, \\quad v = \\omega R, \\quad a_n = \\omega^2 R = \\frac{v^2}{R}',
       title: 'Fórmulas Canónicas del Movimiento Circular Uniforme',
-      canonPage: 'Página 6 de 37',
+      canonPage: 'Páginas 6 y 7 de 37',
       canonDoc: 'Resumen de Cátedra Física I UTN FRBA (V.4)',
     },
     examTraps: [
@@ -6921,7 +6913,7 @@ b) la velocidad tangencial y la aceleración.`,
         unit: '°/h',
         colorKey: 'velocity',
         whyThisData: 'El minutero da 1 vuelta entera cada 60 minutos.',
-        mentionInStatement: 'aguja minutera'
+        mentionInStatement: 'minutera'
       },
       {
         label: 'Velocidad angular del horario',
@@ -6930,7 +6922,7 @@ b) la velocidad tangencial y la aceleración.`,
         unit: '°/h',
         colorKey: 'velocity',
         whyThisData: 'La aguja horaria da 1 vuelta cada 12 horas (360° / 12 h = 30°/h).',
-        mentionInStatement: 'aguja horaria'
+        mentionInStatement: 'agujas horaria'
       }
     ],
     glossary: [
@@ -6977,7 +6969,7 @@ b) la velocidad tangencial y la aceleración.`,
             stepNumber: 2,
             title: 'Planteo de Ecuaciones Horarias Angulares',
             explanation: 'Tomamos como origen angular $\\theta = 0^\\circ$ la posición de las 12 en punto en la vertical superior en el instante $t = 0$ (12:00:00). Las posiciones angulares de ambas agujas evolucionan linealmente con el tiempo $t$ (expresado en horas):',
-            formulaKatex: '\\begin{cases} \\theta_m(t) = \\omega_m \\cdot t = 360^\\circ \\cdot t \\ \\theta_h(t) = \\omega_h \\cdot t = 30^\\circ \\cdot t \\end{cases}',
+            formulaKatex: '\\begin{cases} \\theta_m(t) = \\omega_m \\cdot t = 360^\\circ \\cdot t \\\\ \\theta_h(t) = \\omega_h \\cdot t = 30^\\circ \\cdot t \\end{cases}',
             resultKatex: '\\theta_m(t) = 360^\\circ \\cdot t, \\quad \\theta_h(t) = 30^\\circ \\cdot t',
             didacticNotes: [
               'Ambas parten simultáneamente de $\\theta = 0^\\circ$.',
@@ -7047,7 +7039,7 @@ b) la velocidad tangencial y la aceleración.`,
       {
         title: 'Redondeo descuidado de segundos',
         mistakeType: 'Falta de Rigor Analítico',
-        explanation: 'Truncar la fracción 12/11 h a 1,09 h sin calcular los 27 segundos exactos que exige la cátedra en sus resoluciones oficiales.',
+        explanation: 'Truncar la fracción 12/11 h a 1,09 h: da 13:05:24 en lugar de 13:05:27. La guía responde con los segundos.',
       },
     ],
     qaDiscussion: [
@@ -7063,7 +7055,7 @@ b) la velocidad tangencial y la aceleración.`,
             author: 'Lic. Julián Benítez',
             role: 'JTP',
             isTeacher: true,
-            text: 'En 12 horas se superponen 11 veces (a intervalos constantes de 12/11 h = 1h 05m 27s). Por lo tanto, en un día de 24 horas se superponen exactamente 22 veces (a las 12:00, 1:05:27, 2:10:54, ..., 11:00 no se superponen sino que coinciden de nuevo exactamente a las 12:00).',
+            text: 'En 12 horas se superponen 11 veces, a intervalos de 12/11 h = 1h 05m 27s: a las 12:00, 1:05:27, 2:10:55, …, 10:54:33, y de nuevo a las 12:00. Por lo tanto, en un día de 24 horas se superponen 22 veces.',
             votes: 35,
           },
         ],
@@ -7088,7 +7080,7 @@ b) la velocidad tangencial y la aceleración.`,
         unit: 'cm',
         colorKey: 'distance',
         whyThisData: 'Radio de la polea de entrada conectada al motor.',
-        mentionInStatement: 'r1 = 10 cm'
+        mentionInStatement: 'r_1 = 10'
       },
       {
         label: 'Radio de la polea conducida 2',
@@ -7097,7 +7089,7 @@ b) la velocidad tangencial y la aceleración.`,
         unit: 'cm',
         colorKey: 'distance',
         whyThisData: 'Radio de la polea de salida.',
-        mentionInStatement: 'r2 = 2 cm'
+        mentionInStatement: 'r_2 = 2'
       },
       {
         label: 'Frecuencia de giro de la polea 1',
@@ -7121,7 +7113,7 @@ b) la velocidad tangencial y la aceleración.`,
       {
         symbol: '|\\vec{v}_A|',
         name: 'Velocidad tangencial del punto A',
-        description: 'Rapidez lineal en el borde de la polea 1 y sobre la correa.',
+        description: 'Velocidad del punto A de la correa: la misma rapidez que el borde de ambas poleas, dirigida a lo largo de la correa.',
         value: '62,8 cm/s = 20π cm/s',
         colorKey: 'velocity',
         status: 'Calculado en el ejercicio'
@@ -7169,7 +7161,7 @@ b) la velocidad tangencial y la aceleración.`,
       {
         letter: 'b',
         title: 'Cálculo de la Velocidad del Punto A',
-        questionPrompt: 'Halle la velocidad del punto A sobre la periferia de la polea 1.',
+        questionPrompt: 'Halle la velocidad del punto A.',
         steps: [
           {
             stepNumber: 1,
@@ -7185,14 +7177,14 @@ b) la velocidad tangencial y la aceleración.`,
           },
           {
             stepNumber: 2,
-            title: 'Determinación de la Rapidez Tangencial del Punto A',
-            explanation: 'El punto A se encuentra en la periferia de la polea 1 ($R = r_1 = 10\\text{ cm}$). Su rapidez tangencial es:',
+            title: 'Rapidez del Punto A de la Correa',
+            explanation: 'En la figura, el punto A pertenece a la correa, en el tramo recto entre las poleas. Como la correa no desliza, todos sus puntos se mueven con la misma rapidez que el borde de la polea 1 ($r_1 = 10\\text{ cm}$):',
             formulaKatex: '|\\vec{v}_A| = \\omega_1 \\cdot r_1',
             substitutionKatex: '|\\vec{v}_A| = (2\\pi\\text{ s}^{-1}) \\cdot (10\\text{ cm}) = 20\\pi\\text{ cm/s} = \\mathbf{\\textcolor{#34d399}{62{,}83\\text{ cm/s}}} \\approx 0{,}628\\text{ m/s}',
             resultKatex: '|\\vec{v}_A| = 62{,}8\\text{ cm/s} \\quad (20\\pi\\text{ cm/s})',
             didacticNotes: [
               'Cualquier punto de la correa y cualquier punto del borde de la polea 2 posee exactamente la misma rapidez lineal: $|\\vec{v}_B| = \\omega_2 r_2 = (10\\pi) \\cdot 2 = 20\\pi\\text{ cm/s} = 62{,}8\\text{ cm/s}$.',
-              'La coincidencia corrobora la consistencia total del modelo cinemático.'
+              'La dirección de $\\vec{v}_A$ es la de la correa en ese tramo recto, no la tangente a una polea.'
             ],
             keyTakeaway: '|vA| = 62,8 cm/s.'
           }
@@ -7282,7 +7274,7 @@ b) la velocidad tangencial y la aceleración.`,
         unit: 'cm',
         colorKey: 'distance',
         whyThisData: 'Radio de contacto dentado del piñón motriz.',
-        mentionInStatement: 'r1 = 3 cm'
+        mentionInStatement: 'r_1 = 3'
       },
       {
         label: 'Radio primitivo del engranaje conducido 2',
@@ -7291,7 +7283,7 @@ b) la velocidad tangencial y la aceleración.`,
         unit: 'cm',
         colorKey: 'distance',
         whyThisData: 'Radio de contacto dentado de la rueda 2.',
-        mentionInStatement: 'r2 = 15 cm'
+        mentionInStatement: 'r_2 = 15'
       }
     ],
     glossary: [
@@ -7523,7 +7515,7 @@ c) la velocidad del automóvil respecto de la persona.`,
           {
             stepNumber: 2,
             title: 'Ley Canónica de Adición de Velocidades de Galileo',
-            explanation: 'De acuerdo con el Resumen de Cátedra de Física I UTN (pág. 7), la velocidad absoluta es la suma de la velocidad relativa más la de arrastre: $\\vec{v}_{m-t} = \\vec{v}_{m-a} + \\vec{v}_{a-t}$:',
+            explanation: 'De acuerdo con el Resumen de Cátedra de Física I UTN (pág. 6), la velocidad absoluta es la suma de la velocidad relativa más la de arrastre: $\\vec{v}_{m-t} = \\vec{v}_{m-a} + \\vec{v}_{a-t}$:',
             formulaKatex: 'v_{P/0} = v_{P/T} + v_{T/0}',
             substitutionKatex: 'v_{P/0} = (-5\\text{ km/h}) + (+50\\text{ km/h}) = \\mathbf{\\textcolor{#34d399}{+45\\text{ km/h}}}',
             resultKatex: 'v_{P/0} = 45\\text{ km/h}',
@@ -7598,7 +7590,7 @@ c) la velocidad del automóvil respecto de la persona.`,
     referenceFormula: {
       formula: '\\vec{v}_{m-t} = \\vec{v}_{m-a} + \\vec{v}_{a-t} \\iff \\vec{v}_{1/2} = \\vec{v}_{1/0} - \\vec{v}_{2/0}',
       title: 'Transformación de Velocidades de Galileo',
-      canonPage: 'Página 7 de 37',
+      canonPage: 'Página 6 de 37',
       canonDoc: 'Resumen de Cátedra Física I UTN FRBA (V.4)',
     },
     examTraps: [
@@ -7862,15 +7854,16 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
             didacticNotes: [
               'Como el valor del seno de un ángulo real está acotado superiormente por la unidad ($|\\sin\\beta| \\le 1$), se deduce obligatoriamente que:',
               '$$\\frac{v_c}{v_b} \\le 1 \\implies v_b \\ge v_c$$',
+              'Pero el caso límite $v_b = v_c$ tampoco sirve: da $\\beta = 90^\\circ$ y la componente que cruza el río es $v\'_y = \\sqrt{v_b^2 - v_c^2} = 0$, así que el bote nunca llega a la otra orilla. Por eso la condición es estricta: $v_b > v_c$.',
               'Si la velocidad del bote fuera menor que la de la corriente ($v_b < v_c$), ningún ángulo de remado podría anular la corriente: el río siempre arrastraría al bote aguas abajo y sería físicamente imposible alcanzar el punto B.'
             ],
-            keyTakeaway: 'Condición necesaria: vb ≥ vc.'
+            keyTakeaway: 'Condición necesaria: vb > vc (con vb = vc el bote no avanza hacia la orilla).'
           }
         ]
       }
     ],
     finalAnswer: {
-      text: "a) tAB = 30 s. b) tAC = 30 s. c) vc = 0,5 m/s. d) vB/T = 1,87 m/s, α = 15,52°. e) 16,1° hacia la izquierda; t'AB = 31,2 s. f) Para llegar a B debe cumplirse sin(β) = vc/vb ≤ 1, lo cual exige vb ≥ vc.",
+      text: "a) tAB = 30 s. b) tAC = 30 s. c) vc = 0,5 m/s. d) vB/T = 1,87 m/s, α = 15,52°. e) 16,1° hacia la izquierda; t'AB = 31,2 s. f) Para llegar a B debe cumplirse sin(β) = vc/vb < 1 (si fuera 1, v'y = 0 y el bote no cruzaría), lo cual exige vb > vc.",
       katex: "t_{AB} = 30\\text{ s}, \\quad t_{AC} = 30\\text{ s}, \\quad v_c = 0{,}5\\text{ m/s}, \\quad |v_{B/T}| = 1{,}87\\text{ m/s}, \\quad \\beta = 16{,}1^\\circ, \\quad t'_{AB} = 31{,}2\\text{ s}"
     },
     cátedra: 'UTN FRBA - Cátedra Física I',
@@ -7890,7 +7883,7 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
     referenceFormula: {
       formula: '\\vec{v}_{b/T} = \\vec{v}_{b/a} + \\vec{v}_{a/T}, \\quad t = \\frac{a}{v_y}, \\quad \\sin\\beta = \\frac{v_c}{v_b}',
       title: 'Composición Fluvial de Velocidades de Galileo',
-      canonPage: 'Página 7 de 37',
+      canonPage: 'Página 6 de 37',
       canonDoc: 'Resumen de Cátedra Física I UTN FRBA (V.4)',
     },
     examTraps: [
@@ -7918,7 +7911,7 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
             author: 'Ing. Alejandro Gómez',
             role: 'Profesor Titular',
             isTeacher: true,
-            text: 'Por la independencia de los movimientos ortogonales de Galileo: la fuerza o velocidad de la corriente es puramente horizontal (eje X) y no tiene componente en el eje Y. Como la distancia entre orillas es en Y y el remero rema a 1,8 m/s en Y, el tiempo transversal sigue siendo exactamente 54 / 1,8 = 30 s.',
+            text: 'Por la independencia de los movimientos ortogonales de Galileo: la velocidad de la corriente es puramente horizontal (eje X) y no tiene componente en el eje Y. Como la distancia entre orillas es en Y y el remero rema a 1,8 m/s en Y, el tiempo transversal sigue siendo exactamente 54 / 1,8 = 30 s.',
             votes: 38,
           },
         ],
@@ -8105,7 +8098,7 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
     referenceFormula: {
       formula: '\\vec{v}_{A/T} = \\vec{v}_{A/\\text{aire}} + \\vec{v}_{\\text{viento}/T} \\implies \\vec{v}_{A/\\text{aire}} = \\vec{v}_{A/T} - \\vec{v}_{\\text{viento}/T}',
       title: 'Triángulo de Navegación Aérea de Galileo',
-      canonPage: 'Página 7 de 37',
+      canonPage: 'Página 6 de 37',
       canonDoc: 'Resumen de Cátedra Física I UTN FRBA (V.4)',
     },
     examTraps: [
@@ -8216,7 +8209,7 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
             resultKatex: '\\vec{v}_{L/0} = -v_L \\hat{j}',
             didacticNotes: [
               'No hay viento horizontal apreciable en la atmósfera exterior.',
-              'Las gotas caen en caída libre vertical uniforme a rapidez terminal $v_L$.'
+              'Las gotas caen verticalmente con velocidad constante $v_L$ (velocidad terminal).'
             ],
             keyTakeaway: 'Velocidad de la lluvia en Tierra: puramente vertical.'
           },
@@ -8253,8 +8246,8 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
             substitutionKatex: 'v_{\\text{rel}} = \\frac{50\\text{ km/h}}{\\sin(40^\\circ)} = \\frac{50}{0{,}64279} \\approx \\mathbf{\\textcolor{#fbbf24}{77{,}79\\text{ km/h} \\approx 77{,}8\\text{ km/h}}}',
             resultKatex: 'v_{\\text{rel}} = 77{,}8\\text{ km/h}',
             didacticNotes: [
-              'En los exámenes de la cátedra, algunos profesores solicitan $v_L = 59{,}6\\text{ km/h}$ y otros la rapidez relativa $v_{\\text{rel}} = 77{,}8\\text{ km/h}$.',
-              'En UTN SalvaParciales explicitamos ambas magnitudes con máximo rigor para garantizar la aprobación total sin importar el criterio del docente.'
+              'La pregunta admite dos lecturas: la guía responde con la velocidad de las gotas respecto de la Tierra ($v_L = 59{,}6\\text{ km/h}$). La velocidad con que chocan contra el vidrio en movimiento es la relativa al tren ($v_{\\text{rel}} = 77{,}8\\text{ km/h}$).',
+              'Al responder, conviene aclarar cuál de las dos magnitudes se informa.'
             ],
             keyTakeaway: 'v_rel = 77,8 km/h.'
           }
@@ -8282,7 +8275,7 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
     referenceFormula: {
       formula: '\\vec{v}_{L/T} = \\vec{v}_{L/0} - \\vec{v}_{T/0}, \\quad \\tan\\theta = \\frac{v_T}{v_L} \\implies v_L = \\frac{v_T}{\\tan\\theta}',
       title: 'Ecuación Canónica de Impacto Relativo de Gotas',
-      canonPage: 'Página 7 de 37',
+      canonPage: 'Página 6 de 37',
       canonDoc: 'Resumen de Cátedra Física I UTN FRBA (V.4)',
     },
     examTraps: [
@@ -8294,7 +8287,7 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
       {
         title: 'No aclarar si se responde la velocidad de la lluvia o la relativa',
         mistakeType: 'Ambigüedad de Respuesta',
-        explanation: 'Responder solo un número suelto sin aclarar si es vL (59,6 km/h) o v_rel (77,8 km/h). Especificar ambas asegura el puntaje completo en el parcial.',
+        explanation: 'Responder solo un número suelto sin aclarar si es vL (59,6 km/h) o v_rel (77,8 km/h). Conviene aclarar cuál de las dos magnitudes se informa.',
       },
     ],
     qaDiscussion: [
@@ -8310,7 +8303,7 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
             author: 'Lic. Julián Benítez',
             role: 'JTP',
             isTeacher: true,
-            text: 'En la redacción tradicional de la guía de la UTN, la pregunta "¿Con qué velocidad llegan las gotas?" se interpreta históricamente como la velocidad característica con que cae la lluvia en el lugar (59,6 km/h). No obstante, en los exámenes actuales se acepta tanto vL = 59,6 km/h como la velocidad relativa de choque v_rel = 77,8 km/h si está debidamente fundamentada.',
+            text: 'Porque la guía toma la velocidad de las gotas respecto de la Tierra, que es lo que se deduce del dato de las trazas verticales con el tren detenido: 59,6 km/h. Si se pregunta con qué velocidad chocan contra el vidrio del tren en movimiento, es la velocidad relativa: 77,8 km/h. Conviene aclarar cuál de las dos se calcula.',
             votes: 41,
           },
         ],
@@ -8322,8 +8315,8 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
     unitId: 'cinematica',
     number: 99,
     title: 'Encuentro Ferroviario: Locomotora en MRUV y Tren de Pasajeros en MRU',
-    sourcePdf: 'Guia-de-problemas-cinematica.pdf',
-    officialExerciseRef: 'Problema de Encuentro Ferroviario',
+    sourcePdf: 'Ejercicio adicional de SalvaParciales (no figura en la guía oficial)',
+    officialExerciseRef: 'Adicional (no pertenece a la guía)',
     difficulty: 'Intermedio',
     tags: ['MRU / MRUV', 'Problemas de Encuentro', 'Trenes', 'Gráficos x(t)'],
     statement: `Dos estaciones A y B distan $d = 1200\\text{ m}$. En el instante $t = 0$, un tren 1 parte del reposo desde la estación A hacia la B con una aceleración constante $a_1 = 1,5\\text{ m/s}^2$. Simultáneamente, un tren 2 pasa por la estación B dirigiéndose hacia A con una velocidad constante de $v_2 = 25\\text{ m/s}$ (MRU).
@@ -8425,7 +8418,7 @@ c) Determine la posición respecto de la estación A en la que se cruzan.`,
       {
         symbol: 'x_e',
         name: 'Posición de encuentro desde A',
-        value: '533.25 m',
+        value: '533,33 m',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
         description: 'Punto de cruce a lo largo de la vía medido desde la estación A.'
@@ -8576,21 +8569,21 @@ c) Determine la posición respecto de la estación A en la que se cruzan.`,
     },
     cátedra: "UTN FRBA - Cátedra Física I",
     catedra: "UTN FRBA - Cátedra Física I",
-    examFrequency: "75% Media-Alta (Problema de Examen Integrador)",
-    validatedBy: "Cátedra de Física I — UTN FRBA",
+    examFrequency: "",
+    validatedBy: "",
     cátedraAdvice: {
       professor: "Ing. Horacio Martínez",
       role: "Profesor Adjunto - Cátedra Física I",
-      text: "Encuentro frontal en vía única: la locomotora parte del reposo acelerando ($x_1 = 1/2 a t^2$) y el tren de pasajeros avanza en sentido opuesto a velocidad constante ($x_2 = d - v t$). Al igualar $x_1 = x_2$, se forma una cuadrática en $t$ donde la raíz positiva da el instante de choque.",
+      text: "Encuentro de dos trenes que viajan en sentidos opuestos: el tren 1 parte del reposo acelerando ($x_1 = 1/2 a t^2$) y el tren 2 avanza en sentido opuesto a velocidad constante ($x_2 = d - v t$). Al igualar $x_1 = x_2$, se forma una cuadrática en $t$ cuya raíz positiva da el instante del cruce.",
     },
     catedraAdvice: {
       professor: "Ing. Horacio Martínez",
       role: "Profesor Adjunto - Cátedra Física I",
-      text: "Encuentro frontal en vía única: la locomotora parte del reposo acelerando ($x_1 = 1/2 a t^2$) y el tren de pasajeros avanza en sentido opuesto a velocidad constante ($x_2 = d - v t$). Al igualar $x_1 = x_2$, se forma una cuadrática en $t$ donde la raíz positiva da el instante de choque.",
+      text: "Encuentro de dos trenes que viajan en sentidos opuestos: el tren 1 parte del reposo acelerando ($x_1 = 1/2 a t^2$) y el tren 2 avanza en sentido opuesto a velocidad constante ($x_2 = d - v t$). Al igualar $x_1 = x_2$, se forma una cuadrática en $t$ cuya raíz positiva da el instante del cruce.",
     },
     referenceFormula: {
       formula: "x_1(t) = \\frac{1}{2} a t^2, \\quad x_2(t) = d - v t \\implies \\frac{1}{2} a t^2 + v t - d = 0",
-      title: "Ecuación Canónica de Choque Frontal Ferroviario",
+      title: "Condición de Encuentro MRUV–MRU en Sentidos Opuestos",
       canonPage: "Página 6 de 37",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
@@ -8612,14 +8605,14 @@ c) Determine la posición respecto de la estación A en la que se cruzan.`,
         author: "Gabriel Ramos",
         university: "UTN FRBA",
         timeAgo: "hace 1 semana",
-        question: "¿Qué velocidad relativa llevan los trenes al momento de colisionar?",
+        question: "¿Qué velocidad relativa llevan los trenes al momento de cruzarse?",
         votes: 17,
         answers: [
           {
             author: "Ing. Horacio Martínez",
             role: "Profesor Adjunto",
             isTeacher: true,
-            text: "Al viajar en sentidos opuestos, sus rapideces se suman: $v_{\\text{rel}} = v_1(t_e) + v_2$, resultando en un impacto de altísima energía cinética.",
+            text: "Al viajar en sentidos opuestos, sus rapideces se suman: $v_{\\text{rel}} = v_1(t_e) + v_2$, es decir, $40 + 25 = 65\\text{ m/s}$.",
             votes: 26,
           },
         ],

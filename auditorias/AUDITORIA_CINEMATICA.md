@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-10-09 · **Alcance:** los 31 problemas de `src/data/exercises/cinematica.ts`, el ejercicio integrador y sus 32 simulaciones. La **parte 1** cubre P1–P16 y la **parte 2** ([ver abajo](#parte-2--p17p31-y-ejercicio-integrador)), P17–P31 y el integrador.
 **Fuentes:** `Guia-de-problemas-cinematica.pdf` (enunciados, figuras y respuestas) y `Resumen - Física 16.12.12 V.4.pdf`, págs. 6–7 (canon).
-**Verificación numérica:** `python scripts/audit/verify_cinematica.py` recalcula 139 valores (los publicados más algunos derivados). En la primera pasada, P1–P16 tenía 9 discrepancias (hallazgos 1, 2, 3, 4, 5 y 14), hoy corregidas. Hoy quedan 3, todas en la parte 2 (hallazgos 21 y 22).
+**Verificación numérica:** `python scripts/audit/verify_cinematica.py` recalcula 141 valores (los publicados más algunos derivados). En la primera pasada, P1–P16 tenía 9 discrepancias (hallazgos 1, 2, 3, 4, 5 y 14) y la parte 2 tenía 3 (hallazgos 21 y 22). Todas están corregidas: hoy da 0.
 
 # Parte 1 — P1–P16
 
@@ -166,7 +166,22 @@ Ninguno de estos hallazgos cambia el resultado de los pasos. El problema es que 
 
 # Parte 2 — P17–P31 y ejercicio integrador
 
-Las líneas citadas en la parte 2 corresponden al commit `9913287`. Esta parte **no aplica arreglos**.
+Las líneas citadas en la parte 2 corresponden al commit `9913287`.
+
+## Estado de los hallazgos de la parte 2 (actualizado 2026-10-15)
+
+| # | Hallazgo | Estado |
+|---|---|---|
+| 21 | Canvas de P23 y P19 | ✅ Usan la trigonometría de la guía (0,6 y 0,8): la telemetría del P23 muestra R = 600 m y 129,6 m |
+| 22 | x_e del integrador | ✅ 533,33 m en el glosario; `TrainEncounterCanvas` calcula t_e y x_e |
+| 23 | Integrador ajeno a la guía | ✅ Decisión del usuario: se mantiene como "Adicional (no pertenece a la guía)", sin sello de cátedra ni frecuencia en exámenes (`validatedBy: ''` y `examFrequency: ''` ocultan esas insignias), y con el planteo unificado como cruce |
+| 24 | Enunciado de P18 | ✅ Decisión del usuario: queda únicamente el enunciado de la guía. El inciso d) se eliminó y su gráfico pasó al final de c), rotulado "Complemento (no lo pide la guía)" |
+| 25 | P29 f) | ✅ Concluye v_b > v_c y explica el caso límite |
+| 26 | P26, punto A | ✅ A es un punto de la correa en el texto y en el canvas (tramo recto, con v_A a lo largo de la correa) |
+| 27–31 | Menores | ✅ Corregidos |
+| 32–34 | Render y pastillas | ✅ Corregidos; `scan_escapes.py` no encuentra casos en `cinematica.ts` |
+
+Después de los arreglos, `verify_cinematica.py` da 0 discrepancias de 141.
 
 **Resultado general:** los 31 problemas publican los mismos resultados numéricos que la guía y que el recálculo. Usan g = 10 m/s² y los ángulos notables de la guía (sen 37° = cos 53° = 0,6). Los problemas de esta parte están en las simulaciones que contradicen su propio texto, en errores de render, en un ejercicio que no pertenece a la guía y en un enunciado modificado.
 

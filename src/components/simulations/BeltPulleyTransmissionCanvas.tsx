@@ -217,9 +217,12 @@ export const BeltPulleyTransmissionCanvas: React.FC<BeltPulleyTransmissionCanvas
     ctx.fillStyle = '#94a3b8';
     ctx.fillText(`r2 = 2 cm • 300 rpm (5 rev/s)`, cx2, cy - R1_px - 8);
 
-    // 4. Punto A en la periferia de la Polea 1
-    const pAx = cx1 + R1_px * Math.cos(angle1);
-    const pAy = cy + R1_px * Math.sin(angle1);
+    // 4. Punto A sobre la correa (tramo recto inferior, que avanza hacia la polea 1 mientras el superior va hacia la 2)
+    const pAx = p2BotX + 0.35 * (p1BotX - p2BotX);
+    const pAy = p2BotY + 0.35 * (p1BotY - p2BotY);
+    const segLen = Math.hypot(p1BotX - p2BotX, p1BotY - p2BotY);
+    const uX = (p1BotX - p2BotX) / segLen;
+    const uY = (p1BotY - p2BotY) / segLen;
 
     // Halo y punto A
     const aGlow = ctx.createRadialGradient(pAx, pAy, 2, pAx, pAy, 10);
@@ -235,23 +238,31 @@ export const BeltPulleyTransmissionCanvas: React.FC<BeltPulleyTransmissionCanvas
     ctx.arc(pAx, pAy, 4, 0, 2 * Math.PI);
     ctx.fill();
 
-    // Vector de velocidad tangencial vA en Punto A
+    // Vector velocidad vA: a lo largo de la correa
     const vLen = 42;
-    const vHeadX = pAx - vLen * Math.sin(angle1);
-    const vHeadY = pAy + vLen * Math.cos(angle1);
+    const vHeadX = pAx + vLen * uX;
+    const vHeadY = pAy + vLen * uY;
     ctx.strokeStyle = '#10b981';
+    ctx.fillStyle = '#10b981';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(pAx, pAy);
     ctx.lineTo(vHeadX, vHeadY);
     ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(vHeadX, vHeadY);
+    ctx.lineTo(vHeadX - 8 * uX - 4 * uY, vHeadY - 8 * uY + 4 * uX);
+    ctx.lineTo(vHeadX - 8 * uX + 4 * uY, vHeadY - 8 * uY - 4 * uX);
+    ctx.closePath();
+    ctx.fill();
 
     // Rótulo Punto A y vA
     ctx.fillStyle = '#10b981';
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'left';
-    ctx.fillText('Punto A', pAx + 8, pAy - 8);
-    ctx.fillText('vA = 62,8 cm/s', vHeadX + 5, vHeadY);
+    ctx.textAlign = 'center';
+    ctx.fillText('Punto A (correa)', pAx, pAy + 24);
+    ctx.fillText('vA = 62,8 cm/s', vHeadX, vHeadY + 38);
 
     // Flechas indicadoras en tramos rectos de la correa (para mostrar v constante en la correa)
     const midTopX = (p1TopX + p2TopX) / 2;

@@ -22,9 +22,9 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
   const a1 = config.train1Acceleration; // 1.5 m/s^2
   const v2 = config.train2Velocity; // 25 m/s
 
-  // Cálculos de encuentro: 0.75 te^2 + 25 te - 1200 = 0 => te = 26.67 s, xe = 533.25 m
-  const tEncounter = 26.67;
-  const xEncounter = 533.25;
+  // Encuentro: ½ a1 te² + v2 te - d = 0 => te = 80/3 s ≈ 26,67 s, xe = 1600/3 m ≈ 533,33 m
+  const tEncounter = (-v2 + Math.sqrt(v2 * v2 + 2 * a1 * d)) / a1;
+  const xEncounter = 0.5 * a1 * tEncounter * tEncounter;
   const tMax = 35; // Tiempo máximo de animación
 
   // Estados de animación
@@ -196,7 +196,7 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
     ctx.font = '9px monospace';
     ctx.fillText('(1200 m)', stBX + 27, trackY - 32);
 
-    // 5. Marcador del Punto de Encuentro xe = 533.25 m
+    // 5. Marcador del Punto de Encuentro xe = 533,33 m
     const encPx = metersToPx(xEncounter);
     ctx.save();
     ctx.setLineDash([4, 4]);
@@ -505,7 +505,7 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
         {isMet && (
           <div className="absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400/80 text-cyan-200 text-xs font-bold backdrop-blur-md shadow-lg shadow-cyan-500/30 animate-bounce flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-cyan-300" />
-            <span>¡Cruce en te = 26.67 s a xe = 533.25 m de Estación A!</span>
+            <span>¡Cruce en te = {tEncounter.toFixed(2).replace('.', ',')} s a xe = {xEncounter.toFixed(2).replace('.', ',')} m de Estación A!</span>
           </div>
         )}
       </div>

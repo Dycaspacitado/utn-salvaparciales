@@ -215,18 +215,22 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
          ========================================================================= */}
       <div className="rounded-2xl p-3.5 sm:p-4 bg-[#e5eeff] dark:bg-[#1d1b19] border border-[#bfdbfe] dark:border-[#373432] flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-          {/* Sello "Validado por Cátedra (UTN FRBA / FIUBA)" */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ddf8ec] dark:bg-[#2c2a27] border border-[#a7f3d0] dark:border-emerald-500/30 text-[#0aa875] dark:text-[#34d399] font-bold">
-            <span className="w-2 h-2 rounded-full bg-[#0aa875] dark:bg-[#34d399] animate-pulse" />
-            <Award className="w-3.5 h-3.5" />
-            <span>{exercise.validatedBy || 'Validado por Cátedra (UTN FRBA / FIUBA)'}</span>
-          </div>
+          {/* Sello "Validado por Cátedra (UTN FRBA / FIUBA)". validatedBy: '' lo oculta (ejercicios que no son de la guía) */}
+          {exercise.validatedBy !== '' && (
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ddf8ec] dark:bg-[#2c2a27] border border-[#a7f3d0] dark:border-emerald-500/30 text-[#0aa875] dark:text-[#34d399] font-bold">
+              <span className="w-2 h-2 rounded-full bg-[#0aa875] dark:bg-[#34d399] animate-pulse" />
+              <Award className="w-3.5 h-3.5" />
+              <span>{exercise.validatedBy || 'Validado por Cátedra (UTN FRBA / FIUBA)'}</span>
+            </div>
+          )}
 
-          {/* Badge "Frecuencia en Exámenes: 85% Alta" */}
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#eff6ff] dark:bg-[#2c2a27] border border-[#bfdbfe] dark:border-amber-500/30 text-[#0066cc] dark:text-[#ffc640] font-semibold font-mono text-[11px]">
-            <Zap className="w-3 h-3 text-amber-500" />
-            <span>Frecuencia en Exámenes: {exercise.examFrequency || '85% Alta'}</span>
-          </div>
+          {/* Badge "Frecuencia en Exámenes: 85% Alta". examFrequency: '' lo oculta */}
+          {exercise.examFrequency !== '' && (
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#eff6ff] dark:bg-[#2c2a27] border border-[#bfdbfe] dark:border-amber-500/30 text-[#0066cc] dark:text-[#ffc640] font-semibold font-mono text-[11px]">
+              <Zap className="w-3 h-3 text-amber-500" />
+              <span>Frecuencia en Exámenes: {exercise.examFrequency || '85% Alta'}</span>
+            </div>
+          )}
 
           {/* Badge "Dificultad: Media / Avanzada" */}
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-[#100e0c] border border-slate-200 dark:border-[#373432] text-slate-800 dark:text-[#e7e1de] font-semibold text-[11px]">

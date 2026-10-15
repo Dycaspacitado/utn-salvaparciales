@@ -7,6 +7,10 @@ interface CurvatureRadiusTrajectoryCanvasProps {
   config?: CurvatureRadiusTrajectorySimulationConfig;
 }
 
+// Trigonometría de la guía: sen 37° = cos 53° = 0,6 y cos 37° = sen 53° = 0,8 (triángulo 3-4-5)
+const notableCos = (deg: number) => (deg === 37 ? 0.8 : deg === 53 ? 0.6 : Math.cos((deg * Math.PI) / 180));
+const notableSin = (deg: number) => (deg === 37 ? 0.6 : deg === 53 ? 0.8 : Math.sin((deg * Math.PI) / 180));
+
 export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectoryCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -15,8 +19,8 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
   const g = config?.gravity ?? 10; // 10 m/s^2
 
   const angleRad = (angleDeg * Math.PI) / 180;
-  const v0x = v0 * Math.cos(angleRad); // 36 m/s
-  const v0y = v0 * Math.sin(angleRad); // 48 m/s
+  const v0x = v0 * notableCos(angleDeg); // 36 m/s
+  const v0y = v0 * notableSin(angleDeg); // 48 m/s
 
   const tApogee = v0y / g; // 4.8 s
   const tImpact = 2 * tApogee; // 9.6 s
@@ -25,7 +29,7 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
   const xRange = v0x * tImpact; // 345.6 m
 
   // Radios de curvatura canónicos de la cátedra
-  const R_initial = (v0 * v0) / (g * Math.cos(angleRad)); // 600.0 m
+  const R_initial = (v0 * v0) / (g * notableCos(angleDeg)); // 600.0 m
   const R_apogee = (v0x * v0x) / g; // 129.6 m
 
   const [t, setT] = useState<number>(0);
