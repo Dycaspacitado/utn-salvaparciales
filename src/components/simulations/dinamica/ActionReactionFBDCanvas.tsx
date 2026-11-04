@@ -503,6 +503,256 @@ function drawRightSidebar(
   ctx.restore();
 }
 
+// Vista "Cuerpos Aislados": un panel con el DCL de un cuerpo
+interface IsolatedForce {
+  title: string;
+  sub: string;
+  color: string;
+  dir: 'up' | 'down';
+  offset: number; // desplazamiento horizontal de la flecha respecto del centro del bloque
+  side: 'left' | 'right'; // lado de la flecha donde va su rótulo
+}
+
+interface IsolatedPanel {
+  title: string;
+  subtitle: string;
+  block: string;
+  blockFill: [string, string]; // [claro, oscuro]
+  blockStroke: string;
+  bg: [string, string];
+  border: [string, string];
+  titleColor: [string, string];
+  forces: IsolatedForce[];
+  eqTitle: string;
+  eq: string;
+  result: string;
+  resultColor: string;
+}
+
+function drawIsolatedPanel(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  isDark: boolean,
+  panel: IsolatedPanel
+) {
+  const pick = (pair: [string, string]) => (isDark ? pair[1] : pair[0]);
+
+  ctx.save();
+  ctx.fillStyle = pick(panel.bg);
+  ctx.strokeStyle = pick(panel.border);
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 10);
+  ctx.fill();
+  ctx.stroke();
+
+  const centerX = x + w / 2;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = 'bold 11px ui-monospace, monospace';
+  ctx.fillStyle = pick(panel.titleColor);
+  ctx.fillText(panel.title, centerX, y + 21);
+  ctx.font = '9px ui-monospace, monospace';
+  ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+  ctx.fillText(panel.subtitle, centerX, y + 35);
+
+  // En los paneles bajos (uno arriba del otro) las flechas son más cortas
+  const compact = h < 300;
+  const blockH = 28;
+  const blockW = 48;
+  const arm = compact ? 32 : 66;
+  const originY = compact ? y + 44 + arm + blockH / 2 : y + h * 0.42;
+
+  // Se corre el dibujo si los rótulos no entran a ambos lados dentro del panel
+  ctx.font = 'bold 10.5px "JetBrains Mono", ui-monospace, monospace';
+  let rightExtent = 0;
+  let leftExtent = 0;
+  for (const f of panel.forces) {
+    const pillW = Math.max(ctx.measureText(f.title).width, ctx.measureText(f.sub).width) + 10;
+    const extent = Math.abs(f.offset) + 4 + pillW;
+    if (f.side === 'right') rightExtent = Math.max(rightExtent, extent);
+    else leftExtent = Math.max(leftExtent, extent);
+  }
+  const margin = 4;
+  const half = w / 2 - margin;
+  let cx = centerX;
+  if (rightExtent > half) cx -= rightExtent - half;
+  if (leftExtent > half) cx += leftExtent - half;
+
+  // Ejes de referencia
+  ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([2, 4]);
+  ctx.beginPath();
+  ctx.moveTo(cx - blockW / 2 - 18, originY);
+  ctx.lineTo(cx + blockW / 2 + 18, originY);
+  ctx.moveTo(cx, originY - blockH / 2 - arm);
+  ctx.lineTo(cx, originY + blockH / 2 + arm);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Cuerpo
+  ctx.fillStyle = pick(panel.blockFill);
+  ctx.strokeStyle = panel.blockStroke;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(cx - blockW / 2, originY - blockH / 2, blockW, blockH, 4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+  ctx.font = 'bold 11px ui-monospace, monospace';
+  ctx.fillText(panel.block, cx, originY + 4);
+
+  // Fuerzas
+  for (const f of panel.forces) {
+    const ax = cx + f.offset;
+    const sign = f.dir === 'up' ? -1 : 1;
+    const y0 = originY + (sign * blockH) / 2;
+    drawVectorArrow(ctx, ax, y0, ax, y0 + sign * arm, f.color, f.title, {
+      labelPosition: f.side,
+      subLabel: f.sub,
+      showBgPill: true,
+      lineWidth: 3,
+      arrowHeadSize: 11,
+    });
+  }
+
+  // Ecuación de equilibrio
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  const eqH = compact ? 54 : 68;
+  const eqY = y + h - eqH - 6;
+  ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.7)' : 'rgba(255, 255, 255, 0.9)';
+  ctx.strokeStyle = isDark ? '#334155' : '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(x + 6, eqY, w - 12, eqH, 6);
+  ctx.fill();
+  ctx.stroke();
+  const step = compact ? 15 : 17;
+  ctx.font = 'bold 9px ui-monospace, monospace';
+  ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+  ctx.fillText(panel.eqTitle, centerX, eqY + step - 1);
+  ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+  ctx.fillText(panel.eq, centerX, eqY + 2 * step);
+  ctx.fillStyle = panel.resultColor;
+  ctx.fillText(panel.result, centerX, eqY + 3 * step);
+  ctx.restore();
+}
+
+// Vista "Cuerpos Aislados": esquema del montaje real, como referencia
+function drawMontagePanel(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  isDark: boolean,
+  figure: string,
+  massA: number,
+  massB: number
+) {
+  const cx = x + w / 2;
+  const canvasH = y * 2 + h;
+  const blockA = (bx: number, by: number, bw: number, bh: number) => {
+    ctx.fillStyle = isDark ? '#1e3a8a' : '#bfdbfe';
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+    ctx.font = 'bold 10px ui-monospace, monospace';
+    ctx.fillText('Bloque A', cx, by + bh / 2 - 2);
+    ctx.font = '9px ui-monospace, monospace';
+    ctx.fillStyle = isDark ? '#93c5fd' : '#1d4ed8';
+    ctx.fillText(`${massA} kg`, cx, by + bh / 2 + 11);
+  };
+  const blockB = (bx: number, by: number, bw: number, bh: number) => {
+    ctx.fillStyle = isDark ? '#78350f' : '#fef3c7';
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+    ctx.font = 'bold 10px ui-monospace, monospace';
+    ctx.fillText('Bloque B', cx, by + bh / 2 - 2);
+    ctx.font = '9px ui-monospace, monospace';
+    ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+    ctx.fillText(`${massB} kg`, cx, by + bh / 2 + 11);
+  };
+  const rope = (y1: number, y2: number) => {
+    ctx.strokeStyle = isDark ? '#cbd5e1' : '#334155';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, y1);
+    ctx.lineTo(cx, y2);
+    ctx.stroke();
+  };
+  const ceiling = (cy: number) => {
+    ctx.strokeStyle = isDark ? '#64748b' : '#475569';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 45, cy);
+    ctx.lineTo(cx + 45, cy);
+    ctx.stroke();
+  };
+
+  ctx.save();
+  ctx.fillStyle = isDark ? 'rgba(22, 27, 34, 0.6)' : 'rgba(248, 250, 252, 0.85)';
+  ctx.strokeStyle = isDark ? '#30363d' : '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 10);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 11px ui-monospace, monospace';
+  ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+  ctx.fillText('MONTAJE REAL', cx, y + 21);
+  ctx.font = '9px ui-monospace, monospace';
+  ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+  ctx.fillText(
+    figure === 'c' ? '(Suspendido del techo)' : figure === 'd' ? '(Suspendidos en serie)' : '(Referencia física)',
+    cx,
+    y + 35
+  );
+
+  if (figure === 'a') {
+    const floorY = canvasH * 0.62;
+    drawSurfaceWithHatching(ctx, cx - 56, floorY, cx + 56, isDark, 'Piso');
+    blockA(cx - 42, floorY - 48, 84, 48);
+  } else if (figure === 'b') {
+    const floorY = canvasH * 0.68;
+    drawSurfaceWithHatching(ctx, cx - 56, floorY, cx + 56, isDark, 'Piso');
+    blockB(cx - 48, floorY - 46, 96, 46);
+    blockA(cx - 38, floorY - 46 - 42, 76, 42);
+  } else if (figure === 'c') {
+    const ceilY = 75;
+    ceiling(ceilY);
+    const by = canvasH * 0.45;
+    rope(ceilY, by);
+    blockA(cx - 42, by, 84, 46);
+  } else {
+    const ceilY = 75;
+    ceiling(ceilY);
+    const byA = 130;
+    const byB = 230;
+    rope(ceilY, byA);
+    rope(byA + 46, byB);
+    blockA(cx - 42, byA, 84, 46);
+    blockB(cx - 42, byB, 84, 46);
+  }
+  ctx.restore();
+}
+
 export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -537,6 +787,22 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
     setFbdMode('equilibrium');
   };
 
+  // Redibuja al cambiar el tamaño del canvas o el tema claro/oscuro
+  const [redrawTick, setRedrawTick] = useState<number>(0);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const redraw = () => setRedrawTick((t) => t + 1);
+    const resizeObserver = new ResizeObserver(redraw);
+    resizeObserver.observe(canvas);
+    const themeObserver = new MutationObserver(redraw);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => {
+      resizeObserver.disconnect();
+      themeObserver.disconnect();
+    };
+  }, []);
+
   // Dibujado
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -561,8 +827,10 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
 
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
+    // En celulares no entran los paneles laterales: se muestra solo el dibujo
+    const isPhone = width < 570;
     const panelW = width < 780 ? 215 : 225;
-    const panelX = width - panelW - 12;
+    const panelX = isPhone ? width : width - panelW - 12;
     const panelY = 14;
 
     // =========================================================================
@@ -574,15 +842,17 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
       const legW = width < 780 ? 132 : 142;
       const legH = (activeFigure === 'a' || activeFigure === 'c') ? 98 : 144;
 
-      // 1. Leyenda dinámica a la izquierda
-      drawLegendCard(ctx, legX, legY, legW, legH, isDark, activeFigure, massA, massB);
+      if (!isPhone) {
+        // 1. Leyenda dinámica a la izquierda
+        drawLegendCard(ctx, legX, legY, legW, legH, isDark, activeFigure, massA, massB);
 
-      // 2. Sidebar de Análisis Canónico y 3ra Ley a la derecha
-      drawRightSidebar(ctx, panelX, panelY, panelW, height, isDark, activeFigure, massA, massB, pA, pB);
+        // 2. Sidebar de Análisis Canónico y 3ra Ley a la derecha
+        drawRightSidebar(ctx, panelX, panelY, panelW, height, isDark, activeFigure, massA, massB, pA, pB);
+      }
 
       // 3. Montaje Central Integral con Vectores y Pastillas Delimitadas
-      const leftBoundary = legX + legW + 10;
-      const rightBoundary = panelX - 10;
+      const leftBoundary = isPhone ? 6 : legX + legW + 10;
+      const rightBoundary = isPhone ? width - 6 : panelX - 10;
       const centerX = (leftBoundary + rightBoundary) / 2;
 
       // -----------------------------------------------------------------------
@@ -590,14 +860,19 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
       // -----------------------------------------------------------------------
       if (activeFigure === 'b') {
         const floorY = height * 0.65;
+        // Las pastillas de P_A y P_B van a la izquierda de los bloques y la de N_A→B, a la derecha
+        const pillPW = isPhone ? 80 : 96;
+        const pillNAB_W = isPhone ? 90 : 98;
+        const bW_B = isPhone ? 90 : 120;
+        const bW_A = 76;
+        const figX = Math.min(centerX, rightBoundary - bW_A / 2 - 8 - pillNAB_W);
 
         // Piso con rayado horizontal
-        drawSurfaceWithHatching(ctx, centerX - 135, floorY, centerX + 135, isDark, '');
+        drawSurfaceWithHatching(ctx, figX - 125, floorY, figX + 125, isDark, '');
 
         // Bloque B (8 kg)
-        const bW_B = 154;
         const bH_B = 68;
-        const bX_B = centerX - bW_B / 2;
+        const bX_B = figX - bW_B / 2;
         const bY_B = floorY - bH_B;
 
         ctx.fillStyle = isDark ? '#78350f' : '#fed7aa';
@@ -611,14 +886,13 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
         ctx.textAlign = 'center';
         ctx.font = 'bold 22px ui-monospace, monospace';
         ctx.fillStyle = isDark ? '#fef3c7' : '#78350f';
-        ctx.fillText('B', centerX, bY_B + 34);
+        ctx.fillText('B', figX, bY_B + 34);
         ctx.font = 'bold 11px ui-monospace, monospace';
-        ctx.fillText(`(${massB} kg)`, centerX, bY_B + 51);
+        ctx.fillText(`(${massB} kg)`, figX, bY_B + 51);
 
         // Bloque A (4 kg)
-        const bW_A = 96;
         const bH_A = 54;
-        const bX_A = centerX - bW_A / 2;
+        const bX_A = figX - bW_A / 2;
         const bY_A = bY_B - bH_A;
 
         ctx.fillStyle = isDark ? '#1e3a8a' : '#bfdbfe';
@@ -631,21 +905,24 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
 
         ctx.font = 'bold 22px ui-monospace, monospace';
         ctx.fillStyle = isDark ? '#eff6ff' : '#1e3a8a';
-        ctx.fillText('A', centerX, bY_A + 26);
+        ctx.fillText('A', figX, bY_A + 26);
         ctx.font = 'bold 11px ui-monospace, monospace';
-        ctx.fillText(`(${massA} kg)`, centerX, bY_A + 44);
+        ctx.fillText(`(${massA} kg)`, figX, bY_A + 44);
 
         // VECTORES Y PASTILLAS PERFECTAMENTE DISTRIBUIDOS:
         // 1. N_{B -> A} = 40 N (Normal de B sobre A, hacia arriba - CENTRADA ARRIBA)
-        drawVectorArrow(ctx, centerX, bY_A, centerX, bY_A - 48, '#16a34a', '', {
+        drawVectorArrow(ctx, figX, bY_A, figX, bY_A - 48, '#16a34a', '', {
           lineWidth: 4,
           arrowHeadSize: 12,
         });
+        // Centrada arriba de la flecha, salvo que así toque la leyenda: entonces, a su derecha
+        const pillNBA_W = 124;
+        const nbaCentered = isPhone || figX - pillNBA_W / 2 > legX + legW + 6;
         drawPillCard(
           ctx,
-          centerX - 62,
-          bY_A - 48 - 36,
-          124,
+          nbaCentered ? figX - pillNBA_W / 2 : figX + 10,
+          nbaCentered ? bY_A - 48 - 36 : bY_A - 44,
+          pillNBA_W,
           34,
           `N_B→A = ${pA} N`,
           '(Normal de B sobre A)',
@@ -660,16 +937,16 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
         );
 
         // 2. P_A = 40 N (Peso de A, hacia abajo a la izquierda de A)
-        const arrowPA_X = centerX - 24;
+        const arrowPA_X = figX - 22;
         drawVectorArrow(ctx, arrowPA_X, bY_A + bH_A / 2, arrowPA_X, bY_A + bH_A + 28, '#dc2626', '', {
           lineWidth: 4,
           arrowHeadSize: 12,
         });
         drawPillCard(
           ctx,
-          arrowPA_X - 100,
-          bY_A + 6,
-          96,
+          bX_A - 8 - pillPW,
+          bY_A + 10,
+          pillPW,
           34,
           `P_A = ${pA} N`,
           '(Peso de A)',
@@ -685,17 +962,16 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
 
         // 3. N_{A -> B} = 40 N (Normal de A sobre B, hacia abajo a la derecha de A)
         // Pill clampeada dinámicamente para NUNCA invadir panelX
-        const arrowNAB_X = centerX + 24;
+        const arrowNAB_X = figX + 22;
         drawVectorArrow(ctx, arrowNAB_X, bY_A + bH_A, arrowNAB_X, bY_A + bH_A + 30, '#16a34a', '', {
           lineWidth: 4,
           arrowHeadSize: 12,
         });
-        const pillNAB_W = 98;
-        const pillNAB_X = Math.min(bX_A + bW_A + 8, rightBoundary - pillNAB_W);
+        const pillNAB_X = bX_A + bW_A + 8;
         drawPillCard(
           ctx,
           pillNAB_X,
-          bY_A + 6,
+          bY_A + 10,
           pillNAB_W,
           34,
           `N_A→B = ${pA} N`,
@@ -712,17 +988,16 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
 
         // 4. P_B = 80 N (Peso de B: UBICADO A LA IZQUIERDA DE B, APROVECHANDO EL ESPACIO VACÍO)
         // Esto elimina por completo la congestión en el lateral derecho
-        const arrowPB_X = centerX - 36;
+        const arrowPB_X = figX - 40;
         drawVectorArrow(ctx, arrowPB_X, bY_B + bH_B / 2, arrowPB_X, bY_B + bH_B + 28, '#dc2626', '', {
           lineWidth: 4,
           arrowHeadSize: 12,
         });
-        const pillPB_W = 96;
         drawPillCard(
           ctx,
-          arrowPB_X - pillPB_W - 8,
-          bY_B + 14,
-          pillPB_W,
+          bX_B - 8 - pillPW,
+          bY_B + 18,
+          pillPW,
           34,
           `P_B = ${pB} N`,
           '(Peso de B)',
@@ -737,13 +1012,13 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
         );
 
         // 5. N_{piso -> B} = 120 N (Normal del piso sobre B, hacia arriba desde abajo)
-        drawVectorArrow(ctx, centerX, floorY + 48, centerX, floorY, '#2563eb', '', {
+        drawVectorArrow(ctx, figX, floorY + 48, figX, floorY, '#2563eb', '', {
           lineWidth: 4,
           arrowHeadSize: 12,
         });
         drawPillCard(
           ctx,
-          centerX - 75,
+          figX - 75,
           floorY + 52,
           150,
           36,
@@ -766,7 +1041,7 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
           ctx.strokeStyle = '#10b981';
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.moveTo(centerX, bY_A - 48);
+          ctx.moveTo(figX, bY_A - 48);
           ctx.lineTo(arrowNAB_X, bY_A + bH_A + 30);
           ctx.stroke();
           ctx.restore();
@@ -778,11 +1053,15 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
       // -----------------------------------------------------------------------
       else if (activeFigure === 'a') {
         const floorY = height * 0.65;
-        drawSurfaceWithHatching(ctx, centerX - 120, floorY, centerX + 120, isDark, '');
+        const pillNW = isPhone ? 110 : 140;
+        const pillPW = isPhone ? 96 : 106;
+        const arrowDX = isPhone ? 18 : 24;
+        const figX = Math.min(centerX, rightBoundary - arrowDX - 8 - pillPW);
+        drawSurfaceWithHatching(ctx, figX - 120, floorY, figX + 120, isDark, '');
 
         const bW = 110;
         const bH = 64;
-        const bX = centerX - bW / 2;
+        const bX = figX - bW / 2;
         const bY = floorY - bH;
 
         ctx.fillStyle = isDark ? '#1e3a8a' : '#bfdbfe';
@@ -796,24 +1075,23 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
         ctx.textAlign = 'center';
         ctx.font = 'bold 22px ui-monospace, monospace';
         ctx.fillStyle = isDark ? '#eff6ff' : '#1e3a8a';
-        ctx.fillText('A', centerX, bY + 28);
+        ctx.fillText('A', figX, bY + 28);
         ctx.font = 'bold 11px ui-monospace, monospace';
-        ctx.fillText(`(${massA} kg)`, centerX, bY + 46);
+        ctx.fillText(`(${massA} kg)`, figX, bY + 46);
 
         // 1. Normal del piso hacia arriba (nace en el piso hacia arriba sobre A)
-        drawVectorArrow(ctx, centerX - 24, floorY + 48, centerX - 24, floorY, '#2563eb', '', {
+        drawVectorArrow(ctx, figX - arrowDX, floorY + 48, figX - arrowDX, floorY, '#2563eb', '', {
           lineWidth: 4,
           arrowHeadSize: 12,
         });
-        const pillNW = 140;
         drawPillCard(
           ctx,
-          centerX - 24 - pillNW - 8,
+          figX - arrowDX - pillNW - 6,
           floorY + 12,
           pillNW,
           34,
           `N_piso→A = ${pA} N`,
-          '(Normal del piso sobre A)',
+          isPhone ? '(Piso sobre A)' : '(Normal del piso sobre A)',
           '#2563eb',
           '#eff6ff',
           'rgba(37, 99, 235, 0.25)',
@@ -825,12 +1103,11 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
         );
 
         // 2. Peso hacia abajo (nace en la base del bloque hacia abajo en el suelo)
-        drawVectorArrow(ctx, centerX + 24, floorY, centerX + 24, floorY + 48, '#dc2626', '', {
+        drawVectorArrow(ctx, figX + arrowDX, floorY, figX + arrowDX, floorY + 48, '#dc2626', '', {
           lineWidth: 4,
           arrowHeadSize: 12,
         });
-        const pillPW = 106;
-        const pillPX = Math.min(centerX + 32, rightBoundary - pillPW);
+        const pillPX = figX + arrowDX + 6;
         drawPillCard(
           ctx,
           pillPX,
@@ -906,7 +1183,7 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
           lineWidth: 4,
           arrowHeadSize: 12,
         });
-        const pillTW = 136;
+        const pillTW = isPhone ? 110 : 136;
         drawPillCard(
           ctx,
           centerX - 16 - pillTW - 8,
@@ -955,17 +1232,19 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
       // -----------------------------------------------------------------------
       else if (activeFigure === 'd') {
         const ceilingY = 55;
+        const figX = Math.min(centerX, rightBoundary - 150);
+        const ceilingLeft = isPhone ? figX - 70 : Math.max(figX - 70, legX + legW + 6);
         ctx.strokeStyle = isDark ? '#64748b' : '#475569';
         ctx.lineWidth = 3.5;
         ctx.beginPath();
-        ctx.moveTo(centerX - 70, ceilingY);
-        ctx.lineTo(centerX + 70, ceilingY);
+        ctx.moveTo(ceilingLeft, ceilingY);
+        ctx.lineTo(figX + 70, ceilingY);
         ctx.stroke();
 
         // Rayado del techo
         ctx.strokeStyle = isDark ? 'rgba(100, 116, 139, 0.45)' : 'rgba(71, 85, 105, 0.45)';
         ctx.lineWidth = 1.5;
-        for (let hx = centerX - 65; hx <= centerX + 65; hx += 12) {
+        for (let hx = ceilingLeft + 5; hx <= figX + 65; hx += 12) {
           ctx.beginPath();
           ctx.moveTo(hx, ceilingY);
           ctx.lineTo(hx + 8, ceilingY - 12);
@@ -974,26 +1253,26 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
 
         const bW_A = 86;
         const bH_A = 46;
-        const bX_A = centerX - bW_A / 2;
-        const bY_A = 118;
+        const bX_A = figX - bW_A / 2;
+        const bY_A = 208; // debajo de la leyenda, para que la pastilla de T₁ no la toque
 
         const bW_B = 94;
         const bH_B = 50;
-        const bX_B = centerX - bW_B / 2;
-        const bY_B = 220;
+        const bX_B = figX - bW_B / 2;
+        const bY_B = bY_A + bH_A + 78; // el espacio entre A y B aloja las pastillas de P_A, T₂→A y T₂→B
 
         // Cuerda 1
         ctx.strokeStyle = isDark ? '#cbd5e1' : '#334155';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(centerX, ceilingY);
-        ctx.lineTo(centerX, bY_A);
+        ctx.moveTo(figX, ceilingY);
+        ctx.lineTo(figX, bY_A);
         ctx.stroke();
 
         // Cuerda 2
         ctx.beginPath();
-        ctx.moveTo(centerX, bY_A + bH_A);
-        ctx.lineTo(centerX, bY_B);
+        ctx.moveTo(figX, bY_A + bH_A);
+        ctx.lineTo(figX, bY_B);
         ctx.stroke();
 
         // Bloque A
@@ -1007,9 +1286,9 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
         ctx.fillStyle = isDark ? '#eff6ff' : '#1e3a8a';
         ctx.font = 'bold 18px ui-monospace, monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('A', centerX, bY_A + 24);
+        ctx.fillText('A', figX, bY_A + 24);
         ctx.font = 'bold 9.5px ui-monospace, monospace';
-        ctx.fillText(`(${massA} kg)`, centerX, bY_A + 39);
+        ctx.fillText(`(${massA} kg)`, figX, bY_A + 39);
 
         // Bloque B
         ctx.fillStyle = isDark ? '#78350f' : '#fed7aa';
@@ -1021,24 +1300,24 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
         ctx.stroke();
         ctx.fillStyle = isDark ? '#fef3c7' : '#78350f';
         ctx.font = 'bold 18px ui-monospace, monospace';
-        ctx.fillText('B', centerX, bY_B + 26);
+        ctx.fillText('B', figX, bY_B + 26);
         ctx.font = 'bold 9.5px ui-monospace, monospace';
-        ctx.fillText(`(${massB} kg)`, centerX, bY_B + 42);
+        ctx.fillText(`(${massB} kg)`, figX, bY_B + 42);
 
         // Tensión 1 hacia arriba
-        drawVectorArrow(ctx, centerX - 16, bY_A, centerX - 16, ceilingY + 12, '#10b981', '', {
+        drawVectorArrow(ctx, figX - 16, bY_A, figX - 16, ceilingY + 12, '#10b981', '', {
           lineWidth: 4,
           arrowHeadSize: 12,
         });
-        const pillT1W = 140;
+        const pillT1W = isPhone ? 110 : 140;
         drawPillCard(
           ctx,
-          centerX - 16 - pillT1W - 8,
-          (ceilingY + bY_A) / 2 - 17,
+          isPhone ? figX + 8 : figX - 16 - pillT1W - 8,
+          bY_A - 40,
           pillT1W,
           34,
           `T_1→A = ${pA + pB} N`,
-          '(Cuerda 1 sostiene todo)',
+          isPhone ? '(Cuerda 1)' : '(Cuerda 1 sostiene todo)',
           '#10b981',
           '#f0fdf4',
           'rgba(16, 185, 129, 0.25)',
@@ -1050,14 +1329,14 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
         );
 
         // Peso de A (hacia abajo, naciendo en la base de A a la izquierda)
-        drawVectorArrow(ctx, centerX - 22, bY_A + bH_A, centerX - 22, bY_A + bH_A + 30, '#dc2626', '', {
+        drawVectorArrow(ctx, figX - 22, bY_A + bH_A, figX - 22, bY_A + bH_A + 30, '#dc2626', '', {
           lineWidth: 4,
           arrowHeadSize: 12,
         });
-        const pillPAW = 96;
+        const pillPAW = isPhone ? 84 : 96;
         drawPillCard(
           ctx,
-          centerX - 22 - pillPAW - 8,
+          figX - 22 - pillPAW - 8,
           bY_A + bH_A + 2,
           pillPAW,
           32,
@@ -1074,41 +1353,41 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
         );
 
         // Tensión 2 sobre A (a la derecha de la cuerda, tirando hacia abajo desde la base de A)
-        drawVectorArrow(ctx, centerX + 18, bY_A + bH_A, centerX + 18, bY_A + bH_A + 30, '#ef4444', '', {
+        drawVectorArrow(ctx, figX + 18, bY_A + bH_A, figX + 18, bY_A + bH_A + 30, '#06b6d4', '', {
           lineWidth: 4,
           arrowHeadSize: 12,
         });
         const pillT2AW = 120;
-        const pillT2AX = Math.min(bX_A + bW_A + 8, rightBoundary - pillT2AW);
+        const pillT2AX = figX + 26;
         drawPillCard(
           ctx,
           pillT2AX,
-          bY_A + 8,
+          bY_A + bH_A + 2,
           pillT2AW,
           34,
           `T_2→A = ${pB} N`,
           '(Cuerda 2 tira de A)',
-          '#ef4444',
-          '#fef2f2',
-          'rgba(239, 68, 68, 0.25)',
-          '#b91c1c',
-          '#f87171',
-          '#991b1b',
-          '#fca5a5',
+          '#06b6d4',
+          '#ecfeff',
+          'rgba(6, 182, 212, 0.25)',
+          '#0e7490',
+          '#22d3ee',
+          '#155e75',
+          '#a5f3fc',
           isDark
         );
 
         // Tensión 2 sobre B (hacia arriba naciendo en la cara superior de B)
-        drawVectorArrow(ctx, centerX, bY_B, centerX, bY_A + bH_A + 10, '#06b6d4', '', {
+        drawVectorArrow(ctx, figX, bY_B, figX, bY_A + bH_A + 10, '#06b6d4', '', {
           lineWidth: 4,
           arrowHeadSize: 12,
         });
         const pillT2BW = 124;
-        const pillT2BX = Math.min(bX_B + bW_B + 8, rightBoundary - pillT2BW);
+        const pillT2BX = figX + 26;
         drawPillCard(
           ctx,
           pillT2BX,
-          bY_B - 12,
+          bY_B - 38,
           pillT2BW,
           34,
           `T_2→B = ${pB} N`,
@@ -1124,14 +1403,14 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
         );
 
         // Peso de B (hacia abajo naciendo en la base inferior de B)
-        drawVectorArrow(ctx, centerX, bY_B + bH_B, centerX, bY_B + bH_B + 44, '#dc2626', '', {
+        drawVectorArrow(ctx, figX, bY_B + bH_B, figX, bY_B + bH_B + 44, '#dc2626', '', {
           lineWidth: 4,
           arrowHeadSize: 12,
         });
         drawPillCard(
           ctx,
-          centerX - 52,
-          bY_B + bH_B + 48,
+          figX - 8 - 104,
+          bY_B + bH_B + 8,
           104,
           32,
           `P_B = ${pB} N`,
@@ -1152,707 +1431,141 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
     // MODO 2: CUERPOS AISLADOS (DCL Independiente por Cuerpos)
     // =========================================================================
     else {
-      const availW = panelX - 25;
-      const boxH = height - 30;
+      const RED = '#dc2626';
+      const GREEN = '#10b981';
+      const CYAN = '#06b6d4';
+      const BLUE = '#2563eb';
+      const panelStyleA = {
+        block: 'A',
+        blockFill: ['#bfdbfe', '#1e3a8a'] as [string, string],
+        blockStroke: '#2563eb',
+        bg: ['rgba(239, 246, 255, 0.85)', 'rgba(30, 58, 138, 0.12)'] as [string, string],
+        border: ['#bfdbfe', '#1d4ed8'] as [string, string],
+        titleColor: ['#1d4ed8', '#93c5fd'] as [string, string],
+        title: 'DCL: BLOQUE A',
+        eqTitle: 'EQUILIBRIO SOBRE A:',
+      };
+      const panelStyleB = {
+        block: 'B',
+        blockFill: ['#fef3c7', '#78350f'] as [string, string],
+        blockStroke: '#d97706',
+        bg: ['rgba(254, 243, 199, 0.6)', 'rgba(120, 53, 15, 0.12)'] as [string, string],
+        border: ['#fde68a', '#d97706'] as [string, string],
+        titleColor: ['#b45309', '#fbbf24'] as [string, string],
+        title: 'DCL: BLOQUE B',
+        eqTitle: 'EQUILIBRIO SOBRE B:',
+      };
 
-      // Sidebar a la derecha
-      drawRightSidebar(ctx, panelX, panelY, panelW, height, isDark, activeFigure, massA, massB, pA, pB);
-
-      if (activeFigure === 'b') {
-        const col1W = Math.max(125, availW * 0.27);
-        const col2W = (availW - col1W - 20) / 2;
-        const col3W = col2W;
-
-        const col1Left = 15;
-        const col1X = col1Left + col1W / 2;
-        const col2Left = col1Left + col1W + 10;
-        const col2X = col2Left + col2W / 2;
-        const col3Left = col2Left + col2W + 10;
-        const col3X = col3Left + col3W / 2;
-
-        // Columna 1: Montaje Real
-        ctx.fillStyle = isDark ? 'rgba(22, 27, 34, 0.6)' : 'rgba(248, 250, 252, 0.85)';
-        ctx.strokeStyle = isDark ? '#30363d' : '#e2e8f0';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(col1Left, 15, col1W, boxH, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 11px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.fillText('MONTAJE REAL', col1X, 36);
-        ctx.font = '9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.fillText('(Referencia física)', col1X, 50);
-
-        const floorY = height * 0.68;
-        drawSurfaceWithHatching(ctx, col1X - 52, floorY, col1X + 52, isDark, 'Piso');
-
-        const bW_B = Math.min(84, col1W - 20);
-        const bH_B = 46;
-        const bX_B = col1X - bW_B / 2;
-        const bY_B = floorY - bH_B;
-
-        const bW_A = Math.min(62, bW_B - 18);
-        const bH_A = 38;
-        const bX_A = col1X - bW_A / 2;
-        const bY_A = bY_B - bH_A;
-
-        ctx.fillStyle = isDark ? '#78350f' : '#fef3c7';
-        ctx.strokeStyle = '#d97706';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(bX_B, bY_B, bW_B, bH_B, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.font = 'bold 10px ui-monospace, monospace';
-        ctx.fillText(`Bloque B`, col1X, bY_B + 18);
-        ctx.font = '9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-        ctx.fillText(`${massB} kg`, col1X, bY_B + 32);
-
-        ctx.fillStyle = isDark ? '#1e3a8a' : '#bfdbfe';
-        ctx.strokeStyle = '#2563eb';
-        ctx.beginPath();
-        ctx.roundRect(bX_A, bY_A, bW_A, bH_A, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.font = 'bold 10px ui-monospace, monospace';
-        ctx.fillText(`Bloque A`, col1X, bY_A + 16);
-        ctx.font = '9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#93c5fd' : '#1d4ed8';
-        ctx.fillText(`${massA} kg`, col1X, bY_A + 28);
-
-        // Columna 2: DCL Bloque A (Aislado)
-        ctx.fillStyle = isDark ? 'rgba(30, 58, 138, 0.12)' : 'rgba(239, 246, 255, 0.85)';
-        ctx.strokeStyle = isDark ? '#1d4ed8' : '#bfdbfe';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(col2Left, 15, col2W, boxH, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.font = 'bold 11px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#93c5fd' : '#1d4ed8';
-        ctx.fillText('DCL: BLOQUE A', col2X, 36);
-        ctx.font = '9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.fillText('(Cuerpo A aislado)', col2X, 50);
-
-        const originAY = height * 0.44;
-        ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([2, 4]);
-        ctx.beginPath();
-        ctx.moveTo(col2X - 45, originAY);
-        ctx.lineTo(col2X + 45, originAY);
-        ctx.moveTo(col2X, originAY - 80);
-        ctx.lineTo(col2X, originAY + 80);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = isDark ? '#1e3a8a' : '#bfdbfe';
-        ctx.strokeStyle = '#2563eb';
-        ctx.beginPath();
-        ctx.roundRect(col2X - 22, originAY - 14, 44, 28, 4);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.font = 'bold 9px ui-monospace, monospace';
-        ctx.fillText('A', col2X, originAY + 3);
-
-        drawVectorArrow(ctx, col2X, originAY - 14, col2X, originAY - 80, '#10b981', 'N_BA', {
-          labelPosition: 'right',
-          subLabel: `${pA} N (B sobre A)`,
-          showBgPill: true,
-          lineWidth: 3,
-          arrowHeadSize: 11,
+      const panels: IsolatedPanel[] = [];
+      if (activeFigure === 'a') {
+        panels.push({
+          ...panelStyleA,
+          subtitle: '(Cuerpo A aislado en reposo)',
+          forces: [
+            { title: `N_pA = ${pA} N`, sub: '(Normal del piso)', color: BLUE, dir: 'up', offset: 0, side: 'right' },
+            { title: `P_A = ${pA} N`, sub: '(Peso)', color: RED, dir: 'down', offset: 0, side: 'right' },
+          ],
+          eq: 'Σ Fy = N_pA - P_A = 0',
+          result: `N_pA = P_A = ${pA} N`,
+          resultColor: BLUE,
         });
-
-        drawVectorArrow(ctx, col2X, originAY + 14, col2X, originAY + 80, '#f59e0b', 'P_A', {
-          labelPosition: 'right',
-          subLabel: `${pA} N (Gravedad)`,
-          showBgPill: true,
-          lineWidth: 3,
-          arrowHeadSize: 11,
+      } else if (activeFigure === 'b') {
+        panels.push({
+          ...panelStyleA,
+          subtitle: '(Cuerpo A aislado)',
+          forces: [
+            { title: `N_BA = ${pA} N`, sub: '(B sobre A)', color: GREEN, dir: 'up', offset: 0, side: 'right' },
+            { title: `P_A = ${pA} N`, sub: '(Peso)', color: RED, dir: 'down', offset: 0, side: 'right' },
+          ],
+          eq: 'Σ Fy = N_BA - P_A = 0',
+          result: `N_BA = P_A = ${pA} N`,
+          resultColor: GREEN,
         });
-
-        const eq2Y = height - 92;
-        ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.7)' : 'rgba(255, 255, 255, 0.9)';
-        ctx.strokeStyle = isDark ? '#334155' : '#e2e8f0';
-        ctx.beginPath();
-        ctx.roundRect(col2Left + 8, eq2Y, col2W - 16, 68, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.font = 'bold 9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.fillText('EQUILIBRIO SOBRE A:', col2X, eq2Y + 16);
-        ctx.font = 'bold 9.5px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.fillText('Σ Fy = N_BA - P_A = 0', col2X, eq2Y + 33);
-        ctx.fillStyle = '#10b981';
-        ctx.fillText(`N_BA = P_A = ${pA} N`, col2X, eq2Y + 50);
-
-        // Columna 3: DCL Bloque B (Aislado)
-        ctx.fillStyle = isDark ? 'rgba(120, 53, 15, 0.12)' : 'rgba(254, 243, 199, 0.6)';
-        ctx.strokeStyle = isDark ? '#d97706' : '#fde68a';
-        ctx.beginPath();
-        ctx.roundRect(col3Left, 15, col3W, boxH, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.font = 'bold 11px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-        ctx.fillText('DCL: BLOQUE B', col3X, 36);
-        ctx.font = '9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.fillText('(Cuerpo B aislado)', col3X, 50);
-
-        const originBY = height * 0.44;
-        ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([2, 4]);
-        ctx.beginPath();
-        ctx.moveTo(col3X - 45, originBY);
-        ctx.lineTo(col3X + 45, originBY);
-        ctx.moveTo(col3X, originBY - 90);
-        ctx.lineTo(col3X, originBY + 85);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = isDark ? '#78350f' : '#fef3c7';
-        ctx.strokeStyle = '#d97706';
-        ctx.beginPath();
-        ctx.roundRect(col3X - 25, originBY - 16, 50, 32, 4);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.font = 'bold 9px ui-monospace, monospace';
-        ctx.fillText('B', col3X, originBY + 3);
-
-        drawVectorArrow(ctx, col3X - 6, originBY - 16, col3X - 6, originBY - 92, '#06b6d4', 'N_pB', {
-          labelPosition: 'left',
-          subLabel: `${pA + pB} N (Piso)`,
-          showBgPill: true,
-          lineWidth: 3,
-          arrowHeadSize: 11,
+        panels.push({
+          ...panelStyleB,
+          subtitle: '(Cuerpo B aislado)',
+          forces: [
+            { title: `N_pB = ${pA + pB} N`, sub: '(Piso)', color: BLUE, dir: 'up', offset: 0, side: 'right' },
+            { title: `P_B = ${pB} N`, sub: '(Peso)', color: RED, dir: 'down', offset: -8, side: 'left' },
+            { title: `N_AB = ${pA} N`, sub: '(A sobre B)', color: GREEN, dir: 'down', offset: 8, side: 'right' },
+          ],
+          eq: 'Σ Fy = N_pB - P_B - N_AB = 0',
+          result: `N_pB = ${pB} + ${pA} = ${pA + pB} N`,
+          resultColor: BLUE,
         });
-
-        drawVectorArrow(ctx, col3X - 8, originBY + 16, col3X - 8, originBY + 80, '#f59e0b', 'P_B', {
-          labelPosition: 'left',
-          subLabel: `${pB} N (Peso)`,
-          showBgPill: true,
-          lineWidth: 3,
-          arrowHeadSize: 11,
-        });
-
-        drawVectorArrow(ctx, col3X + 16, originBY + 16, col3X + 16, originBY + 70, '#ef4444', 'N_AB', {
-          labelPosition: 'right',
-          subLabel: `${pA} N (A s/ B)`,
-          showBgPill: true,
-          lineWidth: 3,
-          arrowHeadSize: 11,
-        });
-
-        const eq3Y = height - 92;
-        ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.7)' : 'rgba(255, 255, 255, 0.9)';
-        ctx.strokeStyle = isDark ? '#334155' : '#e2e8f0';
-        ctx.beginPath();
-        ctx.roundRect(col3Left + 8, eq3Y, col3W - 16, 68, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.font = 'bold 9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.fillText('EQUILIBRIO SOBRE B:', col3X, eq3Y + 16);
-        ctx.font = 'bold 9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.fillText('Σ Fy = N_pB - P_B - N_AB = 0', col3X, eq3Y + 33);
-        ctx.fillStyle = '#06b6d4';
-        ctx.fillText(`N_pB = ${pB} + ${pA} = ${pA + pB} N`, col3X, eq3Y + 50);
-      } else if (activeFigure === 'a') {
-        const col1W = Math.max(160, availW * 0.42);
-        const col2W = availW - col1W - 20;
-
-        const col1Left = 15;
-        const col1X = col1Left + col1W / 2;
-        const col2Left = col1Left + col1W + 15;
-        const col2X = col2Left + col2W / 2;
-
-        // Columna 1: Montaje Real
-        ctx.fillStyle = isDark ? 'rgba(22, 27, 34, 0.6)' : 'rgba(248, 250, 252, 0.85)';
-        ctx.strokeStyle = isDark ? '#30363d' : '#e2e8f0';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(col1Left, 15, col1W, boxH, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 11px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.fillText('MONTAJE REAL', col1X, 36);
-        ctx.font = '9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.fillText('(Referencia física en piso)', col1X, 50);
-
-        const floorY = height * 0.62;
-        drawSurfaceWithHatching(ctx, col1X - 58, floorY, col1X + 58, isDark, 'Piso');
-
-        const bW = 80;
-        const bH = 50;
-        const bX = col1X - bW / 2;
-        const bY = floorY - bH;
-
-        ctx.fillStyle = isDark ? '#1e3a8a' : '#bfdbfe';
-        ctx.strokeStyle = '#2563eb';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(bX, bY, bW, bH, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.font = 'bold 12px ui-monospace, monospace';
-        ctx.fillText(`Bloque A`, col1X, bY + 22);
-        ctx.font = '9.5px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#93c5fd' : '#1d4ed8';
-        ctx.fillText(`${massA} kg`, col1X, bY + 38);
-
-        // Columna 2: DCL Bloque A Aislado
-        ctx.fillStyle = isDark ? 'rgba(30, 58, 138, 0.12)' : 'rgba(239, 246, 255, 0.85)';
-        ctx.strokeStyle = isDark ? '#1d4ed8' : '#bfdbfe';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(col2Left, 15, col2W, boxH, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.font = 'bold 11px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#93c5fd' : '#1d4ed8';
-        ctx.fillText('DCL: BLOQUE A', col2X, 36);
-        ctx.font = '9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.fillText('(Cuerpo A aislado en reposo)', col2X, 50);
-
-        const originAY = height * 0.44;
-        ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([2, 4]);
-        ctx.beginPath();
-        ctx.moveTo(col2X - 55, originAY);
-        ctx.lineTo(col2X + 55, originAY);
-        ctx.moveTo(col2X, originAY - 90);
-        ctx.lineTo(col2X, originAY + 90);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = isDark ? '#1e3a8a' : '#bfdbfe';
-        ctx.strokeStyle = '#2563eb';
-        ctx.beginPath();
-        ctx.roundRect(col2X - 26, originAY - 16, 52, 32, 5);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.font = 'bold 11px ui-monospace, monospace';
-        ctx.fillText('A', col2X, originAY + 4);
-
-        drawVectorArrow(ctx, col2X, originAY - 16, col2X, originAY - 86, '#2563eb', 'N_piso', {
-          labelPosition: 'right',
-          subLabel: `${pA} N (Normal)`,
-          showBgPill: true,
-          lineWidth: 3.2,
-          arrowHeadSize: 11,
-        });
-
-        drawVectorArrow(ctx, col2X, originAY + 16, col2X, originAY + 86, '#dc2626', 'P_A', {
-          labelPosition: 'right',
-          subLabel: `${pA} N (Gravedad)`,
-          showBgPill: true,
-          lineWidth: 3.2,
-          arrowHeadSize: 11,
-        });
-
-        const eqAY = height - 92;
-        ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.7)' : 'rgba(255, 255, 255, 0.9)';
-        ctx.strokeStyle = isDark ? '#334155' : '#e2e8f0';
-        ctx.beginPath();
-        ctx.roundRect(col2Left + 10, eqAY, col2W - 20, 68, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.font = 'bold 9.5px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.fillText('EQUILIBRIO SOBRE A:', col2X, eqAY + 16);
-        ctx.font = 'bold 10px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.fillText('Σ Fy = N_pA - P_A = 0', col2X, eqAY + 33);
-        ctx.fillStyle = '#2563eb';
-        ctx.fillText(`N_pA = P_A = ${pA} N`, col2X, eqAY + 50);
       } else if (activeFigure === 'c') {
-        const col1W = Math.max(160, availW * 0.42);
-        const col2W = availW - col1W - 20;
-
-        const col1Left = 15;
-        const col1X = col1Left + col1W / 2;
-        const col2Left = col1Left + col1W + 15;
-        const col2X = col2Left + col2W / 2;
-
-        // Columna 1: Montaje Real
-        ctx.fillStyle = isDark ? 'rgba(22, 27, 34, 0.6)' : 'rgba(248, 250, 252, 0.85)';
-        ctx.strokeStyle = isDark ? '#30363d' : '#e2e8f0';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(col1Left, 15, col1W, boxH, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 11px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.fillText('MONTAJE REAL', col1X, 36);
-        ctx.font = '9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.fillText('(Bloque suspendido del techo)', col1X, 50);
-
-        const ceilY = 75;
-        ctx.strokeStyle = isDark ? '#64748b' : '#475569';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(col1X - 45, ceilY);
-        ctx.lineTo(col1X + 45, ceilY);
-        ctx.stroke();
-
-        const bW = 75;
-        const bH = 46;
-        const bX = col1X - bW / 2;
-        const bY = height * 0.45;
-
-        // Cuerda
-        ctx.strokeStyle = isDark ? '#cbd5e1' : '#334155';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(col1X, ceilY);
-        ctx.lineTo(col1X, bY);
-        ctx.stroke();
-
-        ctx.fillStyle = isDark ? '#1e3a8a' : '#bfdbfe';
-        ctx.strokeStyle = '#2563eb';
-        ctx.beginPath();
-        ctx.roundRect(bX, bY, bW, bH, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.font = 'bold 12px ui-monospace, monospace';
-        ctx.fillText(`Bloque A`, col1X, bY + 20);
-        ctx.font = '9.5px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#93c5fd' : '#1d4ed8';
-        ctx.fillText(`${massA} kg`, col1X, bY + 34);
-
-        // Columna 2: DCL Bloque A Aislado
-        ctx.fillStyle = isDark ? 'rgba(6, 182, 212, 0.12)' : 'rgba(236, 254, 255, 0.85)';
-        ctx.strokeStyle = isDark ? '#06b6d4' : '#a5f3fc';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(col2Left, 15, col2W, boxH, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.font = 'bold 11px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#22d3ee' : '#0891b2';
-        ctx.fillText('DCL: BLOQUE A', col2X, 36);
-        ctx.font = '9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.fillText('(Aislado de la cuerda)', col2X, 50);
-
-        const originAY = height * 0.44;
-        ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([2, 4]);
-        ctx.beginPath();
-        ctx.moveTo(col2X - 55, originAY);
-        ctx.lineTo(col2X + 55, originAY);
-        ctx.moveTo(col2X, originAY - 90);
-        ctx.lineTo(col2X, originAY + 90);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = isDark ? '#1e3a8a' : '#bfdbfe';
-        ctx.strokeStyle = '#2563eb';
-        ctx.beginPath();
-        ctx.roundRect(col2X - 26, originAY - 16, 52, 32, 5);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.font = 'bold 11px ui-monospace, monospace';
-        ctx.fillText('A', col2X, originAY + 4);
-
-        // Tensión hacia arriba
-        drawVectorArrow(ctx, col2X, originAY - 16, col2X, originAY - 86, '#06b6d4', 'T_cA', {
-          labelPosition: 'right',
-          subLabel: `${pA} N (Cuerda)`,
-          showBgPill: true,
-          lineWidth: 3.2,
-          arrowHeadSize: 11,
+        panels.push({
+          ...panelStyleA,
+          bg: ['rgba(236, 254, 255, 0.85)', 'rgba(6, 182, 212, 0.12)'],
+          border: ['#a5f3fc', '#06b6d4'],
+          titleColor: ['#0891b2', '#22d3ee'],
+          subtitle: '(Aislado de la cuerda)',
+          forces: [
+            { title: `T_cA = ${pA} N`, sub: '(Cuerda)', color: CYAN, dir: 'up', offset: 0, side: 'right' },
+            { title: `P_A = ${pA} N`, sub: '(Peso)', color: RED, dir: 'down', offset: 0, side: 'right' },
+          ],
+          eq: 'Σ Fy = T_cA - P_A = 0',
+          result: `T_cA = P_A = ${pA} N`,
+          resultColor: CYAN,
         });
-
-        // Peso hacia abajo
-        drawVectorArrow(ctx, col2X, originAY + 16, col2X, originAY + 86, '#dc2626', 'P_A', {
-          labelPosition: 'right',
-          subLabel: `${pA} N (Gravedad)`,
-          showBgPill: true,
-          lineWidth: 3.2,
-          arrowHeadSize: 11,
+      } else {
+        panels.push({
+          ...panelStyleA,
+          subtitle: '(Cuerpo A aislado)',
+          forces: [
+            { title: `T_1A = ${pA + pB} N`, sub: '(Cuerda 1)', color: GREEN, dir: 'up', offset: 0, side: 'right' },
+            { title: `P_A = ${pA} N`, sub: '(Peso)', color: RED, dir: 'down', offset: -8, side: 'left' },
+            { title: `T_2A = ${pB} N`, sub: '(Cuerda 2)', color: CYAN, dir: 'down', offset: 8, side: 'right' },
+          ],
+          eq: 'Σ Fy = T_1A - P_A - T_2A = 0',
+          result: `T_1A = ${pA + pB} N`,
+          resultColor: GREEN,
         });
-
-        const eqAY = height - 92;
-        ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.7)' : 'rgba(255, 255, 255, 0.9)';
-        ctx.strokeStyle = isDark ? '#334155' : '#e2e8f0';
-        ctx.beginPath();
-        ctx.roundRect(col2Left + 10, eqAY, col2W - 20, 68, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.font = 'bold 9.5px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.fillText('EQUILIBRIO SOBRE A:', col2X, eqAY + 16);
-        ctx.font = 'bold 10px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.fillText('Σ Fy = T_cA - P_A = 0', col2X, eqAY + 33);
-        ctx.fillStyle = '#06b6d4';
-        ctx.fillText(`T_cA = P_A = ${pA} N`, col2X, eqAY + 50);
-      } else if (activeFigure === 'd') {
-        const col1W = Math.max(125, availW * 0.27);
-        const col2W = (availW - col1W - 20) / 2;
-        const col3W = col2W;
-
-        const col1Left = 15;
-        const col1X = col1Left + col1W / 2;
-        const col2Left = col1Left + col1W + 10;
-        const col2X = col2Left + col2W / 2;
-        const col3Left = col2Left + col2W + 10;
-        const col3X = col3Left + col3W / 2;
-
-        // Columna 1: Montaje Real
-        ctx.fillStyle = isDark ? 'rgba(22, 27, 34, 0.6)' : 'rgba(248, 250, 252, 0.85)';
-        ctx.strokeStyle = isDark ? '#30363d' : '#e2e8f0';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(col1Left, 15, col1W, boxH, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 11px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.fillText('MONTAJE REAL', col1X, 36);
-        ctx.font = '9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.fillText('(Suspendidos en serie)', col1X, 50);
-
-        const ceilY = 65;
-        ctx.strokeStyle = isDark ? '#64748b' : '#475569';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(col1X - 35, ceilY);
-        ctx.lineTo(col1X + 35, ceilY);
-        ctx.stroke();
-
-        const bW_A = Math.min(54, col1W - 20);
-        const bH_A = 32;
-        const bX_A = col1X - bW_A / 2;
-        const bY_A = 110;
-
-        const bW_B = Math.min(60, col1W - 16);
-        const bH_B = 36;
-        const bX_B = col1X - bW_B / 2;
-        const bY_B = 180;
-
-        // Cuerda 1
-        ctx.strokeStyle = isDark ? '#cbd5e1' : '#334155';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(col1X, ceilY);
-        ctx.lineTo(col1X, bY_A);
-        ctx.stroke();
-
-        // Cuerda 2
-        ctx.beginPath();
-        ctx.moveTo(col1X, bY_A + bH_A);
-        ctx.lineTo(col1X, bY_B);
-        ctx.stroke();
-
-        // Bloque A
-        ctx.fillStyle = isDark ? '#1e3a8a' : '#bfdbfe';
-        ctx.strokeStyle = '#2563eb';
-        ctx.beginPath();
-        ctx.roundRect(bX_A, bY_A, bW_A, bH_A, 4);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.font = 'bold 9.5px ui-monospace, monospace';
-        ctx.fillText(`A (${massA}kg)`, col1X, bY_A + 19);
-
-        // Bloque B
-        ctx.fillStyle = isDark ? '#78350f' : '#fed7aa';
-        ctx.strokeStyle = '#d97706';
-        ctx.beginPath();
-        ctx.roundRect(bX_B, bY_B, bW_B, bH_B, 4);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.font = 'bold 9.5px ui-monospace, monospace';
-        ctx.fillText(`B (${massB}kg)`, col1X, bY_B + 21);
-
-        // Columna 2: DCL Bloque A Aislado
-        ctx.fillStyle = isDark ? 'rgba(30, 58, 138, 0.12)' : 'rgba(239, 246, 255, 0.85)';
-        ctx.strokeStyle = isDark ? '#1d4ed8' : '#bfdbfe';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(col2Left, 15, col2W, boxH, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.font = 'bold 11px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#93c5fd' : '#1d4ed8';
-        ctx.fillText('DCL: BLOQUE A', col2X, 36);
-        ctx.font = '9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.fillText('(Cuerpo A aislado)', col2X, 50);
-
-        const originAY = height * 0.44;
-        ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([2, 4]);
-        ctx.beginPath();
-        ctx.moveTo(col2X - 45, originAY);
-        ctx.lineTo(col2X + 45, originAY);
-        ctx.moveTo(col2X, originAY - 85);
-        ctx.lineTo(col2X, originAY + 85);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = isDark ? '#1e3a8a' : '#bfdbfe';
-        ctx.strokeStyle = '#2563eb';
-        ctx.beginPath();
-        ctx.roundRect(col2X - 22, originAY - 14, 44, 28, 4);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.font = 'bold 9px ui-monospace, monospace';
-        ctx.fillText('A', col2X, originAY + 3);
-
-        drawVectorArrow(ctx, col2X, originAY - 14, col2X, originAY - 80, '#10b981', 'T_1A', {
-          labelPosition: 'right',
-          subLabel: `${pA + pB} N (Cuerda 1)`,
-          showBgPill: true,
-          lineWidth: 3,
-          arrowHeadSize: 11,
+        panels.push({
+          ...panelStyleB,
+          subtitle: '(Cuerpo B aislado)',
+          forces: [
+            { title: `T_2B = ${pB} N`, sub: '(Cuerda 2)', color: CYAN, dir: 'up', offset: 0, side: 'right' },
+            { title: `P_B = ${pB} N`, sub: '(Peso)', color: RED, dir: 'down', offset: 0, side: 'right' },
+          ],
+          eq: 'Σ Fy = T_2B - P_B = 0',
+          result: `T_2B = P_B = ${pB} N`,
+          resultColor: CYAN,
         });
+      }
 
-        drawVectorArrow(ctx, col2X - 10, originAY + 14, col2X - 10, originAY + 75, '#dc2626', 'P_A', {
-          labelPosition: 'left',
-          subLabel: `${pA} N (Peso)`,
-          showBgPill: true,
-          lineWidth: 3,
-          arrowHeadSize: 11,
-        });
+      const top = 15;
+      const boxH = height - 30;
+      const gap = 10;
+      const left = 15;
+      const montageW = 125; // mínimo para el título y los bloques
+      const dclMinW = 200; // mínimo para que los rótulos entren en los DCL con tres fuerzas
+      const isDouble = panels.length === 2;
 
-        drawVectorArrow(ctx, col2X + 10, originAY + 14, col2X + 10, originAY + 75, '#ef4444', 'T_2A', {
-          labelPosition: 'right',
-          subLabel: `${pB} N (Cuerda 2)`,
-          showBgPill: true,
-          lineWidth: 3,
-          arrowHeadSize: 11,
-        });
+      if (isPhone) {
+        // Celular: solo los DCL, uno debajo del otro
+        const w = width - left * 2;
+        const h = isDouble ? (boxH - gap) / 2 : boxH;
+        panels.forEach((panel, i) => drawIsolatedPanel(ctx, left, top + i * (h + gap), w, h, isDark, panel));
+      } else {
+        // El panel de análisis se muestra solo si deja lugar suficiente para los DCL
+        const neededW = montageW + (isDouble ? 2 * dclMinW : 175) + gap * panels.length;
+        const showSidebar = panelX - left - gap >= neededW;
+        if (showSidebar) {
+          drawRightSidebar(ctx, panelX, panelY, panelW, height, isDark, activeFigure, massA, massB, pA, pB);
+        }
+        const availW = (showSidebar ? panelX - gap : width - left) - left;
+        const dclTotal = availW - gap * panels.length;
+        const col1W = Math.max(montageW, Math.min(availW * (isDouble ? 0.27 : 0.42), dclTotal - panels.length * dclMinW));
+        const dclW = (dclTotal - col1W) / panels.length;
 
-        const eq2Y = height - 92;
-        ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.7)' : 'rgba(255, 255, 255, 0.9)';
-        ctx.strokeStyle = isDark ? '#334155' : '#e2e8f0';
-        ctx.beginPath();
-        ctx.roundRect(col2Left + 8, eq2Y, col2W - 16, 68, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.font = 'bold 9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.fillText('EQUILIBRIO SOBRE A:', col2X, eq2Y + 16);
-        ctx.font = 'bold 9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.fillText('Σ Fy = T_1A - P_A - T_2A = 0', col2X, eq2Y + 33);
-        ctx.fillStyle = '#10b981';
-        ctx.fillText(`T_1A = ${pA + pB} N`, col2X, eq2Y + 50);
-
-        // Columna 3: DCL Bloque B Aislado
-        ctx.fillStyle = isDark ? 'rgba(120, 53, 15, 0.12)' : 'rgba(254, 243, 199, 0.6)';
-        ctx.strokeStyle = isDark ? '#d97706' : '#fde68a';
-        ctx.beginPath();
-        ctx.roundRect(col3Left, 15, col3W, boxH, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.font = 'bold 11px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-        ctx.fillText('DCL: BLOQUE B', col3X, 36);
-        ctx.font = '9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.fillText('(Cuerpo B aislado)', col3X, 50);
-
-        const originBY = height * 0.44;
-        ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([2, 4]);
-        ctx.beginPath();
-        ctx.moveTo(col3X - 45, originBY);
-        ctx.lineTo(col3X + 45, originBY);
-        ctx.moveTo(col3X, originBY - 85);
-        ctx.lineTo(col3X, originBY + 85);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = isDark ? '#78350f' : '#fef3c7';
-        ctx.strokeStyle = '#d97706';
-        ctx.beginPath();
-        ctx.roundRect(col3X - 25, originBY - 16, 50, 32, 4);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.font = 'bold 9px ui-monospace, monospace';
-        ctx.fillText('B', col3X, originBY + 3);
-
-        drawVectorArrow(ctx, col3X, originBY - 16, col3X, originBY - 80, '#06b6d4', 'T_2B', {
-          labelPosition: 'right',
-          subLabel: `${pB} N (Cuerda 2)`,
-          showBgPill: true,
-          lineWidth: 3,
-          arrowHeadSize: 11,
-        });
-
-        drawVectorArrow(ctx, col3X, originBY + 16, col3X, originBY + 80, '#dc2626', 'P_B', {
-          labelPosition: 'right',
-          subLabel: `${pB} N (Peso)`,
-          showBgPill: true,
-          lineWidth: 3,
-          arrowHeadSize: 11,
-        });
-
-        const eq3Y = height - 92;
-        ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.7)' : 'rgba(255, 255, 255, 0.9)';
-        ctx.strokeStyle = isDark ? '#334155' : '#e2e8f0';
-        ctx.beginPath();
-        ctx.roundRect(col3Left + 8, eq3Y, col3W - 16, 68, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.font = 'bold 9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.fillText('EQUILIBRIO SOBRE B:', col3X, eq3Y + 16);
-        ctx.font = 'bold 9px ui-monospace, monospace';
-        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.fillText('Σ Fy = T_2B - P_B = 0', col3X, eq3Y + 33);
-        ctx.fillStyle = '#06b6d4';
-        ctx.fillText(`T_2B = P_B = ${pB} N`, col3X, eq3Y + 50);
+        drawMontagePanel(ctx, left, top, col1W, boxH, isDark, activeFigure, massA, massB);
+        panels.forEach((panel, i) =>
+          drawIsolatedPanel(ctx, left + col1W + gap + i * (dclW + gap), top, dclW, boxH, isDark, panel)
+        );
       }
     }
-  }, [activeFigure, fbdMode, viewMode, massA, massB, pA, pB]);
+  }, [activeFigure, fbdMode, viewMode, massA, massB, pA, pB, redrawTick]);
 
   return (
     <div className="space-y-4">

@@ -23,14 +23,14 @@ Las líneas citadas corresponden al commit `af85b72` (última modificación de `
 | 10 | P15 | ✅ "Componente horizontal" en el enunciado; DCL con la fuerza vertical de unión (0,5 N) y N_c = 4,5 N |
 | 11 | P2 | ✅ La respuesta no depende de que la mesa sea lisa; Q&A reescrito |
 | 12 | Incisos | ✅ Secciones sin letra ("Parte N") en P6, P8, P12, P14, P17 y P18; P9 sin inciso d); P11 con I y II |
-| 13–17 | Menores | ✅ Corregidos, salvo la frase de la guía "las fuerza" de P13, que se publica como "la fuerza" |
+| 13–17 | Menores | ✅ Corregidos. El enunciado de P13 conserva el "las fuerza" de la guía, literal |
 | 18 | Pastillas | ✅ Las menciones usan el LaTeX del enunciado; los 19 enunciados muestran pastillas (contado en el navegador). `|g| = 10 m/s²` se quitó porque g no figura en los enunciados |
 | 19 | LaTeX y notación | ✅ P6 y versores (`\check`, también en P12 y P17). ⏳ **Punto decimal en los canvas:** sin cambio, porque afecta a todo el proyecto |
 | 20 | Docentes, Q&A y sellos | 🗓️ Decisión del usuario: se reemplazan más adelante. Se corrigió el contenido de las tarjetas, sin cambiar su formato |
 
 **Verificado después de los arreglos:** `verify_dinamica.py` (0 de 156), `npm run build` y, en el navegador, los valores que dibujan los canvas de P6–P10, P12, P14, P15, P17–P19, más los dibujos de P5 (Fig. d) y P14 a).
 
-**Observado, sin corregir (Regla #5):** en P5, Fig. d, con el canvas de 572 px de ancho, las pastillas de T₁→A y T₂→A se superponen con el bloque A. Es anterior a estos arreglos.
+**Regla #5, P5 (`ActionReactionFBDCanvas`):** ✅ Corregidas las superposiciones de las Fig. a, b y d del diagrama general y de todas las figuras en "Cuerpos Aislados", que se reescribió con un mismo dibujo para los cuatro casos. Se revisaron las cuatro figuras en las dos vistas, con las masas por defecto y al máximo, con canvas de 281, 572, 644, 648 y 814 px, en modo oscuro y (a 814 px) en modo claro. Con poco ancho, el dibujo se adapta: en "Cuerpos Aislados" de las Fig. b y d, por debajo de unos 807 px no se muestra el panel de análisis; en celulares (menos de 570 px) tampoco se muestran la leyenda ni el panel en el diagrama general. El canvas ahora se redibuja al cambiar de tamaño o de tema.
 
 Las secciones que siguen describen el estado de la primera pasada.
 

@@ -2197,7 +2197,7 @@ Encuentre la velocidad después de $10\\text{ s}$.`,
     officialExerciseRef: 'Problema 13 (Guía de Dinámica del Punto Material - U.D.B. Física UTN FRBA)',
     difficulty: 'Intermedio',
     tags: ['Cuerpos Vinculados', 'Polea Ideal', 'Tensión de Cuerda', 'Segunda Ley de Newton'],
-    statement: `Determinar el módulo de la aceleración de cada cuerpo y la fuerza ejercida por la cuerda que une el sistema de dos bloques de la figura. No existe rozamiento y la polea y la cuerda tienen masas despreciables.
+    statement: `Determinar el módulo de la aceleración de cada cuerpo y las fuerza ejercida por la cuerda que une el sistema de dos bloques de la figura. No existe rozamiento y la polea y la cuerda tienen masas despreciables.
 El sistema parte con $v_0 = 0$
 $m_1 = 40\\text{ kg}$
 $m_2 = 10\\text{ kg}$`,
