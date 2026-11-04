@@ -3,8 +3,8 @@
 **Workspace:** `C:\Users\User\Desktop\Pagina web UTN SalvaParciales`  
 **Metodología:** BMAD Method (6.13) + Antigravity + React/Vite/Tailwind + KaTeX  
 **Diseño de Referencia:** Figma en `IdeasFigma/` (Dual: Modo Claro + Warm Amber Dark)  
-**Canon Matemático Oficial:** `C:\Users\User\Desktop\Pagina web fisica UTN\Guias sin resolver\Resumen - Física*.pdf` (páginas 2 a 7)  
-**Estado de Compilación:** `npm run build` limpio, 0 errores (2026-10-09). Code splitting activo: entrada inicial 207 kB (35 kB gzip).
+**Canon Matemático Oficial:** `guias/Resumen - Física*.pdf` (páginas 2 a 7)  
+**Estado de Compilación:** `npm run build` limpio, 0 errores (2026-11-04). Code splitting activo: entrada inicial 207 kB (35 kB gzip, medido el 2026-10-09).
 
 ---
 
@@ -696,6 +696,13 @@
 * **Resultado:** bundle inicial 2.614 kB (530 kB gzip) → 207 kB (35 kB gzip). Cada canvas es un chunk propio de 5–40 kB.
 * **Verificación:** los 96 tipos de simulación usados por ejercicios se recorrieron en el navegador y todos renderizaron sin errores de consola. `kinematics-trajectory` (`TrajectoryCanvas`) está registrado pero ningún ejercicio lo usa.
 * **Próximo paso posible:** separar los datos por unidad (carga asíncrona) para que entrar a Óptica no descargue Dinámica.
+
+---
+
+## 📚 Guías en el repositorio (2026-11-04)
+* **Ubicación:** `guias/` contiene los 3 resúmenes de cátedra y las guías de las Unidades 0 a 6 (copiadas de `Pagina web fisica UTN\Guias sin resolver\`).
+* **No incluidas:** `Guía fluidos.pdf` y `Problemas-adicionales-optica.pdf`, porque ninguna unidad de Física I ni ningún archivo del proyecto las usa.
+* **Importante:** las guías no van en una carpeta `public/`, para que no se publiquen con la página.
 
 ---
 

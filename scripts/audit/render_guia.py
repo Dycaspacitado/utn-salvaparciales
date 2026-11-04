@@ -3,7 +3,7 @@
 # Por defecto: guía de Dinámica -> auditorias/guia_dinamica/ (ignorada por git), 110 dpi, todas las páginas.
 import sys, os, fitz
 
-pdf = sys.argv[1] if len(sys.argv) > 1 else r"C:\Users\User\Desktop\Pagina web fisica UTN\Guias sin resolver\BF1AP4 2007 - DinamProblemPtoMaterial.pdf"
+pdf = sys.argv[1] if len(sys.argv) > 1 else os.path.join("guias", "BF1AP4 2007 - DinamProblemPtoMaterial.pdf")
 out = sys.argv[2] if len(sys.argv) > 2 else os.path.join("auditorias", "guia_dinamica")
 dpi = int(sys.argv[3]) if len(sys.argv) > 3 else 110
 doc = fitz.open(pdf)

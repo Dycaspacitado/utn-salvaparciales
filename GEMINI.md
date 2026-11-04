@@ -8,7 +8,7 @@
 
 ## 🛑 REGLA DE ORO #0: CANON MATEMÁTICO DE CÁTEDRA (RESÚMENES OFICIALES UTN)
 1. **Fuente de verdad matemática obligatoria:** Todas las fórmulas, ecuaciones horarias, deducciones y convenios de signos deben provenir **estricta y exclusivamente** de los documentos oficiales ubicados en:
-   `C:\Users\User\Desktop\Pagina web fisica UTN\Guias sin resolver\Resumen - Física*.pdf` (particularmente `Resumen - Física 16.12.12 V.4.pdf` de Ciencias Básicas UTN FRBA).
+   `guias/Resumen - Física*.pdf` (particularmente `Resumen - Física 16.12.12 V.4.pdf` de Ciencias Básicas UTN FRBA).
 2. **Prohibición de fórmulas inventadas o externas:** Queda terminantemente prohibido utilizar artificios, notaciones o fórmulas de libros extranjeros o autores externos que no figuren en los resúmenes de cátedra.
 3. **Cita explícita de fórmula:** Toda resolución debe identificar la fórmula canónica de la cátedra utilizada (ej: Ley de Snell, Fórmula de Descartes $\frac{1}{x} + \frac{1}{x'} = \frac{1}{F}$, Lámina de caras paralelas $d = \frac{e}{\cos r} \sin(i-r)$, Convención $X^+$ a la izquierda, Ecuaciones horarias estándar de MRUV).
 
