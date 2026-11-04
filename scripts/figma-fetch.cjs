@@ -9,7 +9,12 @@
 const fs = require('fs');
 const path = require('path');
 
-const FIGMA_API_KEY = process.env.FIGMA_API_KEY || 'figd_jy7o2ODhGivUBT5JbC-0evjbjicWSL4xfYKFHNo8';
+const FIGMA_API_KEY = process.env.FIGMA_API_KEY;
+
+if (!FIGMA_API_KEY) {
+  console.error('Falta la variable de entorno FIGMA_API_KEY con tu token de Figma.');
+  process.exit(1);
+}
 
 function parseFigmaUrl(input) {
   if (!input.includes('figma.com')) {
