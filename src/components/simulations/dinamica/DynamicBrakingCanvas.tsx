@@ -27,8 +27,6 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
 
   const currentVel = Math.max(0, v0Ms + acceleration * time);
   const currentPos = Math.min(dStop, v0Ms * time + 0.5 * acceleration * time * time);
-  const kineticEnergy = 0.5 * massKg * currentVel * currentVel;
-  const workFriction = -fFrictionN * currentPos;
 
   // Animación loop
   useEffect(() => {
@@ -406,7 +404,7 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
       </div>
 
       {/* Telemetría Dinámica en Barra Inferior */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-center font-mono">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center font-mono">
         <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-[#161b22] border border-slate-200 dark:border-neutral-800">
           <div className="text-[10px] text-slate-500 uppercase">Tiempo t</div>
           <div className="text-sm font-bold text-slate-800 dark:text-slate-100">
@@ -429,18 +427,6 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
           <div className="text-[10px] text-slate-500 uppercase">Aceleración a</div>
           <div className="text-sm font-bold text-rose-600 dark:text-rose-400">
             {acceleration.toFixed(2)} <span className="text-[10px] font-normal text-slate-400">m/s²</span>
-          </div>
-        </div>
-        <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-[#161b22] border border-slate-200 dark:border-neutral-800">
-          <div className="text-[10px] text-slate-500 uppercase">Energía Cinética Ec</div>
-          <div className="text-sm font-bold text-amber-600 dark:text-amber-400">
-            {(kineticEnergy / 1000).toFixed(2)} <span className="text-[10px] font-normal text-slate-400">kJ</span>
-          </div>
-        </div>
-        <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-[#161b22] border border-slate-200 dark:border-neutral-800">
-          <div className="text-[10px] text-slate-500 uppercase">Trabajo W_frenado</div>
-          <div className="text-sm font-bold text-purple-600 dark:text-purple-400">
-            {(workFriction / 1000).toFixed(2)} <span className="text-[10px] font-normal text-slate-400">kJ</span>
           </div>
         </div>
       </div>

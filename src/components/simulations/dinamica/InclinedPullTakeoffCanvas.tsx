@@ -21,9 +21,9 @@ export const InclinedPullTakeoffCanvas: React.FC<InclinedPullTakeoffCanvasProps>
   const [showHud, setShowHud] = useState<boolean>(true);
   const [time, setTime] = useState<number>(0);
 
-  // Componentes de la fuerza F
-  const Fx = forcePull * Math.cos(angleRad);
-  const Fy = forcePull * Math.sin(angleRad);
+  // Componentes de la fuerza F, con los valores de la guía: cos 37° = 0,8 y sen 37° = 0,6
+  const Fx = forcePull * 0.8;
+  const Fy = forcePull * 0.6;
 
   // Umbral crítico de despegue: F_y = P => F_crit = P / sin(37°) = 50 / 0.6 = 83.33 N
   const isTakeoff = Fy > weightP;
@@ -342,7 +342,7 @@ export const InclinedPullTakeoffCanvas: React.FC<InclinedPullTakeoffCanvasProps>
             }`}
             title="Umbral crítico donde N = 0 exactamente"
           >
-            F_crítico = 83.3 N
+            F_crítico = 83,33 N
           </button>
         </div>
 

@@ -453,6 +453,8 @@ function drawRightSidebar(
     ctx.fillText('• NB→A ↔ NA→B  (B y A)', x + 10, t2Y);
     t2Y += 13;
     ctx.fillText('• Npiso→B ↔ NB→piso  (piso, B)', x + 10, t2Y);
+    t2Y += 13;
+    ctx.fillText('• PA ↔ P\'A, PB ↔ P\'B  (con la Tierra)', x + 10, t2Y);
   } else if (activeFigure === 'a') {
     ctx.fillText('• Npiso→A ↔ NA→piso  (piso, A)', x + 10, t2Y);
     t2Y += 13;
@@ -461,10 +463,18 @@ function drawRightSidebar(
     ctx.fillText('• Tc→A ↔ TA→c  (cuerda y A)', x + 10, t2Y);
     t2Y += 13;
     ctx.fillText('• Ttecho ↔ Tcuerda  (techo, cuerda)', x + 10, t2Y);
+    t2Y += 13;
+    ctx.fillText('• PA ↔ P\'A  (A y Tierra)', x + 10, t2Y);
   } else {
     ctx.fillText('• T2→B ↔ TB→c2  (B y cuerda 2)', x + 10, t2Y);
     t2Y += 13;
+    ctx.fillText('• T2→A ↔ TA→c2  (A y cuerda 2)', x + 10, t2Y);
+    t2Y += 13;
     ctx.fillText('• T1→A ↔ TA→c1  (A y cuerda 1)', x + 10, t2Y);
+    t2Y += 13;
+    ctx.fillText('• Ttecho ↔ Tc1  (techo, cuerda 1)', x + 10, t2Y);
+    t2Y += 13;
+    ctx.fillText('• PA ↔ P\'A, PB ↔ P\'B  (con la Tierra)', x + 10, t2Y);
   }
 
   // Inner red pill
@@ -483,8 +493,8 @@ function drawRightSidebar(
     ctx.fillText('Peso y tensión no forman un par:', x + 10, innerPillY + 11);
     ctx.fillText('ambas actúan sobre el cuerpo A.', x + 10, innerPillY + 20);
   } else if (activeFigure === 'd') {
-    ctx.fillText('Peso y tensión no forman un par:', x + 10, innerPillY + 11);
-    ctx.fillText('los pares ligan cuerpos distintos.', x + 10, innerPillY + 20);
+    ctx.fillText('T2→A y T2→B no son par: las ejerce', x + 10, innerPillY + 11);
+    ctx.fillText('la misma cuerda sobre dos cuerpos.', x + 10, innerPillY + 20);
   } else {
     ctx.fillText('Peso y normal nunca son un par:', x + 10, innerPillY + 11);
     ctx.fillText('ambas actúan sobre el mismo cuerpo.', x + 10, innerPillY + 20);

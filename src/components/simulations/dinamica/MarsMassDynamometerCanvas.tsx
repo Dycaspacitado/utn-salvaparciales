@@ -19,9 +19,9 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
 
   // Parámetros gravitacionales por planeta
   const planetData = {
-    earth: { name: 'Tierra', g: 9.8, color: '#3b82f6', ratio: 1.0, dynReadingKgf: 1.0, weightN: 9.8 },
-    mars: { name: 'Marte', g: 3.71, color: '#ef4444', ratio: 0.379, dynReadingKgf: 0.38, weightN: 3.71 },
-    moon: { name: 'Luna', g: 1.62, color: '#94a3b8', ratio: 0.165, dynReadingKgf: 0.16, weightN: 1.62 },
+    earth: { name: 'Tierra', g: 10, color: '#3b82f6', ratio: 1.0, dynReadingKgf: 1.0, weightN: 10 },
+    mars: { name: 'Marte', g: 3.71, color: '#ef4444', ratio: 0.371, dynReadingKgf: 0.37, weightN: 3.71 },
+    moon: { name: 'Luna', g: 1.67, color: '#94a3b8', ratio: 1 / 6, dynReadingKgf: 0.17, weightN: 1.67 },
   };
 
   const currentPlanet = planetData[selectedPlanet];
@@ -343,7 +343,7 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
                 : 'bg-white dark:bg-[#2c2a27] text-slate-700 dark:text-[#e7e1de] hover:bg-slate-100'
             }`}
           >
-            Tierra (g = 9.8)
+            Tierra (g = 10)
           </button>
           <button
             onClick={() => {
@@ -371,7 +371,7 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
                 : 'bg-white dark:bg-[#2c2a27] text-slate-700 dark:text-[#e7e1de] hover:bg-slate-100'
             }`}
           >
-            Luna (g = 1.62)
+            Luna (g = 1.67)
           </button>
         </div>
 

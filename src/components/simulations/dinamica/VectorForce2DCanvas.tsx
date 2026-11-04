@@ -268,7 +268,7 @@ export const VectorForce2DCanvas: React.FC<VectorForce2DCanvasProps> = ({ config
         fEndX,
         fEndY,
         '#ef4444',
-        `F = 3î - 2ĵ N  (${fMag.toFixed(2)} N)`,
+        `F = 3ǐ - 2ǰ N  (${fMag.toFixed(2)} N)`,
         { labelPosition: 'end', labelOffset: 16 }
       );
 
@@ -327,7 +327,7 @@ export const VectorForce2DCanvas: React.FC<VectorForce2DCanvasProps> = ({ config
           {
             labelPosition: 'end',
             labelOffset: 16,
-            subLabel: `(${currentVx.toFixed(0)}î - ${Math.abs(currentVy).toFixed(0)}ĵ) m/s`,
+            subLabel: `(${currentVx.toFixed(0)}ǐ - ${Math.abs(currentVy).toFixed(0)}ǰ) m/s`,
           }
         );
       }
@@ -349,7 +349,7 @@ export const VectorForce2DCanvas: React.FC<VectorForce2DCanvasProps> = ({ config
       ctx.font = 'bold 9px ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.fillText('ACELERACIÓN CONSTANTE', accelCardX, accelCardY - 30);
-      ctx.fillText('a = F / m = (6î - 4ĵ) m/s²', accelCardX, accelCardY - 18);
+      ctx.fillText('a = F / m = (6ǐ - 4ǰ) m/s²', accelCardX, accelCardY - 18);
 
       const aCardScale = 4.2;
       drawVectorArrow(
@@ -391,8 +391,8 @@ export const VectorForce2DCanvas: React.FC<VectorForce2DCanvasProps> = ({ config
 
       ctx.fillStyle = isDark ? '#cbd5e1' : '#475569';
       ctx.font = 'bold 12px ui-monospace, monospace';
-      ctx.fillText('+X (î)', dclCenterX + axisLen - 10, dclCenterY - 10);
-      ctx.fillText('+Y (ĵ)', dclCenterX + 10, dclCenterY - axisLen + 15);
+      ctx.fillText('+X (ǐ)', dclCenterX + axisLen - 10, dclCenterY - 10);
+      ctx.fillText('+Y (ǰ)', dclCenterX + 10, dclCenterY - axisLen + 15);
 
       // Partícula en el origen
       ctx.fillStyle = '#2563eb';
@@ -414,7 +414,7 @@ export const VectorForce2DCanvas: React.FC<VectorForce2DCanvasProps> = ({ config
       const fEndX = dclCenterX + fx * dclScale;
       const fEndY = dclCenterY - fy * dclScale; // pantalla invertida para eje Y
 
-      drawVectorArrow(ctx, dclCenterX, dclCenterY, fEndX, fEndY, '#ef4444', 'F = (3î - 2ĵ) N', {
+      drawVectorArrow(ctx, dclCenterX, dclCenterY, fEndX, fEndY, '#ef4444', 'F = (3ǐ - 2ǰ) N', {
         labelPosition: 'end',
         labelOffset: 16,
         subLabel: `|F| = ${fMag.toFixed(2)} N`,
@@ -480,7 +480,7 @@ export const VectorForce2DCanvas: React.FC<VectorForce2DCanvasProps> = ({ config
         laneX + ax * aScaleDcl,
         laneY - 5 - ay * aScaleDcl,
         '#eab308',
-        'a = (6î - 4ĵ) m/s²',
+        'a = (6ǐ - 4ǰ) m/s²',
         {
           labelPosition: 'end',
           labelOffset: 16,
@@ -564,16 +564,16 @@ export const VectorForce2DCanvas: React.FC<VectorForce2DCanvasProps> = ({ config
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               <div>
                 <span className="text-[10px] text-slate-400 block">Fuerza Aplicada:</span>
-                <span className="font-bold text-red-600 dark:text-red-400">3î - 2ĵ N</span>
+                <span className="font-bold text-red-600 dark:text-red-400">3ǐ - 2ǰ N</span>
               </div>
               <div>
                 <span className="text-[10px] text-slate-400 block">Aceleración a:</span>
-                <span className="font-bold text-amber-600 dark:text-amber-400">6î - 4ĵ m/s²</span>
+                <span className="font-bold text-amber-600 dark:text-amber-400">6ǐ - 4ǰ m/s²</span>
               </div>
               <div>
                 <span className="text-[10px] text-slate-400 block">Velocidad v(t):</span>
                 <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                  {currentVx.toFixed(1)}î - {Math.abs(currentVy).toFixed(1)}ĵ m/s
+                  {currentVx.toFixed(1)}ǐ - {Math.abs(currentVy).toFixed(1)}ǰ m/s
                 </span>
               </div>
               <div>
@@ -583,7 +583,7 @@ export const VectorForce2DCanvas: React.FC<VectorForce2DCanvasProps> = ({ config
               <div>
                 <span className="text-[10px] text-slate-400 block">Posición r(t):</span>
                 <span className="font-bold text-indigo-600 dark:text-indigo-400">
-                  {currentRx.toFixed(1)}î - {Math.abs(currentRy).toFixed(1)}ĵ m
+                  {currentRx.toFixed(1)}ǐ - {Math.abs(currentRy).toFixed(1)}ǰ m
                 </span>
               </div>
               <div>
@@ -594,7 +594,7 @@ export const VectorForce2DCanvas: React.FC<VectorForce2DCanvasProps> = ({ config
 
             {currentTime >= totalDuration - 0.05 && (
               <div className="mt-1 pt-1 border-t border-emerald-200 dark:border-emerald-900/50 text-[10px] text-emerald-600 dark:text-emerald-400 font-bold font-mono">
-                ✓ En t = 10 s: v = 60î - 40ĵ m/s | r = 300î - 200ĵ m
+                ✓ En t = 10 s: v = 60ǐ - 40ǰ m/s | r = 300ǐ - 200ǰ m
               </div>
             )}
           </div>

@@ -15,7 +15,7 @@ export const DINAMICA_EXERCISES: Exercise[] = [
     tags: ['Segunda Ley de Newton', 'Masa vs Peso', 'Cinemática MRUV', 'Gravedad Lunar', 'Invarianza de Masa'],
     statement: `Sobre un cuerpo que se encuentra inicialmente en reposo en una superficie horizontal sin rozamiento, se ejerce una fuerza horizontal de $1800\\text{ N}$. Como consecuencia el cuerpo se desplaza en la dirección de esta fuerza recorriendo una distancia de $50\\text{ m}$, en un lapso de $20\\text{ s}$.
 Calcular:
-a) La masa y el peso del cuerpo en la Tierra ($|g_T| = 10\\text{ m/s}^2$).
+a) La masa y el peso del cuerpo en la Tierra.
 b) La masa y el peso del cuerpo en la Luna ($g_L = \\frac{1}{6} g_T$), si la experiencia se realiza en la Luna.`,
     initialData: [
       {
@@ -25,7 +25,7 @@ b) La masa y el peso del cuerpo en la Luna ($g_L = \\frac{1}{6} g_T$), si la exp
         unit: 'N',
         colorKey: 'force',
         whyThisData: 'Fuerza resultante neta horizontal aplicada sobre el móvil en dirección del movimiento.',
-        mentionInStatement: 'fuerza horizontal de 1800 N',
+        mentionInStatement: '1800\\text{ N}',
       },
       {
         label: 'Distancia Recorrida',
@@ -34,7 +34,7 @@ b) La masa y el peso del cuerpo en la Luna ($g_L = \\frac{1}{6} g_T$), si la exp
         unit: 'm',
         colorKey: 'distance',
         whyThisData: 'Desplazamiento horizontal rectilíneo durante el intervalo de aceleración constante.',
-        mentionInStatement: 'distancia de 50 m',
+        mentionInStatement: '50\\text{ m}',
       },
       {
         label: 'Intervalo Temporal',
@@ -43,7 +43,7 @@ b) La masa y el peso del cuerpo en la Luna ($g_L = \\frac{1}{6} g_T$), si la exp
         unit: 's',
         colorKey: 'time',
         whyThisData: 'Tiempo transcurrido en el cual se produce el desplazamiento partiendo del reposo.',
-        mentionInStatement: 'lapso de 20 s',
+        mentionInStatement: '20\\text{ s}',
       },
       {
         label: 'Gravedad Terrestre',
@@ -52,7 +52,7 @@ b) La masa y el peso del cuerpo en la Luna ($g_L = \\frac{1}{6} g_T$), si la exp
         unit: 'm/s²',
         colorKey: 'acceleration',
         whyThisData: 'Valor canónico oficial de la cátedra para la aceleración gravitatoria terrestre.',
-        mentionInStatement: '|g| = 10 m/s²',
+        mentionInStatement: 'g_L = \\frac{1}{6} g_T',
       },
       {
         label: 'Gravedad Lunar',
@@ -61,7 +61,7 @@ b) La masa y el peso del cuerpo en la Luna ($g_L = \\frac{1}{6} g_T$), si la exp
         unit: 'm/s²',
         colorKey: 'acceleration',
         whyThisData: 'Aceleración gravitatoria en la superficie lunar establecida como 1/6 de la terrestre.',
-        mentionInStatement: 'g_L = 1/6 g_T',
+        mentionInStatement: 'g_L = \\frac{1}{6} g_T',
       },
     ],
     simulation: {
@@ -113,7 +113,7 @@ b) La masa y el peso del cuerpo en la Luna ($g_L = \\frac{1}{6} g_T$), si la exp
             substitutionKatex: 'P_{(T)} = 7200\\text{ kg} \\cdot 10\\text{ m/s}^2',
             resultKatex: 'P_{(T)} = 72000\\text{ N} = 7{,}2 \\cdot 10^4\\text{ N}',
             didacticNotes: [
-              'En unidades técnicas antiguas esto equivale a $7200\\text{ kgf}$, pero la cátedra exige expresar resultados en Newtons (SI).',
+              'En unidades técnicas antiguas esto equivale a $7200\\text{ kgf}$, pero aquí los resultados se expresan en newtons (SI).',
             ],
           },
         ],
@@ -188,7 +188,7 @@ b) La masa y el peso del cuerpo en la Luna ($g_L = \\frac{1}{6} g_T$), si la exp
             author: 'Ing. Adrián Méndez',
             role: 'Docente Física I',
             isTeacher: true,
-            text: 'En la cátedra de UTN se acepta tanto $72000\\text{ N}$ como $7{,}2 \\cdot 10^4\\text{ N}$. La notación científica es preferida porque explicita las 2 cifras significativas consistentes con $1800\\text{ N}$ y $50\\text{ m}$. Ambas expresiones son 100% correctas.',
+            text: 'Las dos formas son el mismo número: $72000\\text{ N} = 7{,}2 \\cdot 10^4\\text{ N}$. La guía eligió la notación científica.',
             votes: 18,
           },
         ],
@@ -214,10 +214,11 @@ b) La masa y el peso del cuerpo en la Luna ($g_L = \\frac{1}{6} g_T$), si la exp
     officialExerciseRef: 'Problema 2 (Guía de Dinámica del Punto Material - U.D.B. Física UTN FRBA)',
     difficulty: 'Intermedio',
     tags: ['Leyes de Newton', 'Kilogramo Patrón', 'Masa Inercial', 'Caída Libre', 'Verdadero o Falso'],
-    statement: `En cierto planeta la aceleración de la gravedad es seis veces la gravedad terrestre ($g_P = 6 g_T$). Analice las siguientes afirmaciones y diga si son verdaderas o falsas, fundamentando todas sus respuestas:
+    statement: `En cierto planeta la aceleración de la gravedad es seis veces la gravedad terrestre.
+Analice las siguientes afirmaciones y diga si son verdaderas o falsas, fundamentando todas sus respuestas:
 a) El kilogramo patrón es allí de $6\\text{ kg}$.
 b) La masa del kilogramo patrón es allí de $6\\text{ kg}$.
-c) Si al kilogramo patrón se lo coloca allí sobre una mesa y se lo empuja con una fuerza horizontal de $1\\text{ kgf}$ ($1\\text{ kgf} = 10\\text{ N}$), adquiere una aceleración igual a $6 g$.
+c) Si al kilogramo patrón se lo coloca allí sobre una mesa y se lo empuja con una fuerza horizontal de $1\\text{ kgf}$ ($1\\text{ kilogramo fuerza} \\equiv 10\\text{ N}$), adquiere una aceleración igual a $6 g$.
 d) Si al kilogramo patrón se lo deja caer allí en caída libre desde el reposo, al cabo de cierto tiempo habría recorrido una distancia 6 veces mayor que en la Tierra.`,
     initialData: [
       {
@@ -245,14 +246,13 @@ d) Si al kilogramo patrón se lo deja caer allí en caída libre desde el reposo
         unit: 'N',
         colorKey: 'force',
         whyThisData: 'Equivalente en Newtons de un kilogramo fuerza (1 kgf = 10 N según el canon UTN).',
-        mentionInStatement: '1 kgf (1 kilogramo fuerza = 10 N)',
+        mentionInStatement: '\\equiv 10\\text{ N}',
       },
     ],
     simulation: {
       type: 'gravity-planet-pattern-kg',
       gravityEarth: 10,
       gravityPlanetFactor: 6,
-      forceHorizontalKgf: 10,
     },
     sections: [
       {
@@ -300,11 +300,12 @@ d) Si al kilogramo patrón se lo deja caer allí en caída libre desde el reposo
             stepNumber: 3,
             title: 'Segunda Ley de Newton en el Plano Horizontal',
             explanation:
-              'Sobre una mesa horizontal lisa, las fuerzas verticales se anulan ($N = P = 60\\text{ N}$). En el eje horizontal, la única fuerza es el empuje $F = 1\\text{ kgf} = 10\\text{ N}$. Aplicando $\\sum F_x = m \\cdot a$:',
+              'Sobre la mesa horizontal las fuerzas verticales se anulan ($N = P = 60\\text{ N}$). El enunciado no menciona rozamiento; sin él, en el eje horizontal la única fuerza es el empuje $F = 1\\text{ kgf} = 10\\text{ N}$. Aplicando $\\sum F_x = m \\cdot a$:',
             formulaKatex: 'a = \\frac{F}{m} = \\frac{10\\text{ N}}{1\\text{ kg}} = 10\\text{ m/s}^2 = 1 g_T',
             resultKatex: 'a = 1 g_T \\neq 6 g_T \\implies \\text{FALSA (F)}',
             didacticNotes: [
               'La aceleración horizontal en ausencia de rozamiento es independiente de la gravedad vertical del planeta.',
+              'Con rozamiento la aceleración sería menor que $1 g_T$, de modo que la afirmación es falsa haya o no rozamiento.',
             ],
           },
         ],
@@ -332,7 +333,7 @@ d) Si al kilogramo patrón se lo deja caer allí en caída libre desde el reposo
       title: 'Segunda Ley de Newton y Ecuaciones de Caída Libre',
       formula: '\\vec{F} = m \\cdot \\vec{a} \\quad\\Longleftrightarrow\\quad y(t) = \\frac{1}{2} g t^2',
       canonDoc: 'Resumen - Física 16.12.12 V.4.pdf',
-      canonPage: 'Páginas 8 y 4, Dinámica y Cinemática',
+      canonPage: 'Páginas 8 y 6, Dinámica y Cinemática',
     },
     examTraps: [
       {
@@ -359,14 +360,14 @@ d) Si al kilogramo patrón se lo deja caer allí en caída libre desde el reposo
         author: 'Camila R. (FIUBA)',
         university: 'FIUBA',
         timeAgo: 'Hace 3 días',
-        question: '¿Por qué la afirmación c sería verdadera si hubiera rozamiento?',
+        question: '¿Cambiaría la respuesta de la afirmación c si la mesa tuviera rozamiento?',
         votes: 11,
         answers: [
           {
             author: 'Ing. Horacio Cassia',
             role: 'Cátedra Física I UTN',
             isTeacher: true,
-            text: 'Si hubiera rozamiento dinámico con coeficiente $\\mu$, la fuerza normal sería $N = P = 60\\text{ N}$, y la fuerza de rozamiento sería $f_r = \\mu N = 60\\mu\\text{ N}$. Si $60\\mu > 10\\text{ N}$, el cuerpo ni siquiera se movería ($a = 0$). Pero en el enunciado la mesa es lisa sin rozamiento.',
+            text: 'No. El enunciado no menciona rozamiento; si lo hubiera, con coeficiente $\\mu$, sería $N = P = 60\\text{ N}$ y $f_r = \\mu N = 60\\mu\\text{ N}$. Si esa fuerza alcanza los $10\\text{ N}$, el cuerpo ni siquiera se mueve ($a = 0$); si no, $a = 10 - 60\\mu < 10\\text{ m/s}^2$. Nunca llega a $6g$: la afirmación c es falsa en cualquier caso.',
             votes: 15,
           },
         ],
@@ -391,7 +392,7 @@ d) Si al kilogramo patrón se lo deja caer allí en caída libre desde el reposo
     sourcePdf: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
     officialExerciseRef: 'Problema 3 (Guía de Dinámica del Punto Material - U.D.B. Física UTN FRBA)',
     difficulty: 'Básico',
-    tags: ['Frenado Dinámico', 'Segunda Ley de Newton', 'Cinemática MRUV', 'Teorema de Torricelli', 'Trabajo y Energía'],
+    tags: ['Frenado Dinámico', 'Segunda Ley de Newton', 'Cinemática MRUV'],
     statement: `Un cuerpo de masa $50\\text{ kg}$, que tiene una velocidad de $20\\text{ m/s}$ es sometido a la acción de una fuerza de $10\\text{ N}$ en sentido contrario. ¿Qué distancia recorrerá antes de detenerse?`,
     initialData: [
       {
@@ -401,7 +402,7 @@ d) Si al kilogramo patrón se lo deja caer allí en caída libre desde el reposo
         unit: 'kg',
         colorKey: 'force',
         whyThisData: 'Masa inercial del cuerpo en movimiento.',
-        mentionInStatement: 'cuerpo de masa 50 kg',
+        mentionInStatement: '50\\text{ kg}',
       },
       {
         label: 'Velocidad Inicial',
@@ -410,7 +411,7 @@ d) Si al kilogramo patrón se lo deja caer allí en caída libre desde el reposo
         unit: 'm/s',
         colorKey: 'velocity',
         whyThisData: 'Rapidez del cuerpo al comenzar a actuar la fuerza desaceleradora.',
-        mentionInStatement: 'velocidad de 20 m/s',
+        mentionInStatement: '20\\text{ m/s}',
       },
       {
         label: 'Fuerza Opuesta de Frenado',
@@ -419,7 +420,7 @@ d) Si al kilogramo patrón se lo deja caer allí en caída libre desde el reposo
         unit: 'N',
         colorKey: 'force',
         whyThisData: 'Magnitud de la fuerza que actúa en sentido contrario al vector velocidad.',
-        mentionInStatement: 'fuerza de 10 N en sentido contrario',
+        mentionInStatement: '10\\text{ N}',
       },
       {
         label: 'Velocidad Final',
@@ -475,24 +476,21 @@ d) Si al kilogramo patrón se lo deja caer allí en caída libre desde el reposo
           },
           {
             stepNumber: 4,
-            title: 'Comprobación Cruzada Mediante Ecuación Independiente del Tiempo (Torricelli)',
+            title: 'Comprobación Cruzada sin el Tiempo (se Deduce del MRUV)',
             explanation:
-              'Para verificar sin depender del tiempo calculado, aplicamos la relación de Torricelli para aceleración constante:',
+              'Para verificar sin depender del tiempo calculado, eliminamos $t$ entre las dos ecuaciones del MRUV (Resumen, pág. 6). Se obtiene:',
             formulaKatex: 'v_f^2 = v_0^2 + 2 a \\Delta x \\implies 0 = v_0^2 + 2 a d \\implies d = -\\frac{v_0^2}{2a}',
             substitutionKatex: 'd = -\\frac{(20\\text{ m/s})^2}{2(-0{,}2\\text{ m/s}^2)} = \\frac{400}{0{,}4} = 1000\\text{ m}',
             resultKatex: 'd = 1000\\text{ m} \\quad \\text{(Comprobación Exitosa)}',
-            didacticNotes: [
-              'También se puede verificar por el Teorema de las Fuerzas Vivas: $W = \\Delta E_c \\implies -F \\cdot d = 0 - \\frac{1}{2} m v_0^2 \\implies 10 d = 10000 \\implies d = 1000\\text{ m}$.',
-            ],
           },
         ],
       },
     ],
     referenceFormula: {
-      title: 'Segunda Ley de Newton y Relación de Torricelli',
-      formula: 'F = m \\cdot a \\quad\\Longleftrightarrow\\quad v_f^2 - v_0^2 = 2 a d',
+      title: 'Segunda Ley de Newton y Ecuaciones del MRUV',
+      formula: 'F = m \\cdot a, \\quad v = v_0 + a t, \\quad x = x_0 + v_0 t + \\frac{1}{2} a t^2',
       canonDoc: 'Resumen - Física 16.12.12 V.4.pdf',
-      canonPage: 'Páginas 8 y 3',
+      canonPage: 'Páginas 8 y 6',
     },
     examTraps: [
       {
@@ -505,7 +503,7 @@ d) Si al kilogramo patrón se lo deja caer allí en caída libre desde el reposo
     catedraAdvice: {
       professor: 'Lic. Eduardo La Lorgia / UTN FRBA',
       role: 'Docente Física I UTN',
-      text: 'Cuando un ejercicio pide la distancia de frenado y no pide explícitamente el tiempo, usar la relación de Torricelli o el Teorema de Trabajo y Energía ahorra tiempo valioso de examen y evita arrastrar errores de cálculo intermedios.',
+      text: 'Cuando un ejercicio pide la distancia de frenado, primero se calcula la aceleración con la Segunda Ley; después se halla el instante en que v = 0 y se reemplaza en la ecuación horaria de la posición.',
     },
     qaDiscussion: [
       {
@@ -541,7 +539,7 @@ d) Si al kilogramo patrón se lo deja caer allí en caída libre desde el reposo
     id: 'dinamica-04',
     unitId: 'dinamica-punto',
     number: 4,
-    title: 'Problema 4: Fuerza Escalar por Tramos, Cinemática de Impulsos y Gráficos v(t) y F(t)',
+    title: 'Problema 4: Fuerza Escalar por Tramos y Gráficos v(t) y F(t)',
     sourcePdf: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
     officialExerciseRef: 'Problema 4 (Guía de Dinámica del Punto Material - U.D.B. Física UTN FRBA)',
     difficulty: 'Intermedio',
@@ -560,7 +558,7 @@ e) Hallar el valor de las fuerzas en cada tramo. Graficar $F = F(t)$.`,
         unit: 'kg',
         colorKey: 'force',
         whyThisData: 'Masa inercial del cuerpo sobre la superficie horizontal lisa.',
-        mentionInStatement: 'cuerpo de masa 5 kg',
+        mentionInStatement: '5\\text{ kg}',
       },
       {
         label: 'Duración Tramo 1',
@@ -569,7 +567,7 @@ e) Hallar el valor de las fuerzas en cada tramo. Graficar $F = F(t)$.`,
         unit: 's',
         colorKey: 'time',
         whyThisData: 'Intervalo de aplicación de la primera fuerza impulsora constante.',
-        mentionInStatement: 'durante 10 s',
+        mentionInStatement: '10\\text{ s}',
       },
       {
         label: 'Velocidad al final del Tramo 1',
@@ -578,7 +576,7 @@ e) Hallar el valor de las fuerzas en cada tramo. Graficar $F = F(t)$.`,
         unit: 'm/s',
         colorKey: 'velocity',
         whyThisData: 'Velocidad alcanzada tras los primeros 10 s (10 cm/s en SI = 0,10 m/s).',
-        mentionInStatement: 'velocidad es de 10 cm/s',
+        mentionInStatement: '10\\text{ cm/s}',
       },
       {
         label: 'Duración Tramo 2 (F = 0)',
@@ -587,7 +585,7 @@ e) Hallar el valor de las fuerzas en cada tramo. Graficar $F = F(t)$.`,
         unit: 's',
         colorKey: 'time',
         whyThisData: 'Intervalo donde la fuerza externa resultante es nula (movimiento inercial MRU).',
-        mentionInStatement: 'Durante los 10 s siguientes la fuerza es nula',
+        mentionInStatement: '10\\text{ s}',
       },
     ],
     simulation: {
@@ -664,9 +662,9 @@ e) Hallar el valor de las fuerzas en cada tramo. Graficar $F = F(t)$.`,
         steps: [
           {
             stepNumber: 5,
-            title: 'Suma de Desplazamientos o Integración del Área bajo la Curva v(t)',
+            title: 'Suma de Desplazamientos o Área bajo la Curva v(t)',
             explanation:
-              'Calculamos los desplazamientos de los tramos restantes:\n- **Tramo 2 (MRU):** $\\Delta x_2 = v_1 \\cdot \\Delta t_2 = (0{,}10\\text{ m/s}) \\cdot 10\\text{ s} = 1{,}00\\text{ m} = 100\\text{ cm}$.\n- **Tramo 3 (MRUV de frenado):** $\\Delta x_3 = \\frac{v_f^2 - v_1^2}{2 a_3} = \\frac{0 - (0{,}10)^2}{2 (-0{,}005)} = \\frac{-0{,}01}{-0{,}01} = 1{,}00\\text{ m} = 100\\text{ cm}$.',
+              'Calculamos los desplazamientos de los tramos restantes:\n- **Tramo 2 (MRU):** $\\Delta x_2 = v_1 \\cdot \\Delta t_2 = (0{,}10\\text{ m/s}) \\cdot 10\\text{ s} = 1{,}00\\text{ m} = 100\\text{ cm}$.\n- **Tramo 3 (MRUV de frenado; se elimina $t$ entre las ecuaciones del MRUV):** $\\Delta x_3 = \\frac{v_f^2 - v_1^2}{2 a_3} = \\frac{0 - (0{,}10)^2}{2 (-0{,}005)} = \\frac{-0{,}01}{-0{,}01} = 1{,}00\\text{ m} = 100\\text{ cm}$.',
             formulaKatex: 'd_{\\text{total}} = \\Delta x_1 + \\Delta x_2 + \\Delta x_3 = 50\\text{ cm} + 100\\text{ cm} + 100\\text{ cm}',
             substitutionKatex: 'd_{\\text{total}} = 0{,}50\\text{ m} + 1{,}00\\text{ m} + 1{,}00\\text{ m} = 2{,}50\\text{ m}',
             resultKatex: 'd_{\\text{total}} = 250\\text{ cm} = 2{,}50\\text{ m}',
@@ -694,9 +692,9 @@ e) Hallar el valor de las fuerzas en cada tramo. Graficar $F = F(t)$.`,
     ],
     referenceFormula: {
       title: 'Segunda Ley de Newton y Desplazamiento por Áreas',
-      formula: 'F(t) = m \\cdot a(t) \\quad\\Longleftrightarrow\\quad \\Delta x = \\int v(t) dt = \\text{Área}(v-t)',
+      formula: 'F = m \\cdot a \\quad\\Longleftrightarrow\\quad \\Delta x = \\text{Área bajo } v(t)',
       canonDoc: 'Resumen - Física 16.12.12 V.4.pdf',
-      canonPage: 'Páginas 8 y 2',
+      canonPage: 'Páginas 8 y 6',
     },
     examTraps: [
       {
@@ -723,7 +721,7 @@ e) Hallar el valor de las fuerzas en cada tramo. Graficar $F = F(t)$.`,
         author: 'Nicolás G. (UTN FRBA)',
         university: 'UTN FRBA',
         timeAgo: 'Hace 1 día',
-        question: '¿Por qué en las respuestas oficiales dice b) t = 40 s, c) Ax = 50 cm, d) d = 250 cm?',
+        question: '¿Por qué en las respuestas oficiales dice b) t = 40 s, c) $\\Delta x$ = 50 cm, d) d = 250 cm?',
         votes: 16,
         answers: [
           {
@@ -756,11 +754,12 @@ e) Hallar el valor de las fuerzas en cada tramo. Graficar $F = F(t)$.`,
     officialExerciseRef: 'Problema 5 (Guía de Dinámica del Punto Material - U.D.B. Física UTN FRBA)',
     difficulty: 'Intermedio',
     tags: ['Tercera Ley de Newton', 'Acción y Reacción', 'Diagrama de Cuerpo Libre', 'Equilibrio Estático', 'Fuerzas de Contacto'],
-    statement: `Para los bloques de las figuras en equilibrio y apoyadas sobre el piso, dibuje todas las fuerzas aplicadas. Idem para los cuerpos suspendidos. Indique los pares de acción y reacción:
-a) Bloque A apoyado sobre el piso horizontal.
-b) Bloque A apoyado sobre el bloque B, el cual apoya sobre el piso horizontal.
-c) Bloque A suspendido del techo mediante una cuerda ideal de masa despreciable.
-d) Bloque A suspendido del techo mediante una cuerda 1, y bloque B suspendido de A mediante una cuerda 2.`,
+    statement: `Para los bloques de las figuras en equilibrio y apoyadas sobre el piso, dibuje todas las fuerzas aplicadas. Idem para los cuerpos suspendidos. Indique los pares de acción y reacción.
+Descripción de las figuras de la guía:
+a) Bloque A apoyado sobre el piso.
+b) Bloque A apoyado sobre el bloque B, el cual apoya sobre el piso.
+c) Bloque A suspendido del techo mediante una cuerda.
+d) Bloque A suspendido del techo mediante una cuerda (1), y bloque B suspendido de A mediante otra cuerda (2).`,
     initialData: [
       {
         label: 'Aceleración del Sistema',
@@ -787,7 +786,6 @@ d) Bloque A suspendido del techo mediante una cuerda 1, y bloque B suspendido de
         unit: 'm/s²',
         colorKey: 'acceleration',
         whyThisData: 'Aceleración de la gravedad para cuantificar las magnitudes relativas de los pesos.',
-        mentionInStatement: '|g| = 10 m/s²',
       },
     ],
     simulation: {
@@ -816,7 +814,7 @@ d) Bloque A suspendido del techo mediante una cuerda 1, y bloque B suspendido de
             explanation:
               'La Tercera Ley de Newton establece que si el cuerpo 1 ejerce una fuerza sobre el cuerpo 2, el cuerpo 2 ejerce una fuerza igual y opuesta sobre el cuerpo 1 ($\\vec{F}_{12} = -\\vec{F}_{21}$). Los pares son:\n- **Par de la Normal:** $(\\vec{N}_{pA}, \\vec{N}\'_{Ap})$. $\\vec{N}_{pA}$ actúa sobre A (hacia arriba) y $\\vec{N}\'_{Ap}$ actúa sobre el PISO (hacia abajo, compresión).\n- **Par del Peso:** $(\\vec{P}_A, \\vec{P}\'_A)$. $\\vec{P}_A$ actúa sobre A (hacia abajo) y $\\vec{P}\'_A$ actúa sobre el CENTRO DE LA TIERRA (hacia arriba).',
             formulaKatex: '\\vec{N}_{pA} = -\\vec{N}\'_{Ap} \\quad \\text{y} \\quad \\vec{P}_A = -\\vec{P}\'_A',
-            resultKatex: '\\text{Los pares N y P NUNCA actúan sobre el mismo cuerpo}',
+            resultKatex: '\\text{Cada par actúa sobre dos cuerpos distintos}',
             didacticNotes: [
               '¡CRUCIAL!: $\\vec{N}_{pA}$ y $\\vec{P}_A$ NO forman un par de acción y reacción porque ambas actúan sobre el mismo cuerpo A y tienen diferente origen físico (elástica vs gravitatoria).',
             ],
@@ -845,7 +843,7 @@ d) Bloque A suspendido del techo mediante una cuerda 1, y bloque B suspendido de
             resultKatex: 'N_{pB} = P_A + P_B = (m_A + m_B) g',
             didacticNotes: [
               'El piso sostiene el peso de ambos bloques ($P_A + P_B$).',
-              'El par de acción y reacción en el contacto A-B es: $\\vec{N}_{BA} = -\\vec{N}_{AB}$.',
+              'Pares de esta figura: contacto A-B, $\\vec{N}_{BA} = -\\vec{N}_{AB}$; contacto piso-B, $\\vec{N}_{pB} = -\\vec{N}\'_{Bp}$ (actúa sobre el piso); pesos, $\\vec{P}_A = -\\vec{P}\'_A$ y $\\vec{P}_B = -\\vec{P}\'_B$ (actúan sobre la Tierra).',
             ],
           },
         ],
@@ -859,7 +857,7 @@ d) Bloque A suspendido del techo mediante una cuerda 1, y bloque B suspendido de
             stepNumber: 5,
             title: 'DCL del Bloque A y de la Cuerda',
             explanation:
-              'Sobre el bloque A actúan su peso $\\vec{P}_A$ hacia abajo y la tensión $\\vec{T}_{cA}$ hacia arriba (ejercida por la cuerda). Por equilibrio: $T_{cA} = P_A$.\nPares de Tercera Ley:\n- Contacto Bloque-Cuerda: $(\\vec{T}_{cA}, \\vec{T}_{Ac})$. La cuerda tira de A hacia arriba, y A tira de la cuerda hacia abajo.\n- Contacto Cuerda-Techo: $(\\vec{T}_{tc}, \\vec{T}\'_{ct})$. El techo sostiene la cuerda hacia arriba, y la cuerda tira del techo hacia abajo.',
+              'Sobre el bloque A actúan su peso $\\vec{P}_A$ hacia abajo y la tensión $\\vec{T}_{cA}$ hacia arriba (ejercida por la cuerda). Por equilibrio: $T_{cA} = P_A$.\nPares de Tercera Ley:\n- Contacto Bloque-Cuerda: $(\\vec{T}_{cA}, \\vec{T}_{Ac})$. La cuerda tira de A hacia arriba, y A tira de la cuerda hacia abajo.\n- Contacto Cuerda-Techo: $(\\vec{T}_{tc}, \\vec{T}\'_{ct})$. El techo sostiene la cuerda hacia arriba, y la cuerda tira del techo hacia abajo.\n- Peso: $(\\vec{P}_A, \\vec{P}\'_A)$. La Tierra atrae a A, y A atrae a la Tierra.',
             formulaKatex: 'T_{cA} = P_A \\quad \\text{con pares} \\quad \\vec{T}_{cA} = -\\vec{T}_{Ac} \\quad \\text{y} \\quad \\vec{T}_{tc} = -\\vec{T}\'_{ct}',
             resultKatex: 'T_{cA} = P_A',
           },
@@ -874,11 +872,13 @@ d) Bloque A suspendido del techo mediante una cuerda 1, y bloque B suspendido de
             stepNumber: 6,
             title: 'Equilibrio de los Bloques en Serie',
             explanation:
-              '1. **Bloque B (inferior):** Sostenido por la cuerda 2. En el eje vertical actúan su peso $P_B$ hacia abajo y la tensión $T_{2B}$ hacia arriba:\n$$T_{2B} - P_B = 0 \\implies T_{2B} = P_B = m_B g$$\n2. **Bloque A (intermedio):** La cuerda 1 lo sostiene hacia arriba ($T_{1A}$). Hacia abajo actúan su propio peso ($P_A$) Y el tirón de la cuerda 2 hacia abajo ($T_{2A}$, par de $T_{2B}$):\n$$T_{1A} - P_A - T_{2A} = 0 \\implies T_{1A} = P_A + T_{2A} = P_A + P_B = (m_A + m_B) g$$',
+              '1. **Bloque B (inferior):** Sostenido por la cuerda 2. En el eje vertical actúan su peso $P_B$ hacia abajo y la tensión $T_{2B}$ hacia arriba:\n$$T_{2B} - P_B = 0 \\implies T_{2B} = P_B = m_B g$$\n2. **Bloque A (intermedio):** La cuerda 1 lo sostiene hacia arriba ($T_{1A}$). Hacia abajo actúan su propio peso ($P_A$) Y el tirón de la cuerda 2 hacia abajo ($T_{2A}$, de igual módulo que $T_{2B}$ porque la cuerda 2 no tiene masa):\n$$T_{1A} - P_A - T_{2A} = 0 \\implies T_{1A} = P_A + T_{2A} = P_A + P_B = (m_A + m_B) g$$',
             formulaKatex: 'T_{2B} = P_B, \\quad T_{1A} = P_A + P_B',
             resultKatex: 'T_1 = P_A + P_B, \\quad T_2 = P_B',
             didacticNotes: [
               'La cuerda superior soporta todo el conjunto colgante, mientras que la cuerda inferior solo soporta al bloque B.',
+              '¡Atención!: $\\vec{T}_{2A}$ y $\\vec{T}_{2B}$ NO son un par de acción y reacción: las dos las ejerce la cuerda 2, sobre cuerpos distintos.',
+              'Pares de esta figura: cuerda 2 con B ($\\vec{T}_{2B}$ y la fuerza de B sobre la cuerda 2); cuerda 2 con A ($\\vec{T}_{2A}$ y la fuerza de A sobre la cuerda 2); cuerda 1 con A ($\\vec{T}_{1A}$ y la fuerza de A sobre la cuerda 1); cuerda 1 con el techo; y cada peso con la Tierra.',
             ],
           },
         ],
@@ -951,39 +951,39 @@ d) Bloque A suspendido del techo mediante una cuerda 1, y bloque B suspendido de
     statement: `¿Si la acción y la reacción son siempre iguales en magnitud y sentido opuesto, por qué no se anulan siempre mutuamente de modo que no quede fuerza para acelerar un cuerpo? Piense en el caso de un hombre empujando una carretilla.`,
     initialData: [
       {
-        label: 'Masa del Hombre',
+        label: 'Masa del Hombre (ejemplo ilustrativo)',
         symbol: 'm_H',
         value: '70',
         unit: 'kg',
         colorKey: 'force',
-        whyThisData: 'Masa inercial típica del operador humano que interactúa con el suelo y la carretilla.',
+        whyThisData: 'La guía no da datos: es un valor de ejemplo para la simulación.',
         mentionInStatement: 'hombre',
       },
       {
-        label: 'Masa de la Carretilla',
+        label: 'Masa de la Carretilla (ejemplo ilustrativo)',
         symbol: 'm_C',
         value: '30',
         unit: 'kg',
         colorKey: 'force',
-        whyThisData: 'Masa inercial de la carretilla cargada sujeta a aceleración horizontal.',
+        whyThisData: 'La guía no da datos: es un valor de ejemplo para la simulación.',
         mentionInStatement: 'carretilla',
       },
       {
-        label: 'Fuerza de Empuje en las Manos',
+        label: 'Fuerza de Empuje en las Manos (ejemplo ilustrativo)',
         symbol: 'F_{\\text{emp}}',
-        value: '120',
+        value: '66',
         unit: 'N',
         colorKey: 'force',
-        whyThisData: 'Módulo de la fuerza de contacto mutua (par de acción y reacción) entre las manos y los mangos.',
+        whyThisData: 'La guía no da datos. Módulo del par de acción y reacción entre las manos y los mangos: 30 kg · 2,2 m/s² = 66 N.',
         mentionInStatement: 'empujando una carretilla',
       },
       {
-        label: 'Fricción Estática Suelo-Calzado',
+        label: 'Fricción Estática Suelo-Calzado (ejemplo ilustrativo)',
         symbol: 'f_{\\text{suelo}}',
         value: '220',
         unit: 'N',
         colorKey: 'force',
-        whyThisData: 'Fuerza externa horizontal ejercida por el terreno sobre los pies del hombre que impulsa todo el sistema.',
+        whyThisData: 'La guía no da datos. Fuerza externa horizontal del terreno sobre los pies del hombre: 100 kg · 2,2 m/s² = 220 N.',
         mentionInStatement: 'fuerza para acelerar un cuerpo',
       },
     ],
@@ -991,12 +991,12 @@ d) Bloque A suspendido del techo mediante una cuerda 1, y bloque B suspendido de
       type: 'man-wheelbarrow',
       manMass: 70,
       cartMass: 30,
-      forcePush: 120,
+      forcePush: 66,
       frictionGround: true,
     },
     sections: [
       {
-        letter: 'a',
+        letter: '',
         title: 'Fundamento de la Tercera Ley: Por Qué Acción y Reacción Jamás se Anulan',
         questionPrompt: 'Explicar por qué las fuerzas de acción y reacción no se cancelan algebraicamente impidiendo la aceleración.',
         steps: [
@@ -1012,7 +1012,7 @@ d) Bloque A suspendido del techo mediante una cuerda 1, y bloque B suspendido de
         ],
       },
       {
-        letter: 'b',
+        letter: '',
         title: 'Diagrama de Cuerpo Libre (DCL) de la Carretilla Aislada',
         questionPrompt: 'Analizar las fuerzas sobre la carretilla y su aceleración.',
         steps: [
@@ -1020,15 +1020,15 @@ d) Bloque A suspendido del techo mediante una cuerda 1, y bloque B suspendido de
             stepNumber: 2,
             title: 'Ecuaciones de Movimiento de la Carretilla',
             explanation:
-              'Considerando la carretilla como subsistema:\n- Eje vertical: Normal del piso $N_C$ y peso $P_C$ ($N_C - P_C = 0$).\n- Eje horizontal: La fuerza de empuje hacia adelante que las manos del hombre ejercen sobre ella ($\\vec{F}_{H \\to C}$) y la resistencia de rodadura de la rueda ($f_{r,C}$).\nComo la reacción que la carretilla ejerce sobre el hombre ($\\vec{F}_{C \\to H}$) actúa sobre el hombre y NO sobre la carretilla, la carretilla experimenta una fuerza neta no nula y acelera hacia adelante.',
-            formulaKatex: '\\sum F_{x,C} = F_{H \\to C} - f_{r,C} = m_C \\cdot a',
-            substitutionKatex: 'a = \\frac{F_{H \\to C} - f_{r,C}}{m_C} > 0',
+              'Considerando la carretilla como subsistema:\n- Eje vertical: Normal del piso $N_C$ y peso $P_C$ ($N_C - P_C = 0$).\n- Eje horizontal: La fuerza de empuje hacia adelante que las manos del hombre ejercen sobre ella ($\\vec{F}_{H \\to C}$). Despreciamos la resistencia de rodadura de la rueda.\nComo la reacción que la carretilla ejerce sobre el hombre ($\\vec{F}_{C \\to H}$) actúa sobre el hombre y NO sobre la carretilla, la carretilla experimenta una fuerza neta no nula y acelera hacia adelante.',
+            formulaKatex: '\\sum F_{x,C} = F_{H \\to C} = m_C \\cdot a',
+            substitutionKatex: 'a = \\frac{F_{H \\to C}}{m_C} = \\frac{66\\text{ N}}{30\\text{ kg}} = 2{,}2\\text{ m/s}^2 \\quad (\\text{ejemplo ilustrativo})',
             resultKatex: 'a_C > 0 \\implies \\text{La carretilla acelera hacia adelante}',
           },
         ],
       },
       {
-        letter: 'c',
+        letter: '',
         title: 'DCL del Hombre y el Rol Determinante del Rozamiento con el Suelo',
         questionPrompt: 'Analizar el equilibrio y aceleración del hombre y qué sucede en piso con fricción vs piso de hielo.',
         steps: [
@@ -1039,13 +1039,14 @@ d) Bloque A suspendido del techo mediante una cuerda 1, y bloque B suspendido de
               'Sobre el hombre actúan en la horizontal:\n1. La reacción de la carretilla sobre sus manos hacia atrás: $\\vec{F}_{C \\to H} = -\\vec{F}_{H \\to C}$.\n2. La fuerza de rozamiento estático que el suelo ejerce sobre la suela de su calzado: $\\vec{f}_{\\text{suelo} \\to H}$ dirigida hacia adelante.\nPara caminar y empujar, el hombre empuja el suelo hacia atrás; por 3ra Ley, el suelo empuja al hombre hacia adelante. Para acelerar hacia adelante con la carretilla, se requiere que $f_{\\text{suelo} \\to H} > F_{C \\to H}$.',
             formulaKatex: '\\sum F_{x,H} = f_{\\text{suelo} \\to H} - F_{C \\to H} = m_H \\cdot a',
             didacticNotes: [
-              'Caso límite de piso helado (sin fricción, f_suelo = 0): si el hombre intenta empujar la carretilla, la reacción F_{C->H} lo empuja hacia atrás, patinando en sentido opuesto a la carretilla.',
+              'Con los datos del ejemplo: $220\\text{ N} - 66\\text{ N} = 154\\text{ N} = 70\\text{ kg} \\cdot 2{,}2\\text{ m/s}^2$.',
+              'Caso límite de piso helado (sin fricción, $f_{\\text{suelo}} = 0$): si el hombre intenta empujar la carretilla, la reacción $\\vec{F}_{C \\to H}$ lo empuja hacia atrás, patinando en sentido opuesto a la carretilla.',
             ],
           },
         ],
       },
       {
-        letter: 'd',
+        letter: '',
         title: 'Análisis del Sistema Conjunto Global (Hombre + Carretilla)',
         questionPrompt: 'Analizar las fuerzas internas y externas del sistema completo.',
         steps: [
@@ -1053,23 +1054,23 @@ d) Bloque A suspendido del techo mediante una cuerda 1, y bloque B suspendido de
             stepNumber: 4,
             title: 'Fuerzas Internas vs Fuerzas Externas Netas',
             explanation:
-              'Si definimos el sistema global formado por el conjunto $\\{H + C\\}$:\n- Las fuerzas mutuas $\\vec{F}_{H \\to C}$ y $\\vec{F}_{C \\to H}$ son **fuerzas internas** del sistema. Su resultante neta es idénticamente cero ($\\vec{F}_{\\text{int}} = \\vec{0}$).\n- La fuerza externa neta responsable de acelerar el centro de masa del sistema conjunto es la fuerza externa de fricción que la Tierra ejerce sobre los pies del hombre menos la rodadura de la rueda.\nPor lo tanto, el sistema acelera gracias a su interacción externa con el planeta Tierra.',
-            formulaKatex: '\\sum \\vec{F}_{\\text{ext}} = \\vec{f}_{\\text{suelo} \\to H} - \\vec{f}_{r,C} = (m_H + m_C) \\vec{a}_{\\text{CM}}',
-            resultKatex: '\\vec{a}_{\\text{CM}} = \\frac{\\vec{f}_{\\text{suelo} \\to H} - \\vec{f}_{r,C}}{m_H + m_C}',
+              'Si definimos el sistema global formado por el conjunto $\\{H + C\\}$:\n- Las fuerzas mutuas $\\vec{F}_{H \\to C}$ y $\\vec{F}_{C \\to H}$ son **fuerzas internas** del sistema. Su resultante neta es idénticamente cero ($\\vec{F}_{\\text{int}} = \\vec{0}$).\n- La fuerza externa neta responsable de acelerar el sistema conjunto es la fuerza externa de fricción que el suelo ejerce sobre los pies del hombre.\nPor lo tanto, el sistema acelera gracias a su interacción externa con el planeta Tierra.',
+            formulaKatex: '\\sum \\vec{F}_{\\text{ext}} = \\vec{f}_{\\text{suelo} \\to H} = (m_H + m_C) \\vec{a}',
+            resultKatex: 'a = \\frac{f_{\\text{suelo} \\to H}}{m_H + m_C} = \\frac{220\\text{ N}}{100\\text{ kg}} = 2{,}2\\text{ m/s}^2 \\quad (\\text{ejemplo ilustrativo})',
           },
         ],
       },
     ],
     referenceFormula: {
-      title: 'Tercera Ley de Newton y Teorema de Fuerzas Internas',
-      formula: '\\vec{F}_{12} = -\\vec{F}_{21} \\quad \\implies \\quad \\sum \\vec{F}_{\\text{int}} = \\vec{0}, \\quad \\sum \\vec{F}_{\\text{ext}} = M_{\\text{total}} \\vec{a}_{\\text{CM}}',
+      title: 'Tercera Ley de Newton y Segunda Ley para el Conjunto',
+      formula: '\\vec{F}_{12} = -\\vec{F}_{21} \\quad \\implies \\quad \\sum \\vec{F}_{\\text{int}} = \\vec{0}, \\quad \\sum \\vec{F}_{\\text{ext}} = (m_H + m_C) \\vec{a}',
       canonDoc: 'Resumen Oficial Física I — UTN FRBA',
       canonPage: 'Pág. 8',
     },
     examTraps: [
       {
         title: 'Sumar la acción y la reacción en un mismo DCL',
-        explanation: 'Es el error conceptual más penalizado. Si dibujas la fuerza que el hombre le hace a la carretilla en el DCL del hombre, o ambas en un mismo cuerpo, desapruebas automáticamente.',
+        explanation: 'Es el error conceptual más penalizado. Si dibujas la fuerza que el hombre le hace a la carretilla en el DCL del hombre, o ambas en un mismo cuerpo, el diagrama queda mal.',
         mistakeType: 'Error Conceptual Grave de DCL',
       },
       {
@@ -1096,7 +1097,7 @@ d) Bloque A suspendido del techo mediante una cuerda 1, y bloque B suspendido de
             author: 'Lic. Eduardo La Lorgia',
             role: 'JTP Física I',
             isTeacher: true,
-            text: 'Porque sobre el hielo f_suelo = 0. Al empujar la carretilla con 120 N, la carretilla te empuja a ti hacia atrás con 120 N. Sin fricción en el piso para contrarrestarla, tú aceleras hacia atrás mientras la carretilla avanza hacia adelante.',
+            text: 'Porque sobre el hielo f_suelo = 0. Al empujar la carretilla con 66 N (valor del ejemplo), la carretilla te empuja a ti hacia atrás con 66 N. Sin fricción en el piso para contrarrestarla, tú aceleras hacia atrás mientras la carretilla avanza hacia adelante.',
             votes: 27,
           },
         ],
@@ -1135,24 +1136,24 @@ d) Si un sabio marciano suspende el kilogramo patrón de un dinamómetro de reso
         unit: 'kg',
         colorKey: 'force',
         whyThisData: 'Masa inercial intrínseca del cuerpo objeto de análisis.',
-        mentionInStatement: 'masa de un cierto objeto es de m',
+        mentionInStatement: 'kilogramo patrón',
       },
       {
         label: 'Gravedad Terrestre',
         symbol: 'g_T',
-        value: '9.8',
+        value: '10',
         unit: 'm/s²',
         colorKey: 'acceleration',
-        whyThisData: 'Aceleración de la gravedad estándar en la superficie terrestre donde se calibró el dinamómetro.',
+        whyThisData: 'La guía adopta |g| = 10 m/s² en todos los casos; es la gravedad con la que se calibró el dinamómetro.',
         mentionInStatement: 'calibrado correctamente en la Tierra',
       },
       {
-        label: 'Gravedad Marciana',
+        label: 'Gravedad Marciana (dato externo)',
         symbol: 'g_M',
         value: '3.71',
         unit: 'm/s²',
         colorKey: 'acceleration',
-        whyThisData: 'Aceleración gravitacional en Marte (aproximadamente 0,38 g_T).',
+        whyThisData: 'No figura en la guía: es un valor de referencia, aproximadamente 0,37 g_T con g_T = 10 m/s².',
         mentionInStatement: 'planeta Marte',
       },
     ],
@@ -1216,9 +1217,9 @@ d) Si un sabio marciano suspende el kilogramo patrón de un dinamómetro de reso
             stepNumber: 4,
             title: 'Funcionamiento del Dinamómetro vs Balanza de Platillos',
             explanation:
-              'El dinamómetro de resorte mide **fuerza** mediante la deformación elástica de Hooke ($F_e = k \\Delta x$), no masa directamente. Al calibrarse en la Tierra, la marca de $1\\text{ kgf}$ corresponde a la fuerza con que la Tierra atrae a $1\\text{ kg}$ ($9{,}8\\text{ N}$).\nEn Marte, la aceleración gravitatoria es $g_M \\approx 3{,}7\\text{ m/s}^2 \\approx 0{,}38 \\, g_T$. El peso local del kilogramo patrón es:\n$$P_M = m \\cdot g_M \\approx 1\\text{ kg} \\times 3{,}71\\text{ m/s}^2 \\approx 3{,}71\\text{ N} \\approx 0{,}38\\text{ kgf}$$\nEl resorte se estirará solo el $38\\%$ de lo que se estiraba en la Tierra. Por lo tanto, el dinamómetro marcará aproximadamente **$0{,}38\\text{ kgf}$**, **NO $1\\text{ kgf}$**.',
-            formulaKatex: 'P_M = m \\cdot g_M = \\left(\\frac{g_M}{g_T}\\right) P_T \\approx 0{,}38 \\times 1\\text{ kgf} = 0{,}38\\text{ kgf}',
-            resultKatex: '\\text{No indicará } 1\\text{ kgf}; \\text{ marcará } \\approx 0{,}38\\text{ kgf} \\; (3{,}71\\text{ N})',
+              'El dinamómetro de resorte mide **fuerza** mediante la deformación elástica de Hooke ($F_e = k \\Delta x$), no masa directamente. Al calibrarse en la Tierra, la marca de $1\\text{ kgf}$ corresponde a la fuerza con que la Tierra atrae a $1\\text{ kg}$ ($1\\text{ kgf} \\equiv 10\\text{ N}$, como en el Problema 2).\nEn Marte, la aceleración gravitatoria es $g_M \\approx 3{,}71\\text{ m/s}^2 \\approx 0{,}37 \\, g_T$ (dato externo: la guía no lo da). El peso local del kilogramo patrón es:\n$$P_M = m \\cdot g_M \\approx 1\\text{ kg} \\times 3{,}71\\text{ m/s}^2 \\approx 3{,}71\\text{ N} \\approx 0{,}37\\text{ kgf}$$\nEl resorte se estirará solo el $37\\%$ de lo que se estiraba en la Tierra. Por lo tanto, el dinamómetro marcará aproximadamente **$0{,}37\\text{ kgf}$**, **NO $1\\text{ kgf}$**.',
+            formulaKatex: 'P_M = m \\cdot g_M = \\left(\\frac{g_M}{g_T}\\right) P_T \\approx 0{,}37 \\times 1\\text{ kgf} = 0{,}37\\text{ kgf}',
+            resultKatex: '\\text{No indicará } 1\\text{ kgf}; \\text{ marcará } \\approx 0{,}37\\text{ kgf} \\; (3{,}71\\text{ N})',
             keyTakeaway: 'Para medir la misma masa invariante de 1 kg en Marte se debe usar una balanza de dos platos (comparación de momentos de gravedad local), nunca un dinamómetro elástico calibrado en la Tierra.',
           },
         ],
@@ -1228,7 +1229,7 @@ d) Si un sabio marciano suspende el kilogramo patrón de un dinamómetro de reso
       title: 'Definición de Masa Inercial y Peso Local',
       formula: 'm = \\text{invariante}, \\quad \\vec{P} = m \\cdot \\vec{g}_{\\text{local}}, \\quad F_e = k\\Delta x',
       canonDoc: 'Resumen Oficial Física I — UTN FRBA',
-      canonPage: 'Pág. 7',
+      canonPage: 'Pág. 8',
     },
     examTraps: [
       {
@@ -1245,7 +1246,7 @@ d) Si un sabio marciano suspende el kilogramo patrón de un dinamómetro de reso
     catedraAdvice: {
       professor: 'Lic. Eduardo La Lorgia / U.D.B. Física UTN FRBA',
       role: 'JTP Física I',
-      text: 'Recuerda la diferencia: el kilogramo (kg) es unidad de MASA en el SI. El kilogramo fuerza (kgf) es unidad de FUERZA en el sistema técnico. 1 kgf es el peso de 1 kg en la Tierra. En Marte, 1 kg pesa solo 0,38 kgf.',
+      text: 'Recuerda la diferencia: el kilogramo (kg) es unidad de MASA en el SI. El kilogramo fuerza (kgf) es unidad de FUERZA en el sistema técnico. 1 kgf es el peso de 1 kg en la Tierra. En Marte, 1 kg pesa solo unos 0,37 kgf.',
     },
     qaDiscussion: [
       {
@@ -1267,8 +1268,8 @@ d) Si un sabio marciano suspende el kilogramo patrón de un dinamómetro de reso
       },
     ],
     finalAnswer: {
-      text: 'a) Su masa sigue siendo m (invariante). b) Sí, F = m·a es universal. c) Sí, pues |Q|/|g| = m es la masa inercial constante. d) No, el dinamómetro marcará ~0,38 kgf (3,7 N) porque mide la fuerza gravitatoria local, no la masa.',
-      katex: 'm_M = m, \\quad F = m a \\; (\\text{válida}), \\quad F = \\left(\\frac{|Q_T|}{|g_T|}\\right)a \\; (\\text{válida}), \\quad P_M \\approx 0{,}38\\text{ kgf}',
+      text: 'a) Su masa sigue siendo m (invariante). b) Sí, F = m·a es universal. c) Sí, pues |Q|/|g| = m es la masa inercial constante. d) No, el dinamómetro marcará ~0,37 kgf (3,7 N) porque mide la fuerza gravitatoria local, no la masa.',
+      katex: 'm_M = m, \\quad F = m a \\; (\\text{válida}), \\quad F = \\left(\\frac{|Q_T|}{|g_T|}\\right)a \\; (\\text{válida}), \\quad P_M \\approx 0{,}37\\text{ kgf}',
     },
     examFrequency: '75% Media-Alta',
     validatedBy: 'Cátedra de Física I · UTN FRBA',
@@ -1285,9 +1286,9 @@ d) Si un sabio marciano suspende el kilogramo patrón de un dinamómetro de reso
     sourcePdf: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
     officialExerciseRef: 'Problema 8 (Guía de Dinámica del Punto Material - U.D.B. Física UTN FRBA)',
     difficulty: 'Típico de Parcial',
-    tags: ['Segunda Ley de Newton', 'Globo Aerostático', 'Empuje de Arquímedes', 'Masa Variable', 'Lastre'],
+    tags: ['Segunda Ley de Newton', 'Globo Aerostático', 'Empuje de Arquímedes', 'Lastre'],
     statement: `Un globo está descendiendo con una aceleración constante $a$ hacia abajo, menor que la aceleración de la gravedad $g$. El peso del globo con su barquilla y contenido es $Q$. Sabiendo que por el principio de Arquímedes para un cuerpo sumergido en un fluido (el aire), el globo está sometido a una fuerza de empuje $E$ que siempre está dirigida hacia arriba.
-Calcular el peso $q$ de lastre que debe abandonarse para que el globo comience a acelerar hacia arriba con aceleración constante $a$. Despreciar en este caso la fuerza de rozamiento producida por el aire.`,
+Calcular el peso $q$ de lastre que debe abandonarse para que el globo comience a acelerar hacia arriba con aceleración constante $a$. Despreciar en este caso la fuerza de rozamiento producida por el aire. (Resolverlo cuando se vea Principio de Arquímedes)`,
     initialData: [
       {
         label: 'Peso Inicial Total del Globo',
@@ -1330,11 +1331,10 @@ Calcular el peso $q$ de lastre que debe abandonarse para que el globo comience a
       type: 'hot-air-balloon-ballast',
       totalWeightN: 1000,
       acceleration: 2,
-      ballastWeightN: 333.33,
     },
     sections: [
       {
-        letter: 'a',
+        letter: '',
         title: 'Estado 1: Ecuación Dinámica en Descenso Acelerado',
         questionPrompt: 'Plantear la Segunda Ley de Newton en el descenso para determinar la fuerza de empuje E en función de Q, a y g.',
         steps: [
@@ -1352,7 +1352,7 @@ Calcular el peso $q$ de lastre que debe abandonarse para que el globo comience a
         ],
       },
       {
-        letter: 'b',
+        letter: '',
         title: 'Estado 2: Ecuación Dinámica en Ascenso tras Soltar Lastre',
         questionPrompt: 'Plantear la Segunda Ley cuando se suelta un lastre de peso q y el globo acelera hacia arriba.',
         steps: [
@@ -1367,7 +1367,7 @@ Calcular el peso $q$ de lastre que debe abandonarse para que el globo comience a
         ],
       },
       {
-        letter: 'c',
+        letter: '',
         title: 'Deducción Algebraica Canónica del Peso de Lastre q',
         questionPrompt: 'Resolver el sistema de ecuaciones para despejar q en términos de Q, a y g.',
         steps: [
@@ -1378,12 +1378,12 @@ Calcular el peso $q$ de lastre que debe abandonarse para que el globo comience a
               'Reemplazamos la expresión de $E = \\frac{Q(g - a)}{g}$ en la ecuación de ascenso:\n$$\\frac{Q(g - a)}{g} - (Q - q) = \\frac{(Q - q) a}{g}$$\nMultiplicamos toda la igualdad por $g$ para simplificar denominadores:\n$$Q(g - a) - g(Q - q) = (Q - q) a$$\nDesarrollamos los productos:\n$$Qg - Qa - Qg + qg = Qa - qa$$\n$$-Qa + qg = Qa - qa$$\nAgrupamos todos los términos con $q$ en el primer miembro y con $Q$ en el segundo:\n$$qg + qa = Qa + Qa$$\n$$q(g + a) = 2 Q a$$\nDespejamos el peso $q$:',
             formulaKatex: 'q(g + a) = 2 Q a \\implies q = \\frac{2 Q a}{g + a}',
             resultKatex: 'q = \\frac{2 Q a}{g + a}',
-            keyTakeaway: 'Esta es la respuesta canónica oficial publicada en la página 41 de la guía oficial UTN FRBA.',
+            keyTakeaway: 'Coincide con la respuesta de la guía (PDF p41): q = 2Qa/(g + a).',
           },
         ],
       },
       {
-        letter: 'd',
+        letter: '',
         title: 'Verificación Física y Casos Límite',
         questionPrompt: 'Analizar la consistencia física de la fórmula obtenida.',
         steps: [
@@ -1391,7 +1391,7 @@ Calcular el peso $q$ de lastre que debe abandonarse para que el globo comience a
             stepNumber: 4,
             title: 'Análisis de Casos Extremos',
             explanation:
-              '1. Si $a = 0$ (globo descendía a velocidad constante, en equilibrio $E = Q$): $q = \\frac{0}{g} = 0$. No se necesita soltar lastre para mantener velocidad constante.\n2. Si $a \\to g$ (caída libre sin empuje, $E \\to 0$): $q \\to \\frac{2Qg}{2g} = Q$. Habría que soltar todo el peso.\n3. Dimensionalmente: $[q] = \\frac{[\\text{N}] \\cdot [\\text{m/s}^2]}{[\\text{m/s}^2]} = \\text{N}$ (unidades de fuerza/peso correctas).',
+              '1. Si $a = 0$ (globo descendía a velocidad constante, en equilibrio $E = Q$): $q = \\frac{0}{g} = 0$. No se necesita soltar lastre para mantener velocidad constante.\n2. Si $a \\to g$ (caída libre sin empuje, $E \\to 0$): $q \\to \\frac{2Qg}{2g} = Q$. Es un caso límite sin sentido físico: sin empuje el globo no puede subir.\n3. Dimensionalmente: $[q] = \\frac{[\\text{N}] \\cdot [\\text{m/s}^2]}{[\\text{m/s}^2]} = \\text{N}$ (unidades de fuerza/peso correctas).',
             formulaKatex: '\\lim_{a \\to 0} q = 0, \\quad \\lim_{a \\to g} q = Q',
             resultKatex: '\\text{Fórmula dimensional y conceptualmente exacta}',
           },
@@ -1399,10 +1399,10 @@ Calcular el peso $q$ de lastre que debe abandonarse para que el globo comience a
       },
     ],
     referenceFormula: {
-      title: 'Fórmula Oficial de Lastre en Descenso/Ascenso Simétrico',
+      title: 'Lastre en Descenso/Ascenso Simétrico (se Deduce de F = m·a)',
       formula: 'q = \\frac{2 Q a}{g + a}',
-      canonDoc: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
-      canonPage: 'Página 41, Problema 8',
+      canonDoc: 'Resumen - Física 16.12.12 V.4.pdf',
+      canonPage: 'Página 8 (se deduce de F = m·a)',
     },
     examTraps: [
       {
@@ -1460,10 +1460,11 @@ Calcular el peso $q$ de lastre que debe abandonarse para que el globo comience a
     officialExerciseRef: 'Problema 9 (Guía de Dinámica del Punto Material - U.D.B. Física UTN FRBA)',
     difficulty: 'Intermedio',
     tags: ['Segunda Ley de Newton', 'Fuerza Inclinada', 'Normal y Vínculo Unilateral', 'Condición de Despegue', 'Aceleración Bidimensional'],
-    statement: `El paquete de la figura de peso $50\\text{ N}$ se encuentra apoyado sobre un piso horizontal sin rozamiento. Se le aplica una fuerza de $40\\text{ N}$ en la dirección indicada ($37^\\circ$ sobre la horizontal). Determinar:
-a) La fuerza de vínculo (reacción del plano).
-b) La aceleración del cuerpo.
-c) Repetir el problema considerando que la fuerza aplicada es de $100\\text{ N}$. ¿El vector $\\vec{a}$ tiene la misma dirección y sentido que el vector $\\vec{F}$? Explique.`,
+    statement: `El paquete de la figura de peso $50\\text{ N}$ se encuentra apoyado sobre un piso horizontal sin rozamiento. Se le aplica una fuerza de $40\\text{ N}$ en la dirección indicada. Determinar:
+a) la fuerza de vínculo (reacción del plano).
+b) la aceleración del cuerpo.
+c) repetir el problema considerando que la fuerza aplicada es de $100\\text{ N}$. ¿El vector $\\vec{a}$ tiene la misma dirección y sentido que el vector $\\vec{F}$? Explique.
+Figura de la guía: la fuerza forma $37^\\circ$ con la horizontal, hacia arriba.`,
     initialData: [
       {
         label: 'Peso del Paquete',
@@ -1472,7 +1473,7 @@ c) Repetir el problema considerando que la fuerza aplicada es de $100\\text{ N}$
         unit: 'N',
         colorKey: 'force',
         whyThisData: 'Peso gravitatorio vertical hacia abajo ejercido sobre el bloque (m = 5 kg con g = 10 m/s²).',
-        mentionInStatement: 'peso 50 N',
+        mentionInStatement: '50\\text{ N}',
       },
       {
         label: 'Ángulo de la Fuerza Aplicada',
@@ -1481,7 +1482,7 @@ c) Repetir el problema considerando que la fuerza aplicada es de $100\\text{ N}$
         unit: '°',
         colorKey: 'optics',
         whyThisData: 'Inclinación de la fuerza respecto a la horizontal (cos 37° ≈ 0.8, sin 37° ≈ 0.6).',
-        mentionInStatement: '37°',
+        mentionInStatement: '37^\\circ',
       },
       {
         label: 'Fuerza Aplicada Caso 1',
@@ -1490,7 +1491,7 @@ c) Repetir el problema considerando que la fuerza aplicada es de $100\\text{ N}$
         unit: 'N',
         colorKey: 'force',
         whyThisData: 'Fuerza tensora que produce deslizamiento con contacto sobre el piso.',
-        mentionInStatement: 'fuerza de 40 N en la dirección indicada',
+        mentionInStatement: '40\\text{ N}',
       },
       {
         label: 'Fuerza Aplicada Caso 2',
@@ -1499,7 +1500,7 @@ c) Repetir el problema considerando que la fuerza aplicada es de $100\\text{ N}$
         unit: 'N',
         colorKey: 'force',
         whyThisData: 'Fuerza que supera el umbral de sustentación y despega el cuerpo del plano.',
-        mentionInStatement: 'fuerza aplicada es de 100 N',
+        mentionInStatement: '100\\text{ N}',
       },
       {
         label: 'Aceleración de la Gravedad',
@@ -1508,7 +1509,6 @@ c) Repetir el problema considerando que la fuerza aplicada es de $100\\text{ N}$
         unit: 'm/s²',
         colorKey: 'acceleration',
         whyThisData: 'Valor canónico oficial de la cátedra para adoptar en la guía.',
-        mentionInStatement: '|g| = 10 m/s²',
       },
     ],
     simulation: {
@@ -1525,14 +1525,14 @@ c) Repetir el problema considerando que la fuerza aplicada es de $100\\text{ N}$
         steps: [
           {
             stepNumber: 1,
-            title: 'Descomposición de Fuerzas en Ejes Cartesinos',
+            title: 'Descomposición de Fuerzas en Ejes Cartesianos',
             explanation:
               'Adoptamos un sistema de referencia con eje $X$ horizontal positivo hacia la derecha y eje $Y$ vertical positivo hacia arriba.\nDescomponemos la fuerza $\\vec{F}_1 = 40\\text{ N}$ a $37^\\circ$:\n$$F_{1x} = F_1 \\cos 37^\\circ = 40\\text{ N} \\times 0{,}8 = 32\\text{ N}$$\n$$F_{1y} = F_1 \\sin 37^\\circ = 40\\text{ N} \\times 0{,}6 = 24\\text{ N}$$\nComo la componente vertical hacia arriba ($F_{1y} = 24\\text{ N}$) es menor que el peso hacia abajo ($P = 50\\text{ N}$), el cuerpo permanece en contacto con el suelo ($a_y = 0$). Planteamos el equilibrio en el eje vertical:',
             formulaKatex: '\\sum F_y = N + F_{1y} - P = 0 \\implies N = P - F_1 \\sin 37^\\circ',
             substitutionKatex: 'N = 50\\text{ N} - 24\\text{ N} = 26\\text{ N}',
             resultKatex: '\\vec{N} = 26\\text{ N} \\check{j}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: N = 26 N j.',
+              'Respuesta oficial cotejada en la guía (PDF p41): N = 26 N j.',
             ],
           },
         ],
@@ -1551,7 +1551,7 @@ c) Repetir el problema considerando que la fuerza aplicada es de $100\\text{ N}$
             substitutionKatex: 'a_x = \\frac{32\\text{ N}}{5\\text{ kg}} = 6{,}4\\text{ m/s}^2',
             resultKatex: '\\vec{a} = 6{,}4\\text{ m/s}^2 \\check{i}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: a = 6,4 m/s² i.',
+              'Respuesta oficial cotejada en la guía (PDF p41): a = 6,4 m/s² i.',
             ],
           },
         ],
@@ -1569,13 +1569,13 @@ c) Repetir el problema considerando que la fuerza aplicada es de $100\\text{ N}$
             formulaKatex: 'F_y > P \\implies N = 0 \\quad (\\text{Vínculo roto / Despegue})',
             resultKatex: '\\text{No existe } N \\quad (N = 0)',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: "No existe N".',
+              'Respuesta oficial cotejada en la guía (PDF p41): "No existe N".',
             ],
           },
         ],
       },
       {
-        letter: 'd',
+        letter: 'c',
         title: 'Caso F = 100 N: Aceleración Bidimensional y Dirección del Vector',
         questionPrompt: 'Hallar el vector aceleración y responder si tiene la misma dirección y sentido que F.',
         steps: [
@@ -1593,8 +1593,8 @@ c) Repetir el problema considerando que la fuerza aplicada es de $100\\text{ N}$
     referenceFormula: {
       title: 'Condición de Apoyo vs Despegue en Vínculo Unilateral',
       formula: 'N = P - F\\sin\\theta \\ge 0 \\; (\\text{Apoyado}) \\quad \\Big| \\quad F\\sin\\theta > P \\implies N = 0, \\; \\vec{a} = \\frac{\\vec{F} + \\vec{P}}{m}',
-      canonDoc: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
-      canonPage: 'Página 41, Problema 9',
+      canonDoc: 'Resumen - Física 16.12.12 V.4.pdf',
+      canonPage: 'Página 8 (se deduce de F = m·a)',
     },
     examTraps: [
       {
@@ -1611,7 +1611,7 @@ c) Repetir el problema considerando que la fuerza aplicada es de $100\\text{ N}$
     catedraAdvice: {
       professor: 'Lic. Eduardo La Lorgia / U.D.B. Física UTN FRBA',
       role: 'JTP Física I',
-      text: 'Siempre que una fuerza tire hacia arriba sobre una superficie, calcula primero F_y. Si F_y < P, hay contacto y calculas N. Si F_y >= P, la normal se anula (N = 0) y el cuerpo acelera verticalmente.',
+      text: 'Siempre que una fuerza tire hacia arriba sobre una superficie, calcula primero F_y. Si F_y < P, hay contacto y calculas N. Si F_y > P, no hay normal (N = 0) y el cuerpo acelera también en vertical. Si F_y = P, N = 0 y la aceleración vertical es nula.',
     },
     qaDiscussion: [
       {
@@ -1664,7 +1664,7 @@ c) ¿Cuánto debería valer $F$ para que siga descendiendo con la velocidad cons
         unit: 'N',
         colorKey: 'force',
         whyThisData: 'Peso gravitatorio del cuerpo (masa inercial m = 60 kg considerando g = 10 m/s²).',
-        mentionInStatement: 'peso 600 N',
+        mentionInStatement: '600\\text{ N}',
       },
       {
         label: 'Inclinación de la Rampa',
@@ -1673,7 +1673,7 @@ c) ¿Cuánto debería valer $F$ para que siga descendiendo con la velocidad cons
         unit: '°',
         colorKey: 'optics',
         whyThisData: 'Ángulo de inclinación del plano respecto a la horizontal.',
-        mentionInStatement: '37° de inclinación respecto de la horizontal',
+        mentionInStatement: '37^\\circ',
       },
       {
         label: 'Velocidad Inicial Descendente',
@@ -1682,7 +1682,7 @@ c) ¿Cuánto debería valer $F$ para que siga descendiendo con la velocidad cons
         unit: 'm/s',
         colorKey: 'velocity',
         whyThisData: 'Velocidad en el instante inicial con sentido descendente a lo largo de la rampa.',
-        mentionInStatement: 'velocidad es de 5 m/s',
+        mentionInStatement: '5\\text{ m/s}',
       },
       {
         label: 'Módulo de la Fuerza Aplicada',
@@ -1691,7 +1691,7 @@ c) ¿Cuánto debería valer $F$ para que siga descendiendo con la velocidad cons
         unit: 'N',
         colorKey: 'force',
         whyThisData: 'Fuerza aplicada que tracciona hacia arriba de la rampa formando ángulo con la superficie.',
-        mentionInStatement: 'fuerza de módulo 500 N',
+        mentionInStatement: '500\\text{ N}',
       },
       {
         label: 'Ángulo de Fuerza con el Plano',
@@ -1700,7 +1700,7 @@ c) ¿Cuánto debería valer $F$ para que siga descendiendo con la velocidad cons
         unit: '°',
         colorKey: 'optics',
         whyThisData: 'Ángulo entre la línea de acción de la fuerza y la superficie del plano inclinado.',
-        mentionInStatement: 'ángulo de 37° con la dirección del plano',
+        mentionInStatement: '37^\\circ',
       },
     ],
     simulation: {
@@ -1708,7 +1708,6 @@ c) ¿Cuánto debería valer $F$ para que siga descendiendo con la velocidad cons
       weightN: 600,
       inclineDeg: 37,
       forceN: 500,
-      forceAngleDeg: 37,
       v0: 5,
     },
     sections: [
@@ -1721,7 +1720,7 @@ c) ¿Cuánto debería valer $F$ para que siga descendiendo con la velocidad cons
             stepNumber: 1,
             title: 'Ejes Vinculados al Plano y Componentes Paralelas',
             explanation:
-              'Elegimos un sistema de coordenadas alineado con la rampa:\n- Eje $X\'$: paralelo al plano, positivo hacia ARRIBA de la rampa.\n- Eje $Y\'$: perpendicular al plano, positivo hacia afuera (en dirección de la normal).\n\n1. Masa del bloque: $m = \\frac{P}{g} = \\frac{600\\text{ N}}{10\\text{ m/s}^2} = 60\\text{ kg}$.\n2. Componente del peso paralela a la rampa (hacia abajo de la rampa):\n$$P_{x\'} = -P \\sin 37^\\circ = -600\\text{ N} \\times 0{,}6 = -360\\text{ N}$$\n3. Componente de la fuerza $\\vec{F} = 500\\text{ N}$ paralela a la rampa (hacia arriba):\n$$F_{x\'} = F \\cos 37^\\circ = 500\\text{ N} \\times 0{,}8 = +400\\text{ N}$$\n4. Fuerza neta a lo largo de la rampa:\n$$\\sum F_{x\'} = F_{x\'} + P_{x\'} = 400\\text{ N} - 360\\text{ N} = +40\\text{ N}$$\nCalculamos la aceleración:',
+              'Elegimos un sistema de coordenadas alineado con la rampa:\n- Eje $X\'$: paralelo al plano, positivo hacia ARRIBA de la rampa.\n- Eje $Y\'$: perpendicular al plano, positivo hacia afuera (en dirección de la normal).\nEn todo el ejercicio usamos $\\sin 37^\\circ = 0{,}6$ y $\\cos 37^\\circ = 0{,}8$.\n\n1. Masa del bloque: $m = \\frac{P}{g} = \\frac{600\\text{ N}}{10\\text{ m/s}^2} = 60\\text{ kg}$.\n2. Componente del peso paralela a la rampa (hacia abajo de la rampa):\n$$P_{x\'} = -P \\sin 37^\\circ = -600\\text{ N} \\times 0{,}6 = -360\\text{ N}$$\n3. Componente de la fuerza $\\vec{F} = 500\\text{ N}$ paralela a la rampa (hacia arriba):\n$$F_{x\'} = F \\cos 37^\\circ = 500\\text{ N} \\times 0{,}8 = +400\\text{ N}$$\n4. Fuerza neta a lo largo de la rampa:\n$$\\sum F_{x\'} = F_{x\'} + P_{x\'} = 400\\text{ N} - 360\\text{ N} = +40\\text{ N}$$\nCalculamos la aceleración:',
             formulaKatex: 'a = \\frac{\\sum F_{x\'}}{m} = \\frac{F \\cos 37^\\circ - P \\sin 37^\\circ}{m}',
             substitutionKatex: 'a = \\frac{400\\text{ N} - 360\\text{ N}}{60\\text{ kg}} = \\frac{40}{60}\\text{ m/s}^2 = \\frac{2}{3}\\text{ m/s}^2',
             resultKatex: 'a = \\frac{2}{3}\\text{ m/s}^2 \\; (\\approx 0{,}67\\text{ m/s}^2) \\; \\text{hacia arriba sobre el plano}',
@@ -1740,12 +1739,12 @@ c) ¿Cuánto debería valer $F$ para que siga descendiendo con la velocidad cons
             stepNumber: 2,
             title: 'Equilibrio en el Eje Perpendicular a la Rampa',
             explanation:
-              'En el eje $Y\'$ perpendicular a la rampa no hay movimiento ($a_{y\'} = 0$). Actúan:\n- La reacción normal del plano: $R_N$ (hacia afuera de la rampa).\n- La componente perpendicular de la fuerza que alivia el apoyo: $F_{y\'} = F \\sin 37^\\circ$.\n- La componente perpendicular del peso que comprime la rampa: $P_{y\'} = P \\cos 37^\\circ$.\nPlanteamos la condición de equilibrio:\n$$\\sum F_{y\'} = R_N + F \\sin 37^\\circ - P \\cos 37^\\circ = 0$$\n$$R_N = P \\cos 37^\\circ - F \\sin 37^\\circ$$\nUtilizando los valores trigonométricos de la calculadora ($\\cos 37^\\circ \\approx 0{,}7986$, $\\sin 37^\\circ \\approx 0{,}6018$):\n$$P \\cos 37^\\circ = 600 \\times 0{,}798635 = 479{,}18\\text{ N}$$\n$$F \\sin 37^\\circ = 500 \\times 0{,}601815 = 300{,}91\\text{ N}$$\n$$R_N = 479{,}18\\text{ N} - 300{,}91\\text{ N} = 178{,}27\\text{ N} \\approx 178\\text{ N}$$',
+              'En el eje $Y\'$ perpendicular a la rampa no hay movimiento ($a_{y\'} = 0$). Actúan:\n- La reacción normal del plano: $R_N$ (hacia afuera de la rampa).\n- La componente perpendicular de la fuerza que alivia el apoyo: $F_{y\'} = F \\sin 37^\\circ$.\n- La componente perpendicular del peso que comprime la rampa: $P_{y\'} = P \\cos 37^\\circ$.\nPlanteamos la condición de equilibrio:\n$$\\sum F_{y\'} = R_N + F \\sin 37^\\circ - P \\cos 37^\\circ = 0$$\n$$R_N = P \\cos 37^\\circ - F \\sin 37^\\circ$$\nReemplazamos:\n$$P \\cos 37^\\circ = 600\\text{ N} \\times 0{,}8 = 480\\text{ N}$$\n$$F \\sin 37^\\circ = 500\\text{ N} \\times 0{,}6 = 300\\text{ N}$$\n$$R_N = 480\\text{ N} - 300\\text{ N} = 180\\text{ N}$$',
             formulaKatex: 'R_N = P \\cos 37^\\circ - F \\sin 37^\\circ',
-            substitutionKatex: 'R_N = 600\\text{ N} \\cos(37^\\circ) - 500\\text{ N} \\sin(37^\\circ) \\approx 479{,}2\\text{ N} - 300{,}9\\text{ N} = 178{,}3\\text{ N}',
-            resultKatex: 'R_N = 178\\text{ N}',
+            substitutionKatex: 'R_N = 600\\text{ N} \\cdot 0{,}8 - 500\\text{ N} \\cdot 0{,}6 = 480\\text{ N} - 300\\text{ N}',
+            resultKatex: 'R_N = 180\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: R_N = 178 N. (Si se aproximara estrictamente con 0.8 y 0.6 daría 480 - 300 = 180 N; la cátedra utiliza la precisión trigonométrica estándar de 178 N).',
+              'Nota sobre la guía: imprime R_N = 178 N porque en este inciso usa sen y cos exactos (178,3 N), mientras que su a = 2/3 m/s² sale de usar 0,6 y 0,8 (con valores exactos daría 0,64 m/s²). Aquí se usa el mismo criterio en todo el ejercicio.',
             ],
           },
         ],
@@ -1759,12 +1758,12 @@ c) ¿Cuánto debería valer $F$ para que siga descendiendo con la velocidad cons
             stepNumber: 3,
             title: 'Equilibrio Dinámico en la Dirección del Movimiento',
             explanation:
-              'Para que el bloque descienda con **velocidad constante** ($v = 5\\text{ m/s}$), la aceleración tangencial debe ser estrictamente nula ($a = 0$).\nPor la Primera Ley de Newton, la sumatoria de fuerzas a lo largo de la rampa debe anularse:\n$$\\sum F_{x\'} = 0 \\implies F\' \\cos 37^\\circ - P \\sin 37^\\circ = 0$$\nDespejamos el nuevo módulo de la fuerza $F\'$:\n$$F\' = \\frac{P \\sin 37^\\circ}{\\cos 37^\\circ} = P \\tan 37^\\circ$$\nCalculamos el valor exacto con la calculadora:\n$$F\' = 600\\text{ N} \\times \\tan(37^\\circ) = 600 \\times 0{,}753554 = 452{,}13\\text{ N} \\approx 452\\text{ N}$$',
+              'Para que el bloque descienda con **velocidad constante** ($v = 5\\text{ m/s}$), la aceleración tangencial debe ser estrictamente nula ($a = 0$).\nPor la Primera Ley de Newton, la sumatoria de fuerzas a lo largo de la rampa debe anularse:\n$$\\sum F_{x\'} = 0 \\implies F\' \\cos 37^\\circ - P \\sin 37^\\circ = 0$$\nDespejamos el nuevo módulo de la fuerza $F\'$:\n$$F\' = \\frac{P \\sin 37^\\circ}{\\cos 37^\\circ} = P \\tan 37^\\circ$$\nReemplazamos:\n$$F\' = 600\\text{ N} \\times \\frac{0{,}6}{0{,}8} = 600\\text{ N} \\times 0{,}75 = 450\\text{ N}$$',
             formulaKatex: 'F\' \\cos 37^\\circ = P \\sin 37^\\circ \\implies F\' = P \\tan 37^\\circ',
-            substitutionKatex: 'F\' = 600\\text{ N} \\cdot \\tan(37^\\circ) \\approx 452{,}13\\text{ N}',
-            resultKatex: 'F\' = 452\\text{ N}',
+            substitutionKatex: 'F\' = 600\\text{ N} \\cdot \\frac{0{,}6}{0{,}8}',
+            resultKatex: 'F\' = 450\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: F´ = 452 N.',
+              'Nota sobre la guía: imprime F´ = 452 N porque usa tan 37° exacta (452,1 N). Con 0,6 y 0,8, como en el inciso a), da 450 N.',
               'Al no haber rozamiento, descender a velocidad constante no requiere fuerza hacia abajo, sino una fuerza que equilibre exactamente la componente de arrastre del peso.',
             ],
           },
@@ -1774,8 +1773,8 @@ c) ¿Cuánto debería valer $F$ para que siga descendiendo con la velocidad cons
     referenceFormula: {
       title: 'Ecuaciones Dinámicas en Plano Inclinado con Fuerza Oblicua',
       formula: '\\sum F_{\\parallel} = F\\cos\\beta - P\\sin\\theta = ma, \\quad R_N = P\\cos\\theta - F\\sin\\beta, \\quad F_{\\text{MRU}} = P\\frac{\\sin\\theta}{\\cos\\beta}',
-      canonDoc: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
-      canonPage: 'Página 41, Problema 10',
+      canonDoc: 'Resumen - Física 16.12.12 V.4.pdf',
+      canonPage: 'Página 8 (se deduce de F = m·a, Px = P·sen α, Py = P·cos α)',
     },
     examTraps: [
       {
@@ -1800,22 +1799,22 @@ c) ¿Cuánto debería valer $F$ para que siga descendiendo con la velocidad cons
         author: 'Tomás P. (UTN FRBA)',
         university: 'UTN FRBA',
         timeAgo: 'Hace 5 horas',
-        question: '¿Por qué la guía oficial da RN = 178 N en lugar de 180 N?',
+        question: '¿Por qué la guía oficial da RN = 178 N y aquí figura 180 N?',
         votes: 21,
         answers: [
           {
             author: 'Lic. Eduardo La Lorgia',
             role: 'JTP Física I',
             isTeacher: true,
-            text: 'Porque la cátedra usa la función trigonométrica en radianes/grados de la calculadora: 600·cos(37°) = 479,18 N y 500·sen(37°) = 300,91 N. Al restar da exactamente 178,27 N ≈ 178 N. Si usas 0,8 y 0,6 te da 180 N, pero en parcial se recomienda usar la calculadora científica estándar.',
+            text: 'Porque la guía no usa el mismo criterio en los tres incisos: 2/3 m/s² sale de usar 0,6 y 0,8, mientras que 178 N y 452 N salen de usar los valores exactos de la calculadora. Con 0,6 y 0,8 en todo el ejercicio da a = 2/3 m/s², R_N = 180 N y F´ = 450 N; con valores exactos, a = 0,64 m/s², R_N = 178 N y F´ = 452 N.',
             votes: 34,
           },
         ],
       },
     ],
     finalAnswer: {
-      text: 'a) a = 2/3 m/s² (hacia arriba sobre el plano). b) R_N = 178 N. c) F´ = 452 N para que descienda a velocidad constante de 5 m/s.',
-      katex: 'a = \\frac{2}{3}\\text{ m/s}^2 \\; (\\text{hacia arriba}), \\quad R_N = 178\\text{ N}, \\quad F\' = 452\\text{ N}',
+      text: 'a) a = 2/3 m/s² (hacia arriba sobre el plano). b) R_N = 180 N. c) F´ = 450 N para que descienda a velocidad constante de 5 m/s. (La guía imprime 178 N y 452 N, calculados con trigonometría exacta.)',
+      katex: 'a = \\frac{2}{3}\\text{ m/s}^2 \\; (\\text{hacia arriba}), \\quad R_N = 180\\text{ N}, \\quad F\' = 450\\text{ N}',
     },
     examFrequency: '95% Muy Alta (Problema Arquetípico de Parcial)',
     validatedBy: 'Cátedra de Física I · UTN FRBA',
@@ -1832,11 +1831,10 @@ c) ¿Cuánto debería valer $F$ para que siga descendiendo con la velocidad cons
     officialExerciseRef: 'Problema 11 (Guía de Dinámica del Punto Material - U.D.B. Física UTN FRBA)',
     difficulty: 'Intermedio',
     tags: ['Plano Inclinado', 'Segunda Ley de Newton', 'Fuerza Horizontal', 'Reacción Normal', 'DCL en Ejes Rotados'],
-    statement: `Un cuerpo de masa $40\\text{ kg}$ se encuentra sobre un plano inclinado que forma un ángulo de $30^\\circ$ con la horizontal. No existe rozamiento entre el cuerpo y el plano. Sobre el cuerpo actúa una fuerza horizontal $F = 300\\text{ N}$.
-Calcular la aceleración del cuerpo y la reacción normal que el plano ejerce sobre él para cada uno de los siguientes casos:
-I) La fuerza $F$ actúa horizontalmente hacia la derecha (empujando hacia el plano).
-II) La fuerza $F$ actúa horizontalmente hacia la izquierda (tirando hacia afuera del plano).
-(Tomar $|g| = 10\\text{ m/s}^2$).`,
+    statement: `Un cuerpo de masa $40\\text{ kg}$, se encuentra apoyado sobre un plano inclinado sin rozamiento de $30^\\circ$ de inclinación respecto de la horizontal. Sobre este se ejerce una fuerza de $300\\text{ N}$ formando un ángulo de $30^\\circ$ con la línea del plano. Para cada caso, hallar:
+a) la aceleración del bloque.
+b) las reacciones normales al plano.
+Figuras de la guía: I) la fuerza es horizontal, hacia la derecha (empuja contra el plano). II) la fuerza es horizontal, hacia la izquierda (se aleja del plano).`,
     initialData: [
       {
         label: 'Masa del Cuerpo',
@@ -1845,7 +1843,7 @@ II) La fuerza $F$ actúa horizontalmente hacia la izquierda (tirando hacia afuer
         unit: 'kg',
         colorKey: 'force',
         whyThisData: 'Inercia del cuerpo sometido a aceleración sobre la rampa.',
-        mentionInStatement: 'cuerpo de masa 40 kg',
+        mentionInStatement: '40\\text{ kg}',
       },
       {
         label: 'Ángulo del Plano Inclinado',
@@ -1854,7 +1852,7 @@ II) La fuerza $F$ actúa horizontalmente hacia la izquierda (tirando hacia afuer
         unit: '°',
         colorKey: 'optics',
         whyThisData: 'Inclinación de la rampa respecto del horizonte horizontal.',
-        mentionInStatement: 'forma un ángulo de 30° con la horizontal',
+        mentionInStatement: '30^\\circ',
       },
       {
         label: 'Fuerza Horizontal Aplicada',
@@ -1863,7 +1861,7 @@ II) La fuerza $F$ actúa horizontalmente hacia la izquierda (tirando hacia afuer
         unit: 'N',
         colorKey: 'force',
         whyThisData: 'Módulo de la fuerza horizontal que actúa en Caso I y Caso II.',
-        mentionInStatement: 'fuerza horizontal F = 300 N',
+        mentionInStatement: '300\\text{ N}',
       },
       {
         label: 'Aceleración Gravitatoria',
@@ -1872,7 +1870,6 @@ II) La fuerza $F$ actúa horizontalmente hacia la izquierda (tirando hacia afuer
         unit: 'm/s²',
         colorKey: 'acceleration',
         whyThisData: 'Valor canónico oficial de la cátedra UTN FRBA.',
-        mentionInStatement: '|g| = 10 m/s²',
       },
     ],
     simulation: {
@@ -1884,7 +1881,7 @@ II) La fuerza $F$ actúa horizontalmente hacia la izquierda (tirando hacia afuer
     },
     sections: [
       {
-        letter: 'a',
+        letter: 'I',
         title: 'Caso I: Fuerza Horizontal Hacia la Derecha (Empujando Hacia el Plano)',
         questionPrompt: 'Calcular la aceleración del cuerpo y la reacción normal RN en el Caso I.',
         steps: [
@@ -1921,13 +1918,13 @@ II) La fuerza $F$ actúa horizontalmente hacia la izquierda (tirando hacia afuer
             substitutionKatex: 'R_N = 400\\text{ N} \\cdot \\frac{\\sqrt{3}}{2} + 300\\text{ N} \\cdot 0{,}5 = 346{,}41\\text{ N} + 150\\text{ N}',
             resultKatex: 'R_N = 496{,}4\\text{ N}',
             didacticNotes: [
-              'Respuesta canónica oficial verificada en pág. 41: a = 1,5 m/s² y R_N = 496,4 N.',
+              'Respuesta canónica oficial verificada en la guía (PDF p41): a = 1,5 m/s² y R_N = 496,4 N.',
             ],
           },
         ],
       },
       {
-        letter: 'b',
+        letter: 'II',
         title: 'Caso II: Fuerza Horizontal Hacia la Izquierda (Tirando Hacia Afuera)',
         questionPrompt: 'Calcular la aceleración del cuerpo y la reacción normal RN en el Caso II.',
         steps: [
@@ -1952,7 +1949,7 @@ II) La fuerza $F$ actúa horizontalmente hacia la izquierda (tirando hacia afuer
             substitutionKatex: 'R_N = 400\\text{ N} \\cdot \\frac{\\sqrt{3}}{2} - 300\\text{ N} \\cdot 0{,}5 = 346{,}41\\text{ N} - 150\\text{ N}',
             resultKatex: 'R_N = 196{,}4\\text{ N}',
             didacticNotes: [
-              'Respuesta canónica oficial verificada en pág. 41: a = 11,5 m/s² y R_N = 196,4 N.',
+              'Respuesta canónica oficial verificada en la guía (PDF p41): a = 11,5 m/s² y R_N = 196,4 N.',
               'Como R_N > 0, el bloque permanece en contacto con la rampa en todo momento.',
             ],
           },
@@ -1962,8 +1959,8 @@ II) La fuerza $F$ actúa horizontalmente hacia la izquierda (tirando hacia afuer
     referenceFormula: {
       title: 'Descomposición Dinámica en Rampa con Fuerza Horizontal',
       formula: 'a = \\frac{\\pm F\\cos\\theta - P\\sin\\theta}{m}, \\quad R_N = P\\cos\\theta \\pm F\\sin\\theta',
-      canonDoc: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
-      canonPage: 'Página 41, Problema 11',
+      canonDoc: 'Resumen - Física 16.12.12 V.4.pdf',
+      canonPage: 'Página 8 (se deduce de F = m·a, Px = P·sen α, Py = P·cos α)',
     },
     examTraps: [
       {
@@ -2003,7 +2000,7 @@ II) La fuerza $F$ actúa horizontalmente hacia la izquierda (tirando hacia afuer
     ],
     finalAnswer: {
       text: 'Caso I: a = 1,5 m/s² (hacia arriba del plano), R_N = 496,4 N. Caso II: a = 11,5 m/s² (hacia abajo del plano), R_N = 196,4 N.',
-      katex: '\\text{Caso I: } a = 1{,}5\\text{ m/s}^2 \\; (\\uparrow), \\; R_N = 496{,}4\\text{ N}; \\quad \\text{Caso II: } a = 11{,}5\\text{ m/s}^2 \\; (\\downarrow), \\; R_N = 196{,}4\\text{ N}',
+      katex: '\\text{Caso I: } a = 1{,}5\\text{ m/s}^2 \\; (\\text{sube}), \\; R_N = 496{,}4\\text{ N}; \\quad \\text{Caso II: } a = 11{,}5\\text{ m/s}^2 \\; (\\text{baja}), \\; R_N = 196{,}4\\text{ N}',
     },
     examFrequency: '90% Muy Alta (Clásico Evaluado en Primer Parcial)',
     validatedBy: 'Cátedra de Física I · UTN FRBA',
@@ -2021,30 +2018,27 @@ II) La fuerza $F$ actúa horizontalmente hacia la izquierda (tirando hacia afuer
     officialExerciseRef: 'Problema 12 (Guía de Dinámica del Punto Material - U.D.B. Física UTN FRBA)',
     difficulty: 'Intermedio',
     tags: ['Dinámica Vectorial 2D', 'Segunda Ley de Newton', 'Vectores Canónicos', 'Cinemática MRUV 2D', 'Plano Horizontal'],
-    statement: `Una partícula de masa $m = 0{,}5\\text{ kg}$ se mueve en el plano horizontal $(x, y)$ partiendo del reposo desde el origen de coordenadas. Sobre ella actúa una fuerza neta constante dada por la expresión vectorial:
-$$\\vec{F} = (3\\,\\hat{i} - 2\\,\\hat{j})\\text{ N}$$
-Determinar:
-a) El vector aceleración $\\vec{a}$ de la partícula y su módulo.
-b) El vector velocidad $\\vec{v}(t)$ y la posición $\\vec{r}(t)$ para cualquier instante de tiempo.
-c) La velocidad y la posición de la partícula al cabo de $t = 10\\text{ s}$, así como la trayectoria descripta.`,
+    statement: `Un cuerpo de $0{,}5\\text{ kg}$ que se halla en reposo sobre un plano horizontal $(x, y)$ sin rozamiento, se somete a la siguiente fuerza:
+$\\vec{F} = (3\\,\\check{i} - 2\\,\\check{j})\\text{ N}$
+Encuentre la velocidad después de $10\\text{ s}$.`,
     initialData: [
       {
-        label: 'Masa de la Partícula',
+        label: 'Masa del Cuerpo',
         symbol: 'm',
         value: '0.5',
         unit: 'kg',
         colorKey: 'force',
-        whyThisData: 'Masa inercial de la partícula que se mueve en el plano horizontal.',
-        mentionInStatement: 'partícula de masa m = 0,5 kg',
+        whyThisData: 'Masa inercial del cuerpo que se mueve en el plano horizontal.',
+        mentionInStatement: '0{,}5\\text{ kg}',
       },
       {
         label: 'Fuerza Neta Aplicada',
         symbol: '\\vec{F}',
-        value: '3î - 2ĵ',
+        value: '3ǐ - 2ǰ',
         unit: 'N',
         colorKey: 'force',
         whyThisData: 'Fuerza constante en componentes cartesianas canónicas.',
-        mentionInStatement: 'F = (3î - 2ĵ) N',
+        mentionInStatement: '3\\,\\check{i} - 2\\,\\check{j}',
       },
       {
         label: 'Tiempo de Evaluación',
@@ -2052,8 +2046,8 @@ c) La velocidad y la posición de la partícula al cabo de $t = 10\\text{ s}$, a
         value: '10',
         unit: 's',
         colorKey: 'time',
-        whyThisData: 'Instante temporal en el cual se solicita evaluar velocidad y posición.',
-        mentionInStatement: 'al cabo de t = 10 s',
+        whyThisData: 'Instante en el cual se pide la velocidad.',
+        mentionInStatement: '10\\text{ s}',
       },
     ],
     simulation: {
@@ -2065,18 +2059,18 @@ c) La velocidad y la posición de la partícula al cabo de $t = 10\\text{ s}$, a
     },
     sections: [
       {
-        letter: 'a',
-        title: 'Vector Aceleración de la Partícula y su Módulo',
+        letter: '',
+        title: 'Vector Aceleración del Cuerpo',
         questionPrompt: 'Determinar el vector aceleración y su magnitud.',
         steps: [
           {
             stepNumber: 1,
             title: 'Aplicación del Principio Fundamental en Forma Vectorial',
             explanation:
-              'Por la Segunda Ley de Newton en forma vectorial: $\\vec{F} = m \\cdot \\vec{a}$.\nDespejando el vector aceleración dividiendo componente a componente por la masa inercial $m = 0{,}5\\text{ kg}$:\n$$\\vec{a} = \\frac{\\vec{F}}{m} = \\frac{3\\,\\hat{i} - 2\\,\\hat{j}\\text{ N}}{0{,}5\\text{ kg}} = \\left(\\frac{3}{0{,}5}\\right)\\hat{i} + \\left(\\frac{-2}{0{,}5}\\right)\\hat{j} = (6\\,\\hat{i} - 4\\,\\hat{j})\\text{ m/s}^2$$',
-            formulaKatex: '\\vec{a} = \\frac{\\vec{F}}{m} = \\frac{F_x}{m}\\hat{i} + \\frac{F_y}{m}\\hat{j}',
-            substitutionKatex: '\\vec{a} = \\frac{3}{0{,}5}\\hat{i} - \\frac{2}{0{,}5}\\hat{j}',
-            resultKatex: '\\vec{a} = (6\\,\\hat{i} - 4\\,\\hat{j})\\text{ m/s}^2',
+              'Por la Segunda Ley de Newton en forma vectorial: $\\vec{F} = m \\cdot \\vec{a}$.\nDespejando el vector aceleración dividiendo componente a componente por la masa inercial $m = 0{,}5\\text{ kg}$:\n$$\\vec{a} = \\frac{\\vec{F}}{m} = \\frac{3\\,\\check{i} - 2\\,\\check{j}\\text{ N}}{0{,}5\\text{ kg}} = \\left(\\frac{3}{0{,}5}\\right)\\check{i} + \\left(\\frac{-2}{0{,}5}\\right)\\check{j} = (6\\,\\check{i} - 4\\,\\check{j})\\text{ m/s}^2$$',
+            formulaKatex: '\\vec{a} = \\frac{\\vec{F}}{m} = \\frac{F_x}{m}\\check{i} + \\frac{F_y}{m}\\check{j}',
+            substitutionKatex: '\\vec{a} = \\frac{3}{0{,}5}\\check{i} - \\frac{2}{0{,}5}\\check{j}',
+            resultKatex: '\\vec{a} = (6\\,\\check{i} - 4\\,\\check{j})\\text{ m/s}^2',
             didacticNotes: [
               'Al ser la fuerza constante, el vector aceleración es estrictamente constante tanto en magnitud como en dirección.',
             ],
@@ -2096,18 +2090,18 @@ c) La velocidad y la posición de la partícula al cabo de $t = 10\\text{ s}$, a
         ],
       },
       {
-        letter: 'b',
-        title: 'Ecuaciones Horarias Vectoriales de Velocidad y Posición',
+        letter: '',
+        title: 'Ecuaciones Horarias de la Velocidad y (Complemento) de la Posición',
         questionPrompt: 'Obtener v(t) y r(t) para cualquier instante t.',
         steps: [
           {
             stepNumber: 3,
-            title: 'Integración Temporal con Condiciones Iniciales',
+            title: 'Ecuaciones del MRUV con Condiciones Iniciales',
             explanation:
-              'Dado que parte del reposo desde el origen de coordenadas, las condiciones iniciales son:\n$$\\vec{r}(0) = \\vec{0}, \\quad \\vec{v}(0) = \\vec{0}$$\nComo la aceleración es constante, integramos vectorialmente:\n$$\\vec{v}(t) = \\vec{v}_0 + \\vec{a} t = (6t\\,\\hat{i} - 4t\\,\\hat{j})\\text{ m/s}$$\n$$\\vec{r}(t) = \\vec{r}_0 + \\vec{v}_0 t + \\frac{1}{2} \\vec{a} t^2 = \\frac{1}{2} (6\\,\\hat{i} - 4\\,\\hat{j}) t^2 = (3t^2\\,\\hat{i} - 2t^2\\,\\hat{j})\\text{ m}$$',
+              'Parte del reposo y tomamos el origen en el punto de partida, de modo que las condiciones iniciales son:\n$$\\vec{r}(0) = \\vec{0}, \\quad \\vec{v}(0) = \\vec{0}$$\nComo la aceleración es constante, aplicamos las ecuaciones del MRUV por componentes:\n$$\\vec{v}(t) = \\vec{v}_0 + \\vec{a} t = (6t\\,\\check{i} - 4t\\,\\check{j})\\text{ m/s}$$\n$$\\vec{r}(t) = \\vec{r}_0 + \\vec{v}_0 t + \\frac{1}{2} \\vec{a} t^2 = \\frac{1}{2} (6\\,\\check{i} - 4\\,\\check{j}) t^2 = (3t^2\\,\\check{i} - 2t^2\\,\\check{j})\\text{ m}$$',
             formulaKatex: '\\vec{v}(t) = \\vec{a} t, \\quad \\vec{r}(t) = \\frac{1}{2}\\vec{a} t^2',
-            substitutionKatex: '\\vec{v}(t) = (6\\hat{i} - 4\\hat{j})t, \\quad \\vec{r}(t) = \\frac{1}{2}(6\\hat{i} - 4\\hat{j})t^2',
-            resultKatex: '\\vec{v}(t) = (6t\\,\\hat{i} - 4t\\,\\hat{j})\\text{ m/s}, \\quad \\vec{r}(t) = (3t^2\\,\\hat{i} - 2t^2\\,\\hat{j})\\text{ m}',
+            substitutionKatex: '\\vec{v}(t) = (6\\check{i} - 4\\check{j})t, \\quad \\vec{r}(t) = \\frac{1}{2}(6\\check{i} - 4\\check{j})t^2',
+            resultKatex: '\\vec{v}(t) = (6t\\,\\check{i} - 4t\\,\\check{j})\\text{ m/s}, \\quad \\vec{r}(t) = (3t^2\\,\\check{i} - 2t^2\\,\\check{j})\\text{ m}',
             didacticNotes: [
               'Ambas leyes horarias son ecuaciones vectoriales perfectamente desacopladas en sus componentes independientes.',
             ],
@@ -2115,27 +2109,27 @@ c) La velocidad y la posición de la partícula al cabo de $t = 10\\text{ s}$, a
         ],
       },
       {
-        letter: 'c',
-        title: 'Evaluación a t = 10 s y Naturaleza de la Trayectoria',
+        letter: '',
+        title: 'Velocidad a t = 10 s y Complemento: Posición y Trayectoria',
         questionPrompt: 'Calcular velocidad y posición a t = 10 s e identificar la trayectoria.',
         steps: [
           {
             stepNumber: 4,
             title: 'Evaluación en t = 10 s',
             explanation:
-              'Sustituimos $t = 10\\text{ s}$ en las funciones vectoriales obtenidas:\n1. Vector Velocidad:\n$$\\vec{v}(10\\text{ s}) = (6 \\cdot 10)\\,\\hat{i} - (4 \\cdot 10)\\,\\hat{j} = (60\\,\\hat{i} - 40\\,\\hat{j})\\text{ m/s}$$\n$$|\\vec{v}(10\\text{ s})| = \\sqrt{60^2 + (-40)^2} = \\sqrt{3600 + 1600} = \\sqrt{5200}\\text{ m/s} \\approx 72{,}11\\text{ m/s}$$\n\n2. Vector Posición:\n$$\\vec{r}(10\\text{ s}) = (3 \\cdot 10^2)\\,\\hat{i} - (2 \\cdot 10^2)\\,\\hat{j} = (300\\,\\hat{i} - 200\\,\\hat{j})\\text{ m}$$\n$$|\\vec{r}(10\\text{ s})| = \\sqrt{300^2 + (-200)^2} = \\sqrt{130000}\\text{ m} \\approx 360{,}56\\text{ m}$$',
+              'Sustituimos $t = 10\\text{ s}$ en las funciones vectoriales obtenidas:\n1. Vector Velocidad:\n$$\\vec{v}(10\\text{ s}) = (6 \\cdot 10)\\,\\check{i} - (4 \\cdot 10)\\,\\check{j} = (60\\,\\check{i} - 40\\,\\check{j})\\text{ m/s}$$\n$$|\\vec{v}(10\\text{ s})| = \\sqrt{60^2 + (-40)^2} = \\sqrt{3600 + 1600} = \\sqrt{5200}\\text{ m/s} \\approx 72{,}11\\text{ m/s}$$\n\n2. Vector Posición (complemento: no lo pide la guía):\n$$\\vec{r}(10\\text{ s}) = (3 \\cdot 10^2)\\,\\check{i} - (2 \\cdot 10^2)\\,\\check{j} = (300\\,\\check{i} - 200\\,\\check{j})\\text{ m}$$\n$$|\\vec{r}(10\\text{ s})| = \\sqrt{300^2 + (-200)^2} = \\sqrt{130000}\\text{ m} \\approx 360{,}56\\text{ m}$$',
             formulaKatex: '\\vec{v}(10\\text{ s}) = 10\\vec{a}, \\quad \\vec{r}(10\\text{ s}) = 50\\vec{a}',
-            substitutionKatex: '\\vec{v}(10\\text{ s}) = 10(6\\hat{i} - 4\\hat{j}), \\quad \\vec{r}(10\\text{ s}) = 50(6\\hat{i} - 4\\hat{j})',
-            resultKatex: '\\vec{v}(10\\text{ s}) = (60\\,\\hat{i} - 40\\,\\hat{j})\\text{ m/s}, \\quad \\vec{r}(10\\text{ s}) = (300\\,\\hat{i} - 200\\,\\hat{j})\\text{ m}',
+            substitutionKatex: '\\vec{v}(10\\text{ s}) = 10(6\\check{i} - 4\\check{j}), \\quad \\vec{r}(10\\text{ s}) = 50(6\\check{i} - 4\\check{j})',
+            resultKatex: '\\vec{v}(10\\text{ s}) = (60\\,\\check{i} - 40\\,\\check{j})\\text{ m/s}, \\quad \\vec{r}(10\\text{ s}) = (300\\,\\check{i} - 200\\,\\check{j})\\text{ m}',
             didacticNotes: [
-              'Resultados canónicos oficiales cotejados en pág. 41: a = 6i - 4j, v(10s) = 60i - 40j, r(10s) = 300i - 200j.',
+              'Respuesta de la guía (PDF p41): v = 60 m/s i - 40 m/s j. La posición es un complemento.',
             ],
           },
           {
             stepNumber: 5,
-            title: 'Ecuación de la Trayectoria Espacial',
+            title: 'Complemento (no lo pide la guía): Ecuación de la Trayectoria',
             explanation:
-              'Para hallar la trayectoria $y(x)$, eliminamos el parámetro temporal $t$ entre las ecuaciones paramétricas:\n$$x(t) = 3t^2 \\implies t^2 = \\frac{x}{3}$$\nSustituyendo en $y(t) = -2t^2$:\n$$y = -2 \\left(\\frac{x}{3}\\right) = -\\frac{2}{3}x$$\nLa relación funcional entre $y$ y $x$ es lineal sin término independiente: **la trayectoria es una recta rectilínea que pasa por el origen** con pendiente $m = -2/3$.',
+              'Para hallar la trayectoria $y(x)$, eliminamos el parámetro temporal $t$ entre las ecuaciones paramétricas:\n$$x(t) = 3t^2 \\implies t^2 = \\frac{x}{3}$$\nSustituyendo en $y(t) = -2t^2$:\n$$y = -2 \\left(\\frac{x}{3}\\right) = -\\frac{2}{3}x$$\nLa relación funcional entre $y$ y $x$ es lineal sin término independiente: **la trayectoria es una recta que pasa por el origen** con pendiente $m = -2/3$.',
             formulaKatex: 'y(x) = -\\frac{2}{3}x',
             substitutionKatex: 'y = -2 \\cdot \\left(\\frac{x}{3}\\right)',
             resultKatex: 'y = -\\frac{2}{3}x \\quad (\\text{Movimiento Rectilíneo en el plano})',
@@ -2149,8 +2143,8 @@ c) La velocidad y la posición de la partícula al cabo de $t = 10\\text{ s}$, a
     referenceFormula: {
       title: 'Dinámica y Cinemática Vectorial 2D',
       formula: '\\vec{a} = \\frac{\\vec{F}}{m}, \\quad \\vec{v}(t) = \\vec{a}t, \\quad \\vec{r}(t) = \\frac{1}{2}\\vec{a}t^2',
-      canonDoc: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
-      canonPage: 'Página 41, Problema 12',
+      canonDoc: 'Resumen - Física 16.12.12 V.4.pdf',
+      canonPage: 'Páginas 8 y 6 (F = m·a y ecuaciones del MRUV)',
     },
     examTraps: [
       {
@@ -2162,7 +2156,7 @@ c) La velocidad y la posición de la partícula al cabo de $t = 10\\text{ s}$, a
     catedraAdvice: {
       professor: 'Lic. Eduardo La Lorgia / U.D.B. Física UTN FRBA',
       role: 'JTP Cátedra de Física I',
-      text: 'Trata cada componente cartesiana de forma independiente. Divide cada fuerza por la masa escalar y luego integra cada coordenada con las fórmulas clásicas de MRUV.',
+      text: 'Trata cada componente cartesiana de forma independiente. Divide cada componente de la fuerza por la masa y luego aplica a cada coordenada las ecuaciones del MRUV.',
     },
     qaDiscussion: [
       {
@@ -2184,8 +2178,8 @@ c) La velocidad y la posición de la partícula al cabo de $t = 10\\text{ s}$, a
       },
     ],
     finalAnswer: {
-      text: 'a) a = (6î - 4ĵ) m/s² (|a| = 7,21 m/s²). b) v(t) = (6t î - 4t ĵ) m/s, r(t) = (3t² î - 2t² ĵ) m. c) v(10s) = (60î - 40ĵ) m/s, r(10s) = (300î - 200ĵ) m. Trayectoria recta rectilínea y = -(2/3)x.',
-      katex: '\\vec{a} = (6\\,\\hat{i} - 4\\,\\hat{j})\\text{ m/s}^2, \\quad \\vec{v}(10\\text{ s}) = (60\\,\\hat{i} - 40\\,\\hat{j})\\text{ m/s}, \\quad \\vec{r}(10\\text{ s}) = (300\\,\\hat{i} - 200\\,\\hat{j})\\text{ m}',
+      text: 'v(10 s) = (60ǐ - 40ǰ) m/s. Complemento (no lo pide la guía): a = (6ǐ - 4ǰ) m/s², |a| = 7,21 m/s²; r(10 s) = (300ǐ - 200ǰ) m; trayectoria recta y = -(2/3)x.',
+      katex: '\\vec{v}(10\\text{ s}) = (60\\,\\check{i} - 40\\,\\check{j})\\text{ m/s}',
     },
     examFrequency: '85% Alta (Pregunta Frecuente de Dinámica Vectorial)',
     validatedBy: 'Cátedra de Física I · UTN FRBA',
@@ -2202,12 +2196,11 @@ c) La velocidad y la posición de la partícula al cabo de $t = 10\\text{ s}$, a
     sourcePdf: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
     officialExerciseRef: 'Problema 13 (Guía de Dinámica del Punto Material - U.D.B. Física UTN FRBA)',
     difficulty: 'Intermedio',
-    tags: ['Cuerpos Vinculados', 'Máquina de Atwood', 'Polea Ideal', 'Tensión de Cuerda', 'Segunda Ley de Newton'],
-    statement: `Un cuerpo de masa $m_1 = 40\\text{ kg}$ se apoya sobre una mesa horizontal lisa (sin rozamiento). Está unido mediante una cuerda inextensible y de masa despreciable, que pasa por una polea ideal fija en el borde de la mesa, a un segundo cuerpo de masa $m_2 = 10\\text{ kg}$ que cuelga libremente.
-Calcular:
-a) La aceleración $a$ con la que se mueve el sistema al liberarse del reposo.
-b) La tensión $T$ de la cuerda durante el movimiento.
-(Tomar $|g| = 10\\text{ m/s}^2$).`,
+    tags: ['Cuerpos Vinculados', 'Polea Ideal', 'Tensión de Cuerda', 'Segunda Ley de Newton'],
+    statement: `Determinar el módulo de la aceleración de cada cuerpo y la fuerza ejercida por la cuerda que une el sistema de dos bloques de la figura. No existe rozamiento y la polea y la cuerda tienen masas despreciables.
+El sistema parte con $v_0 = 0$
+$m_1 = 40\\text{ kg}$
+$m_2 = 10\\text{ kg}$`,
     initialData: [
       {
         label: 'Masa del Cuerpo en Mesa',
@@ -2234,7 +2227,6 @@ b) La tensión $T$ de la cuerda durante el movimiento.
         unit: 'm/s²',
         colorKey: 'acceleration',
         whyThisData: 'Gravedad canónica de la cátedra UTN FRBA.',
-        mentionInStatement: '|g| = 10 m/s²',
       },
     ],
     simulation: {
@@ -2313,17 +2305,17 @@ b) La tensión $T$ de la cuerda durante el movimiento.
             substitutionKatex: '20\\text{ N} = 10\\text{ kg} \\cdot 2\\text{ m/s}^2',
             resultKatex: 'T = 80\\text{ N} < P_2 = 100\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: a = 2 m/s², T = 80 N.',
+              'Respuesta oficial cotejada en la guía (PDF p41): a = 2 m/s², T = 80 N.',
             ],
           },
         ],
       },
     ],
     referenceFormula: {
-      title: 'Ecuaciones Canónicas de la Máquina de Atwood Angular',
+      title: 'Dos Cuerpos Vinculados por una Polea (se Deduce de F = m·a)',
       formula: 'a = \\frac{m_2 g}{m_1 + m_2}, \\quad T = \\frac{m_1 m_2 g}{m_1 + m_2}',
-      canonDoc: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
-      canonPage: 'Página 41, Problema 13',
+      canonDoc: 'Resumen - Física 16.12.12 V.4.pdf',
+      canonPage: 'Página 8 (se deduce de F = m·a)',
     },
     examTraps: [
       {
@@ -2381,14 +2373,11 @@ b) La tensión $T$ de la cuerda durante el movimiento.
     officialExerciseRef: 'Problema 14 (Guía de Dinámica del Punto Material - U.D.B. Física UTN FRBA)',
     difficulty: 'Típico de Parcial',
     tags: ['Sistemas Vinculados', 'Fuerza Externa vs Peso', 'Tensión de Cuerda', 'Masa Inercial Total', 'Segunda Ley de Newton'],
-    statement: `Un cuerpo de peso $P_1 = 20\\text{ N}$ se encuentra apoyado sobre una mesa horizontal lisa (sin rozamiento). Se analizan tres dispositivos independientes:
-a) Se tira de él horizontalmente mediante una cuerda con una fuerza constante $F = 1\\text{ N}$.
-b) Se une mediante una cuerda que pasa por una polea ideal a un segundo cuerpo suspendido de peso $P_2 = 1\\text{ N}$.
-c) Ambos cuerpos ($P_1 = 20\\text{ N}$ y $P_2 = 1\\text{ N}$) están apoyados sobre la mesa horizontal unidos por una cuerda tensa, y se tira del cuerpo 2 con una fuerza horizontal $F = 1\\text{ N}$.
-Para cada uno de los tres casos, calcular:
-1) La aceleración del cuerpo 1.
-2) La tensión de la cuerda.
-(Tomar $|g| = 10\\text{ m/s}^2$).`,
+    statement: `Dados los siguientes sistemas de dos cuerpos vinculados, sabiendo que los planos horizontales no presentan rozamiento:
+a) calcule la aceleración del cuerpo 1 en cada caso y compárelas.
+b) hallar en cada caso la tensión de la cuerda que une ambos cuerpos.
+Datos: $P_1 = 20\\text{ N}$, $P_2 = 1\\text{ N}$, $F = 1\\text{ N}$
+Figuras de la guía: Caso a: el cuerpo 1 sobre la mesa, con una cuerda que pasa por una polea y de cuyo extremo se tira hacia abajo con la fuerza F. Caso b: igual, pero con el cuerpo 2 colgado del extremo de la cuerda. Caso c: los cuerpos 1 y 2 sobre la mesa, unidos por una cuerda, y se tira del cuerpo 2 con la fuerza F horizontal.`,
     initialData: [
       {
         label: 'Peso del Cuerpo 1',
@@ -2424,7 +2413,6 @@ Para cada uno de los tres casos, calcular:
         unit: 'm/s²',
         colorKey: 'acceleration',
         whyThisData: 'Gravedad canónica de la cátedra UTN FRBA.',
-        mentionInStatement: '|g| = 10 m/s²',
       },
     ],
     simulation: {
@@ -2436,15 +2424,15 @@ Para cada uno de los tres casos, calcular:
     },
     sections: [
       {
-        letter: 'a',
-        title: 'Caso a: Tirado Horizontalmente por una Fuerza F = 1 N',
+        letter: '',
+        title: 'Caso a: Se Tira de la Cuerda con una Fuerza F = 1 N',
         questionPrompt: 'Calcular aceleración del cuerpo 1 y tensión de la cuerda en el Caso a.',
         steps: [
           {
             stepNumber: 1,
             title: 'Masa del Cuerpo 1 y Dinámica con Fuerza Pura Externa',
             explanation:
-              'La masa inercial del cuerpo 1 es:\n$$m_1 = \\frac{P_1}{g} = \\frac{20\\text{ N}}{10\\text{ m/s}^2} = 2\\text{ kg}$$\nEn el Caso a, una cuerda ideal transmite directamente la fuerza aplicada $F = 1\\text{ N}$ al cuerpo 1.\nComo la fuerza $F$ es externa y no posee inercia, solo se acelera la masa $m_1$:\n$$\\sum F_x = F = m_1 \\cdot a_a \\implies a_a = \\frac{F}{m_1} = \\frac{1\\text{ N}}{2\\text{ kg}} = 0{,}5\\text{ m/s}^2$$\nLa tensión en la cuerda que transmite dicha fuerza es idénticamente:\n$$T_a = F = 1\\text{ N}$$',
+              'La masa inercial del cuerpo 1 es:\n$$m_1 = \\frac{P_1}{g} = \\frac{20\\text{ N}}{10\\text{ m/s}^2} = 2\\text{ kg}$$\nEn el Caso a, la cuerda ideal, que pasa por la polea, transmite directamente la fuerza aplicada $F = 1\\text{ N}$ al cuerpo 1.\nComo la fuerza $F$ es externa y no posee inercia, solo se acelera la masa $m_1$:\n$$\\sum F_x = F = m_1 \\cdot a_a \\implies a_a = \\frac{F}{m_1} = \\frac{1\\text{ N}}{2\\text{ kg}} = 0{,}5\\text{ m/s}^2$$\nLa tensión en la cuerda que transmite dicha fuerza es idénticamente:\n$$T_a = F = 1\\text{ N}$$',
             formulaKatex: 'a_a = \\frac{F}{m_1}, \\quad T_a = F',
             substitutionKatex: 'a_a = \\frac{1\\text{ N}}{2\\text{ kg}} = 0{,}5\\text{ m/s}^2, \\quad T_a = 1\\text{ N}',
             resultKatex: 'a_a = 0{,}5\\text{ m/s}^2, \\quad T_a = 1\\text{ N}',
@@ -2455,7 +2443,7 @@ Para cada uno de los tres casos, calcular:
         ],
       },
       {
-        letter: 'b',
+        letter: '',
         title: 'Caso b: Vinculado a un Cuerpo Colgante de Peso P2 = 1 N',
         questionPrompt: 'Calcular aceleración del cuerpo 1 y tensión de la cuerda en el Caso b.',
         steps: [
@@ -2463,10 +2451,10 @@ Para cada uno de los tres casos, calcular:
             stepNumber: 2,
             title: 'Masa del Cuerpo 2 y Masa Total Inercial del Sistema',
             explanation:
-              'La masa inercial del cuerpo 2 es:\n$$m_2 = \\frac{P_2}{g} = \\frac{1\\text{ N}}{10\\text{ m/s}^2} = 0{,}1\\text{ kg}$$\nLa masa total que debe acelerar el sistema es:\n$$M_{\\text{total}} = m_1 + m_2 = 2\\text{ kg} + 0{,}1\\text{ kg} = 2{,}1\\text{ kg}$$\nLa única fuerza externa motriz que acelera el sistema es el peso gravitatorio del cuerpo colgante ($P_2 = 1\\text{ N}$):\n$$a_b = \\frac{P_2}{m_1 + m_2} = \\frac{1\\text{ N}}{2{,}1\\text{ kg}} = \\frac{10}{21}\\text{ m/s}^2 \\approx 0{,}476\\text{ m/s}^2 \\approx 0{,}47\\text{ m/s}^2$$',
+              'La masa inercial del cuerpo 2 es:\n$$m_2 = \\frac{P_2}{g} = \\frac{1\\text{ N}}{10\\text{ m/s}^2} = 0{,}1\\text{ kg}$$\nLa masa total que debe acelerar el sistema es:\n$$M_{\\text{total}} = m_1 + m_2 = 2\\text{ kg} + 0{,}1\\text{ kg} = 2{,}1\\text{ kg}$$\nLa única fuerza externa motriz que acelera el sistema es el peso gravitatorio del cuerpo colgante ($P_2 = 1\\text{ N}$):\n$$a_b = \\frac{P_2}{m_1 + m_2} = \\frac{1\\text{ N}}{2{,}1\\text{ kg}} = \\frac{10}{21}\\text{ m/s}^2 \\approx 0{,}476\\text{ m/s}^2 \\approx 0{,}48\\text{ m/s}^2$$',
             formulaKatex: 'a_b = \\frac{m_2 g}{m_1 + m_2} = \\frac{P_2}{m_1 + m_2}',
             substitutionKatex: 'a_b = \\frac{1\\text{ N}}{2{,}1\\text{ kg}} \\approx 0{,}476\\text{ m/s}^2',
-            resultKatex: 'a_b = 0{,}47\\text{ m/s}^2 \\; (0{,}48\\text{ m/s}^2)',
+            resultKatex: 'a_b = 0{,}48\\text{ m/s}^2',
             didacticNotes: [
               'Notar la diferencia crucial con el Caso a: aunque la fuerza motriz vale 1 N en ambos, aquí la masa a acelerar es 2,1 kg en lugar de 2 kg.',
             ],
@@ -2480,13 +2468,13 @@ Para cada uno de los tres casos, calcular:
             substitutionKatex: 'T_b = 2\\text{ kg} \\cdot 0{,}476\\text{ m/s}^2',
             resultKatex: 'T_b = 0{,}95\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: a = 0,47 m/s² (0,48 m/s²), T = 0,95 N.',
+              'Nota sobre la guía: imprime a = 0,47 m/s² porque trunca 0,476; redondeado es 0,48 m/s². Para la tensión da T = 0,95 N, igual que aquí.',
             ],
           },
         ],
       },
       {
-        letter: 'c',
+        letter: '',
         title: 'Caso c: Ambos Cuerpos Apoyados en la Mesa Arrastrados por F = 1 N',
         questionPrompt: 'Calcular aceleración del cuerpo 1 y tensión de la cuerda en el Caso c.',
         steps: [
@@ -2494,10 +2482,10 @@ Para cada uno de los tres casos, calcular:
             stepNumber: 4,
             title: 'Aceleración del Conjunto y Tensión Intermedia',
             explanation:
-              'En el Caso c, ambos cuerpos están en la mesa horizontal sin rozamiento y se tira de $m_2$ con $F = 1\\text{ N}$:\n1. Aceleración común del conjunto:\n$$a_c = \\frac{F}{m_1 + m_2} = \\frac{1\\text{ N}}{2{,}1\\text{ kg}} \\approx 0{,}476\\text{ m/s}^2 \\approx 0{,}47\\text{ m/s}^2$$\n2. La cuerda intermedia solo debe acelerar al cuerpo 1 que viene detrás:\n$$T_c = m_1 \\cdot a_c = 2\\text{ kg} \\times 0{,}476\\text{ m/s}^2 \\approx 0{,}95\\text{ N}$$',
+              'En el Caso c, ambos cuerpos están en la mesa horizontal sin rozamiento y se tira de $m_2$ con $F = 1\\text{ N}$:\n1. Aceleración común del conjunto:\n$$a_c = \\frac{F}{m_1 + m_2} = \\frac{1\\text{ N}}{2{,}1\\text{ kg}} \\approx 0{,}476\\text{ m/s}^2 \\approx 0{,}48\\text{ m/s}^2$$\n2. La cuerda intermedia solo debe acelerar al cuerpo 1 que viene detrás:\n$$T_c = m_1 \\cdot a_c = 2\\text{ kg} \\times 0{,}476\\text{ m/s}^2 \\approx 0{,}95\\text{ N}$$',
             formulaKatex: 'a_c = \\frac{F}{m_1 + m_2}, \\quad T_c = m_1 \\cdot a_c',
             substitutionKatex: 'a_c = \\frac{1\\text{ N}}{2{,}1\\text{ kg}} = 0{,}476\\text{ m/s}^2, \\quad T_c = 2\\text{ kg} \\cdot 0{,}476\\text{ m/s}^2',
-            resultKatex: 'a_c = 0{,}47\\text{ m/s}^2, \\quad T_c = 0{,}95\\text{ N}',
+            resultKatex: 'a_c = 0{,}48\\text{ m/s}^2, \\quad T_c = 0{,}95\\text{ N}',
             didacticNotes: [
               'Los Casos b y c tienen exactamente la misma aceleración (0,476 m/s²) y la misma tensión (0,95 N). La gravedad en el Caso b actúa como un motor de 1 N análogo a la fuerza F del Caso c.',
             ],
@@ -2506,12 +2494,12 @@ Para cada uno de los tres casos, calcular:
             stepNumber: 5,
             title: 'Síntesis Conceptual y Comparativa Final',
             explanation:
-              'Comparación de los tres dispositivos:\n- **Caso a:** Aceleración mayor ($a = 0{,}50\\text{ m/s}^2$) y tensión máxima ($T = 1{,}00\\text{ N}$).\n- **Caso b:** Aceleración menor ($a = 0{,}47\\text{ m/s}^2$) y tensión reducida ($T = 0{,}95\\text{ N}$).\n- **Caso c:** Idéntico al Caso b ($a = 0{,}47\\text{ m/s}^2, T = 0{,}95\\text{ N}$).\n\nConclusión de cátedra: Tirar con una fuerza de $1\\text{ N}$ **NO** produce el mismo efecto dinámico que colgar un peso de $1\\text{ N}$, porque el objeto que pesa $1\\text{ N}$ tiene masa inercial ($0{,}1\\text{ kg}$) que el sistema debe acelerar.',
+              'Comparación de los tres dispositivos:\n- **Caso a:** Aceleración mayor ($a = 0{,}50\\text{ m/s}^2$) y tensión máxima ($T = 1{,}00\\text{ N}$).\n- **Caso b:** Aceleración menor ($a = 0{,}48\\text{ m/s}^2$) y tensión reducida ($T = 0{,}95\\text{ N}$).\n- **Caso c:** Idéntico al Caso b ($a = 0{,}48\\text{ m/s}^2, T = 0{,}95\\text{ N}$).\n\nConclusión de cátedra: Tirar con una fuerza de $1\\text{ N}$ **NO** produce el mismo efecto dinámico que colgar un peso de $1\\text{ N}$, porque el objeto que pesa $1\\text{ N}$ tiene masa inercial ($0{,}1\\text{ kg}$) que el sistema debe acelerar.',
             formulaKatex: 'a_a > a_b = a_c \\quad \\iff \\quad \\frac{1}{2} > \\frac{1}{2{,}1}',
             substitutionKatex: '0{,}50\\text{ m/s}^2 > 0{,}476\\text{ m/s}^2',
-            resultKatex: 'a_a = 0{,}5\\text{ m/s}^2 > a_b = a_c = 0{,}47\\text{ m/s}^2',
+            resultKatex: 'a_a = 0{,}5\\text{ m/s}^2 > a_b = a_c = 0{,}48\\text{ m/s}^2',
             didacticNotes: [
-              'Esta comparación es una de las preguntas de teoría más frecuentes en los coloquios de Física I UTN.',
+              'Esta comparación es lo que pide el inciso a) de la guía.',
             ],
           },
         ],
@@ -2520,8 +2508,8 @@ Para cada uno de los tres casos, calcular:
     referenceFormula: {
       title: 'Comparación de Dispositivos Dinámicos Vinculados',
       formula: 'a_a = \\frac{F}{m_1}, \\quad a_b = \\frac{P_2}{m_1 + m_2}, \\quad a_c = \\frac{F}{m_1 + m_2}',
-      canonDoc: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
-      canonPage: 'Página 41, Problema 14',
+      canonDoc: 'Resumen - Física 16.12.12 V.4.pdf',
+      canonPage: 'Página 8 (se deduce de F = m·a)',
     },
     examTraps: [
       {
@@ -2541,22 +2529,22 @@ Para cada uno de los tres casos, calcular:
         author: 'Ignacio R. (UTN FRBA)',
         university: 'UTN FRBA',
         timeAgo: 'Hace 6 horas',
-        question: '¿Por qué la guía da 0,47 m/s² y algunos profes usan 0,48 m/s²?',
+        question: '¿Por qué la guía da 0,47 m/s² y aquí figura 0,48 m/s²?',
         votes: 22,
         answers: [
           {
             author: 'Ing. Martín Menéndez',
             role: 'Profesor Titular Física I',
             isTeacher: true,
-            text: 'Porque 1 / 2,1 = 0,47619... m/s². Si truncas a dos decimales da 0,47 m/s², y si redondeas al entero más cercano da 0,48 m/s². Ambos resultados son plenamente reconocidos por la cátedra.',
+            text: 'Porque 1 / 2,1 = 0,47619... m/s². Redondeado a dos decimales da 0,48 m/s²; el 0,47 de la guía sale de truncar. Es la misma cuenta.',
             votes: 38,
           },
         ],
       },
     ],
     finalAnswer: {
-      text: 'a) a = 0,5 m/s², T = 1 N. b) a = 0,47 m/s² (0,48 m/s²), T = 0,95 N. c) a = 0,47 m/s² (0,48 m/s²), T = 0,95 N.',
-      katex: '\\text{a) } a = 0{,}5\\text{ m/s}^2, \\; T = 1\\text{ N}; \\quad \\text{b) y c) } a = 0{,}47\\text{ m/s}^2, \\; T = 0{,}95\\text{ N}',
+      text: 'a) a = 0,5 m/s², T = 1 N. b) a = 0,48 m/s², T = 0,95 N. c) a = 0,48 m/s², T = 0,95 N. (La guía imprime 0,47 m/s² porque trunca 0,476.)',
+      katex: '\\text{a) } a = 0{,}5\\text{ m/s}^2, \\; T = 1\\text{ N}; \\quad \\text{b) y c) } a = 0{,}48\\text{ m/s}^2, \\; T = 0{,}95\\text{ N}',
     },
     examFrequency: '90% Muy Alta (Problema Conceptual por Excelencia)',
     validatedBy: 'Cátedra de Física I · UTN FRBA',
@@ -2574,11 +2562,9 @@ Para cada uno de los tres casos, calcular:
     officialExerciseRef: 'Problema 15 (Guía de Dinámica del Punto Material - U.D.B. Física UTN FRBA)',
     difficulty: 'Intermedio',
     tags: ['Tercera Ley de Newton', 'Acción y Reacción', 'Sistemas Vinculados', 'Fuerza de Contacto Interna', 'Aceleración de Conjunto'],
-    statement: `Un carrito de masa $m_c = 400\\text{ g}$ se encuentra apoyado sobre un riel horizontal sin rozamiento. Al frente del carrito se encuentra rígidamente unida una barra de masa $m_b = 50\\text{ g}$. Sobre el extremo delantero de la barra se aplica una fuerza horizontal constante $F = 1\\text{ N}$.
-Calcular:
-a) La aceleración $a$ que adquiere el sistema.
-b) La fuerza ejercida en la unión entre el carrito y la barra.
-(Tomar $|g| = 10\\text{ m/s}^2$).`,
+    statement: `Un carrito de masa $400\\text{ g}$ se encuentra unido a una barra de masa $50\\text{ g}$. Del extremo de dicha barra se tira con una fuerza de $1\\text{ N}$. Hallar, despreciando rozamientos:
+a) La aceleración del sistema.
+b) La componente horizontal de la fuerza de unión entre la barra y el bloque.`,
     initialData: [
       {
         label: 'Masa del Carrito',
@@ -2587,7 +2573,7 @@ b) La fuerza ejercida en la unión entre el carrito y la barra.
         unit: 'g',
         colorKey: 'force',
         whyThisData: 'Masa del cuerpo posterior (equivale a 0,40 kg en el SI).',
-        mentionInStatement: 'carrito de masa mc = 400 g',
+        mentionInStatement: '400\\text{ g}',
       },
       {
         label: 'Masa de la Barra',
@@ -2596,7 +2582,7 @@ b) La fuerza ejercida en la unión entre el carrito y la barra.
         unit: 'g',
         colorKey: 'force',
         whyThisData: 'Masa del elemento frontal donde se aplica la fuerza (0,05 kg).',
-        mentionInStatement: 'barra de masa mb = 50 g',
+        mentionInStatement: '50\\text{ g}',
       },
       {
         label: 'Fuerza Horizontal Aplicada',
@@ -2605,7 +2591,7 @@ b) La fuerza ejercida en la unión entre el carrito y la barra.
         unit: 'N',
         colorKey: 'force',
         whyThisData: 'Fuerza externa constante aplicada en el extremo de la barra.',
-        mentionInStatement: 'fuerza horizontal constante F = 1 N',
+        mentionInStatement: '1\\text{ N}',
       },
     ],
     simulation: {
@@ -2641,15 +2627,15 @@ b) La fuerza ejercida en la unión entre el carrito y la barra.
             substitutionKatex: 'a = \\frac{1\\text{ N}}{0{,}45\\text{ kg}} = \\frac{20}{9}\\text{ m/s}^2',
             resultKatex: 'a = 2{,}22\\text{ m/s}^2',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: a = 2,22 m/s².',
+              'Respuesta oficial cotejada en la guía (PDF p41): a = 2,22 m/s².',
             ],
           },
         ],
       },
       {
         letter: 'b',
-        title: 'Fuerza Ejercida en la Unión Entre el Carrito y la Barra',
-        questionPrompt: 'Calcular la fuerza de contacto en la unión.',
+        title: 'Componente Horizontal de la Fuerza de Unión',
+        questionPrompt: 'Calcular la componente horizontal de la fuerza de unión.',
         steps: [
           {
             stepNumber: 3,
@@ -2660,7 +2646,8 @@ b) La fuerza ejercida en la unión entre el carrito y la barra.
             substitutionKatex: 'F_{\\text{unión}} = 0{,}40\\text{ kg} \\cdot 2{,}222\\text{ m/s}^2 = \\frac{8}{9}\\text{ N}',
             resultKatex: 'F_{\\text{unión}} = 0{,}89\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: F_unión = 0,89 N.',
+              'Respuesta oficial cotejada en la guía (PDF p41): F = 0,89 N.',
+              'La guía pide la componente horizontal porque la unión también tiene una componente vertical: la barra pesa 0,5 N y la sostiene el carrito.',
             ],
           },
           {
@@ -2681,8 +2668,8 @@ b) La fuerza ejercida en la unión entre el carrito y la barra.
     referenceFormula: {
       title: 'Dinámica de Sistemas en Contacto / Unión Rígida',
       formula: 'a = \\frac{F}{m_c + m_b}, \\quad F_{\\text{unión}} = m_c \\cdot a = F \\cdot \\frac{m_c}{m_c + m_b}',
-      canonDoc: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
-      canonPage: 'Página 41, Problema 15',
+      canonDoc: 'Resumen - Física 16.12.12 V.4.pdf',
+      canonPage: 'Página 8 (se deduce de F = m·a)',
     },
     examTraps: [
       {
@@ -2721,7 +2708,7 @@ b) La fuerza ejercida en la unión entre el carrito y la barra.
       },
     ],
     finalAnswer: {
-      text: 'a) a = 2,22 m/s². b) F_unión = 0,89 N.',
+      text: 'a) a = 2,22 m/s². b) Componente horizontal de la fuerza de unión: F_unión = 0,89 N.',
       katex: 'a = 2{,}22\\text{ m/s}^2, \\quad F_{\\text{unión}} = 0{,}89\\text{ N}',
     },
     examFrequency: '85% Alta (Problema Típico de Acción y Reacción)',
@@ -2734,13 +2721,12 @@ b) La fuerza ejercida en la unión entre el carrito y la barra.
     id: 'dinamica-16',
     unitId: 'dinamica-punto',
     number: 16,
-    title: 'Problema 16: Máquina de Atwood con Inversión de Marcha (Mesa Horizontal y Masa Colgante)',
+    title: 'Problema 16: Cuerpos Vinculados con Inversión de Marcha (Mesa Horizontal y Masa Colgante)',
     sourcePdf: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
     officialExerciseRef: 'Problema 16 (Guía Dinámica del Punto Material - U.D.B. Física UTN FRBA)',
     difficulty: 'Intermedio',
     tags: [
       'Segunda Ley de Newton',
-      'Máquina de Atwood',
       'Cuerpos Vinculados',
       'Inversión de Movimiento',
       'Tensión de Cuerda',
@@ -2777,7 +2763,7 @@ Datos: $m_1 = 60\\text{ kg}$, $m_2 = 40\\text{ kg}$`,
         unit: 'm/s',
         colorKey: 'velocity',
         whyThisData: 'Velocidad dirigida hacia la izquierda en el instante t = 0 (alejándose de la polea B).',
-        mentionInStatement: 'velocidad de 1 m/s sobre la superficie AB desplazándose hacia la izquierda',
+        mentionInStatement: '1\\text{ m/s}',
       },
       {
         label: 'Aceleración Gravitatoria',
@@ -2786,7 +2772,6 @@ Datos: $m_1 = 60\\text{ kg}$, $m_2 = 40\\text{ kg}$`,
         unit: 'm/s²',
         colorKey: 'acceleration',
         whyThisData: 'Valor canónico oficial de la cátedra para la aceleración gravitatoria terrestre.',
-        mentionInStatement: '|g| = 10 m/s²',
       },
     ],
     simulation: {
@@ -2835,7 +2820,7 @@ Datos: $m_1 = 60\\text{ kg}$, $m_2 = 40\\text{ kg}$`,
             substitutionKatex: 'a = \\frac{40\\text{ kg} \\cdot 10\\text{ m/s}^2}{60\\text{ kg} + 40\\text{ kg}} = \\frac{400\\text{ N}}{100\\text{ kg}}',
             resultKatex: 'a = 4\\text{ m/s}^2',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: a = 4 m/s².',
+              'Coincide con la guía (PDF p41), que imprime los rótulos invertidos: "a) T = 240 N, b) a = 4 m/s²".',
               'La aceleración apunta hacia la derecha para m1 (hacia la polea B) y hacia abajo para m2.',
             ],
           },
@@ -2855,7 +2840,7 @@ Datos: $m_1 = 60\\text{ kg}$, $m_2 = 40\\text{ kg}$`,
             substitutionKatex: 'T = 60\\text{ kg} \\cdot 4\\text{ m/s}^2',
             resultKatex: 'T = 240\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: T = 240 N.',
+              'Coincide con la guía (PDF p41), que rotula este valor como a) por una inversión de rótulos.',
             ],
           },
           {
@@ -2874,10 +2859,10 @@ Datos: $m_1 = 60\\text{ kg}$, $m_2 = 40\\text{ kg}$`,
       },
     ],
     referenceFormula: {
-      title: 'Máquina de Atwood Horizontal con Polea Ideal',
+      title: 'Cuerpos Vinculados por una Polea Ideal (se Deduce de F = m·a)',
       formula: 'a = \\frac{m_2 \\cdot g}{m_1 + m_2}, \\quad T = \\frac{m_1 m_2 g}{m_1 + m_2}',
-      canonDoc: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
-      canonPage: 'Páginas 6 y 41, Problema 16',
+      canonDoc: 'Resumen - Física 16.12.12 V.4.pdf',
+      canonPage: 'Página 8 (se deduce de F = m·a)',
     },
     examTraps: [
       {
@@ -2909,7 +2894,7 @@ Datos: $m_1 = 60\\text{ kg}$, $m_2 = 40\\text{ kg}$`,
             author: 'Lic. Eduardo La Lorgia',
             role: 'JTP Cátedra de Física I',
             isTeacher: true,
-            text: 'Porque las fuerzas representan interacciones en el instante actual (la soga tira, la gravedad atrae, la normal sostiene). La velocidad inicial es una condición de contorno cinemática del pasado que no genera fuerzas adicionales en ausencia de rozamiento con el aire o el plano.',
+            text: 'Porque las fuerzas representan interacciones en el instante actual (la soga tira, la gravedad atrae, la normal sostiene). La velocidad inicial es un dato cinemático: no es una fuerza. Sin rozamiento con el aire o el plano, no agrega ninguna fuerza a la sumatoria.',
             votes: 42,
           },
         ],
@@ -2958,7 +2943,7 @@ g) El ascensor desciende en caída libre.`,
         unit: 'N',
         colorKey: 'force',
         whyThisData: 'Fuerza gravitatoria que la Tierra ejerce sobre el cuerpo colgado.',
-        mentionInStatement: 'peso es de 20 N',
+        mentionInStatement: '20\\text{ N}',
       },
       {
         label: 'Masa Inercial del Cuerpo',
@@ -2967,7 +2952,6 @@ g) El ascensor desciende en caída libre.`,
         unit: 'kg',
         colorKey: 'force',
         whyThisData: 'Masa deducida del peso: m = P / g = 20 N / 10 m/s² = 2 kg.',
-        mentionInStatement: 'm = P / g = 20 / 10 = 2 kg',
       },
       {
         label: 'Aceleración Gravitatoria',
@@ -2976,7 +2960,6 @@ g) El ascensor desciende en caída libre.`,
         unit: 'm/s²',
         colorKey: 'acceleration',
         whyThisData: 'Valor canónico oficial de la cátedra para la aceleración gravitatoria terrestre.',
-        mentionInStatement: '|g| = 10 m/s²',
       },
       {
         label: 'Módulo de Velocidad / Aceleración en Casos',
@@ -2985,7 +2968,7 @@ g) El ascensor desciende en caída libre.`,
         unit: 'm/s, m/s²',
         colorKey: 'velocity',
         whyThisData: 'Parámetros cinemáticos del ascensor dados en cada caso particular.',
-        mentionInStatement: 'módulo 2 m/s y módulo 2 m/s²',
+        mentionInStatement: '2\\text{ m/s}',
       },
     ],
     simulation: {
@@ -2995,7 +2978,7 @@ g) El ascensor desciende en caída libre.`,
     },
     sections: [
       {
-        letter: 'a',
+        letter: '',
         title: 'Casos Inerciales: Reposo y MRU (Casos a y b)',
         questionPrompt: 'Determinar la marcación del dinamómetro cuando el ascensor está quieto o asciende a velocidad constante de 2 m/s.',
         steps: [
@@ -3003,31 +2986,31 @@ g) El ascensor desciende en caída libre.`,
             stepNumber: 1,
             title: 'Ecuación Fundamental del Dinamómetro (Segunda Ley de Newton)',
             explanation:
-              'Un dinamómetro mide la fuerza de tracción (tensión $T$) que ejerce su gancho sobre el cuerpo colgado. Elegimos un sistema de referencia inercial con eje vertical $Y$ positivo hacia ARRIBA.\nLas fuerzas que actúan sobre el cuerpo son:\n- La tensión del dinamómetro: $\\vec{T} = +T \\hat{j}$.\n- El peso gravitatorio: $\\vec{P} = -P \\hat{j} = -m g \\hat{j}$.\nPlanteamos la Segunda Ley de Newton:\n$$\\sum F_y = T - P = m \\cdot a_y \\implies T = P + m \\cdot a_y = m(g + a_y)$$\n\n**Caso a) Ascensor quieto:**\nAl estar en reposo estático, su aceleración es nula ($a_y = 0$):\n$$T_a = 20\\text{ N} + 2\\text{ kg} \\times (0\\text{ m/s}^2) = 20\\text{ N}$$',
+              'Un dinamómetro mide la fuerza de tracción (tensión $T$) que ejerce su gancho sobre el cuerpo colgado. Elegimos un sistema de referencia inercial con eje vertical $Y$ positivo hacia ARRIBA.\nLas fuerzas que actúan sobre el cuerpo son:\n- La tensión del dinamómetro: $\\vec{T} = +T \\check{j}$.\n- El peso gravitatorio: $\\vec{P} = -P \\check{j} = -m g \\check{j}$.\nPlanteamos la Segunda Ley de Newton:\n$$\\sum F_y = T - P = m \\cdot a_y \\implies T = P + m \\cdot a_y = m(g + a_y)$$\n\n**Caso a) Ascensor quieto:**\nAl estar en reposo estático, su aceleración es nula ($a_y = 0$):\n$$T_a = 20\\text{ N} + 2\\text{ kg} \\times (0\\text{ m/s}^2) = 20\\text{ N}$$',
             formulaKatex: 'T = P + m \\cdot a_y = m(g + a_y)',
             substitutionKatex: 'T_a = 20\\text{ N} + 2\\text{ kg} \\cdot 0 = 20\\text{ N}',
             resultKatex: 'T_a = 20\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: a) 20 N.',
+              'Respuesta oficial cotejada en la guía (PDF p41): a) 20 N.',
             ],
           },
           {
             stepNumber: 2,
             title: 'Caso b) Asciende con Velocidad Constante de 2 m/s',
             explanation:
-              'Si el ascensor asciende con velocidad constante ($v = +2\\text{ m/s} = \\text{cte}$), el movimiento es un Movimiento Rectilíneo Uniforme (MRU). Por definición, la aceleración es nula:\n$$a_y = \\frac{dv}{dt} = 0$$\nPor el Principio de Relatividad de Galileo, las leyes de la mecánica son idénticas en cualquier sistema inercial:\n$$T_b = P + m \\cdot a_y = 20\\text{ N} + 2\\text{ kg} \\times 0 = 20\\text{ N}$$',
+              'Si el ascensor asciende con velocidad constante ($v = +2\\text{ m/s} = \\text{cte}$), el movimiento es un Movimiento Rectilíneo Uniforme (MRU). La aceleración es nula, así que:\n$$T_b = P + m \\cdot a_y = 20\\text{ N} + 2\\text{ kg} \\times 0 = 20\\text{ N}$$',
             formulaKatex: 'v = \\text{cte} \\implies a_y = 0 \\implies T_b = P',
             substitutionKatex: 'T_b = 20\\text{ N} + 2\\text{ kg} \\cdot 0 = 20\\text{ N}',
             resultKatex: 'T_b = 20\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: b) 20 N.',
+              'Respuesta oficial cotejada en la guía (PDF p41): b) 20 N.',
               'La velocidad constante no altera en absoluto la lectura del dinamómetro.',
             ],
           },
         ],
       },
       {
-        letter: 'b',
+        letter: '',
         title: 'Casos de Ascenso con Aceleración y Desaceleración (Casos c y d)',
         questionPrompt: 'Determinar la marcación cuando el ascensor asciende acelerado o desacelerado.',
         steps: [
@@ -3035,12 +3018,12 @@ g) El ascensor desciende en caída libre.`,
             stepNumber: 3,
             title: 'Caso c) Asciende con Aceleración Constante de 2 m/s²',
             explanation:
-              'El ascensor se desplaza hacia arriba ($v > 0$) y su rapidez aumenta (acelerado), por lo tanto el vector aceleración apunta en el mismo sentido que el movimiento:\n$$\\vec{a} = +2\\text{ m/s}^2 \\hat{j} \\implies a_y = +2\\text{ m/s}^2$$\nAplicando la ecuación dinámica:\n$$T_c = P + m \\cdot a_y = 20\\text{ N} + 2\\text{ kg} \\times (+2\\text{ m/s}^2) = 20\\text{ N} + 4\\text{ N} = 24\\text{ N}$$',
+              'El ascensor se desplaza hacia arriba ($v > 0$) y su rapidez aumenta (acelerado), por lo tanto el vector aceleración apunta en el mismo sentido que el movimiento:\n$$\\vec{a} = +2\\text{ m/s}^2 \\check{j} \\implies a_y = +2\\text{ m/s}^2$$\nAplicando la ecuación dinámica:\n$$T_c = P + m \\cdot a_y = 20\\text{ N} + 2\\text{ kg} \\times (+2\\text{ m/s}^2) = 20\\text{ N} + 4\\text{ N} = 24\\text{ N}$$',
             formulaKatex: 'T_c = P + m \\cdot a_y',
             substitutionKatex: 'T_c = 20\\text{ N} + 2\\text{ kg} \\cdot (+2\\text{ m/s}^2) = 20 + 4 = 24\\text{ N}',
             resultKatex: 'T_c = 24\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: c) 24 N.',
+              'Respuesta oficial cotejada en la guía (PDF p41): c) 24 N.',
               'El dinamómetro marca más que el peso real: experimenta sobrecarga o peso aparente incrementado.',
             ],
           },
@@ -3048,18 +3031,18 @@ g) El ascensor desciende en caída libre.`,
             stepNumber: 4,
             title: 'Caso d) Asciende con Movimiento Desacelerado de 2 m/s²',
             explanation:
-              'El ascensor asciende ($v > 0$) pero está frenando (desacelerado), por lo que la aceleración se opone a la velocidad:\n$$\\vec{a} = -2\\text{ m/s}^2 \\hat{j} \\implies a_y = -2\\text{ m/s}^2$$\nAplicando la ecuación dinámica:\n$$T_d = P + m \\cdot a_y = 20\\text{ N} + 2\\text{ kg} \\times (-2\\text{ m/s}^2) = 20\\text{ N} - 4\\text{ N} = 16\\text{ N}$$',
+              'El ascensor asciende ($v > 0$) pero está frenando (desacelerado), por lo que la aceleración se opone a la velocidad:\n$$\\vec{a} = -2\\text{ m/s}^2 \\check{j} \\implies a_y = -2\\text{ m/s}^2$$\nAplicando la ecuación dinámica:\n$$T_d = P + m \\cdot a_y = 20\\text{ N} + 2\\text{ kg} \\times (-2\\text{ m/s}^2) = 20\\text{ N} - 4\\text{ N} = 16\\text{ N}$$',
             formulaKatex: 'T_d = P + m \\cdot a_y',
             substitutionKatex: 'T_d = 20\\text{ N} + 2\\text{ kg} \\cdot (-2\\text{ m/s}^2) = 20 - 4 = 16\\text{ N}',
             resultKatex: 'T_d = 16\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: d) 16 N.',
+              'Respuesta oficial cotejada en la guía (PDF p41): d) 16 N.',
             ],
           },
         ],
       },
       {
-        letter: 'c',
+        letter: '',
         title: 'Casos de Descenso y Caída Libre (Casos e, f y g)',
         questionPrompt: 'Determinar la marcación cuando desciende desacelerado, desciende acelerado, o cae libremente.',
         steps: [
@@ -3072,7 +3055,7 @@ g) El ascensor desciende en caída libre.`,
             substitutionKatex: 'T_e = 24\\text{ N}, \\quad T_f = 16\\text{ N}',
             resultKatex: 'T_e = 24\\text{ N}, \\quad T_f = 16\\text{ N}',
             didacticNotes: [
-              'Respuestas oficiales cotejadas en pág. 41: e) 24 N; f) 16 N.',
+              'Respuestas oficiales cotejadas en la guía (PDF p41): e) 24 N; f) 16 N.',
               '¡Notar la simetría!: El caso c y el caso e dan 24 N porque en ambos ay = +2 m/s² (aceleración hacia arriba). El caso d y el caso f dan 16 N porque en ambos ay = -2 m/s² (aceleración hacia abajo).',
             ],
           },
@@ -3085,7 +3068,7 @@ g) El ascensor desciende en caída libre.`,
             substitutionKatex: 'T_g = 20\\text{ N} + 2\\text{ kg} \\cdot (-10\\text{ m/s}^2) = 0\\text{ N}',
             resultKatex: 'T_g = 0\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: g) 0.',
+              'Respuesta oficial cotejada en la guía (PDF p41): g) 0.',
               'Tanto el ascensor como el dinamómetro y el cuerpo caen juntos a 10 m/s², por lo que el resorte no experimenta tracción.',
             ],
           },
@@ -3095,8 +3078,8 @@ g) El ascensor desciende en caída libre.`,
     referenceFormula: {
       title: 'Ecuación de Tracción en Ascensor (Peso Aparente)',
       formula: 'T = m(g + a_y)',
-      canonDoc: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
-      canonPage: 'Páginas 6 y 41, Problema 17',
+      canonDoc: 'Resumen - Física 16.12.12 V.4.pdf',
+      canonPage: 'Página 8 (se deduce de F = m·a)',
     },
     examTraps: [
       {
@@ -3113,7 +3096,7 @@ g) El ascensor desciende en caída libre.`,
     catedraAdvice: {
       professor: 'Lic. Eduardo La Lorgia / U.D.B. Física UTN FRBA',
       role: 'JTP Cátedra de Física I',
-      text: 'Regla mnemotécnica infalible de cátedra: si la aceleración apunta hacia ARRIBA (sube acelerando o baja frenando), el piso te empuja más y el dinamómetro se estira más: T = 20 + 4 = 24 N. Si la aceleración apunta hacia ABAJO (sube frenando, baja acelerando o cae libre), el dinamómetro se afloja: T = 20 - 4 = 16 N (o 0 en caída libre).',
+      text: 'Regla práctica: si la aceleración apunta hacia ARRIBA (sube acelerando o baja frenando), el dinamómetro se estira más: T = 20 + 4 = 24 N. Si la aceleración apunta hacia ABAJO (sube frenando, baja acelerando o cae libre), el dinamómetro se afloja: T = 20 - 4 = 16 N (o 0 en caída libre).',
     },
     qaDiscussion: [
       {
@@ -3173,7 +3156,7 @@ d) se dejan caer libremente.`,
         unit: 'kg',
         colorKey: 'force',
         whyThisData: 'Masa de 100 g convertida al S.I.: m1 = 0,1 kg.',
-        mentionInStatement: 'masa de 100 g',
+        mentionInStatement: '100\\text{ g}',
       },
       {
         label: 'Masa 2 (Inferior)',
@@ -3182,7 +3165,7 @@ d) se dejan caer libremente.`,
         unit: 'kg',
         colorKey: 'force',
         whyThisData: 'Masa de 200 g convertida al S.I.: m2 = 0,2 kg.',
-        mentionInStatement: 'otra masa de 200 g',
+        mentionInStatement: '200\\text{ g}',
       },
       {
         label: 'Aceleración Gravitatoria',
@@ -3191,7 +3174,6 @@ d) se dejan caer libremente.`,
         unit: 'm/s²',
         colorKey: 'acceleration',
         whyThisData: 'Valor canónico oficial de la cátedra para la aceleración gravitatoria terrestre.',
-        mentionInStatement: '|g| = 10 m/s²',
       },
       {
         label: 'Módulo de Aceleración en Casos b y c',
@@ -3200,7 +3182,7 @@ d) se dejan caer libremente.`,
         unit: 'm/s²',
         colorKey: 'acceleration',
         whyThisData: 'Aceleración impuesta al conjunto en ascenso.',
-        mentionInStatement: 'módulo 1 m/s²',
+        mentionInStatement: '1\\text{ m/s}^2',
       },
     ],
     simulation: {
@@ -3211,7 +3193,7 @@ d) se dejan caer libremente.`,
     },
     sections: [
       {
-        letter: 'a',
+        letter: '',
         title: 'Fuerzas Ejercidas por Ambos Hilos en Reposo (Caso a)',
         questionPrompt: 'Encontrar las fuerzas ejercidas por ambos hilos si las masas permanecen en reposo.',
         steps: [
@@ -3236,13 +3218,13 @@ d) se dejan caer libremente.`,
             substitutionKatex: 'T_1 = 2{,}0\\text{ N} + 1{,}0\\text{ N} = 3{,}0\\text{ N}',
             resultKatex: 'T_1 = 3\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: a) T1 = 3 N ; T2 = 2 N.',
+              'Respuesta oficial cotejada en la guía (PDF p41): a) T1 = 3 N ; T2 = 2 N.',
             ],
           },
         ],
       },
       {
-        letter: 'b',
+        letter: '',
         title: 'Fuerzas en Ascenso Acelerado y Desacelerado (Casos b y c)',
         questionPrompt: 'Encontrar las fuerzas ejercidas por ambos hilos en ascenso acelerado y desacelerado de 1 m/s².',
         steps: [
@@ -3255,7 +3237,7 @@ d) se dejan caer libremente.`,
             substitutionKatex: 'T_2 = 0{,}2(11) = 2{,}2\\text{ N}, \\quad T_1 = 0{,}3(11) = 3{,}3\\text{ N}',
             resultKatex: 'T_1 = 3{,}3\\text{ N}, \\quad T_2 = 2{,}2\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: b) T1 = 3,3 N ; T2 = 2,2 N.',
+              'Respuesta oficial cotejada en la guía (PDF p41): b) T1 = 3,3 N ; T2 = 2,2 N.',
             ],
           },
           {
@@ -3267,13 +3249,13 @@ d) se dejan caer libremente.`,
             substitutionKatex: 'T_2 = 0{,}2(9) = 1{,}8\\text{ N}, \\quad T_1 = 0{,}3(9) = 2{,}7\\text{ N}',
             resultKatex: 'T_1 = 2{,}7\\text{ N}, \\quad T_2 = 1{,}8\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: c) T1 = 2,7 N ; T2 = 1,8 N.',
+              'Respuesta oficial cotejada en la guía (PDF p41): c) T1 = 2,7 N ; T2 = 1,8 N.',
             ],
           },
         ],
       },
       {
-        letter: 'c',
+        letter: '',
         title: 'Fuerzas en Caída Libre (Caso d)',
         questionPrompt: 'Encontrar las fuerzas ejercidas por ambos hilos si se dejan caer libremente.',
         steps: [
@@ -3286,7 +3268,7 @@ d) se dejan caer libremente.`,
             substitutionKatex: 'T_1 = 0{,}3(10 - 10) = 0\\text{ N}, \\quad T_2 = 0{,}2(10 - 10) = 0\\text{ N}',
             resultKatex: 'T_1 = 0\\text{ N}, \\quad T_2 = 0\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: d) T1 = 0 N ; T2 = 0 N.',
+              'Respuesta oficial cotejada en la guía (PDF p41): d) T1 = 0 N ; T2 = 0 N.',
             ],
           },
         ],
@@ -3295,8 +3277,8 @@ d) se dejan caer libremente.`,
     referenceFormula: {
       title: 'Tensiones en Cadena Vertical de Masas Vinculadas',
       formula: 'T_2 = m_2(g + a_y), \\quad T_1 = (m_1 + m_2)(g + a_y)',
-      canonDoc: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
-      canonPage: 'Páginas 7 y 41, Problema 18',
+      canonDoc: 'Resumen - Física 16.12.12 V.4.pdf',
+      canonPage: 'Página 8 (se deduce de F = m·a)',
     },
     examTraps: [
       {
@@ -3306,7 +3288,7 @@ d) se dejan caer libremente.`,
       },
       {
         title: 'Asumir que la tensión es igual en ambos hilos (T1 = T2)',
-        explanation: 'El hilo superior soporta la inercia y peso de ambas masas (0,3 kg), mientras que el hilo inferior solo soporta a la masa 2 (0,2 kg). Por tanto T1 siempre es mayor que T2 en una proporción 3/2.',
+        explanation: 'El hilo superior soporta la inercia y peso de ambas masas (0,3 kg), mientras que el hilo inferior solo soporta a la masa 2 (0,2 kg). Por tanto T1 es mayor que T2 en una proporción 3/2, salvo en caída libre, donde ambas son nulas.',
         mistakeType: 'Omisión de Masas en Hilos Separados',
       },
     ],
@@ -3321,14 +3303,14 @@ d) se dejan caer libremente.`,
         author: 'Facundo L. (UTN FRBA)',
         university: 'UTN FRBA',
         timeAgo: 'Hace 4 horas',
-        question: '¿Por qué la relación T1 / T2 se mantiene constante en 1,5 (3/2) en todos los casos?',
+        question: '¿Por qué la relación T1 / T2 se mantiene constante en 1,5 (3/2) en los casos a, b y c?',
         votes: 18,
         answers: [
           {
             author: 'Lic. Eduardo La Lorgia',
             role: 'JTP Cátedra de Física I',
             isTeacher: true,
-            text: 'Excelente observación: T1 / T2 = (m1 + m2)(g + ay) / [m2(g + ay)] = (m1 + m2) / m2 = 0,3 / 0,2 = 1,5. Como el factor aceleración efectiva (g + ay) es común a ambos cuerpos, la relación de tensiones depende puramente de la relación de masas vinculadas.',
+            text: 'Excelente observación: T1 / T2 = (m1 + m2)(g + ay) / [m2(g + ay)] = (m1 + m2) / m2 = 0,3 / 0,2 = 1,5. Como el factor aceleración efectiva (g + ay) es común a ambos cuerpos, la relación de tensiones depende puramente de la relación de masas vinculadas. En caída libre, g + ay = 0 y las dos tensiones son nulas.',
             votes: 38,
           },
         ],
@@ -3361,7 +3343,8 @@ d) se dejan caer libremente.`,
       'Superficie Sin Rozamiento',
     ],
     statement: `Los dos bloques de la figuras a) y b) se encuentran apoyados sobre una superficie horizontal sin rozamiento y en contacto. Si se le aplica una fuerza $F$ como se indica en cada una de ellas, hallar la fuerza que el bloque 1 ejerce al 2 en cada caso.
-Datos: $F = 20\\text{ N}$, $m_1 = 2\\text{ kg}$, $m_2 = 3\\text{ kg}$`,
+Datos: $F = 20\\text{ N}$, $m_1 = 2\\text{ kg}$, $m_2 = 3\\text{ kg}$
+Figura b) de la guía: la fuerza apunta hacia abajo y forma $37^\\circ$ con la horizontal.`,
     initialData: [
       {
         label: 'Módulo de Fuerza Aplicada',
@@ -3370,7 +3353,7 @@ Datos: $F = 20\\text{ N}$, $m_1 = 2\\text{ kg}$, $m_2 = 3\\text{ kg}$`,
         unit: 'N',
         colorKey: 'force',
         whyThisData: 'Fuerza externa empujando al primer bloque en ambas figuras.',
-        mentionInStatement: 'F = 20 N',
+        mentionInStatement: 'F = 20\\text{ N}',
       },
       {
         label: 'Masa del Bloque 1',
@@ -3379,7 +3362,7 @@ Datos: $F = 20\\text{ N}$, $m_1 = 2\\text{ kg}$, $m_2 = 3\\text{ kg}$`,
         unit: 'kg',
         colorKey: 'force',
         whyThisData: 'Masa inercial del bloque receptor directo de la fuerza externa.',
-        mentionInStatement: 'm_1 = 2 kg',
+        mentionInStatement: 'm_1 = 2\\text{ kg}',
       },
       {
         label: 'Masa del Bloque 2',
@@ -3388,7 +3371,7 @@ Datos: $F = 20\\text{ N}$, $m_1 = 2\\text{ kg}$, $m_2 = 3\\text{ kg}$`,
         unit: 'kg',
         colorKey: 'force',
         whyThisData: 'Masa inercial del segundo bloque empujado por contacto.',
-        mentionInStatement: 'm_2 = 3 kg',
+        mentionInStatement: 'm_2 = 3\\text{ kg}',
       },
       {
         label: 'Ángulo de Inclinación en Caso b',
@@ -3397,7 +3380,7 @@ Datos: $F = 20\\text{ N}$, $m_1 = 2\\text{ kg}$, $m_2 = 3\\text{ kg}$`,
         unit: '°',
         colorKey: 'optics',
         whyThisData: 'Ángulo de inclinación de la fuerza F respecto a la horizontal en la figura b.',
-        mentionInStatement: '37° en figura b',
+        mentionInStatement: '37^\\circ',
       },
     ],
     simulation: {
@@ -3434,7 +3417,7 @@ Datos: $F = 20\\text{ N}$, $m_1 = 2\\text{ kg}$, $m_2 = 3\\text{ kg}$`,
             substitutionKatex: 'F_c = 3\\text{ kg} \\cdot 4\\text{ m/s}^2 = 12\\text{ N}',
             resultKatex: 'F_c = 12\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: a) Fc = 12 N.',
+              'Respuesta oficial cotejada en la guía (PDF p41): a) Fc = 12 N.',
             ],
           },
           {
@@ -3460,7 +3443,7 @@ Datos: $F = 20\\text{ N}$, $m_1 = 2\\text{ kg}$, $m_2 = 3\\text{ kg}$`,
             stepNumber: 4,
             title: 'Descomposición Vectorial de la Fuerza F y Nueva Aceleración (Caso b)',
             explanation:
-              'En la figura b), la fuerza $F = 20\\text{ N}$ se aplica con un ángulo de $37^\\circ$ hacia abajo respecto a la horizontal.\nDescomponemos la fuerza en sus ejes cartesiano:\n- Componente horizontal impulsora: $$F_x = F \\cos(37^\\circ) = 20\\text{ N} \\times 0{,}8 = 16\\text{ N}$$\n- Componente vertical opresora: $$F_y = F \\sin(37^\\circ) = 20\\text{ N} \\times 0{,}6 = 12\\text{ N}$$\nAl no haber rozamiento, únicamente la componente horizontal $F_x$ produce aceleración en los bloques:\n$$a = \\frac{F_x}{m_1 + m_2} = \\frac{16\\text{ N}}{2\\text{ kg} + 3\\text{ kg}} = \\frac{16\\text{ N}}{5\\text{ kg}} = 3{,}2\\text{ m/s}^2$$',
+              'En la figura b), la fuerza $F = 20\\text{ N}$ se aplica con un ángulo de $37^\\circ$ hacia abajo respecto a la horizontal.\nDescomponemos la fuerza en sus ejes cartesianos:\n- Componente horizontal impulsora: $$F_x = F \\cos(37^\\circ) = 20\\text{ N} \\times 0{,}8 = 16\\text{ N}$$\n- Componente vertical opresora: $$F_y = F \\sin(37^\\circ) = 20\\text{ N} \\times 0{,}6 = 12\\text{ N}$$\nAl no haber rozamiento, únicamente la componente horizontal $F_x$ produce aceleración en los bloques:\n$$a = \\frac{F_x}{m_1 + m_2} = \\frac{16\\text{ N}}{2\\text{ kg} + 3\\text{ kg}} = \\frac{16\\text{ N}}{5\\text{ kg}} = 3{,}2\\text{ m/s}^2$$',
             formulaKatex: 'F_x = F \\cos(37^\\circ), \\quad a = \\frac{F_x}{m_1 + m_2}',
             substitutionKatex: 'F_x = 20 \\cdot 0{,}8 = 16\\text{ N}, \\quad a = \\frac{16\\text{ N}}{5\\text{ kg}} = 3{,}2\\text{ m/s}^2',
             resultKatex: 'a = 3{,}2\\text{ m/s}^2',
@@ -3477,7 +3460,7 @@ Datos: $F = 20\\text{ N}$, $m_1 = 2\\text{ kg}$, $m_2 = 3\\text{ kg}$`,
             substitutionKatex: 'F_c = 3\\text{ kg} \\cdot 3{,}2\\text{ m/s}^2 = 9{,}6\\text{ N}',
             resultKatex: 'F_c = 9{,}6\\text{ N}',
             didacticNotes: [
-              'Respuesta oficial cotejada en pág. 41: b) Fc = 9,6 N.',
+              'Respuesta oficial cotejada en la guía (PDF p41): b) Fc = 9,6 N.',
             ],
           },
         ],
@@ -3486,8 +3469,8 @@ Datos: $F = 20\\text{ N}$, $m_1 = 2\\text{ kg}$, $m_2 = 3\\text{ kg}$`,
     referenceFormula: {
       title: 'Fuerza de Contacto entre Cuerpos Empujados',
       formula: 'F_c = F_x \\cdot \\frac{m_2}{m_1 + m_2}',
-      canonDoc: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
-      canonPage: 'Páginas 7 y 41, Problema 19',
+      canonDoc: 'Resumen - Física 16.12.12 V.4.pdf',
+      canonPage: 'Página 8 (se deduce de F = m·a)',
     },
     examTraps: [
       {

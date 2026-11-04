@@ -218,7 +218,7 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
       // =======================================================================
       const groundY = height * 0.48;
       const tableLeft = 50;
-      const tableRight = width * 0.62;
+      const tableRight = width * 0.78 - 145; // la polea y lo que cuelga quedan a la izquierda del panel DCL
       const disp = activeMode === 'a' ? disp_a : activeMode === 'b' ? disp_b : disp_c;
       const currAccel = activeMode === 'a' ? a_a : activeMode === 'b' ? a_b : a_c;
       const currTension = activeMode === 'a' ? t_a : activeMode === 'b' ? t_b : t_c;
@@ -247,25 +247,39 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
       ctx.fillText('m₁ = 2 kg', m1X + blockW1 / 2, m1Y + blockH1 / 2 + 4);
 
       if (activeMode === 'a') {
-        // CASO A: Tirado con F = 1 N directamente mediante cuerda horizontal
-        const ropeEndX = m1X + blockW1 + 80;
+        // CASO A: cuerda que pasa por la polea; de su extremo se tira hacia abajo con F = 1 N
+        const pulleyR = 12;
+        const pulleyX = tableRight;
+        const pulleyY = groundY - pulleyR;
+
+        // Polea
+        ctx.fillStyle = isDark ? '#475569' : '#cbd5e1';
+        ctx.beginPath();
+        ctx.arc(pulleyX, pulleyY, pulleyR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cuerda
+        const ropeEndY = groundY + 30 + disp * scalePx;
         ctx.strokeStyle = '#f59e0b';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(m1X + blockW1, m1Y + blockH1 / 2);
-        ctx.lineTo(ropeEndX, m1Y + blockH1 / 2);
+        ctx.lineTo(pulleyX, groundY - 2 * pulleyR);
+        ctx.arc(pulleyX, pulleyY, pulleyR, -Math.PI / 2, 0);
+        ctx.lineTo(pulleyX + pulleyR, ropeEndY);
         ctx.stroke();
 
-        // Fuerza aplicada F
+        // Fuerza aplicada F hacia abajo
         drawVectorArrow(
           ctx,
-          ropeEndX,
-          m1Y + blockH1 / 2,
-          ropeEndX + 60,
-          m1Y + blockH1 / 2,
+          pulleyX + pulleyR,
+          ropeEndY,
+          pulleyX + pulleyR,
+          ropeEndY + 50,
           '#6366f1',
           'F = 1,00 N',
-          { labelPosition: 'end', labelOffset: 16 }
+          { labelPosition: 'end', labelOffset: 14 }
         );
       } else if (activeMode === 'b') {
         // CASO B: Cuerda que pasa por polea en esquina con m2 colgado

@@ -28,13 +28,14 @@ export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForce
   // Descomposición analítica en coordenadas de rampa:
   // Eje X' paralelo: positivo hacia ARRIBA de la rampa
   // Eje Y' perpendicular: positivo normal hacia afuera de la rampa
-  const F_paralela = forcePull * Math.cos(inclineRad); // 500 * cos(37°) ≈ 400 N
-  const F_perpendicular = forcePull * Math.sin(inclineRad); // 500 * sin(37°) ≈ 300.91 N
+  // Con los valores de la guía: cos 37° = 0,8 y sen 37° = 0,6 (la geometría del dibujo usa el ángulo real)
+  const F_paralela = forcePull * 0.8; // 500 * 0,8 = 400 N
+  const F_perpendicular = forcePull * 0.6; // 500 * 0,6 = 300 N
 
-  const P_paralela = -weightP * Math.sin(inclineRad); // -600 * sin(37°) ≈ -360 N (hacia abajo)
-  const P_perpendicular = weightP * Math.cos(inclineRad); // 600 * cos(37°) ≈ 479.18 N
+  const P_paralela = -weightP * 0.6; // -600 * 0,6 = -360 N (hacia abajo)
+  const P_perpendicular = weightP * 0.8; // 600 * 0,8 = 480 N
 
-  // Reacción normal del plano: R_N = P_perp - F_perp = 479.18 - 300.91 = 178.27 N ≈ 178 N
+  // Reacción normal del plano: R_N = P_perp - F_perp = 480 - 300 = 180 N
   const normalRN = Math.max(0, P_perpendicular - F_perpendicular);
 
   // Aceleración a lo largo de la rampa (+ hacia arriba, - hacia abajo):
@@ -618,14 +619,14 @@ export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForce
       ctx.fillText('Reacción del Plano R_N:', hudX + 12, hudY + 74);
       ctx.fillStyle = '#2563eb';
       ctx.font = 'bold 10px ui-monospace, monospace';
-      ctx.fillText(`${normalRN.toFixed(0)} N (Pág. 41: 178 N)`, hudX + 145, hudY + 74);
+      ctx.fillText(`${normalRN.toFixed(0)} N`, hudX + 145, hudY + 74);
 
       ctx.font = '10px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
       ctx.fillText('Aceleración a:', hudX + 12, hudY + 92);
       ctx.fillStyle = '#10b981';
       ctx.font = 'bold 10px ui-monospace, monospace';
-      ctx.fillText(`${accelParallel.toFixed(2)} m/s² (2/3 m/s² ↑)`, hudX + 145, hudY + 92);
+      ctx.fillText(`${Math.abs(accelParallel).toFixed(2)} m/s² ${accelParallel > 0 ? '↑' : accelParallel < 0 ? '↓' : ''}`, hudX + 145, hudY + 92);
 
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
       ctx.fillText('Velocidad Actual v(t):', hudX + 12, hudY + 112);
@@ -718,16 +719,16 @@ export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForce
           </button>
           <button
             onClick={() => {
-              setForcePull(452);
+              setForcePull(450);
               handleReset();
             }}
             className={`px-3 py-1 text-xs font-mono rounded-lg transition-all cursor-pointer ${
-              forcePull === 452
+              forcePull === 450
                 ? 'bg-purple-600 text-white font-bold shadow-xs'
                 : 'bg-white dark:bg-[#2c2a27] text-slate-700 dark:text-[#e7e1de] hover:bg-slate-100'
             }`}
           >
-            F´ = 452 N (MRU a = 0)
+            F´ = 450 N (MRU a = 0)
           </button>
           <button
             onClick={() => {

@@ -52,7 +52,7 @@ export interface ResolutionStep {
 }
 
 export interface ResolutionSection {
-  letter: string; // 'a', 'b', 'c', etc.
+  letter: string; // 'a', 'b', 'c', etc.; '' si la guía no tiene incisos
   title: string;
   questionPrompt?: string; // Lo que pide el enunciado exactamente
   steps: ResolutionStep[];
@@ -430,7 +430,6 @@ export interface GravityPlanetPatternKgSimulationConfig {
   type: 'gravity-planet-pattern-kg';
   gravityEarth?: number; // 10 m/s^2
   gravityPlanetFactor?: number; // 6
-  forceHorizontalKgf?: number; // 1 kgf = 10 N
 }
 
 export interface DynamicBrakingSimulationConfig {
@@ -473,7 +472,6 @@ export interface HotAirBalloonBallastSimulationConfig {
   type: 'hot-air-balloon-ballast';
   totalWeightN?: number;
   acceleration?: number;
-  ballastWeightN?: number;
 }
 
 export interface InclinedPullTakeoffSimulationConfig {
@@ -488,7 +486,6 @@ export interface InclinedPlaneObliqueForceSimulationConfig {
   weightN?: number;
   inclineDeg?: number;
   forceN?: number;
-  forceAngleDeg?: number;
   v0?: number;
 }
 

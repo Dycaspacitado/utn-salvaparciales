@@ -447,7 +447,7 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
       ctx.font = 'bold 10px ui-monospace, monospace';
       ctx.fillText('Σ Fy = P₂ - T = m₂ · a', dcl2X, dclY + 130);
-      ctx.fillText('P₂ - m₁·a = m₂·a => a = 2 m/s²', dcl2X, dclY + 148);
+      ctx.fillText(`P₂ - m₁·a = m₂·a => a = ${accel.toFixed(2)} m/s²`, dcl2X, dclY + 148);
       ctx.restore();
     }
   }, [viewMode, m1, m2, accel, tension, p1, p2, normalM1, currentDisp]);

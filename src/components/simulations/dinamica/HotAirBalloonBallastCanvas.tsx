@@ -12,14 +12,14 @@ export const HotAirBalloonBallastCanvas: React.FC<HotAirBalloonBallastCanvasProp
 
   const totalWeightN = config?.totalWeightN ?? 1000; // 1000 N
   const targetAcc = config?.acceleration ?? 2.0; // 2 m/s^2
-  const g = 9.8; // m/s^2
+  const g = 10; // m/s^2 (la guía adopta |g| = 10 en todos los casos)
 
   // Deducción canónica oficial:
   // Descenso: Q - E = (Q/g)*a => E = Q*(g - a)/g
   // Ascenso: E - (Q - q) = ((Q - q)/g)*a => q = 2*Q*a / (g + a)
-  const E_buoyancy = (totalWeightN * (g - targetAcc)) / g; // ~795.92 N
-  const q_ballast = (2 * totalWeightN * targetAcc) / (g + targetAcc); // ~338.98 N
-  const reducedWeightN = totalWeightN - q_ballast; // ~661.02 N
+  const E_buoyancy = (totalWeightN * (g - targetAcc)) / g; // 800 N
+  const q_ballast = (2 * totalWeightN * targetAcc) / (g + targetAcc); // 333.33 N
+  const reducedWeightN = totalWeightN - q_ballast; // 666.67 N
 
   // Estados interactivos
   const [hasDroppedBallast, setHasDroppedBallast] = useState<boolean>(false);

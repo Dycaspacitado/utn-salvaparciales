@@ -12,8 +12,7 @@ export const ManWheelbarrowCanvas: React.FC<ManWheelbarrowCanvasProps> = ({ conf
 
   const manMass = config?.manMass ?? 70; // 70 kg
   const cartMass = config?.cartMass ?? 30; // 30 kg
-  const forcePush = config?.forcePush ?? 120; // 120 N
-  const totalMass = manMass + cartMass; // 100 kg
+  const forcePush = config?.forcePush ?? 66; // 66 N (ejemplo ilustrativo: la guía no da datos)
 
   // Estados interactivos
   const [systemMode, setSystemMode] = useState<'conjunto' | 'carretilla' | 'hombre'>('conjunto');
@@ -22,22 +21,14 @@ export const ManWheelbarrowCanvas: React.FC<ManWheelbarrowCanvasProps> = ({ conf
   const [showHud, setShowHud] = useState<boolean>(true);
   const [animTime, setAnimTime] = useState<number>(0);
 
-  // Dinámica física:
-  // Con agarre en el suelo (f_suelo = 220 N):
-  // Carretilla: a_C = (F_push - f_rod) / m_cart = (120 - 10) / 30 = 3.67 m/s^2 (o aceleran juntos a = (220-10)/100 = 2.1 m/s^2)
-  // En hielo (sin agarre f_suelo = 0):
-  // El hombre acelera hacia ATRÁS: a_H = -F_push / m_H = -120 / 70 = -1.71 m/s^2
-  // La carretilla acelera hacia ADELANTE: a_C = F_push / m_C = 120 / 30 = +4.0 m/s^2
+  // Dinámica física (valores de ejemplo, sin rodadura):
+  // Con agarre: f_suelo = 220 N => a = 220 / 100 = 2.2 m/s²
+  //   Carretilla: a = 66 / 30 = 2.2 m/s²; Hombre: a = (220 - 66) / 70 = 2.2 m/s²
+  // En hielo (f_suelo = 0):
+  //   Carretilla: a = 66 / 30 = 2.2 m/s²; Hombre: a = -66 / 70 = -0.94 m/s² (hacia atrás)
   const fGround = hasGroundFriction ? 220 : 0;
-  const fRolling = 10; // N resistencia rodadura
-
-  const accelCart = hasGroundFriction
-    ? (fGround - fRolling) / totalMass // aceleran en conjunto
-    : (forcePush - fRolling) / cartMass; // carretilla aislada hacia adelante
-
-  const accelMan = hasGroundFriction
-    ? (fGround - fRolling) / totalMass // acelera en conjunto
-    : -forcePush / manMass; // patina hacia atrás sobre el hielo!
+  const accelCart = forcePush / cartMass;
+  const accelMan = (fGround - forcePush) / manMass;
 
   // Loop de animación
   useEffect(() => {
@@ -341,7 +332,7 @@ export const ManWheelbarrowCanvas: React.FC<ManWheelbarrowCanvasProps> = ({ conf
       ctx.font = 'bold 11px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.textAlign = 'left';
-      ctx.fillText('TELEMETRÍA · 3RA LEY DE NEWTON', hudX + 12, hudY + 20);
+      ctx.fillText('TELEMETRÍA · EJEMPLO ILUSTRATIVO', hudX + 12, hudY + 20);
 
       ctx.font = '10px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';

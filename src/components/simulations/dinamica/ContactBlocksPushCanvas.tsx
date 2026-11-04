@@ -30,8 +30,8 @@ export const ContactBlocksPushCanvas: React.FC<ContactBlocksPushCanvasProps> = (
   const isCaseA = activeCase === 'a';
   const angleDeg = isCaseA ? 0 : 37;
   const angleRad = (angleDeg * Math.PI) / 180;
-  const F_x = isCaseA ? forceMag : forceMag * Math.cos(angleRad);
-  const F_y = isCaseA ? 0 : forceMag * Math.sin(angleRad);
+  const F_x = isCaseA ? forceMag : forceMag * 0.8;
+  const F_y = isCaseA ? 0 : forceMag * 0.6;
 
   const totalMass = m1 + m2; // 5 kg
   const accel = F_x / totalMass; // Caso a: 20/5 = 4 m/s²; Caso b: 16/5 = 3.2 m/s²
@@ -543,9 +543,11 @@ export const ContactBlocksPushCanvas: React.FC<ContactBlocksPushCanvasProps> = (
                   Fc = {contactForce.toFixed(1)} N
                 </span>
               </div>
-              <span className="text-xs font-mono font-semibold px-2 py-1 rounded bg-white dark:bg-[#1a1816] text-purple-700 dark:text-purple-300 border border-purple-300 dark:border-purple-800">
-                {activeCase === 'a' ? '12 N Oficial' : '9,6 N Oficial'}
-              </span>
+              {forceMag === 20 && (
+                <span className="text-xs font-mono font-semibold px-2 py-1 rounded bg-white dark:bg-[#1a1816] text-purple-700 dark:text-purple-300 border border-purple-300 dark:border-purple-800">
+                  {activeCase === 'a' ? '12 N Oficial' : '9,6 N Oficial'}
+                </span>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
@@ -564,9 +566,10 @@ export const ContactBlocksPushCanvas: React.FC<ContactBlocksPushCanvasProps> = (
             </div>
 
             <div className="text-[9.5px] text-slate-600 dark:text-slate-300 font-mono pt-1 border-t border-slate-100 dark:border-[#2c2a27]">
-              {activeCase === 'a'
-                ? 'F = 20 N horizontal ⇒ a = 20/5 = 4 m/s² ⇒ Fc = m₂·a = 3·4 = 12 N.'
-                : 'F = 20 N a 37° ⇒ Fx = 16 N ⇒ a = 16/5 = 3,2 m/s² ⇒ Fc = 3·3,2 = 9,6 N; N₁ = 20 + 12 = 32 N.'}
+              {(activeCase === 'a'
+                ? `F = ${forceMag} N horizontal ⇒ a = ${forceMag}/5 = ${accel.toFixed(1)} m/s² ⇒ Fc = m₂·a = ${contactForce.toFixed(1)} N.`
+                : `F = ${forceMag} N a 37° ⇒ Fx = ${F_x.toFixed(1)} N ⇒ a = ${F_x.toFixed(1)}/5 = ${accel.toFixed(2)} m/s² ⇒ Fc = m₂·a = ${contactForce.toFixed(1)} N; N₁ = 20 + ${F_y.toFixed(1)} = ${normal1.toFixed(1)} N.`
+              ).replace(/\./g, ',')}
             </div>
           </div>
         )}

@@ -564,7 +564,7 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
               <div>
                 {exercise.sections.map((section, idx) => (
                   <SectionBlock
-                    key={section.letter || idx}
+                    key={idx}
                     section={section}
                     sectionIndex={idx}
                   />

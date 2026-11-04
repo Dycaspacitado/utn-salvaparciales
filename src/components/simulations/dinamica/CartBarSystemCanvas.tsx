@@ -269,21 +269,26 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
         { labelPosition: 'end', labelOffset: 16, subLabel: '(Barra → Carrito)' }
       );
 
-      // Normal y Peso del carrito
-      drawVectorArrow(ctx, dclCartX, dclCenterY, dclCartX, dclCenterY - 65, '#10b981', `N_c = ${pCart.toFixed(1)} N`, {
+      // Normal (sostiene carrito y barra), peso y componente vertical de la unión
+      drawVectorArrow(ctx, dclCartX, dclCenterY, dclCartX, dclCenterY - 65, '#10b981', `N_c = ${(pCart + pBar).toFixed(1)} N`, {
         labelPosition: 'end',
         labelOffset: 14,
       });
-      drawVectorArrow(ctx, dclCartX, dclCenterY, dclCartX, dclCenterY + 65, '#ef4444', `P_c = ${pCart.toFixed(1)} N`, {
+      drawVectorArrow(ctx, dclCartX - 45, dclCenterY + 8, dclCartX - 45, dclCenterY + 65, '#ef4444', `P_c = ${pCart.toFixed(1)} N`, {
         labelPosition: 'end',
         labelOffset: 14,
+      });
+      drawVectorArrow(ctx, dclCartX + 45, dclCenterY + 8, dclCartX + 45, dclCenterY + 40, '#f59e0b', `V = ${pBar.toFixed(1)} N`, {
+        labelPosition: 'end',
+        labelOffset: 14,
+        subLabel: '(Barra → Carrito)',
       });
 
       // Ecuación dinámica
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
       ctx.font = 'bold 10px ui-monospace, monospace';
       ctx.fillText('Σ Fx = F_unión = m_c · a', dclCartX, dclCenterY + 125);
-      ctx.fillText(`F_unión = 0,40 kg · 2,22 m/s² = 0,89 N`, dclCartX, dclCenterY + 143);
+      ctx.fillText(`F_unión = ${cartMassKg.toFixed(2)} kg · ${accel.toFixed(2)} m/s² = ${fUnion.toFixed(2)} N`, dclCartX, dclCenterY + 143);
       ctx.restore();
 
       // -------------------------------------------------------------
@@ -337,10 +342,11 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
         { labelPosition: 'left', labelOffset: 18, subLabel: '(Carrito → Barra)' }
       );
 
-      // Normal y Peso de la barra
-      drawVectorArrow(ctx, dclBarX, dclCenterY, dclBarX, dclCenterY - 45, '#10b981', `N_b = ${pBar.toFixed(1)} N`, {
+      // Componente vertical de la unión (el carrito sostiene a la barra) y peso de la barra
+      drawVectorArrow(ctx, dclBarX, dclCenterY, dclBarX, dclCenterY - 45, '#f59e0b', `V = ${pBar.toFixed(1)} N`, {
         labelPosition: 'end',
         labelOffset: 14,
+        subLabel: '(Carrito → Barra)',
       });
       drawVectorArrow(ctx, dclBarX, dclCenterY, dclBarX, dclCenterY + 45, '#ef4444', `P_b = ${pBar.toFixed(1)} N`, {
         labelPosition: 'end',
@@ -351,7 +357,7 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
       ctx.font = 'bold 10px ui-monospace, monospace';
       ctx.fillText('Σ Fx = F - F_unión = m_b · a', dclBarX, dclCenterY + 125);
-      ctx.fillText(`1,00 N - 0,89 N = 0,11 N = 0,05·a`, dclBarX, dclCenterY + 143);
+      ctx.fillText(`${forceExt.toFixed(2)} N - ${fUnion.toFixed(2)} N = ${(forceExt - fUnion).toFixed(2)} N = ${barMassKg.toFixed(2)}·a`, dclBarX, dclCenterY + 143);
       ctx.restore();
 
       // Cartel central de 3ra Ley de Newton
@@ -360,7 +366,7 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
       ctx.strokeStyle = '#10b981';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(width / 2 - 110, height - 50, 220, 36, 8);
+      ctx.roundRect(width / 2 - 125, height - 50, 250, 36, 8);
       ctx.fill();
       ctx.stroke();
 
@@ -368,7 +374,7 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
       ctx.font = 'bold 10px ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.fillText('3ra Ley de Newton (Acción-Reacción)', width / 2, height - 34);
-      ctx.fillText('|F_c→b| = |F_b→c| = 0,89 N', width / 2, height - 20);
+      ctx.fillText(`|F_c→b| = |F_b→c| = ${fUnion.toFixed(2)} N (horizontal)`, width / 2, height - 20);
       ctx.restore();
     }
   }, [viewMode, forceExt, cartMassKg, barMassKg, accel, fUnion, pCart, pBar, currentDisp]);
@@ -457,7 +463,7 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
             </div>
 
             <div className="mt-1 pt-1 border-t border-slate-100 dark:border-[#2c2a27] text-[9.5px] text-slate-500 font-mono">
-              La barra transmite 0,89 N al carrito para acelerar sus 400 g.
+              La barra transmite {fUnion.toFixed(2).replace('.', ',')} N (horizontal) al carrito para acelerar sus 400 g.
             </div>
           </div>
         )}

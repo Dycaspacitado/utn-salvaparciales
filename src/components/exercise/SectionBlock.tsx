@@ -19,13 +19,13 @@ export const SectionBlock: React.FC<SectionBlockProps> = ({ section, sectionInde
         <div className="flex items-start sm:items-center gap-3">
           {/* Inciso Letter Badge */}
           <div className="w-10 h-10 rounded-2xl bg-[#eff6ff] dark:bg-[#2c2a27] border-2 border-[#0066cc] dark:border-amber-500 flex items-center justify-center font-extrabold text-[#0066cc] dark:text-amber-400 font-mono text-base shadow-xs shrink-0">
-            {section.letter})
+            {section.letter ? `${section.letter})` : sectionIndex + 1}
           </div>
 
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#0066cc] dark:text-amber-400">
-                Resolución del Inciso {section.letter})
+                {section.letter ? `Resolución del Inciso ${section.letter})` : `Parte ${sectionIndex + 1}`}
               </span>
             </div>
             <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-[#f8fafc] tracking-tight">
