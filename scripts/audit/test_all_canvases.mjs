@@ -77,10 +77,21 @@ class CDPClient {
       this.ws.addEventListener('open', resolve);
       this.ws.addEventListener('error', reject);
     });
+    const rejectAll = (reason) => {
+      const err = reason instanceof Error ? reason : new Error(String(reason));
+      for (const { reject, timer } of this.pending.values()) {
+        if (timer) clearTimeout(timer);
+        reject(err);
+      }
+      this.pending.clear();
+    };
+    this.ws.addEventListener('close', () => rejectAll('CDP WebSocket closed unexpectedly'));
+    this.ws.addEventListener('error', (e) => rejectAll(e?.message || 'CDP WebSocket error'));
     this.ws.addEventListener('message', (ev) => {
       const msg = JSON.parse(ev.data.toString());
       if (msg.id && this.pending.has(msg.id)) {
-        const { resolve, reject } = this.pending.get(msg.id);
+        const { resolve, reject, timer } = this.pending.get(msg.id);
+        if (timer) clearTimeout(timer);
         this.pending.delete(msg.id);
         if (msg.error) reject(new Error(msg.error.message));
         else resolve(msg.result);
@@ -88,21 +99,29 @@ class CDPClient {
     });
   }
 
-  async send(method, params = {}) {
+  async send(method, params = {}, timeoutMs = 15000) {
     await this.ready;
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
+      const timer = timeoutMs > 0
+        ? setTimeout(() => {
+            if (this.pending.has(id)) {
+              this.pending.delete(id);
+              reject(new Error(`CDP timeout after ${timeoutMs}ms (${method})`));
+            }
+          }, timeoutMs)
+        : null;
+      this.pending.set(id, { resolve, reject, timer });
       this.ws.send(JSON.stringify({ id, method, params }));
     });
   }
 
-  async eval(expression) {
+  async eval(expression, timeoutMs = 15000) {
     const res = await this.send('Runtime.evaluate', {
       expression,
       awaitPromise: true,
       returnByValue: true,
-    });
+    }, timeoutMs);
     if (res.exceptionDetails) {
       throw new Error(
         res.exceptionDetails.exception?.description ||
@@ -151,18 +170,18 @@ async function auditOneRoute(cdp, routeHash, routeId) {
     if (!c) throw new Error('__auditLib not initialized');
 
     window.location.hash = '#/';
-    await wait(80);
+    await wait(50);
     window.location.hash = ${JSON.stringify(routeHash)};
     let canvases = [];
     for (let i = 0; i < 60; i++) {
-      await wait(60);
+      await wait(45);
       canvases = [...document.querySelectorAll('canvas')].filter((cv) => cv.clientWidth > 100 && cv.clientHeight > 100);
       if (canvases.length) break;
     }
     if (!canvases.length) {
       return { route: ${JSON.stringify(routeId)}, skippedNoCanvas: true, states: 0, issues: [] };
     }
-    await wait(160);
+    await wait(110);
 
     const simCanvas = canvases[0];
     const simRoot = simCanvas.closest('.flex.flex-col')?.parentElement || simCanvas.parentElement?.parentElement || simCanvas.parentElement;
@@ -338,12 +357,23 @@ async function main() {
 
     const results = [];
     for (const r of routes) {
-      const res = await auditOneRoute(cdp, r.hash, r.id);
+      let res;
+      try {
+        res = await auditOneRoute(cdp, r.hash, r.id);
+      } catch (err) {
+        res = {
+          route: r.id,
+          skippedNoCanvas: false,
+          canvas: 'timeout/error',
+          states: 0,
+          issues: [{ view: 'error', canvas: 'timeout/error', issues: [err?.message || String(err)] }],
+        };
+      }
       results.push(res);
       if (res.issues.length) {
         console.log(`[FAIL] ${r.id} (${res.canvas}): ${res.issues.length} estados con hallazgos`);
       }
-      if (results.length % 15 === 0) {
+      if (results.length % 10 === 0 || results.length === routes.length) {
         console.log(`Progreso: ${results.length}/${routes.length} rutas...`);
       }
     }

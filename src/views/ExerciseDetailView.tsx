@@ -34,6 +34,7 @@ import { CatedraAdviceCard } from '@/components/exercise/CatedraAdviceCard';
 import { ReferenceFormulaCard } from '@/components/exercise/ReferenceFormulaCard';
 import { ExamTrapsCard } from '@/components/exercise/ExamTrapsCard';
 import { QADiscussionSection } from '@/components/exercise/QADiscussionSection';
+import { DclNomenclatureCard } from '@/components/exercise/DclNomenclatureCard';
 
 import { SIMULATIONS } from '@/components/simulations/registry';
 import type { SimulationConfig } from '@/types/exercise';
@@ -521,6 +522,9 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
                   <Simulation config={exercise.simulation} />
                 </Suspense>
               </div>
+
+              {/* Explicación didáctica de fuerzas y subíndices DCL (F_AB, N_A, N_AB, N'_AB, etc.) */}
+              <DclNomenclatureCard exercise={exercise} />
 
               {/* Geometry Panel Legend Footer */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-slate-500 dark:text-[#a08e7a]">

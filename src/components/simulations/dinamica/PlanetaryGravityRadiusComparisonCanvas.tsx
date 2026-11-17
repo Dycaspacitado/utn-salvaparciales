@@ -29,10 +29,10 @@ export const PlanetaryGravityRadiusComparisonCanvas: React.FC<Props> = ({ config
     fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
-    const centerY = height * 0.48;
+    const centerY = viewMode === 'planets' ? height * 0.43 : height * 0.48;
     const earthCenterX = width * 0.28;
     const planetCenterX = width * 0.72;
-    const radiusPx = 75; // Identical radius: RP = RT!
+    const radiusPx = 72; // Identical radius: RP = RT!
 
     if (viewMode === 'planets') {
       // Planet 1: Tierra (MT, RT, Peso = 100 N)
@@ -52,31 +52,31 @@ export const PlanetaryGravityRadiusComparisonCanvas: React.FC<Props> = ({ config
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 14px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('TIERRA', earthCenterX, centerY - 10);
+      ctx.fillText('TIERRA', earthCenterX, centerY + 24);
       ctx.font = '11px monospace';
-      ctx.fillText('Masa: MT', earthCenterX, centerY + 10);
-      ctx.fillText('Radio: RT', earthCenterX, centerY + 26);
+      ctx.fillText('Masa: MT', earthCenterX, centerY + 40);
+      ctx.fillText('Radio: RT', earthCenterX, centerY + 55);
       ctx.restore();
 
       // Dynamometer on Earth surface
       const dynX1 = earthCenterX;
-      const dynY1 = centerY - radiusPx - 30;
+      const dynY1 = centerY - radiusPx - 28;
       ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(dynX1 - 10, dynY1 - 25, 20, 50);
+      ctx.fillRect(dynX1 - 10, dynY1 - 24, 20, 48);
       ctx.strokeStyle = '#64748b';
-      ctx.strokeRect(dynX1 - 10, dynY1 - 25, 20, 50);
+      ctx.strokeRect(dynX1 - 10, dynY1 - 24, 20, 48);
 
       ctx.fillStyle = '#dc2626';
       ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('100 N', dynX1, dynY1 + 5);
+      ctx.fillText('100 N', dynX1, dynY1 + 4);
 
       drawVectorArrow(
         ctx,
         dynX1,
-        dynY1 + 25,
+        dynY1 + 24,
         dynX1,
-        dynY1 + 65,
+        dynY1 + 58,
         isDark ? '#ec4899' : '#be185d',
         'PT = 100 N',
         { labelPosition: 'end', labelOffset: 14 }
@@ -99,31 +99,31 @@ export const PlanetaryGravityRadiusComparisonCanvas: React.FC<Props> = ({ config
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 14px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('PLANETA P', planetCenterX, centerY - 10);
+      ctx.fillText('PLANETA P', planetCenterX, centerY + 24);
       ctx.font = '11px monospace';
-      ctx.fillText('Masa: 4 MT', planetCenterX, centerY + 10);
-      ctx.fillText('Radio: RP = RT', planetCenterX, centerY + 26);
+      ctx.fillText('Masa: 4 MT', planetCenterX, centerY + 40);
+      ctx.fillText('Radio: RP = RT', planetCenterX, centerY + 55);
       ctx.restore();
 
       // Dynamometer on Planet P surface
       const dynX2 = planetCenterX;
-      const dynY2 = centerY - radiusPx - 30;
+      const dynY2 = centerY - radiusPx - 28;
       ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(dynX2 - 10, dynY2 - 25, 20, 50);
+      ctx.fillRect(dynX2 - 10, dynY2 - 24, 20, 48);
       ctx.strokeStyle = '#64748b';
-      ctx.strokeRect(dynX2 - 10, dynY2 - 25, 20, 50);
+      ctx.strokeRect(dynX2 - 10, dynY2 - 24, 20, 48);
 
       ctx.fillStyle = '#dc2626';
       ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('400 N', dynX2, dynY2 + 5);
+      ctx.fillText('400 N', dynX2, dynY2 + 4);
 
       drawVectorArrow(
         ctx,
         dynX2,
-        dynY2 + 25,
+        dynY2 + 24,
         dynX2,
-        dynY2 + 85,
+        dynY2 + 72,
         isDark ? '#ec4899' : '#be185d',
         'PP = 400 N (4×)',
         { labelPosition: 'end', labelOffset: 14 }
@@ -152,14 +152,15 @@ export const PlanetaryGravityRadiusComparisonCanvas: React.FC<Props> = ({ config
       ctx.fillText('Comparación DCL de Dinamómetros en Superficie', width * 0.50, 45);
 
       // Left: Earth
+      const dclCy = 250;
       ctx.font = 'bold 12px sans-serif';
-      ctx.fillText('En la Tierra (P = 100 N)', earthCenterX, 100);
+      ctx.fillText('En la Tierra (P = 100 N)', earthCenterX, 78);
       drawVectorArrow(
         ctx,
         earthCenterX,
-        220,
+        dclCy,
         earthCenterX,
-        140,
+        dclCy - 75,
         isDark ? '#38bdf8' : '#0284c7',
         'T_dinamómetro = 100 N',
         { labelPosition: 'end', labelOffset: 16 }
@@ -167,22 +168,22 @@ export const PlanetaryGravityRadiusComparisonCanvas: React.FC<Props> = ({ config
       drawVectorArrow(
         ctx,
         earthCenterX,
-        220,
+        dclCy,
         earthCenterX,
-        300,
+        dclCy + 75,
         isDark ? '#ec4899' : '#be185d',
         'P_T = m·g_T = 100 N',
         { labelPosition: 'end', labelOffset: 16 }
       );
 
       // Right: Planet P
-      ctx.fillText('En Planeta P (P = 400 N)', planetCenterX, 100);
+      ctx.fillText('En Planeta P (P = 400 N)', planetCenterX, 78);
       drawVectorArrow(
         ctx,
         planetCenterX,
-        220,
+        dclCy,
         planetCenterX,
-        100,
+        dclCy - 105,
         isDark ? '#38bdf8' : '#0284c7',
         'T_dinamómetro = 400 N',
         { labelPosition: 'end', labelOffset: 16 }
@@ -190,9 +191,9 @@ export const PlanetaryGravityRadiusComparisonCanvas: React.FC<Props> = ({ config
       drawVectorArrow(
         ctx,
         planetCenterX,
-        220,
+        dclCy,
         planetCenterX,
-        340,
+        dclCy + 105,
         isDark ? '#ec4899' : '#be185d',
         'P_P = m·g_P = 400 N',
         { labelPosition: 'end', labelOffset: 16 }
@@ -200,12 +201,12 @@ export const PlanetaryGravityRadiusComparisonCanvas: React.FC<Props> = ({ config
       ctx.restore();
     }
 
-    // Telemetry HUD
+    // Telemetry HUD (colocado debajo centrado para nunca pisar ni los planetas ni el DCL)
     if (showHud) {
-      const hudW = 295;
-      const hudH = 175;
-      const hudX = width - hudW - 20;
-      const hudY = 20;
+      const hudW = 305;
+      const hudH = 178;
+      const hudX = width / 2 - hudW / 2;
+      const hudY = height - hudH - 12;
 
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.92)';
