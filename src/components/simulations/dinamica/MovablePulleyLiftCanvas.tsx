@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { MovablePulleyLiftSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Sliders, Eye, EyeOff, Layers, ArrowUpCircle } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -19,6 +20,7 @@ const CASES_DATA: Record<CaseKey, { f: number; label: string; desc: string }> = 
 
 export const MovablePulleyLiftCanvas: React.FC<MovablePulleyLiftCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const m1 = config?.m1Kg ?? 40; // 40 kg
   const m2 = config?.m2Kg ?? 24; // 24 kg
@@ -97,13 +99,13 @@ export const MovablePulleyLiftCanvas: React.FC<MovablePulleyLiftCanvasProps> = (
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo técnico
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -381,12 +383,18 @@ export const MovablePulleyLiftCanvas: React.FC<MovablePulleyLiftCanvasProps> = (
       }
     } else {
       // =======================================================================
-      // MODO 2: DCL CUERPOS AISLADOS / POLEA MÓVIL Y BLOQUES
+      // MODO 2: DCL CUERPOS AISLADOS / POLEA MÓVIL Y BLOQUES (RESPONSIVO 280..810)
       // =======================================================================
-      const dclY = height * 0.52;
-      const dclPX = width * 0.20;
-      const dcl1X = width * 0.50;
-      const dcl2X = width * 0.80;
+      const dclY = height * 0.48;
+      const gap = width < 400 ? 6 : 12;
+      const panelW = Math.min(165, Math.floor((width - gap * 4) / 3));
+      const dclPX = gap + panelW / 2;
+      const dcl1X = width / 2;
+      const dcl2X = width - gap - panelW / 2;
+      const panelTop = Math.max(46, dclY - 175);
+      const panelH = Math.min(370, height - panelTop - 16);
+      const forceScale = panelW < 110 ? 0.065 : 0.09;
+      const isCompact = panelW < 120;
 
       // -------------------------------------------------------------
       // PANEL 1: DCL POLEA MÓVIL
@@ -396,54 +404,54 @@ export const MovablePulleyLiftCanvas: React.FC<MovablePulleyLiftCanvasProps> = (
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(dclPX - 65, dclY - 180, 130, 360, 12);
+      ctx.roundRect(dclPX - panelW / 2, panelTop, panelW, panelH, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.font = `bold ${isCompact ? 9.5 : 11}px ui-monospace, monospace`;
       ctx.textAlign = 'center';
-      ctx.fillText('DCL POLEA MÓVIL', dclPX, dclY - 150);
-      ctx.font = '10px ui-monospace, monospace';
-      ctx.fillText('m_p = 0 ⇒ F = 2T', dclPX, dclY - 132);
+      ctx.fillText(isCompact ? 'POLEA MÓVIL' : 'DCL POLEA MÓVIL', dclPX, panelTop + 22);
+      ctx.font = `${isCompact ? 8.5 : 10}px ui-monospace, monospace`;
+      ctx.fillText('m_p=0 ⇒ F=2T', dclPX, panelTop + 38);
 
       // Círculo de la polea
       ctx.fillStyle = isDark ? '#475569' : '#cbd5e1';
       ctx.beginPath();
-      ctx.arc(dclPX, dclY, 18, 0, Math.PI * 2);
+      ctx.arc(dclPX, dclY, isCompact ? 14 : 18, 0, Math.PI * 2);
       ctx.fill();
 
-      // Fuerza F hacia arriba
+      // Fuerza F hacia arriba (etiqueta 'end' centrada dentro del panel)
       drawVectorArrow(
         ctx,
         dclPX,
-        dclY - 18,
+        dclY - (isCompact ? 14 : 18),
         dclPX,
-        dclY - 18 - 60,
+        dclY - (isCompact ? 56 : 78),
         '#f59e0b',
-        `F = ${forceF} N`,
-        { labelPosition: 'right', labelOffset: 14 }
+        `F=${forceF}N`,
+        { labelPosition: 'end', labelOffset: 10 }
       );
-      // Dos tensiones T hacia abajo
+      // Dos tensiones T hacia abajo dentro del panel
       drawVectorArrow(
         ctx,
-        dclPX - 12,
+        dclPX - 10,
         dclY + 12,
-        dclPX - 12,
-        dclY + 12 + 36,
+        dclPX - 10,
+        dclY + (isCompact ? 46 : 52),
         '#0284c7',
-        `T`,
-        { labelPosition: 'left', labelOffset: 10 }
+        'T',
+        { labelPosition: 'left', labelOffset: 6 }
       );
       drawVectorArrow(
         ctx,
-        dclPX + 12,
+        dclPX + 10,
         dclY + 12,
-        dclPX + 12,
-        dclY + 12 + 36,
+        dclPX + 10,
+        dclY + (isCompact ? 46 : 52),
         '#0284c7',
-        `T`,
-        { labelPosition: 'right', labelOffset: 10 }
+        'T',
+        { labelPosition: 'right', labelOffset: 6 }
       );
       ctx.restore();
 
@@ -454,69 +462,66 @@ export const MovablePulleyLiftCanvas: React.FC<MovablePulleyLiftCanvasProps> = (
       ctx.fillStyle = isDark ? '#1e293b' : '#f1f5f9';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.beginPath();
-      ctx.roundRect(dcl1X - 65, dclY - 180, 130, 360, 12);
+      ctx.roundRect(dcl1X - panelW / 2, panelTop, panelW, panelH, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.font = `bold ${isCompact ? 9.5 : 11}px ui-monospace, monospace`;
       ctx.textAlign = 'center';
-      ctx.fillText('DCL CUERPO 1', dcl1X, dclY - 150);
-      ctx.font = '10px ui-monospace, monospace';
-      ctx.fillText(`m₁ = ${m1} kg (P₁ = ${p1} N)`, dcl1X, dclY - 132);
+      ctx.fillText(isCompact ? 'CUERPO 1' : 'DCL CUERPO 1', dcl1X, panelTop + 22);
+      ctx.font = `${isCompact ? 8.5 : 10}px ui-monospace, monospace`;
+      ctx.fillText(isCompact ? `m₁=${m1} P₁=${p1}N` : `m₁ = ${m1} kg (P₁ = ${p1} N)`, dcl1X, panelTop + 38);
 
       // Bloque 1
       ctx.fillStyle = '#0284c7';
-      ctx.fillRect(dcl1X - 16, dclY - 16, 32, 32);
+      ctx.fillRect(dcl1X - 14, dclY - 14, 28, 28);
 
-      // Fuerzas m1
+      // Fuerzas m1 contenidas dentro del panel (T arriba centrado en 'end', N arriba izquierda o end, P abajo centrado)
       drawVectorArrow(
         ctx,
-        dcl1X,
-        dclY - 16,
-        dcl1X,
-        dclY - 16 - tension * 0.1,
+        dcl1X + 4,
+        dclY - 14,
+        dcl1X + 4,
+        dclY - 14 - Math.max(18, tension * forceScale),
         '#0284c7',
-        `T = ${tension.toFixed(0)} N`,
-        { labelPosition: 'right', labelOffset: 14 }
+        `T=${tension.toFixed(0)}N`,
+        { labelPosition: 'end', labelOffset: 10 }
       );
       drawVectorArrow(
         ctx,
         dcl1X,
-        dclY + 16,
+        dclY + 14,
         dcl1X,
-        dclY + 16 + p1 * 0.1,
+        dclY + 14 + Math.max(22, p1 * forceScale),
         '#ef4444',
-        `P₁ = ${p1} N`,
-        { labelPosition: 'right', labelOffset: 14 }
+        `P₁=${p1}N`,
+        { labelPosition: 'end', labelOffset: 10 }
       );
       if (n1 > 0) {
         drawVectorArrow(
           ctx,
           dcl1X - 8,
-          dclY + 16,
+          dclY - 14,
           dcl1X - 8,
-          dclY + 16 - n1 * 0.1,
+          dclY - 14 - Math.max(14, n1 * forceScale * 0.7),
           '#10b981',
-          `N₁ = ${n1.toFixed(0)} N`,
-          { labelPosition: 'left', labelOffset: 10 }
+          `N₁=${n1.toFixed(0)}N`,
+          { labelPosition: 'left', labelOffset: 6 }
         );
       }
+      // Carril cinemático exclusivo en la banda inferior del panel (nunca cruza al panel vecino)
+      const band1Y = panelTop + panelH - 26;
       if (a1 > 0.05) {
-        drawVectorArrow(
-          ctx,
-          dcl1X - 45,
-          dclY + 20,
-          dcl1X - 45,
-          dclY - 20,
-          '#eab308',
-          `a₁ = ${a1.toFixed(1)} m/s² ↑`,
-          { labelPosition: 'left', labelOffset: 10 }
-        );
+        ctx.fillStyle = '#eab308';
+        ctx.font = `bold ${isCompact ? 8.5 : 9.5}px ui-monospace, monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillText(`a₁ = ${a1.toFixed(1)} m/s² ↑`, dcl1X, band1Y);
       } else {
         ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.font = 'bold 9.5px ui-monospace, monospace';
-        ctx.fillText('a₁ = 0 (en suelo)', dcl1X, dclY + 70);
+        ctx.font = `bold ${isCompact ? 8.5 : 9.5}px ui-monospace, monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillText('a₁ = 0 (en suelo)', dcl1X, band1Y);
       }
       ctx.restore();
 
@@ -527,78 +532,75 @@ export const MovablePulleyLiftCanvas: React.FC<MovablePulleyLiftCanvasProps> = (
       ctx.fillStyle = isDark ? '#1e293b' : '#f1f5f9';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.beginPath();
-      ctx.roundRect(dcl2X - 65, dclY - 180, 130, 360, 12);
+      ctx.roundRect(dcl2X - panelW / 2, panelTop, panelW, panelH, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.font = `bold ${isCompact ? 9.5 : 11}px ui-monospace, monospace`;
       ctx.textAlign = 'center';
-      ctx.fillText('DCL CUERPO 2', dcl2X, dclY - 150);
-      ctx.font = '10px ui-monospace, monospace';
-      ctx.fillText(`m₂ = ${m2} kg (P₂ = ${p2} N)`, dcl2X, dclY - 132);
+      ctx.fillText(isCompact ? 'CUERPO 2' : 'DCL CUERPO 2', dcl2X, panelTop + 22);
+      ctx.font = `${isCompact ? 8.5 : 10}px ui-monospace, monospace`;
+      ctx.fillText(isCompact ? `m₂=${m2} P₂=${p2}N` : `m₂ = ${m2} kg (P₂ = ${p2} N)`, dcl2X, panelTop + 38);
 
       // Bloque 2
       ctx.fillStyle = '#e11d48';
-      ctx.fillRect(dcl2X - 16, dclY - 16, 32, 32);
+      ctx.fillRect(dcl2X - 14, dclY - 14, 28, 28);
 
-      // Fuerzas m2
+      // Fuerzas m2 dentro del panel
       drawVectorArrow(
         ctx,
-        dcl2X,
-        dclY - 16,
-        dcl2X,
-        dclY - 16 - tension * 0.1,
+        dcl2X + 4,
+        dclY - 14,
+        dcl2X + 4,
+        dclY - 14 - Math.max(18, tension * forceScale),
         '#0284c7',
-        `T = ${tension.toFixed(0)} N`,
-        { labelPosition: 'right', labelOffset: 14 }
+        `T=${tension.toFixed(0)}N`,
+        { labelPosition: 'end', labelOffset: 10 }
       );
       drawVectorArrow(
         ctx,
         dcl2X,
-        dclY + 16,
+        dclY + 14,
         dcl2X,
-        dclY + 16 + p2 * 0.1,
+        dclY + 14 + Math.max(22, p2 * forceScale),
         '#ef4444',
-        `P₂ = ${p2} N`,
-        { labelPosition: 'right', labelOffset: 14 }
+        `P₂=${p2}N`,
+        { labelPosition: 'end', labelOffset: 10 }
       );
       if (n2 > 0) {
         drawVectorArrow(
           ctx,
           dcl2X - 8,
-          dclY + 16,
+          dclY - 14,
           dcl2X - 8,
-          dclY + 16 - n2 * 0.1,
+          dclY - 14 - Math.max(14, n2 * forceScale * 0.7),
           '#10b981',
-          `N₂ = ${n2.toFixed(0)} N`,
-          { labelPosition: 'left', labelOffset: 10 }
+          `N₂=${n2.toFixed(0)}N`,
+          { labelPosition: 'left', labelOffset: 6 }
         );
       }
+      // Carril cinemático exclusivo en la banda inferior del panel (100% contenido en PANEL 3)
+      const band2Y = panelTop + panelH - 26;
       if (a2 > 0.05) {
-        drawVectorArrow(
-          ctx,
-          dcl2X - 45,
-          dclY + 20,
-          dcl2X - 45,
-          dclY - 20,
-          '#eab308',
-          `a₂ = ${a2.toFixed(1)} m/s² ↑`,
-          { labelPosition: 'left', labelOffset: 10 }
-        );
+        ctx.fillStyle = '#eab308';
+        ctx.font = `bold ${isCompact ? 8.5 : 9.5}px ui-monospace, monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillText(`a₂ = ${a2.toFixed(1)} m/s² ↑`, dcl2X, band2Y);
       } else {
         ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.font = 'bold 9.5px ui-monospace, monospace';
-        ctx.fillText('a₂ = 0 (en suelo)', dcl2X, dclY + 70);
+        ctx.font = `bold ${isCompact ? 8.5 : 9.5}px ui-monospace, monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillText('a₂ = 0 (en suelo)', dcl2X, band2Y);
       }
       ctx.restore();
     }
-  }, [viewMode, m1, m2, forceF, tension, p1, p2, a1, a2, n1, n2, disp1, disp2, simTime]);
+  }, [viewMode, m1, m2, forceF, tension, p1, p2, a1, a2, n1, n2, disp1, disp2, simTime, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-slate-900 shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Toolbar Superior */}
@@ -636,46 +638,48 @@ export const MovablePulleyLiftCanvas: React.FC<MovablePulleyLiftCanvasProps> = (
             {showHud ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
+      </div>
 
-        {/* HUD Telemetría Dinámica */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-xs space-y-1.5 pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
-              <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">Polea Móvil Traccionada</span>
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">
-                T = F / 2
+      {/* Telemetría Dinámica debajo del lienzo (cero obstrucción de DCL o montaje) */}
+      {showHud && (
+        <div className="p-3 rounded-2xl bg-white dark:bg-[#181614] border border-slate-200 dark:border-[#373432] shadow-sm space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-[#2c2a27] pb-1.5">
+            <span className="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300 uppercase">
+              Polea Móvil Traccionada
+            </span>
+            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">
+              T = F / 2
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+            <div>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Fuerza F:</span>
+              <span className="font-bold text-amber-600 dark:text-amber-400">{forceF} N</span>
+            </div>
+            <div>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Tensión T = F/2:</span>
+              <span className="font-bold text-sky-600 dark:text-sky-400">{tension.toFixed(1)} N</span>
+            </div>
+            <div>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">m₁ (40 kg, P=400N):</span>
+              <span className={`font-bold ${is1Airborne ? 'text-amber-600 dark:text-amber-400' : 'text-slate-600 dark:text-slate-300'}`}>
+                {is1Airborne ? `Despega (a₁=${a1.toFixed(1)} m/s²)` : `En Suelo (N₁=${n1.toFixed(0)} N)`}
               </span>
             </div>
-
-            <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-              <div>
-                <span className="text-[10px] text-slate-400 block">Fuerza F:</span>
-                <span className="font-bold text-amber-600 dark:text-amber-400">{forceF} N</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-400 block">Tensión T = F/2:</span>
-                <span className="font-bold text-sky-600 dark:text-sky-400">{tension.toFixed(1)} N</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-400 block">m₁ (40 kg, P=400N):</span>
-                <span className={`font-bold ${is1Airborne ? 'text-amber-500' : 'text-slate-500'}`}>
-                  {is1Airborne ? `Despega (a₁=${a1.toFixed(1)} m/s²)` : `En Suelo (N₁=${n1.toFixed(0)} N)`}
-                </span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-400 block">m₂ (24 kg, P=240N):</span>
-                <span className={`font-bold ${is2Airborne ? 'text-rose-500' : 'text-slate-500'}`}>
-                  {is2Airborne ? `Despega (a₂=${a2.toFixed(1)} m/s²)` : `En Suelo (N₂=${n2.toFixed(0)} N)`}
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-1 pt-1 border-t border-slate-100 dark:border-[#2c2a27] text-[9.5px] font-mono text-slate-500">
-              {CASES_DATA[activeCase].desc}
+            <div>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">m₂ (24 kg, P=240N):</span>
+              <span className={`font-bold ${is2Airborne ? 'text-rose-600 dark:text-rose-400' : 'text-slate-600 dark:text-slate-300'}`}>
+                {is2Airborne ? `Despega (a₂=${a2.toFixed(1)} m/s²)` : `En Suelo (N₂=${n2.toFixed(0)} N)`}
+              </span>
             </div>
           </div>
-        )}
-      </div>
+
+          <div className="pt-1 border-t border-slate-100 dark:border-[#2c2a27] text-[10px] font-mono text-slate-600 dark:text-slate-400">
+            {CASES_DATA[activeCase].desc}
+          </div>
+        </div>
+      )}
 
       {/* Selector de los 5 Casos Oficiales y Controles */}
       <div className="flex flex-col gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">

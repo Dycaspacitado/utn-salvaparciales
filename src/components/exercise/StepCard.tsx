@@ -30,7 +30,7 @@ export const StepCard: React.FC<StepCardProps> = ({ step, totalSteps }) => {
         </div>
 
         {/* Physical reasoning explanation */}
-        <div className="text-slate-600 dark:text-[#d8c3ad] text-sm leading-relaxed mb-4">
+        <div className="text-slate-600 dark:text-[#d8c3ad] text-sm leading-relaxed mb-4 whitespace-pre-line">
           <FormattedMathText text={step.explanation} inlineMathClassName="text-[#0066cc] dark:text-amber-400 font-semibold" />
         </div>
 

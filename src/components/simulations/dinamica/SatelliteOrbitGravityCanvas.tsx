@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { Play, Pause, RotateCcw, Eye, Layers } from 'lucide-react';
-import { useTheme } from '@/context/ThemeContext';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
+import { fitLogicalViewport } from '@/utils/canvasTheme';
 import { drawTechnicalGrid, drawVectorArrow } from './VectorUtils';
 import { SatelliteOrbitGravitySimulationConfig } from '@/types/exercise';
 
@@ -9,9 +10,9 @@ interface Props {
 }
 
 export const SatelliteOrbitGravityCanvas: React.FC<Props> = ({ config }) => {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
+  const theme = isDark ? 'dark' : 'light';
 
   // States
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
@@ -22,17 +23,19 @@ export const SatelliteOrbitGravityCanvas: React.FC<Props> = ({ config }) => {
 
   // Constants
   const R_T_km = 6400; // km
-  const g0 = 9.8; // m/s^2
+  const R_T_m = 6.4e6; // m
+  const G_const = 6.67e-11; // N m^2 / kg^2
+  const M_T_kg = 6e24; // Canon Prob. 64: mT ≈ 6·10^24 kg
 
   // Total orbital radius
   const r_km = R_T_km + altitudeKm;
-  // Local gravity: gp = g0 * (R_T / (R_T + h))^2
-  // At h = 600 km -> r = 7000 km -> gp = 9.8 * (6400 / 7000)^2 = 8.19 ~ 8.1 m/s^2 (official answer: 8.1 m/s^2)
+  // Gravedad orbital mediante Ley de Gravitación Universal: gp = G * MT / (RT + h)^2
+  // Para h = 600 km -> r = 7000 km -> gp = 6.67e-11 * 6e24 / (7e6)^2 = 8.17 m/s^2 (guía impresa: 8.1 m/s^2)
   const ratio = R_T_km / r_km;
-  const gp = g0 * ratio * ratio;
+  const r_m = r_km * 1000;
+  const gp = (G_const * M_T_kg) / (r_m * r_m);
 
   // Orbital speed: v = sqrt(gp * r_m) ~ 7.56 km/s
-  const r_m = r_km * 1000;
   const vOrb = Math.sqrt(gp * r_m); // m/s
   const omega = vOrb / r_m; // rad/s
 
@@ -80,10 +83,9 @@ export const SatelliteOrbitGravityCanvas: React.FC<Props> = ({ config }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
-
-    ctx.clearRect(0, 0, width, height);
+    const width = 800;
+    const height = 520;
+    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
     const earthCenterX = width / 2 - (viewMode === 'physical' ? 30 : 0);
@@ -222,7 +224,7 @@ export const SatelliteOrbitGravityCanvas: React.FC<Props> = ({ config }) => {
       });
 
       // Kinematic acceleration lane (inward)
-      drawVectorArrow(ctx, cx, cy - 45, cx - 75, cy - 45, '#ef4444', 'ac = gp = 8.1 m/s²', {
+      drawVectorArrow(ctx, cx, cy - 45, cx - 75, cy - 45, '#ef4444', `ac = gp = ${gp.toFixed(2)} m/s²`, {
         labelPosition: 'end',
         labelOffset: 16,
       });
@@ -230,10 +232,10 @@ export const SatelliteOrbitGravityCanvas: React.FC<Props> = ({ config }) => {
       // Deduction formulas
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
       ctx.font = '11px monospace';
-      ctx.fillText('r = RT + h = 6400 km + 600 km = 7000 km = 7·10⁶ m', cx, cy + 95);
-      ctx.fillText('gp = g0 · (RT / r)² = 9,8 · (6400 / 7000)²', cx, cy + 115);
-      ctx.fillText('gp = 9,8 · (0,9143)² = 9,8 · 0,8359 = 8,1 m/s²', cx, cy + 135);
-      ctx.fillText('Canon Cátedra UTN: gp = 8,1 m/s²', cx, cy + 155);
+      ctx.fillText(`r = RT + h = 6400 km + ${altitudeKm} km = ${r_km} km`, cx, cy + 95);
+      ctx.fillText('gp = G·MT / r² = 6,67·10⁻¹¹ · 6·10²⁴ / r²', cx, cy + 115);
+      ctx.fillText(`gp = ${gp.toFixed(2)} m/s² (guía: 8,1 m/s² | con g₀=10: 8,36 m/s²)`, cx, cy + 135);
+      ctx.fillText('Canon Cátedra UTN: gp ≈ 8,17 m/s² (guía: 8,1 m/s²)', cx, cy + 155);
     }
 
     // Telemetry HUD
@@ -265,12 +267,11 @@ export const SatelliteOrbitGravityCanvas: React.FC<Props> = ({ config }) => {
 
       ctx.fillStyle = '#10b981';
       ctx.font = 'bold 11px monospace';
-      ctx.fillText(`GRAVEDAD gp: ${gp.toFixed(1)} m/s² (8.1 m/s²)`, hudX + 12, hudY + 115);
-    }
-  }, [isDark, viewMode, showHud, angle, altitudeKm, r_km, ratio, gp, vOrb]);
+      ctx.fillText(`GRAVEDAD gp: ${gp.toFixed(2)} m/s² (guía: 8.1)`, hudX + 12, hudY + 115);
+    }  }, [isDark, viewMode, showHud, angle, altitudeKm, r_km, ratio, gp, vOrb, resizeTick]);
 
   return (
-    <div className="w-full flex flex-col items-center bg-slate-900 border border-slate-800 rounded-xl p-4 text-white">
+    <div className="w-full flex flex-col items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-slate-900 dark:text-white transition-colors">
       {/* Controls Bar */}
       <div className="w-full flex flex-wrap items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-2">
@@ -283,7 +284,7 @@ export const SatelliteOrbitGravityCanvas: React.FC<Props> = ({ config }) => {
           </button>
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-semibold transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-white rounded-lg text-xs font-semibold transition"
           >
             <RotateCcw size={14} />
             Reiniciar
@@ -297,11 +298,11 @@ export const SatelliteOrbitGravityCanvas: React.FC<Props> = ({ config }) => {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+          <div className="flex bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5 border border-slate-200 dark:border-slate-700">
             <button
               onClick={() => setViewMode('physical')}
               className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium transition ${
-                viewMode === 'physical' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                viewMode === 'physical' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Layers size={12} />
@@ -310,7 +311,7 @@ export const SatelliteOrbitGravityCanvas: React.FC<Props> = ({ config }) => {
             <button
               onClick={() => setViewMode('dcl')}
               className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium transition ${
-                viewMode === 'dcl' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                viewMode === 'dcl' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               DCL y Deducción
@@ -322,7 +323,7 @@ export const SatelliteOrbitGravityCanvas: React.FC<Props> = ({ config }) => {
             className={`p-1.5 rounded-lg border text-xs font-medium transition ${
               showHud
                 ? 'bg-blue-500/20 border-blue-500/40 text-blue-400'
-                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+                : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
             title="Alternar Telemetría"
           >
@@ -332,17 +333,15 @@ export const SatelliteOrbitGravityCanvas: React.FC<Props> = ({ config }) => {
       </div>
 
       {/* Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] bg-slate-950 rounded-lg overflow-hidden border border-slate-800">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] bg-slate-50 dark:bg-slate-950 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 transition-colors">
         <canvas
           ref={canvasRef}
-          width={800}
-          height={520}
           className="w-full h-full object-contain"
         />
       </div>
 
       {/* Altitude Slider */}
-      <div className="w-full flex items-center justify-between gap-4 mt-3 px-1 text-xs text-slate-400">
+      <div className="w-full flex items-center justify-between gap-4 mt-3 px-1 text-xs text-slate-600 dark:text-slate-400">
         <span>h = 200 km (Baja)</span>
         <div className="flex-1 flex flex-col items-center">
           <input
@@ -352,9 +351,9 @@ export const SatelliteOrbitGravityCanvas: React.FC<Props> = ({ config }) => {
             step={50}
             value={altitudeKm}
             onChange={(e) => setAltitudeKm(parseInt(e.target.value))}
-            className="w-full accent-blue-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer"
+            className="w-full accent-blue-500 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer"
           />
-          <span className="text-white font-mono mt-1">Altitud Orbital h: {altitudeKm} km</span>
+          <span className="text-slate-900 dark:text-white font-mono mt-1">Altitud Orbital h: {altitudeKm} km</span>
         </div>
         <span>h = 2000 km (Alta)</span>
       </div>

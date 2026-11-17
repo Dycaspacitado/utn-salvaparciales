@@ -1,4 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
+import { fitLogicalViewport } from '@/utils/canvasTheme';
 import { ParticleVelocityGraphSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, FastForward, LineChart } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
@@ -9,6 +11,7 @@ interface ParticleVelocityGraphCanvasProps {
 
 export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const x0 = config?.x0 ?? -5;
   const v0 = config?.v0 ?? -3;
@@ -51,7 +54,7 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, [isPlaying, t]);
+  }, [isPlaying, t, isDark, resizeTick]);
 
   const draw = () => {
     const canvas = canvasRef.current;
@@ -59,15 +62,14 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
-
-    ctx.clearRect(0, 0, width, height);
+    const width = 900;
+    const height = 380;
+    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#090d16' : '#f8fafc');
 
     // Fondo degradado moderno
     const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-    bgGrad.addColorStop(0, '#0f172a');
-    bgGrad.addColorStop(1, '#020617');
+    bgGrad.addColorStop(0, isDark ? '#0f172a' : '#f8fafc');
+    bgGrad.addColorStop(1, isDark ? '#020617' : '#f8fafc');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
@@ -81,7 +83,7 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
     const centerY = height * 0.52;
 
     // Cuadrícula sutil
-    ctx.strokeStyle = 'rgba(51, 65, 85, 0.4)';
+    ctx.strokeStyle = isDark ? 'rgba(51, 65, 85, 0.4)' : 'rgba(148, 163, 184, 0.25)';
     ctx.lineWidth = 1;
     for (let xM = -10; xM <= 15; xM += 2) {
       const cx = toCanvasX(xM);
@@ -92,7 +94,7 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
     }
 
     // Eje X principal graduado
-    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(paddingX - 20, centerY);
@@ -145,7 +147,7 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 11px sans-serif';
     ctx.fillText('ORIGEN x = 0', originCanvasX, 42);
 
@@ -156,10 +158,10 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
     ctx.beginPath();
     ctx.arc(initX, centerY, 6, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#fbbf24';
+    ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.font = '10px sans-serif';
     ctx.fillText('x(0) = -5 m', initX, centerY - 22);
 
@@ -169,18 +171,18 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
     ctx.beginPath();
     ctx.arc(maxLeftX, centerY, 8, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#f87171';
+    ctx.strokeStyle = isDark ? '#f87171' : '#dc2626';
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = '#f87171';
+    ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
     ctx.font = 'bold 11px sans-serif';
     ctx.fillText('v = 0 (t = 3 s)', maxLeftX, centerY - 32);
     ctx.font = '10px sans-serif';
     ctx.fillText('x_mín = -9,5 m', maxLeftX, centerY - 18);
 
     // 3. Pasaje por el origen t = 7,36 s
-    ctx.fillStyle = '#34d399';
+    ctx.fillStyle = isDark ? '#34d399' : '#047857';
     ctx.font = '10px sans-serif';
     ctx.fillText('Pasa en t = 7,36 s', originCanvasX, centerY - 20);
 
@@ -246,7 +248,7 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
     // 1. Vector Aceleración a = +1 m/s² (Constante, verde esmeralda)
     const accelLen = 50; // Longitud en px
     const accelY = centerY + 38;
-    ctx.strokeStyle = '#34d399';
+    ctx.strokeStyle = isDark ? '#34d399' : '#047857';
     ctx.fillStyle = '#34d399';
     ctx.lineWidth = 2.5;
 
@@ -270,7 +272,7 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
     if (Math.abs(currentV) > 0.1) {
       const vLen = currentV * 18; // 18 px por m/s
       const velY = centerY - 38;
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.fillStyle = '#38bdf8';
       ctx.lineWidth = 3;
 
@@ -296,7 +298,7 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
       );
     } else {
       // Reposo instantáneo en v = 0
-      ctx.fillStyle = '#f87171';
+      ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('v = 0 (Reposo instantáneo)', particleCX, centerY - 45);
@@ -312,25 +314,24 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
     setIsPlaying(false);
     setT(timeVal);
   };
-
   return (
-    <div className="flex flex-col w-full bg-slate-900 border border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl">
+    <div className="flex flex-col w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl">
       {/* Cabecera con selector de vistas */}
-      <div className="flex flex-wrap items-center justify-between px-5 py-3.5 bg-slate-800/80 border-b border-slate-700/70 gap-3">
+      <div className="flex flex-wrap items-center justify-between px-5 py-3.5 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-700/70 gap-3">
         <div className="flex items-center gap-2.5">
           <span className="flex h-3 w-3 rounded-full bg-cyan-400 animate-pulse" />
-          <h3 className="text-sm font-semibold text-slate-100 tracking-wide">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 tracking-wide">
             Simulación 1:1 - Movimiento Lineal con Inversión de Marcha (Problema 5)
           </h3>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-700">
+        <div className="flex items-center gap-1.5 bg-white/95 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-300 dark:border-slate-700">
           <button
             onClick={() => setActiveTab('scenario')}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'scenario'
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             🔬 Escenario 1:1
@@ -339,8 +340,8 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
             onClick={() => setActiveTab('graphV')}
             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'graphV'
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             <LineChart className="w-3.5 h-3.5" />
@@ -350,8 +351,8 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
             onClick={() => setActiveTab('graphX')}
             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'graphX'
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             <LineChart className="w-3.5 h-3.5" />
@@ -361,14 +362,12 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
       </div>
 
       {/* Área Principal */}
-      <div className="relative w-full bg-slate-950 flex flex-col items-center justify-center p-4">
+      <div className="relative w-full bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4">
         {activeTab === 'scenario' && (
-          <div className="relative w-full max-w-4xl aspect-[16/7] min-h-[300px] flex items-center justify-center">
+          <div className="relative w-full max-w-4xl h-[440px] sm:h-[500px] flex items-center justify-center transition-colors duration-300">
             <canvas
               ref={canvasRef}
-              width={900}
-              height={380}
-              className="w-full h-full object-contain rounded-xl border border-slate-800 shadow-inner"
+              className="w-full h-full object-contain rounded-xl border border-slate-200 dark:border-slate-800 shadow-inner"
             />
           </div>
         )}
@@ -437,46 +436,46 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
       </div>
 
       {/* Telemetría en Tiempo Real */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 px-5 py-3.5 bg-slate-950/70 border-t border-slate-800 text-xs">
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">⏱️ Tiempo (t)</span>
-          <span className="text-slate-100 font-mono text-base font-semibold">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 px-5 py-3.5 bg-slate-50/90 dark:bg-slate-950/70 border-t border-slate-200 dark:border-slate-800 text-xs">
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">⏱️ Tiempo (t)</span>
+          <span className="text-slate-900 dark:text-slate-100 font-mono text-base font-semibold">
             {t.toFixed(2)} s
           </span>
         </div>
 
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">📍 Posición x(t)</span>
-          <span className="text-cyan-400 font-mono text-base font-semibold">
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">📍 Posición x(t)</span>
+          <span className="text-sky-700 dark:text-cyan-400 font-mono text-base font-semibold">
             {currentX.toFixed(2)} m
           </span>
         </div>
 
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">🚀 Velocidad v(t)</span>
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">🚀 Velocidad v(t)</span>
           <span
             className={`font-mono text-base font-semibold ${
               Math.abs(currentV) < 0.05
-                ? 'text-rose-400'
+                ? 'text-rose-700 dark:text-rose-400'
                 : currentV < 0
-                ? 'text-amber-400'
-                : 'text-emerald-400'
+                ? 'text-amber-700 dark:text-amber-400'
+                : 'text-emerald-700 dark:text-emerald-400'
             }`}
           >
             {currentV.toFixed(2)} m/s
           </span>
         </div>
 
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">⚡ Aceleración a</span>
-          <span className="text-emerald-400 font-mono text-base font-semibold">
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">⚡ Aceleración a</span>
+          <span className="text-emerald-700 dark:text-emerald-400 font-mono text-base font-semibold">
             +{a.toFixed(2)} m/s²
           </span>
         </div>
 
-        <div className="col-span-2 md:col-span-1 flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">🚦 Estado Cinemático</span>
-          <span className="text-slate-200 font-medium truncate">
+        <div className="col-span-2 md:col-span-1 flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">🚦 Estado Cinemático</span>
+          <span className="text-slate-800 dark:text-slate-200 font-medium truncate">
             {t < 2.9
               ? 'Frenando hacia la izquierda'
               : t <= 3.1
@@ -489,7 +488,7 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
       </div>
 
       {/* Controles de Reproducción y Saltos Rápidos */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 px-5 py-4 bg-slate-900 border-t border-slate-800">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4 px-5 py-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
@@ -508,7 +507,7 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
 
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition-all active:scale-95 border border-slate-700"
+            className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-semibold transition-all active:scale-95 border border-slate-300 dark:border-slate-700"
           >
             <RotateCcw className="w-4 h-4" /> Reiniciar
           </button>
@@ -516,7 +515,7 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
 
         {/* Slider de tiempo */}
         <div className="flex items-center gap-3 w-full md:w-72">
-          <span className="text-slate-400 text-xs font-medium">0s</span>
+          <span className="text-slate-600 dark:text-slate-400 text-xs font-medium">0s</span>
           <input
             type="range"
             min={0}
@@ -527,22 +526,22 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
               setIsPlaying(false);
               setT(parseFloat(e.target.value));
             }}
-            className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+            className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400"
           />
-          <span className="text-slate-400 text-xs font-medium">10s</span>
+          <span className="text-slate-600 dark:text-slate-400 text-xs font-medium">10s</span>
         </div>
 
         {/* Saltos a eventos clave */}
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => jumpTo(3)}
-            className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-medium transition-all"
+            className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-rose-700 dark:text-rose-300 border border-rose-500/30 rounded-lg text-xs font-medium transition-all"
           >
             🎯 v = 0 (t = 3 s)
           </button>
           <button
             onClick={() => jumpTo(7.36)}
-            className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 rounded-lg text-xs font-medium transition-all"
+            className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sky-700 dark:text-cyan-300 border border-cyan-500/30 rounded-lg text-xs font-medium transition-all"
           >
             🎯 x = 0 (t = 7,36 s)
           </button>

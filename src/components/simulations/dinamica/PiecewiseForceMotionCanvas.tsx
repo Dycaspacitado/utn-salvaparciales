@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { PiecewiseForceMotionSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, FastForward, Activity, LineChart, MoveRight } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface PiecewiseForceMotionCanvasProps {
 
 export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const massKg = config?.massKg ?? 5; // 5 kg
   const t1 = 10; // s
@@ -101,14 +103,13 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -323,8 +324,8 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
       // =======================================================================
       // 4. DCL ACTIVO POR TRAMO (Diseño espacioso y sin solapamientos)
       // =======================================================================
-      const fbdX = width - fbdWidth / 2 - 15;
-      const fbdBoxW = fbdWidth;
+      const fbdBoxW = Math.min(250, Math.max(190, Math.round(width * 0.3)));
+      const fbdX = width - fbdBoxW / 2 - 15;
       const fbdBoxH = height - 30;
       const fbdTopY = 15;
 
@@ -384,18 +385,16 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
       ctx.strokeStyle = '#1d4ed8';
       ctx.stroke();
 
-      // Normal y Peso siempre equilibrados (Etiquetas en cuadrante libre opuesto a la fuerza activa)
+      // Normal y Peso siempre equilibrados (Etiquetas limpias de una línea en cuadrante libre opuesto a la fuerza activa)
       const npLabelPos = currentSection === 1 ? 'left' : 'right';
-      drawVectorArrow(ctx, fbdX, originY, fbdX, originY - 72, '#10b981', 'N', {
+      drawVectorArrow(ctx, fbdX, originY, fbdX, originY - 72, '#10b981', 'N = 50 N', {
         labelPosition: npLabelPos,
-        subLabel: '50 N',
         showBgPill: true,
         lineWidth: 3,
         arrowHeadSize: 11,
       });
-      drawVectorArrow(ctx, fbdX, originY, fbdX, originY + 72, '#f59e0b', 'P', {
+      drawVectorArrow(ctx, fbdX, originY, fbdX, originY + 72, '#f59e0b', 'P = 50 N', {
         labelPosition: npLabelPos,
-        subLabel: '50 N',
         showBgPill: true,
         lineWidth: 3,
         arrowHeadSize: 11,
@@ -403,17 +402,15 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
 
       // Fuerza horizontal activa (Etiqueta ARRIBA de la flecha)
       if (currentSection === 1) {
-        drawVectorArrow(ctx, fbdX, originY, fbdX + 76, originY, '#2563eb', 'F1', {
+        drawVectorArrow(ctx, fbdX, originY, fbdX + 76, originY, '#2563eb', 'F₁ = +0.05 N', {
           labelPosition: 'above',
-          subLabel: '+0.05 N',
           showBgPill: true,
           lineWidth: 3,
           arrowHeadSize: 11,
         });
       } else if (currentSection === 3) {
-        drawVectorArrow(ctx, fbdX, originY, fbdX - 76, originY, '#ef4444', 'F3', {
+        drawVectorArrow(ctx, fbdX, originY, fbdX - 76, originY, '#ef4444', 'F₃ = -0.025 N', {
           labelPosition: 'above',
-          subLabel: '-0.025 N',
           showBgPill: true,
           lineWidth: 3,
           arrowHeadSize: 11,
@@ -644,7 +641,7 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
       ctx.arc(ptX, ptY, 6, 0, Math.PI * 2);
       ctx.fill();
     }
-  }, [time, currentPos, currentVel, currentForce, currentSection, viewMode]);
+  }, [time, currentPos, currentVel, currentForce, currentSection, viewMode, isDark, resizeTick]);
 
   return (
     <div className="space-y-4">
@@ -692,7 +689,7 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
 
       {/* Canvas */}
       <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-inner bg-slate-900">
-        <canvas ref={canvasRef} className="w-full h-[400px] sm:h-[450px] block" />
+        <canvas ref={canvasRef} className="w-full h-[540px] sm:h-[600px] lg:h-[640px] block" />
       </div>
 
       {/* Telemetría Oficial de Cátedra */}

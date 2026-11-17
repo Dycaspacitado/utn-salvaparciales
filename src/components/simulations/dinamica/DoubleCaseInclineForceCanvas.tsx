@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { DoubleCaseInclineForceSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Sliders, Eye, EyeOff, Layers } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface DoubleCaseInclineForceCanvasProps {
 
 export const DoubleCaseInclineForceCanvas: React.FC<DoubleCaseInclineForceCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const massKg = config?.massKg ?? 40; // 40 kg
   const g = 10; // m/s^2 canónico
@@ -101,13 +103,13 @@ export const DoubleCaseInclineForceCanvas: React.FC<DoubleCaseInclineForceCanvas
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -439,7 +441,7 @@ export const DoubleCaseInclineForceCanvas: React.FC<DoubleCaseInclineForceCanvas
       );
       ctx.restore();
     }
-  }, [viewMode, activeCase, forceMag, normalRN, accelParallel, currentDisp, isCase1]);
+  }, [viewMode, activeCase, forceMag, normalRN, accelParallel, currentDisp, isCase1, isDark, resizeTick]);
 
   return (
     <div className="w-full space-y-3">
@@ -501,13 +503,15 @@ export const DoubleCaseInclineForceCanvas: React.FC<DoubleCaseInclineForceCanvas
         </div>
       </div>
 
-      {/* Canvas Container: ALTURA FIJA GARANTIZADA w-full h-[480px] sm:h-[520px] */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner">
+      {/* Canvas Container: ALTURA FIJA GARANTIZADA w-full h-[540px] sm:h-[600px] lg:h-[640px] */}
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD de Telemetría Dinámica */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-xs space-y-1.5 pointer-events-none">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
               <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">Telemetría {activeCase === 'I' ? 'Caso I' : 'Caso II'}</span>
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300">
@@ -517,33 +521,32 @@ export const DoubleCaseInclineForceCanvas: React.FC<DoubleCaseInclineForceCanvas
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               <div>
-                <span className="text-[10px] text-slate-400 block">Fuerza Aplicada:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Fuerza Aplicada:</span>
                 <span className="font-bold text-indigo-600 dark:text-indigo-400">{forceMag} N</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Normal R_N:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Normal R_N:</span>
                 <span className="font-bold text-emerald-600 dark:text-emerald-400">{normalRN.toFixed(1)} N</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Aceleración a:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Aceleración a:</span>
                 <span className="font-bold text-amber-600 dark:text-amber-400">{Math.abs(accelParallel).toFixed(2)} m/s²</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Sentido Dinámico:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Sentido Dinámico:</span>
                 <span className="font-bold text-slate-700 dark:text-slate-200">{accelParallel >= 0 ? '↑ Asciende' : '↓ Desciende'}</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Tiempo Simulado:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Tiempo Simulado:</span>
                 <span className="font-bold text-slate-700 dark:text-slate-200">{simTime.toFixed(2)} s</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Velocidad v(t):</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Velocidad v(t):</span>
                 <span className="font-bold text-purple-600 dark:text-purple-400">{Math.abs(currentVel).toFixed(2)} m/s</span>
               </div>
             </div>
           </div>
         )}
-      </div>
 
       {/* Controles de Simulación y Ajustes */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">

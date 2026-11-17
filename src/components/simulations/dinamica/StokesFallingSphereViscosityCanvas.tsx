@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { Play, Pause, RotateCcw, Eye, Layers } from 'lucide-react';
-import { useTheme } from '@/context/ThemeContext';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
+import { fitLogicalViewport } from '@/utils/canvasTheme';
 import { drawTechnicalGrid, drawVectorArrow } from './VectorUtils';
 import { StokesFallingSphereViscositySimulationConfig } from '@/types/exercise';
 
@@ -9,9 +10,9 @@ interface Props {
 }
 
 export const StokesFallingSphereViscosityCanvas: React.FC<Props> = ({ config }) => {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
+  const theme = isDark ? 'dark' : 'light';
 
   // States
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
@@ -19,23 +20,24 @@ export const StokesFallingSphereViscosityCanvas: React.FC<Props> = ({ config }) 
   const [showHud, setShowHud] = useState<boolean>(true);
   const [viewMode, setViewMode] = useState<'physical' | 'dcl'>('physical');
 
-  // Physical parameters:
-  // R = 5 mm = 0.005 m
-  // rho_sphere = 7200 kg/m^3
-  // rho_liquid = 700 kg/m^3
-  // v_terminal = 0.45 m/s
-  // V = (4/3) * pi * R^3 = 5.236e-7 m^3
-  // m = rho_sphere * V = 3.77e-3 kg
-  // P = m * g = 3.77e-3 * 9.8 ~ 3.694e-2 N
-  // E = rho_liquid * V * g = 0.359e-2 N
-  // f_v = P - E = 3.33e-2 N
-  // k_v = f_v / v = 3.335e-2 / 0.45 = 7.41e-2 N s / m
-  // eta = k_v / (6 * pi * R) = 7.41e-2 / (6 * pi * 0.005) = 0.786 ~ 0.79 N s / m^2
+  // Physical parameters (Canon pág. 3: |g| = 10 m/s²):
+  // R = 5 mm = 0.005 m ; V = (4/3)·pi·R^3 = 5.236e-7 m^3
+  // P = rho_e * V * g = 3.770e-2 N ; E = rho_l * V * g = 0.367e-2 N
+  // fv = P - E = 3.40e-2 N (guía impresa con g = 9.8: 3.33e-2 N)
+  // kv = fv / v = 7.56e-2 N·s/m (guía: 7.4e-2) ; eta = kv / (6*pi*R) = 0.80 N·s/m^2 (guía: 0.79)
+  const gCanon = 10;
+  const radiusM = 0.005;
+  const volM3 = (4 / 3) * Math.PI * radiusM ** 3;
+  const weightN = 7200 * volM3 * gCanon;
+  const buoyantN = 700 * volM3 * gCanon;
+  const fvMax = weightN - buoyantN;
   const vL = 0.45; // m/s
+  const kvVal = fvMax / vL;
+  const etaVal = kvVal / (6 * Math.PI * radiusM);
   const tau = 0.05; // s (fast terminal approach)
 
   const currentV = vL * (1 - Math.exp(-timeS / tau));
-  const currentFv = 3.33e-2 * (currentV / vL);
+  const currentFv = fvMax * (currentV / vL);
 
   const animationRef = useRef<number | null>(null);
   const lastTimeRef = useRef<number | null>(null);
@@ -76,10 +78,9 @@ export const StokesFallingSphereViscosityCanvas: React.FC<Props> = ({ config }) 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
-
-    ctx.clearRect(0, 0, width, height);
+    const width = 800;
+    const height = 520;
+    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
     const tubeCenterX = width * 0.38;
@@ -161,7 +162,7 @@ export const StokesFallingSphereViscosityCanvas: React.FC<Props> = ({ config }) 
         tubeCenterX,
         sphereY + sphereRadiusPx + 65,
         isDark ? '#ec4899' : '#be185d',
-        'P = 3,69·10⁻² N',
+        `P = ${(weightN * 100).toFixed(2).replace('.', ',')}·10⁻² N`,
         { labelPosition: 'end', labelOffset: 16 }
       );
 
@@ -173,12 +174,12 @@ export const StokesFallingSphereViscosityCanvas: React.FC<Props> = ({ config }) 
         tubeCenterX - 14,
         sphereY - sphereRadiusPx - 26,
         isDark ? '#60a5fa' : '#2563eb',
-        'E = 0,36·10⁻² N',
+        `E = ${(buoyantN * 100).toFixed(2).replace('.', ',')}·10⁻² N`,
         { labelPosition: 'end', labelOffset: 14 }
       );
 
       // Viscous Force f_v upwards (offset right)
-      const fvLen = (currentFv / 3.33e-2) * 58;
+      const fvLen = (currentFv / fvMax) * 58;
       drawVectorArrow(
         ctx,
         tubeCenterX + 14,
@@ -186,7 +187,7 @@ export const StokesFallingSphereViscosityCanvas: React.FC<Props> = ({ config }) 
         tubeCenterX + 14,
         sphereY - sphereRadiusPx - fvLen,
         isDark ? '#38bdf8' : '#0284c7',
-        `fv = ${(currentFv * 100).toFixed(2)}·10⁻² N`,
+        `fv = ${(currentFv * 100).toFixed(2).replace('.', ',')}·10⁻² N`,
         { labelPosition: 'end', labelOffset: 14 }
       );
 
@@ -240,7 +241,7 @@ export const StokesFallingSphereViscosityCanvas: React.FC<Props> = ({ config }) 
         dclCenterX,
         dclCenterY + 95,
         isDark ? '#ec4899' : '#be185d',
-        'P = ρ_e · V · g = 3,69 · 10⁻² N',
+        `P = ρ_e · V · g = ${(weightN * 100).toFixed(2).replace('.', ',')} · 10⁻² N`,
         { labelPosition: 'end', labelOffset: 16 }
       );
 
@@ -252,7 +253,7 @@ export const StokesFallingSphereViscosityCanvas: React.FC<Props> = ({ config }) 
         dclCenterX - 18,
         dclCenterY - 32,
         isDark ? '#60a5fa' : '#2563eb',
-        'E = 0,36 · 10⁻² N',
+        `E = ${(buoyantN * 100).toFixed(2).replace('.', ',')} · 10⁻² N`,
         { labelPosition: 'end', labelOffset: 14 }
       );
 
@@ -264,14 +265,14 @@ export const StokesFallingSphereViscosityCanvas: React.FC<Props> = ({ config }) 
         dclCenterX + 18,
         dclCenterY - 78,
         isDark ? '#38bdf8' : '#0284c7',
-        'fv = 6πηRv = 3,33 · 10⁻² N',
+        `fv = 6πηRv = ${(fvMax * 100).toFixed(2).replace('.', ',')} · 10⁻² N`,
         { labelPosition: 'end', labelOffset: 14 }
       );
 
       ctx.fillStyle = isDark ? '#fbbf24' : '#d97706';
       ctx.font = '11px sans-serif';
-      ctx.fillText('Equilibrio en Velocidad Uniforme (a = 0):', dclCenterX, dclCenterY + 125);
-      ctx.fillText('ΣFy = E + fv - P = 0  ⇒  fv = P - E = 3,33 · 10⁻² N', dclCenterX, dclCenterY + 145);
+      ctx.fillText('Equilibrio en Velocidad Uniforme (a = 0, g = 10 m/s²):', dclCenterX, dclCenterY + 125);
+      ctx.fillText(`ΣFy = E + fv - P = 0  ⇒  fv = ${(fvMax * 100).toFixed(2).replace('.', ',')} · 10⁻² N`, dclCenterX, dclCenterY + 145);
       ctx.restore();
     }
 
@@ -302,27 +303,26 @@ export const StokesFallingSphereViscosityCanvas: React.FC<Props> = ({ config }) 
       ctx.fillText(`Velocidad uniforme v: ${currentV.toFixed(2)} m/s`, hudX + 14, hudY + 60);
 
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.fillText(`a) fv = P - E = 3,33 · 10⁻² N`, hudX + 14, hudY + 82);
+      ctx.fillText(`a) fv = ${(fvMax * 100).toFixed(2).replace('.', ',')} · 10⁻² N (guía 9,8: 3,33)`, hudX + 14, hudY + 82);
 
       ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-      ctx.fillText(`b) kv = fv / v = 7,4 · 10⁻² N·s/m`, hudX + 14, hudY + 104);
+      ctx.fillText(`b) kv = ${(kvVal * 100).toFixed(2).replace('.', ',')} · 10⁻² N·s/m (guía: 7,4)`, hudX + 14, hudY + 104);
 
       ctx.fillStyle = isDark ? '#10b981' : '#059669';
-      ctx.fillText(`c) η = kv / (6πR) = 0,79 N·s/m²`, hudX + 14, hudY + 126);
+      ctx.fillText(`c) η = ${etaVal.toFixed(2).replace('.', ',')} N·s/m² (guía: 0,79)`, hudX + 14, hudY + 126);
 
       ctx.fillStyle = isDark ? '#cbd5e1' : '#64748b';
       ctx.font = '10px sans-serif';
-      ctx.fillText('Respuestas oficiales de cátedra:', hudX + 14, hudY + 152);
+      ctx.fillText('Canon g = 10 m/s² vs guía impresa (g = 9,8):', hudX + 14, hudY + 152);
       ctx.fillText('f = 3,33·10⁻² N | kv = 7,4·10⁻² N s/m | η = 0,79 N s/m²', hudX + 14, hudY + 168);
-      ctx.fillText('Guía UTN FRBA: Pág. 18 y 42 (Problema 76)', hudX + 14, hudY + 184);
+      ctx.fillText('Guía UTN FRBA: Pág. 3, 18 y 42 (Prob. 76)', hudX + 14, hudY + 184);
       ctx.restore();
-    }
-  }, [theme, isDark, timeS, currentV, currentFv, showHud, viewMode]);
+    }  }, [theme, isDark, timeS, currentV, currentFv, showHud, viewMode, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12]">
-        <canvas ref={canvasRef} width={800} height={520} className="w-full h-full block" />
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
 
         <div className="absolute top-3 left-3 flex gap-2">
           <button
@@ -367,7 +367,7 @@ export const StokesFallingSphereViscosityCanvas: React.FC<Props> = ({ config }) 
         </div>
 
         <div className="text-xs text-slate-500 dark:text-neutral-400 font-mono">
-          t = {timeS.toFixed(2)} s | fv = 3,33·10⁻² N | η = 0,79 N·s/m²
+          t = {timeS.toFixed(2)} s | fv = {(fvMax * 100).toFixed(2).replace('.', ',')}·10⁻² N | η = {etaVal.toFixed(2).replace('.', ',')} N·s/m²
         </div>
       </div>
     </div>

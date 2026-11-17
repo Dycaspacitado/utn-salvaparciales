@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { BoatRiverCrossingSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Waves, Sparkles, Navigation } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
@@ -11,6 +12,7 @@ type CrossingMode = 'still-water' | 'drift-crossing' | 'straight-crossing';
 
 export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const riverWidth = config?.riverWidthM ?? 54; // 54 m
   const vBoat = config?.vBoatMs ?? 1.8; // 1.8 m/s
@@ -103,9 +105,10 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
@@ -197,7 +200,7 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
     ctx.beginPath();
     ctx.arc(scrAX, scrAY, 5, 0, 2 * Math.PI);
     ctx.fill();
-    ctx.fillStyle = '#f8fafc';
+    ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
     ctx.font = 'bold 12px monospace';
     ctx.textAlign = 'center';
     ctx.fillText('A (0 m)', scrAX, scrAY + 18);
@@ -252,7 +255,7 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
 
     // Casco del bote
     ctx.fillStyle = '#b45309'; // Madera
-    ctx.strokeStyle = '#fef08a';
+    ctx.strokeStyle = isDark ? '#fef08a' : '#b45309';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.ellipse(0, 0, 8, 18, 0, 0, 2 * Math.PI);
@@ -266,7 +269,7 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
     ctx.fill();
 
     // Remos
-    ctx.strokeStyle = '#e2e8f0';
+    ctx.strokeStyle = isDark ? '#e2e8f0' : '#334155';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(-14, 0);
@@ -281,7 +284,7 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
     const vBoatScrX = scrBoatX + vBoat * arrowScale * Math.sin(aimAngleRad);
     const vBoatScrY = scrBoatY - vBoat * arrowScale * Math.cos(aimAngleRad);
 
-    ctx.strokeStyle = '#34d399';
+    ctx.strokeStyle = isDark ? '#34d399' : '#047857';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(scrBoatX, scrBoatY);
@@ -291,7 +294,7 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
     // Vector de corriente (vc = 0.5 m/s horizontal a la derecha)
     if (mode !== 'still-water') {
       const vCurrEndX = vBoatScrX + vCurrent * arrowScale;
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(vBoatScrX, vBoatScrY);
@@ -299,14 +302,14 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
       ctx.stroke();
 
       // Vector neto resultante respecto de Tierra
-      ctx.strokeStyle = '#fbbf24';
+      ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(scrBoatX, scrBoatY);
       ctx.lineTo(vCurrEndX, vBoatScrY);
       ctx.stroke();
     }
-  }, [t, mode, activeTab, boatX, boatY, aimAngleRad, vBoat, vCurrent, riverWidth, driftDistance]);
+  }, [t, mode, activeTab, boatX, boatY, aimAngleRad, vBoat, vCurrent, riverWidth, driftDistance, isDark, resizeTick]);
 
   const handleReset = () => {
     setIsPlaying(false);
@@ -317,33 +320,32 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
     setIsPlaying(false);
     setT(currentMaxTime);
   };
-
   return (
-    <div className="w-full rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-6 text-slate-100 shadow-xl space-y-5">
+    <div className="w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 text-slate-900 dark:text-slate-100 shadow-xl space-y-5">
       {/* Cabecera y Selector de Vista */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20">
+            <span className="p-1.5 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/20">
               <Waves className="w-4 h-4" />
             </span>
-            <h3 className="font-bold text-base text-slate-100">
+            <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">
               Simulación 1:1 — Cruce de Río con Corriente y Deriva
             </h3>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Ancho a = 54 m • Bote vb = 1,8 m/s • Corriente vc = 0,5 m/s • Deriva d = 15 m
           </p>
         </div>
 
         {/* Pestañas */}
-        <div className="flex items-center p-1 rounded-xl bg-slate-950/80 border border-slate-800 text-xs">
+        <div className="flex items-center p-1 rounded-xl bg-slate-50/95 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-xs">
           <button
             onClick={() => setActiveTab('scenario')}
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'scenario'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             Escenario Fluvial 1:1
@@ -353,7 +355,7 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'trajectory-graph'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             Trayectoria Y(X)
@@ -362,9 +364,9 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
       </div>
 
       {/* Selector de Modo de Cruce (Incisos a, b/c/d, e) */}
-      <div className="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-slate-950/70 border border-slate-800">
-        <span className="text-xs font-semibold text-slate-400 flex items-center gap-1.5 mr-1">
-          <Navigation className="w-3.5 h-3.5 text-sky-400" />
+      <div className="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+        <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 flex items-center gap-1.5 mr-1">
+          <Navigation className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
           Régimen de Cruce:
         </span>
         <button
@@ -375,7 +377,7 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
           className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all ${
             mode === 'still-water'
               ? 'bg-sky-500 text-slate-950 shadow-md'
-              : 'bg-slate-800 text-slate-300 hover:bg-slate-750'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-750'
           }`}
         >
           a) Agua en Reposo (t = 30 s)
@@ -388,7 +390,7 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
           className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all ${
             mode === 'drift-crossing'
               ? 'bg-amber-500 text-slate-950 shadow-md'
-              : 'bg-slate-800 text-slate-300 hover:bg-slate-750'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-750'
           }`}
         >
           b-d) Perpendicular con Deriva a C (t = 30 s, d = 15 m)
@@ -401,7 +403,7 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
           className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all ${
             mode === 'straight-crossing'
               ? 'bg-emerald-500 text-slate-950 shadow-md'
-              : 'bg-slate-800 text-slate-300 hover:bg-slate-750'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-750'
           }`}
         >
           e) Rumbo Compensado a B (β = 16,1°, t = 31,2 s)
@@ -410,26 +412,26 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
 
       {/* Visualización */}
       {activeTab === 'scenario' ? (
-        <div className="relative w-full aspect-[16/9] max-h-[460px] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+        <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
           <canvas ref={canvasRef} className="w-full h-full block" />
 
           {/* Telemetría Flotante */}
           <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-sky-500/40 font-mono text-xs text-sky-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-sky-500/40 font-mono text-xs text-sky-700 dark:text-sky-400">
               t: {curT.toFixed(1)} / {currentMaxTime.toFixed(1)} s
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-slate-700/60 font-mono text-xs text-slate-300">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-slate-700 dark:text-slate-300">
               Pos: ({boatX.toFixed(1)} m, {boatY.toFixed(1)} m)
             </span>
             {mode === 'straight-crossing' && (
-              <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-emerald-500/40 font-mono text-xs text-emerald-400">
+              <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-emerald-500/40 font-mono text-xs text-emerald-700 dark:text-emerald-400">
                 Rumbo: β = 16,1° aguas arriba
               </span>
             )}
           </div>
         </div>
       ) : (
-        <div className="w-full p-4 rounded-2xl bg-slate-950 border border-slate-800">
+        <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
           <KinematicGraphPlot
             config={{
               title: 'Trayectoria Espacial en el Río Y(X) para Ambos Métodos de Cruce',
@@ -466,7 +468,7 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
       )}
 
       {/* Controles y Scrubber */}
-      <div className="space-y-3 p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80">
+      <div className="space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button
@@ -479,7 +481,7 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
 
             <button
               onClick={handleReset}
-              className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all flex items-center gap-1 text-xs"
+              className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-all flex items-center gap-1 text-xs"
               title="Reiniciar cruce"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -488,14 +490,14 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
 
             <button
               onClick={handleJumpToEnd}
-              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 border border-sky-500/30 font-medium text-xs transition-all flex items-center gap-1.5"
+              className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sky-700 dark:text-sky-400 border border-sky-500/30 font-medium text-xs transition-all flex items-center gap-1.5"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Saltar a la Otra Orilla</span>
             </button>
           </div>
 
-          <span className="text-xs text-slate-400 font-mono">
+          <span className="text-xs text-slate-600 dark:text-slate-400 font-mono">
             {mode === 'drift-crossing' && '¡El tiempo de cruce (30 s) es idéntico al de agua quieta!'}
             {mode === 'still-water' && 'Cruce en línea recta sin corriente a 1,8 m/s.'}
             {mode === 'straight-crossing' && 'Compensar corriente toma un poco más de tiempo: 31,2 s.'}
@@ -504,9 +506,9 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
 
         {/* Scrubber */}
         <div className="space-y-1">
-          <div className="flex justify-between text-xs text-slate-400 font-mono">
+          <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 font-mono">
             <span>Orilla A (t = 0 s)</span>
-            <span className="text-sky-400 font-bold">t = {t.toFixed(1)} s</span>
+            <span className="text-sky-700 dark:text-sky-400 font-bold">t = {t.toFixed(1)} s</span>
             <span>Orilla Opuesta (t = {currentMaxTime.toFixed(1)} s)</span>
           </div>
           <input
@@ -519,57 +521,57 @@ export const BoatRiverCrossingCanvas: React.FC<BoatRiverCrossingCanvasProps> = (
               setIsPlaying(false);
               setT(parseFloat(e.target.value));
             }}
-            className="w-full accent-sky-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+            className="w-full accent-sky-500 cursor-pointer h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg"
           />
         </div>
       </div>
 
       {/* Telemetría Canónica */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Tiempo t_AB y t_AC
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-sky-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-sky-700 dark:text-sky-400">
             30,0 s
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             54 m / 1,8 m/s (independiente)
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Velocidad Corriente (vc)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-amber-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-amber-700 dark:text-amber-400">
             0,50 m/s
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             15 m / 30 s aguas abajo
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Velocidad Bote / Tierra
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-emerald-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-emerald-700 dark:text-emerald-400">
             1,87 m/s
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             α = 15,52° respecto a normal
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Rumbo Compensado (e)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-sky-300">
+          <span className="text-base sm:text-lg font-bold font-mono text-sky-700 dark:text-sky-300">
             16,1° izquierda
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             t' = 31,2 s para tocar B
           </span>
         </div>

@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { OpposedSpringsEquilibriumSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Eye, EyeOff, Layers, Sliders, CheckCircle2 } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface OpposedSpringsEquilibriumCanvasProps {
 
 export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibriumCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros canónicos
   const wallDistCm = config?.wallDistCm ?? 70; // 70 cm
@@ -54,13 +56,13 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -316,12 +318,12 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
       }
       ctx.restore();
     }
-  }, [nodeXCm, viewMode, wallDistCm, l1Cm, k1NCm, l2Cm, k2NCm, equilibriumXCm, deltaX1Cm, deltaX2Cm, force1N, force2N, netForceN]);
+  }, [nodeXCm, viewMode, wallDistCm, l1Cm, k1NCm, l2Cm, k2NCm, equilibriumXCm, deltaX1Cm, deltaX2Cm, force1N, force2N, netForceN, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Toolbar Superior */}
@@ -361,8 +363,10 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
         </div>
 
         {/* HUD Telemetría Problema 34 */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-xs space-y-1.5 pointer-events-none">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
               <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">Equilibrio Resortes Antagónicos</span>
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200">
@@ -372,30 +376,30 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               <div>
-                <span className="text-[10px] text-slate-400 block">Posición Actual x:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Posición Actual x:</span>
                 <span className="font-bold text-slate-700 dark:text-[#e7e1de]">{nodeXCm.toFixed(1)} cm</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Posición Equilibrio:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Posición Equilibrio:</span>
                 <span className="font-bold text-emerald-600 dark:text-emerald-400">{equilibriumXCm.toFixed(1)} cm</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Fuerza Resorte 1 (Fe₁):</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Fuerza Resorte 1 (Fe₁):</span>
                 <span className="font-bold text-sky-600 dark:text-sky-400">{force1N.toFixed(1)} N</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Fuerza Resorte 2 (Fe₂):</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Fuerza Resorte 2 (Fe₂):</span>
                 <span className="font-bold text-amber-600 dark:text-amber-400">{force2N.toFixed(1)} N</span>
               </div>
               <div className="col-span-2 pt-1 border-t border-slate-100 dark:border-[#2c2a27] flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] text-slate-400 block">Tensión de Equilibrio:</span>
+                  <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Tensión de Equilibrio:</span>
                   <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">
                     {equilibriumForceN.toFixed(0)} N
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 block">Fuerza Neta:</span>
+                  <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Fuerza Neta:</span>
                   <span className={`font-extrabold ${Math.abs(netForceN) < 1 ? 'text-emerald-500' : 'text-rose-500'}`}>
                     {netForceN.toFixed(1)} N
                   </span>
@@ -408,7 +412,6 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
             </div>
           </div>
         )}
-      </div>
 
       {/* Controles y Sliders Dinámicos */}
       <div className="flex flex-col gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">

@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { Play, Pause, RotateCcw, Eye, Target } from 'lucide-react';
-import { useTheme } from '@/context/ThemeContext';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
+import { fitLogicalViewport } from '@/utils/canvasTheme';
 import { drawTechnicalGrid, drawVectorArrow } from './VectorUtils';
 import { TimeVaryingForceImpulseSimulationConfig } from '@/types/exercise';
 
@@ -9,9 +10,9 @@ interface Props {
 }
 
 export const TimeVaryingForceImpulseCanvas: React.FC<Props> = ({ config }) => {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
+  const theme = isDark ? 'dark' : 'light';
 
   // States
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
@@ -93,10 +94,9 @@ export const TimeVaryingForceImpulseCanvas: React.FC<Props> = ({ config }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
-
-    ctx.clearRect(0, 0, width, height);
+    const width = 800;
+    const height = 520;
+    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
     // Plane Layout
@@ -144,29 +144,14 @@ export const TimeVaryingForceImpulseCanvas: React.FC<Props> = ({ config }) => {
     ctx.stroke();
     ctx.restore();
 
-    // Body (m = 10 kg) at current velocity position
-    ctx.save();
-    ctx.fillStyle = '#0284c7';
-    ctx.beginPath();
-    ctx.arc(posX, posY, 12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 9px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('10 kg', posX, posY + 3);
-    ctx.restore();
-
-    // Vectors at body:
-    // 1. Force vector F(t)
+    // Vectors anchored outside circle edge (r = 16) so stems never cross '10 kg' label
+    const bodyR = 16;
     const fScale = 2.5;
+    const fMag = Math.hypot(Fx * fScale, -Fy * fScale) || 1;
     drawVectorArrow(
       ctx,
-      posX,
-      posY,
+      posX + ((Fx * fScale) / fMag) * bodyR,
+      posY + ((-Fy * fScale) / fMag) * bodyR,
       posX + Fx * fScale,
       posY - Fy * fScale,
       isDark ? '#ec4899' : '#be185d',
@@ -174,11 +159,11 @@ export const TimeVaryingForceImpulseCanvas: React.FC<Props> = ({ config }) => {
       { labelPosition: 'end', labelOffset: 16 }
     );
 
-    // 2. Velocity vector v(t)
+    const vMag = Math.hypot(vx * 25, -vy * 25) || 1;
     drawVectorArrow(
       ctx,
-      posX,
-      posY,
+      posX + ((vx * 25) / vMag) * bodyR,
+      posY + ((-vy * 25) / vMag) * bodyR,
       posX + vx * 25,
       posY - vy * 25,
       isDark ? '#10b981' : '#059669',
@@ -186,54 +171,29 @@ export const TimeVaryingForceImpulseCanvas: React.FC<Props> = ({ config }) => {
       { labelPosition: 'end', labelOffset: 14 }
     );
 
-    // Telemetry HUD
-    if (showHud) {
-      const hudW = 295;
-      const hudH = 195;
-      const hudX = width - hudW - 20;
-      const hudY = 20;
+    // Body (m = 10 kg) rendered ON TOP so circle & label are never crossed by vector shafts
+    ctx.save();
+    ctx.fillStyle = '#0284c7';
+    ctx.beginPath();
+    ctx.arc(posX, posY, bodyR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
-      ctx.save();
-      ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.92)';
-      ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(hudX, hudY, hudW, hudH, 8);
-      ctx.fill();
-      ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 9.5px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('10 kg', posX, posY);
+    ctx.restore();
 
-      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('Integración de Fuerza Variable F(t)', hudX + 14, hudY + 22);
-
-      ctx.font = '11px monospace';
-      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.fillText(`Tiempo: t = ${t.toFixed(2)} s (m = 10 kg)`, hudX + 14, hudY + 44);
-      ctx.fillText(`F(t): ${Fx.toFixed(1)} î + ${Fy.toFixed(1)} ĵ N`, hudX + 14, hudY + 64);
-
-      ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.fillText(`a) I = ∫F dt = ${Ix.toFixed(1)} î + ${Iy.toFixed(1)} ĵ N·s`, hudX + 14, hudY + 86);
-
-      ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-      ctx.fillText(`b) p(t) = ${px.toFixed(1)} î + ${py.toFixed(1)} ĵ N·s`, hudX + 14, hudY + 108);
-
-      ctx.fillStyle = isDark ? '#10b981' : '#059669';
-      ctx.fillText(`c) v(t) = ${vx.toFixed(2)} î + ${vy.toFixed(2)} ĵ m/s`, hudX + 14, hudY + 130);
-
-      ctx.fillStyle = isDark ? '#cbd5e1' : '#64748b';
-      ctx.font = '10px sans-serif';
-      ctx.fillText('Respuestas canónicas oficiales en t = 3 s:', hudX + 14, hudY + 154);
-      ctx.fillText('I = -20 ĵ N·s | p = -20 î + 10 ĵ N·s | v = -2 î + 1 ĵ m/s', hudX + 14, hudY + 170);
-      ctx.fillText('Guía UTN FRBA: Pág. 20 y 42 (Problema 79)', hudX + 14, hudY + 186);
-      ctx.restore();
-    }
-  }, [theme, isDark, t, Fx, Fy, Ix, Iy, px, py, vx, vy, showHud]);
+  }, [theme, isDark, t, Fx, Fy, Ix, Iy, px, py, vx, vy, showHud, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12]">
-        <canvas ref={canvasRef} width={800} height={520} className="w-full h-full block" />
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
 
         <div className="absolute top-3 left-3 flex gap-2">
           <button
@@ -245,6 +205,27 @@ export const TimeVaryingForceImpulseCanvas: React.FC<Props> = ({ config }) => {
           </button>
         </div>
       </div>
+
+      {showHud && (
+        <div className="p-3 rounded-xl bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 font-mono text-xs grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <span className="text-slate-500 dark:text-neutral-400 block text-[10px]">Tiempo (m = 10 kg)</span>
+            <span className="font-bold text-slate-800 dark:text-neutral-100">t = {t.toFixed(2)} s | F(t) = {Fx.toFixed(1)} î + {Fy.toFixed(1)} ĵ N</span>
+          </div>
+          <div>
+            <span className="text-slate-500 dark:text-neutral-400 block text-[10px]">a) Impulso I = ∫F dt</span>
+            <span className="font-bold text-sky-600 dark:text-sky-400">{Ix.toFixed(1)} î + {Iy.toFixed(1)} ĵ N·s</span>
+          </div>
+          <div>
+            <span className="text-slate-500 dark:text-neutral-400 block text-[10px]">b) Cantidad de movimiento p(t)</span>
+            <span className="font-bold text-amber-600 dark:text-amber-400">{px.toFixed(1)} î + {py.toFixed(1)} ĵ N·s</span>
+          </div>
+          <div>
+            <span className="text-slate-500 dark:text-neutral-400 block text-[10px]">c) Velocidad v(t)</span>
+            <span className="font-bold text-emerald-600 dark:text-emerald-400">{vx.toFixed(2)} î + {vy.toFixed(2)} ĵ m/s</span>
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl">
         <div className="flex items-center gap-2">

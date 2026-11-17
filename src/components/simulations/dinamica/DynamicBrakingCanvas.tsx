@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { DynamicBrakingSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, FastForward, Activity, CheckCircle2 } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface DynamicBrakingCanvasProps {
 
 export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const massKg = config?.massKg ?? 50; // 50 kg
   const v0Ms = config?.v0Ms ?? 20; // 20 m/s
@@ -65,14 +67,13 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -359,7 +360,7 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
     ctx.fillText('  a = -10N / 50kg = -0.20 m/s²', leftPad, currTextY);
 
     ctx.restore();
-  }, [time, currentPos, currentVel, dStop, v0Ms, massKg, fFrictionN, acceleration]);
+  }, [time, currentPos, currentVel, dStop, v0Ms, massKg, fFrictionN, acceleration, isDark, resizeTick]);
 
   return (
     <div className="space-y-4">
@@ -400,7 +401,7 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
 
       {/* Canvas con altura generosa para visualización espaciosa */}
       <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-inner bg-slate-900">
-        <canvas ref={canvasRef} className="w-full h-[400px] sm:h-[450px] block" />
+        <canvas ref={canvasRef} className="w-full h-[540px] sm:h-[600px] lg:h-[640px] block" />
       </div>
 
       {/* Telemetría Dinámica en Barra Inferior */}

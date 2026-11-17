@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { InclineTwoCartsStringCutSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Play, Pause, Layers, Eye, EyeOff, Activity, Scissors, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid } from './VectorUtils';
@@ -13,6 +14,7 @@ export const InclineTwoCartsStringCutCanvas: React.FC<InclineTwoCartsStringCutCa
   config,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const [stage, setStage] = useState<StageType>(config?.stage ?? 'pulled');
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -137,13 +139,13 @@ export const InclineTwoCartsStringCutCanvas: React.FC<InclineTwoCartsStringCutCa
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const w = rect.width;
     const h = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -459,7 +461,7 @@ export const InclineTwoCartsStringCutCanvas: React.FC<InclineTwoCartsStringCutCa
 
       ctx.restore();
     }
-  }, [viewMode, stage, simTime, currentDist1, currentDist2, currentSpeed1, currentSpeed2, thetaRad, p1x, p1y, n1, fc1, n2, p2, f1, f2]);
+  }, [viewMode, stage, simTime, currentDist1, currentDist2, currentSpeed1, currentSpeed2, thetaRad, p1x, p1y, n1, fc1, n2, p2, f1, f2, isDark, resizeTick]);
 
   return (
     <div className="w-full flex flex-col gap-3 font-sans">
@@ -573,80 +575,80 @@ export const InclineTwoCartsStringCutCanvas: React.FC<InclineTwoCartsStringCutCa
       </div>
 
       {/* Canvas con altura estricta */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-50 dark:bg-slate-900 shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
-
-        {/* Telemetría HUD Flotante */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-slate-900/90 dark:bg-black/90 backdrop-blur-md border border-slate-700 text-white font-mono text-xs space-y-1.5 shadow-xl max-w-xs pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-700 pb-1">
-              <span className="font-bold text-sky-400 flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5" /> Telemetría (Problema 52)
-              </span>
-              <span className="text-[10px] text-amber-400 font-bold uppercase">{stage}</span>
-            </div>
-
-            {stage === 'rest' && (
-              <>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Tensión cuerda T:</span>
-                  <span className="font-bold text-emerald-400">0 N</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Rozamiento estático f_r:</span>
-                  <span className="font-bold text-amber-300">36 N</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">μ_e mínimo requerido:</span>
-                  <span className="font-bold text-sky-300">0,75</span>
-                </div>
-              </>
-            )}
-
-            {stage === 'pulled' && (
-              <>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Aceleración común a:</span>
-                  <span className="font-bold text-purple-400">0,50 m/s² (←)</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Tensión de enlace T:</span>
-                  <span className="font-bold text-emerald-300">73 N</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Fuerza F₂ (Carro 2):</span>
-                  <span className="font-bold text-sky-400">80 N</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Fuerza F₁ (Carro 1):</span>
-                  <span className="font-bold text-amber-400">10 N</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Rozamiento cinético f_c:</span>
-                  <span className="font-bold text-rose-300">24 N</span>
-                </div>
-              </>
-            )}
-
-            {stage === 'cut' && (
-              <>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Aceleración Carro 2:</span>
-                  <span className="font-bold text-purple-400">|a₂| = 5,71 m/s² (←)</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Carro 1 (Frenado subida):</span>
-                  <span className="font-bold text-rose-400">|a₁| = 11,66 m/s² (↓)</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Carro 1 (Descenso libre):</span>
-                  <span className="font-bold text-amber-400">|a₁| = 3,66 m/s² (↓)</span>
-                </div>
-              </>
-            )}
-          </div>
-        )}
       </div>
+
+      {/* Telemetría debajo del lienzo (cero superposición sobre carritos o aceleración) */}
+      {showHud && (
+        <div className="w-full p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-xs space-y-2 shadow-sm">
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1.5">
+            <span className="font-bold text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
+              <Activity className="w-3.5 h-3.5" /> Telemetría (Problema 52)
+            </span>
+            <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold uppercase">{stage}</span>
+          </div>
+
+          {stage === 'rest' && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Tensión cuerda T</span>
+                <span className="font-bold text-emerald-600 dark:text-emerald-400">0 N</span>
+              </div>
+              <div>
+                <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Rozamiento estático f_r</span>
+                <span className="font-bold text-amber-600 dark:text-amber-300">36 N</span>
+              </div>
+              <div>
+                <span className="text-slate-600 dark:text-slate-400 block text-[10px]">μ_e mínimo requerido</span>
+                <span className="font-bold text-sky-600 dark:text-sky-300">0,75</span>
+              </div>
+            </div>
+          )}
+
+          {stage === 'pulled' && (
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <div>
+                <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Aceleración común a</span>
+                <span className="font-bold text-purple-600 dark:text-purple-400">0,50 m/s² (←)</span>
+              </div>
+              <div>
+                <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Tensión de enlace T</span>
+                <span className="font-bold text-emerald-600 dark:text-emerald-300">73 N</span>
+              </div>
+              <div>
+                <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Fuerza F₂ (Carro 2)</span>
+                <span className="font-bold text-sky-600 dark:text-sky-400">80 N</span>
+              </div>
+              <div>
+                <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Fuerza F₁ (Carro 1)</span>
+                <span className="font-bold text-amber-600 dark:text-amber-400">10 N</span>
+              </div>
+              <div>
+                <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Rozamiento cinético f_c</span>
+                <span className="font-bold text-rose-600 dark:text-rose-300">24 N</span>
+              </div>
+            </div>
+          )}
+
+          {stage === 'cut' && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Aceleración Carro 2</span>
+                <span className="font-bold text-purple-600 dark:text-purple-400">|a₂| = 5,71 m/s² (←)</span>
+              </div>
+              <div>
+                <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Carro 1 (Frenado subida)</span>
+                <span className="font-bold text-rose-600 dark:text-rose-400">|a₁| = 11,66 m/s² (↓)</span>
+              </div>
+              <div>
+                <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Carro 1 (Descenso libre)</span>
+                <span className="font-bold text-amber-600 dark:text-amber-400">|a₁| = 3,66 m/s² (↓)</span>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

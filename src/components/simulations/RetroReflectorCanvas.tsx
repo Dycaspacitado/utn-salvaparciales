@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { Sparkles, Compass, CheckCircle2, RotateCcw } from 'lucide-react';
 
 export interface RetroReflectorSimulationConfig {
@@ -12,6 +13,7 @@ interface RetroReflectorCanvasProps {
 
 export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Ángulo de incidencia en el primer espejo respecto a su superficie (o normal)
   const [alphaDeg, setAlphaDeg] = useState<number>(config?.initialAngleDeg || 35);
@@ -38,17 +40,18 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
 
     // Fondo oscuro técnico
     const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-    bgGrad.addColorStop(0, '#040714');
-    bgGrad.addColorStop(1, '#091122');
+    bgGrad.addColorStop(0, isDark ? '#040714' : '#f8fafc');
+    bgGrad.addColorStop(1, isDark ? '#091122' : '#f8fafc');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
@@ -94,7 +97,7 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
     // Vidrio reflectante de los espejos (capa plateada brillante con bisel)
     // Espejo 1 (Horizontal)
     ctx.save();
-    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
     ctx.lineWidth = 4;
     ctx.shadowColor = '#38bdf8';
     ctx.shadowBlur = 6;
@@ -120,7 +123,7 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
     ctx.fillText('90°', cornerX + squareSize + 4, cornerY - 6);
 
     // Etiquetas de los espejos
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'center';
     ctx.fillText('Espejo E (Horizontal)', cornerX + mirrorLength * 0.55, cornerY + 24);
@@ -190,7 +193,7 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
     // 4. Arcos de Ángulos
     if (showAngleLabels && fallsOnMirror2) {
       ctx.save();
-      ctx.strokeStyle = '#facc15';
+      ctx.strokeStyle = isDark ? '#facc15' : '#b45309';
       ctx.lineWidth = 1.2;
 
       // Ángulo de incidencia en P1 (con la normal)
@@ -203,7 +206,7 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
       ctx.arc(p1X, p1Y, 26, -Math.PI / 2 - alphaRad, -Math.PI / 2);
       ctx.stroke();
 
-      ctx.fillStyle = '#facc15';
+      ctx.fillStyle = isDark ? '#facc15' : '#b45309';
       ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'center';
       ctx.fillText(`α = ${alphaDeg}°`, p1X + 20, p1Y - 40);
@@ -213,7 +216,7 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
       const betaDeg = 90 - alphaDeg;
       const betaRad = (betaDeg * Math.PI) / 180;
 
-      ctx.strokeStyle = '#34d399';
+      ctx.strokeStyle = isDark ? '#34d399' : '#047857';
       ctx.beginPath();
       ctx.arc(p2X, p2Y, 28, 0, betaRad);
       ctx.stroke();
@@ -222,7 +225,7 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
       ctx.arc(p2X, p2Y, 22, -betaRad, 0);
       ctx.stroke();
 
-      ctx.fillStyle = '#34d399';
+      ctx.fillStyle = isDark ? '#34d399' : '#047857';
       ctx.textAlign = 'left';
       ctx.fillText(`β = ${betaDeg}°`, p2X + 32, p2Y + 16);
       ctx.fillText(`β = ${betaDeg}°`, p2X + 32, p2Y - 14);
@@ -244,7 +247,7 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
       ctx.stroke();
 
       // Núcleo blanco brillante
-      ctx.strokeStyle = '#ffffff';
+      ctx.strokeStyle = isDark ? '#ffffff' : '#0f172a';
       ctx.lineWidth = 1.2;
       ctx.shadowBlur = 0;
       ctx.beginPath();
@@ -317,53 +320,52 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
 
     // Etiquetas de los rayos
     ctx.font = 'bold 11px monospace';
-    ctx.fillStyle = '#facc15';
+    ctx.fillStyle = isDark ? '#facc15' : '#b45309';
     ctx.textAlign = 'left';
     ctx.fillText('Rayo Incidente', incStartX + 8, incStartY - 8);
 
     if (fallsOnMirror2) {
-      ctx.fillStyle = '#34d399';
+      ctx.fillStyle = isDark ? '#34d399' : '#047857';
       ctx.fillText('Rayo Emergente (Paralelo)', emEndX + 8, emEndY - 8);
     }
-  }, [alphaDeg, showNormals, showAngleLabels, pulsePhase]);
-
+  }, [alphaDeg, showNormals, showAngleLabels, pulsePhase, isDark, resizeTick]);
   return (
-    <div className="rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden my-6">
+    <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden my-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+          <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-400">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               Retro-Reflector Catadióptrico: Dos Espejos a 90°
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 Paralelismo Demostrado: δ = 180°
               </span>
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Cualquiera sea el ángulo de incidencia α, el rayo emergente siempre es paralelo al incidente (desviación total 180°).
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold">
+        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-mono font-bold">
           <CheckCircle2 className="w-3.5 h-3.5" /> Rayo emergente ∥ incidente
         </div>
       </div>
 
       {/* Canvas */}
-      <div className="relative w-full h-[320px] sm:h-[380px] rounded-2xl overflow-hidden border border-slate-800/80 bg-[#030712]">
+      <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#030712] transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
       </div>
 
       {/* Controles de Interactividad */}
-      <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
         {/* Slider de Ángulo de Incidencia */}
         <div className="flex-1 min-w-[240px] max-w-md flex items-center gap-3">
-          <span className="text-xs font-mono text-slate-400 flex items-center gap-1">
-            <Compass className="w-3.5 h-3.5 text-amber-400" />
+          <span className="text-xs font-mono text-slate-600 dark:text-slate-400 flex items-center gap-1">
+            <Compass className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
             Ángulo de incidencia α:
           </span>
           <input
@@ -373,9 +375,9 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
             step="1"
             value={alphaDeg}
             onChange={(e) => setAlphaDeg(parseFloat(e.target.value))}
-            className="flex-1 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400"
+            className="flex-1 h-2 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400"
           />
-          <span className="text-sm font-mono text-amber-300 font-bold min-w-[38px] text-right">
+          <span className="text-sm font-mono text-amber-700 dark:text-amber-300 font-bold min-w-[38px] text-right">
             {alphaDeg}°
           </span>
           <button
@@ -384,7 +386,7 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
               setShowNormals(true);
               setShowAngleLabels(true);
             }}
-            className="p-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+            className="p-1.5 px-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
             title="Reiniciar ángulo al valor inicial (35°)"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -394,7 +396,7 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
 
         {/* Toggles de visualización didáctica */}
         <div className="flex items-center gap-3 text-xs font-mono">
-          <label className="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white transition-colors">
+          <label className="flex items-center gap-1.5 cursor-pointer text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors">
             <input
               type="checkbox"
               checked={showNormals}
@@ -404,7 +406,7 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
             <span>Líneas normales</span>
           </label>
 
-          <label className="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white transition-colors">
+          <label className="flex items-center gap-1.5 cursor-pointer text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors">
             <input
               type="checkbox"
               checked={showAngleLabels}
@@ -418,21 +420,21 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
 
       {/* Telemetría Geométrica en Tiempo Real */}
       <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Ángulo Espejo E</span>
-          <span className="text-sm font-bold text-amber-300">α = {alphaDeg}°</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Ángulo Espejo E</span>
+          <span className="text-sm font-bold text-amber-700 dark:text-amber-300">α = {alphaDeg}°</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Ángulo Espejo E'</span>
-          <span className="text-sm font-bold text-emerald-400">β = 90° - α = {90 - alphaDeg}°</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Ángulo Espejo E'</span>
+          <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">β = 90° - α = {90 - alphaDeg}°</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Desviación Total</span>
-          <span className="text-sm font-bold text-sky-400">δ = 2α + 2β = 180°</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Desviación Total</span>
+          <span className="text-sm font-bold text-sky-700 dark:text-sky-400">δ = 2α + 2β = 180°</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Condición Vectorial</span>
-          <span className="text-sm font-bold text-emerald-400">u_emergente = -u_incidente</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Condición Vectorial</span>
+          <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">u_emergente = -u_incidente</span>
         </div>
       </div>
     </div>

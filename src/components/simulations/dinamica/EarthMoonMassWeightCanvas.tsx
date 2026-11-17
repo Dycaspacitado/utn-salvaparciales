@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { EarthMoonMassWeightSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Globe, Moon, FastForward } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface EarthMoonMassWeightCanvasProps {
 
 export const EarthMoonMassWeightCanvas: React.FC<EarthMoonMassWeightCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const forceN = config?.forceN ?? 1800; // 1800 N
   const targetDistanceM = config?.distanceM ?? 50; // 50 m
@@ -68,14 +70,13 @@ export const EarthMoonMassWeightCanvas: React.FC<EarthMoonMassWeightCanvasProps>
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -374,7 +375,7 @@ export const EarthMoonMassWeightCanvas: React.FC<EarthMoonMassWeightCanvasProps>
 
       ctx.restore();
     }
-  }, [world, time, currentPos, currentVel, weightCurrent, showFbdDetails, isPlaying, acceleration, forceN]);
+  }, [world, time, currentPos, currentVel, weightCurrent, showFbdDetails, isPlaying, acceleration, forceN, isDark, resizeTick]);
 
   return (
     <div className="space-y-4">
@@ -424,7 +425,7 @@ export const EarthMoonMassWeightCanvas: React.FC<EarthMoonMassWeightCanvasProps>
 
       {/* Canvas con altura generosa */}
       <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-inner bg-slate-900">
-        <canvas ref={canvasRef} className="w-full h-[400px] sm:h-[450px] block" />
+        <canvas ref={canvasRef} className="w-full h-[540px] sm:h-[600px] lg:h-[640px] block" />
       </div>
 
       {/* Telemetría en Tiempo Real */}

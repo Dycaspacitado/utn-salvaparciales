@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { AirplaneCrosswindSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Compass, Sparkles, Navigation } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
@@ -9,6 +10,7 @@ interface AirplaneCrosswindCanvasProps {
 
 export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const distEastKm = config?.distanceEastKm ?? 780; // 780 km
   const targetTimeH = config?.targetTimeHours ?? 3; // 3 h
@@ -75,9 +77,10 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
@@ -86,8 +89,8 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
 
     // Fondo técnico de carta aeronáutica
     const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-    bgGrad.addColorStop(0, '#09111e');
-    bgGrad.addColorStop(1, '#0f172a');
+    bgGrad.addColorStop(0, isDark ? '#09111e' : '#f8fafc');
+    bgGrad.addColorStop(1, isDark ? '#0f172a' : '#f8fafc');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
@@ -102,7 +105,7 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
     const currentPlaneScrX = padLeft + (currentDistKm / distEastKm) * trackWidth;
 
     // Cuadrícula y Rosa de los Vientos
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(148, 163, 184, 0.25)';
     ctx.lineWidth = 1;
     for (let x = 30; x < width; x += 40) {
       ctx.beginPath();
@@ -161,7 +164,7 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
     ctx.beginPath();
     ctx.arc(originScrX, padY, 5, 0, 2 * Math.PI);
     ctx.fill();
-    ctx.fillStyle = '#f8fafc';
+    ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'center';
     ctx.fillText('Origen (0 km)', originScrX, padY + 20);
@@ -171,7 +174,7 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
     ctx.beginPath();
     ctx.arc(destScrX, padY, 5, 0, 2 * Math.PI);
     ctx.fill();
-    ctx.fillStyle = '#f8fafc';
+    ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
     ctx.fillText('Destino (780 km Este)', destScrX, padY + 20);
 
     // DIBUJAR AVIÓN
@@ -210,7 +213,7 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
     const vScale = 0.45; // px por km/h
 
     // Fondo del HUD
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.85)' : 'rgba(255, 255, 255, 0.94)';
     ctx.strokeStyle = '#334155';
     ctx.lineWidth = 1;
     ctx.fillRect(hudX - 60, hudY - 55, 175, 95);
@@ -219,7 +222,7 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
     // Vector v_air (221.6 km/h a 11° NE)
     const vAirScrX = hudX + vAirX * vScale;
     const vAirScrY = hudY - vAirY * vScale; // - en canvas
-    ctx.strokeStyle = '#fbbf24';
+    ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(hudX, hudY);
@@ -228,7 +231,7 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
 
     // Vector v_wind (60 km/h al SE)
     const vGroundScrX = hudX + vGroundKmh * vScale;
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(vAirScrX, vAirScrY);
@@ -244,15 +247,15 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
     ctx.stroke();
 
     // Rótulos del HUD
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.font = 'bold 9px monospace';
     ctx.textAlign = 'left';
     ctx.fillText(`v_aire: 221,6 km/h (11° NE)`, hudX - 52, hudY - 38);
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.fillText(`v_viento: 60 km/h (SE)`, hudX - 52, hudY - 24);
     ctx.fillStyle = '#10b981';
     ctx.fillText(`v_suelo: 260 km/h (Este)`, hudX - 52, hudY - 10);
-  }, [curT, currentDistKm, headingRad, vAirX, vAirY, vGroundKmh, activeTab, distEastKm]);
+  }, [curT, currentDistKm, headingRad, vAirX, vAirY, vGroundKmh, activeTab, distEastKm, isDark, resizeTick]);
 
   const handleReset = () => {
     setIsPlaying(false);
@@ -263,33 +266,32 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
     setIsPlaying(false);
     setTHours(targetTimeH);
   };
-
   return (
-    <div className="w-full rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-6 text-slate-100 shadow-xl space-y-5">
+    <div className="w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 text-slate-900 dark:text-slate-100 shadow-xl space-y-5">
       {/* Cabecera */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20">
+            <span className="p-1.5 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/20">
               <Compass className="w-4 h-4" />
             </span>
-            <h3 className="font-bold text-base text-slate-100">
+            <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">
               Simulación 1:1 — Vuelo con Viento Cruzado y Compensación de Deriva
             </h3>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Ruta 780 km al Este en 3 horas • Viento NW 60 km/h • Triángulo vectorial de Galileo
           </p>
         </div>
 
         {/* Pestañas */}
-        <div className="flex items-center p-1 rounded-xl bg-slate-950/80 border border-slate-800 text-xs">
+        <div className="flex items-center p-1 rounded-xl bg-slate-50/95 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-xs">
           <button
             onClick={() => setActiveTab('navigation')}
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'navigation'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             Carta Aeronáutica 1:1
@@ -299,7 +301,7 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'vector-plot'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             Distancia vs Tiempo
@@ -309,24 +311,24 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
 
       {/* Visualización */}
       {activeTab === 'navigation' ? (
-        <div className="relative w-full aspect-[16/9] max-h-[460px] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+        <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
           <canvas ref={canvasRef} className="w-full h-full block" />
 
           {/* Badges Flotantes */}
           <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-sky-500/40 font-mono text-xs text-sky-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-sky-500/40 font-mono text-xs text-sky-700 dark:text-sky-400">
               t: {curT.toFixed(2)} h / 3,00 h
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-emerald-500/40 font-mono text-xs text-emerald-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-emerald-500/40 font-mono text-xs text-emerald-700 dark:text-emerald-400">
               Avance al Este: {currentDistKm.toFixed(0)} km / 780 km
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-amber-500/40 font-mono text-xs text-amber-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-amber-500/40 font-mono text-xs text-amber-700 dark:text-amber-400">
               Rumbo: 11,0° al NE
             </span>
           </div>
         </div>
       ) : (
-        <div className="w-full p-4 rounded-2xl bg-slate-950 border border-slate-800">
+        <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
           <KinematicGraphPlot
             config={{
               title: 'Avance Terrestre del Avión hacia el Este: x(t) = 260 km/h · t',
@@ -356,7 +358,7 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
       )}
 
       {/* Controles y Scrubber */}
-      <div className="space-y-3 p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80">
+      <div className="space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button
@@ -369,7 +371,7 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
 
             <button
               onClick={handleReset}
-              className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all flex items-center gap-1 text-xs"
+              className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-all flex items-center gap-1 text-xs"
               title="Reiniciar a t = 0 h"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -378,7 +380,7 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
 
             <button
               onClick={handleJumpToEnd}
-              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 border border-sky-500/30 font-medium text-xs transition-all flex items-center gap-1.5"
+              className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sky-700 dark:text-sky-400 border border-sky-500/30 font-medium text-xs transition-all flex items-center gap-1.5"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Llegada (t = 3 h)</span>
@@ -386,15 +388,15 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
           </div>
 
           <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-400">Velocidad simulación:</span>
+            <span className="text-slate-600 dark:text-slate-400">Velocidad simulación:</span>
             {[0.25, 0.5, 1].map((spd) => (
               <button
                 key={spd}
                 onClick={() => setSpeedMultiplier(spd)}
                 className={`px-2 py-1 rounded-lg font-mono transition-all ${
                   speedMultiplier === spd
-                    ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
-                    : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                    ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/40'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {spd} h/s
@@ -405,9 +407,9 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
 
         {/* Scrubber */}
         <div className="space-y-1">
-          <div className="flex justify-between text-xs text-slate-400 font-mono">
+          <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 font-mono">
             <span>t = 0,00 h (0 km)</span>
-            <span className="text-sky-400 font-bold">
+            <span className="text-sky-700 dark:text-sky-400 font-bold">
               t = {curT.toFixed(2)} h ({currentDistKm.toFixed(0)} km)
             </span>
             <span>t = 3,00 h (780 km)</span>
@@ -422,57 +424,57 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
               setIsPlaying(false);
               setTHours(parseFloat(e.target.value));
             }}
-            className="w-full accent-sky-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+            className="w-full accent-sky-500 cursor-pointer h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg"
           />
         </div>
       </div>
 
       {/* Telemetría Canónica */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Velocidad Respecto Tierra
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-emerald-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-emerald-700 dark:text-emerald-400">
             260 km/h
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             780 km / 3 h (rumbo Este puro)
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Velocidad Anemométrica (|v|)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-amber-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-amber-700 dark:text-amber-400">
             221,6 km/h
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             Respecto a la masa de aire
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Rumbo del Avión (Dirección)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-sky-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-sky-700 dark:text-sky-400">
             11,0° al NE
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             Compensa el empuje hacia el SE
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Viento del Noroeste
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-sky-300">
+          <span className="text-base sm:text-lg font-bold font-mono text-sky-700 dark:text-sky-300">
             60 km/h (SE)
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             Vx = +42,4; Vy = -42,4 km/h
           </span>
         </div>

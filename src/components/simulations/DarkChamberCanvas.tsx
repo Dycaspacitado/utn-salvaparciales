@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { DarkChamberSimulationConfig } from '@/types/exercise';
 import { Sparkles, RotateCcw, Eye, Info } from 'lucide-react';
 
@@ -8,6 +9,7 @@ interface DarkChamberCanvasProps {
 
 export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Estados interactivos
   const [treeHeight, setTreeHeight] = useState<number>(config.treeHeight || 1.8);
@@ -31,15 +33,16 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
 
     // Fondo oscuro de laboratorio
-    ctx.fillStyle = '#060a14';
+    ctx.fillStyle = isDark ? '#060a14' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
 
     // Piso / Suelo horizontal
@@ -97,7 +100,7 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
     ctx.stroke();
 
     // Etiqueta del cuarto oscuro
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'center';
     ctx.fillText('CUARTO OSCURO', (wallX + chamberBackX) / 2, groundY - 148);
@@ -116,7 +119,7 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
 
     // Rayo láser ámbar desde la estrella superior
     ctx.save();
-    ctx.strokeStyle = '#fbbf24';
+    ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.lineWidth = 1.5;
     ctx.shadowColor = '#fbbf24';
     ctx.shadowBlur = 6;
@@ -127,7 +130,7 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
     ctx.stroke();
 
     // Rayo láser cian desde la base
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.shadowColor = '#38bdf8';
     ctx.shadowBlur = 6;
     ctx.beginPath();
@@ -249,7 +252,7 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
 
         // Guirnalda dorada serpenteante
         ctx.save();
-        ctx.strokeStyle = '#fef08a';
+        ctx.strokeStyle = isDark ? '#fef08a' : '#b45309';
         ctx.lineWidth = 1.2 * scale;
         ctx.shadowColor = '#facc15';
         ctx.shadowBlur = 4;
@@ -274,7 +277,7 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
           const bGrad = ctx.createRadialGradient(ox - oRadius * 0.3, oy - oRadius * 0.3 * dir, oRadius * 0.1, ox, oy, oRadius);
           bGrad.addColorStop(0, '#ffffff');
           bGrad.addColorStop(0.3, oColor);
-          bGrad.addColorStop(1, '#0f172a');
+          bGrad.addColorStop(1, isDark ? '#0f172a' : '#f8fafc');
 
           ctx.fillStyle = bGrad;
           ctx.beginPath();
@@ -344,7 +347,7 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
     drawChristmasTree(treeX, groundY, treePxHeight, false);
 
     // Etiqueta del árbol exterior
-    ctx.fillStyle = '#34d399';
+    ctx.fillStyle = isDark ? '#34d399' : '#047857';
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'center';
     ctx.fillText(`Árbol de Navidad (h = ${treeHeight.toFixed(2)} m)`, treeX, treeTopY - 14);
@@ -356,7 +359,7 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
     ctx.moveTo(treeX, groundY + 16);
     ctx.lineTo(wallX, groundY + 16);
     ctx.stroke();
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
     ctx.font = '10px monospace';
     ctx.fillText(`d = ${distanceToWall.toFixed(1)} m`, (treeX + wallX) / 2, groundY + 28);
 
@@ -378,21 +381,20 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
     ctx.fillText(`h' = ${(hPrime * 100).toFixed(1)} cm`, chamberBackX + 12, (imgTopY + imgBottomY) / 2);
     ctx.font = '9px monospace';
     ctx.fillText(`(Invertida)`, chamberBackX + 12, (imgTopY + imgBottomY) / 2 + 12);
-  }, [treeHeight, distanceToWall, chamberDepth, hPrime]);
-
+  }, [treeHeight, distanceToWall, chamberDepth, hPrime, isDark, resizeTick]);
   return (
-    <div className="my-6 rounded-3xl bg-[#060a14] border border-slate-800 p-4 sm:p-5 shadow-2xl">
+    <div className="my-6 rounded-3xl bg-white dark:bg-[#060a14] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-2xl">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-200 dark:border-slate-800/80">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h4 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+            <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               Modelo Didáctico: Cámara Oscura con Árbol Iluminado
             </h4>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">
               Observa cómo los rayos de luz cruzan el orificio formando la imagen invertida del arbolito sobre la pared del cuarto.
             </p>
           </div>
@@ -401,7 +403,7 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
         <div className="flex items-center gap-2">
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-500/40 text-xs font-semibold transition-colors"
             title="Saltar directamente a la configuración canónica oficial (h = 1.8 m, d = 12 m, d' = 3 m)"
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -409,7 +411,7 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
           </button>
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors"
             title="Restablecer valores originales del enunciado (1.8m, 12m, 3m)"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -419,12 +421,12 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
       </div>
 
       {/* Canvas */}
-      <div className="relative w-full h-[280px] sm:h-[340px] rounded-2xl overflow-hidden border border-slate-800 bg-[#060a14] shadow-inner">
+      <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#060a14] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Tip explicativo */}
-        <div className="absolute bottom-2.5 left-3 px-3 py-1.5 rounded-xl bg-slate-900/85 backdrop-blur-md border border-slate-700/60 text-[11px] text-slate-300 flex items-center gap-1.5 pointer-events-none">
-          <Info className="w-3.5 h-3.5 text-amber-400" />
+        <div className="absolute bottom-2.5 left-3 px-3 py-1.5 rounded-xl bg-slate-900/85 backdrop-blur-md border border-slate-300 dark:border-slate-700/60 text-[11px] text-slate-700 dark:text-slate-300 flex items-center gap-1.5 pointer-events-none">
+          <Info className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
           <span>Propagación rectilínea: el rayo de la estrella termina abajo y el de la base arriba</span>
         </div>
       </div>
@@ -434,8 +436,8 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
         <div className="space-y-3">
           <div>
             <div className="flex justify-between text-xs font-mono mb-1">
-              <span className="text-slate-400">Altura del Árbol (h):</span>
-              <span className="text-emerald-400 font-bold">{treeHeight.toFixed(2)} m</span>
+              <span className="text-slate-600 dark:text-slate-400">Altura del Árbol (h):</span>
+              <span className="text-emerald-700 dark:text-emerald-400 font-bold">{treeHeight.toFixed(2)} m</span>
             </div>
             <input
               type="range"
@@ -444,14 +446,14 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
               step="0.1"
               value={treeHeight}
               onChange={(e) => setTreeHeight(parseFloat(e.target.value))}
-              className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-400"
+              className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-400"
             />
           </div>
 
           <div>
             <div className="flex justify-between text-xs font-mono mb-1">
-              <span className="text-slate-400">Distancia a la Pared (d):</span>
-              <span className="text-sky-400 font-bold">{distanceToWall.toFixed(1)} m</span>
+              <span className="text-slate-600 dark:text-slate-400">Distancia a la Pared (d):</span>
+              <span className="text-sky-700 dark:text-sky-400 font-bold">{distanceToWall.toFixed(1)} m</span>
             </div>
             <input
               type="range"
@@ -460,14 +462,14 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
               step="0.5"
               value={distanceToWall}
               onChange={(e) => setDistanceToWall(parseFloat(e.target.value))}
-              className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-400"
+              className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-400"
             />
           </div>
 
           <div>
             <div className="flex justify-between text-xs font-mono mb-1">
-              <span className="text-slate-400">Profundidad del Cuarto (d'):</span>
-              <span className="text-amber-400 font-bold">{chamberDepth.toFixed(1)} m</span>
+              <span className="text-slate-600 dark:text-slate-400">Profundidad del Cuarto (d'):</span>
+              <span className="text-amber-700 dark:text-amber-400 font-bold">{chamberDepth.toFixed(1)} m</span>
             </div>
             <input
               type="range"
@@ -476,37 +478,37 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
               step="0.25"
               value={chamberDepth}
               onChange={(e) => setChamberDepth(parseFloat(e.target.value))}
-              className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400"
+              className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400"
             />
           </div>
         </div>
 
         {/* Diagnóstico Analítico */}
-        <div className="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 grid grid-cols-2 gap-2.5 text-xs font-mono">
+        <div className="p-3.5 rounded-2xl bg-white/90 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2.5 text-xs font-mono">
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase">Tamaño en Pared (h'):</span>
-            <span className="font-bold text-sm text-rose-400">
+            <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase">Tamaño en Pared (h'):</span>
+            <span className="font-bold text-sm text-rose-700 dark:text-rose-400">
               {(hPrime * 100).toFixed(1)} cm ({hPrime.toFixed(3)} m)
             </span>
           </div>
 
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase">Relación Semejanza:</span>
-            <span className="font-bold text-sm text-slate-100">
+            <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase">Relación Semejanza:</span>
+            <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
               h'/h = {(hPrime / treeHeight).toFixed(3)}
             </span>
           </div>
 
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase">Orientación:</span>
-            <span className="font-semibold text-purple-300">
+            <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase">Orientación:</span>
+            <span className="font-semibold text-purple-700 dark:text-purple-300">
               Invertida verticalmente
             </span>
           </div>
 
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase">Fórmula:</span>
-            <span className="font-semibold text-cyan-300">
+            <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase">Fórmula:</span>
+            <span className="font-semibold text-sky-700 dark:text-cyan-300">
               h' = (h · d') / d
             </span>
           </div>

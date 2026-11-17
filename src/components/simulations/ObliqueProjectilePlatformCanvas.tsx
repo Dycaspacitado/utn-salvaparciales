@@ -1,4 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
+import { fitLogicalViewport } from '@/utils/canvasTheme';
 import { ObliqueProjectilePlatformSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, LineChart } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
@@ -9,6 +11,7 @@ interface ObliqueProjectilePlatformCanvasProps {
 
 export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatformCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const y0 = config?.platformHeight ?? 15; // m
   const v0x = 16; // m/s (20 * cos 37°)
@@ -78,7 +81,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, [isPlaying, t]);
+  }, [isPlaying, t, isDark, resizeTick]);
 
   const draw = () => {
     const canvas = canvasRef.current;
@@ -86,17 +89,15 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
-    if (width <= 0 || height <= 0) return;
-
-    ctx.clearRect(0, 0, width, height);
+    const width = 900;
+    const height = 400;
+    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#090d16' : '#f8fafc');
 
     // Fondo cielo crepuscular degradado
     const sky = ctx.createLinearGradient(0, 0, 0, height);
-    sky.addColorStop(0, '#090d16');
-    sky.addColorStop(0.65, '#0f172a');
-    sky.addColorStop(1, '#020617');
+    sky.addColorStop(0, isDark ? '#090d16' : '#f8fafc');
+    sky.addColorStop(0.65, isDark ? '#0f172a' : '#f8fafc');
+    sky.addColorStop(1, isDark ? '#020617' : '#f8fafc');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, height);
 
@@ -132,7 +133,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
     ctx.stroke();
 
     // Textura de rayas en el suelo
-    ctx.strokeStyle = 'rgba(51, 65, 85, 0.4)';
+    ctx.strokeStyle = isDark ? 'rgba(51, 65, 85, 0.4)' : 'rgba(148, 163, 184, 0.25)';
     ctx.lineWidth = 1;
     for (let gx = 0; gx < width; gx += 20) {
       ctx.beginPath();
@@ -142,7 +143,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
     }
 
     // Cuadrícula sutil
-    ctx.strokeStyle = 'rgba(51, 65, 85, 0.25)';
+    ctx.strokeStyle = isDark ? 'rgba(51, 65, 85, 0.25)' : 'rgba(148, 163, 184, 0.25)';
     ctx.lineWidth = 1;
     ctx.font = '10px sans-serif';
     ctx.fillStyle = '#64748b';
@@ -170,7 +171,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
     }
 
     // Rótulos de ejes
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('y (m)', toScreenX(0) - 20, padTop - 12);
@@ -185,7 +186,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
     const platGrad = ctx.createLinearGradient(platX0, platYTop, platX1, groundY);
     platGrad.addColorStop(0, '#334155');
     platGrad.addColorStop(0.5, '#1e293b');
-    platGrad.addColorStop(1, '#0f172a');
+    platGrad.addColorStop(1, isDark ? '#0f172a' : '#f8fafc');
 
     ctx.fillStyle = platGrad;
     ctx.fillRect(platX0, platYTop, platX1 - platX0, groundY - platYTop);
@@ -196,14 +197,14 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
     ctx.strokeRect(platX0, platYTop, platX1 - platX0, groundY - platYTop);
 
     // Línea de cota de altura de la plataforma (15 m)
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(platX1 - 15, groundY);
     ctx.lineTo(platX1 - 15, platYTop);
     ctx.stroke();
 
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText('h₀ = 15 m', platX1 - 22, (groundY + platYTop) / 2 + 4);
@@ -215,7 +216,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
     ctx.rotate((-54 * Math.PI) / 180);
     ctx.fillStyle = '#475569';
     ctx.fillRect(0, -6, 26, 12);
-    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(0, -6, 26, 12);
     ctx.restore();
@@ -225,7 +226,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
     ctx.beginPath();
     ctx.arc(platX1, platYTop, 7, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
     ctx.lineWidth = 2;
     ctx.stroke();
 
@@ -245,7 +246,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
 
     // TRAYECTORIA RECORRIDA HASTA EL INSTANTE t ACTUAL (arco brillante)
     if (t > 0.02) {
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.lineWidth = 3;
       ctx.beginPath();
       const nSteps = Math.min(100, Math.ceil(t * 20));
@@ -275,11 +276,11 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
     ctx.beginPath();
     ctx.arc(s1X, s1Y, 7, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#fbbf24';
+    ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('t = 1 s (Enunciado)', s1X, s1Y - 18);
@@ -293,11 +294,11 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
     ctx.beginPath();
     ctx.arc(apX, apY, 7, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#f87171';
+    ctx.strokeStyle = isDark ? '#f87171' : '#dc2626';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = '#f87171';
+    ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Cúspide: h_máx = 39,2 m', apX, apY - 18);
@@ -311,11 +312,11 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
     ctx.beginPath();
     ctx.arc(impX, impY, 7, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#c084fc';
+    ctx.strokeStyle = isDark ? '#c084fc' : '#7e22ce';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = '#c084fc';
+    ctx.fillStyle = isDark ? '#c084fc' : '#7e22ce';
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Impacto: v = 32 m/s (-60°)', impX, impY - 20);
@@ -363,7 +364,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
       const vecVy = -currentVy * vScale; // En canvas, hacia arriba es Y negativo
 
       // Vector resultante v(t) (cyan)
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.fillStyle = '#38bdf8';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -404,7 +405,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
       ctx.setLineDash([]);
 
       ctx.font = 'bold 10px sans-serif';
-      ctx.fillStyle = '#38bdf8';
+      ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.textAlign = 'left';
       ctx.fillText(
         `v = ${currentV.toFixed(1)} m/s (${currentAngleDeg.toFixed(0)}°)`,
@@ -423,25 +424,24 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
     setIsPlaying(false);
     setT(timeVal);
   };
-
   return (
-    <div className="flex flex-col w-full bg-slate-900 border border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl">
+    <div className="flex flex-col w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl">
       {/* Cabecera */}
-      <div className="flex flex-wrap items-center justify-between px-5 py-3.5 bg-slate-800/80 border-b border-slate-700/70 gap-3">
+      <div className="flex flex-wrap items-center justify-between px-5 py-3.5 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-700/70 gap-3">
         <div className="flex items-center gap-2.5">
           <span className="flex h-3 w-3 rounded-full bg-cyan-400 animate-pulse" />
-          <h3 className="text-sm font-semibold text-slate-100 tracking-wide">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 tracking-wide">
             Simulación 1:1 - Tiro Oblicuo desde Plataforma de 15 m (Problema 16)
           </h3>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-700">
+        <div className="flex items-center gap-1.5 bg-white/95 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-300 dark:border-slate-700">
           <button
             onClick={() => setActiveTab('scenario')}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'scenario'
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             🎯 Escenario 1:1
@@ -450,8 +450,8 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
             onClick={() => setActiveTab('trajectory')}
             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'trajectory'
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             <LineChart className="w-3.5 h-3.5" />
@@ -461,8 +461,8 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
             onClick={() => setActiveTab('velocities')}
             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'velocities'
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             <LineChart className="w-3.5 h-3.5" />
@@ -472,14 +472,12 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
       </div>
 
       {/* Área del Canvas */}
-      <div className="relative w-full bg-slate-950 flex flex-col items-center justify-center p-4">
+      <div className="relative w-full bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4">
         {activeTab === 'scenario' && (
-          <div className="relative w-full max-w-4xl aspect-[16/7] min-h-[320px] flex items-center justify-center">
+          <div className="relative w-full max-w-4xl h-[440px] sm:h-[500px] flex items-center justify-center transition-colors duration-300">
             <canvas
               ref={canvasRef}
-              width={900}
-              height={400}
-              className="w-full h-full object-contain rounded-xl border border-slate-800 shadow-inner"
+              className="w-full h-full object-contain rounded-xl border border-slate-200 dark:border-slate-800 shadow-inner"
             />
           </div>
         )}
@@ -559,57 +557,57 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
       </div>
 
       {/* Telemetría en Tiempo Real */}
-      <div className="grid grid-cols-2 md:grid-cols-6 gap-3 px-5 py-3.5 bg-slate-950/70 border-t border-slate-800 text-xs">
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">⏱️ Tiempo (t)</span>
-          <span className="text-slate-100 font-mono text-base font-semibold">
+      <div className="grid grid-cols-2 md:grid-cols-6 gap-3 px-5 py-3.5 bg-slate-50/90 dark:bg-slate-950/70 border-t border-slate-200 dark:border-slate-800 text-xs">
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">⏱️ Tiempo (t)</span>
+          <span className="text-slate-900 dark:text-slate-100 font-mono text-base font-semibold">
             {t.toFixed(2)} s
           </span>
         </div>
 
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">📍 Posición (x, y)</span>
-          <span className="text-cyan-400 font-mono text-xs font-semibold">
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">📍 Posición (x, y)</span>
+          <span className="text-sky-700 dark:text-cyan-400 font-mono text-xs font-semibold">
             ({currentX.toFixed(1)}, {currentY.toFixed(1)}) m
           </span>
         </div>
 
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">🚀 Velocidad v(t)</span>
-          <span className="text-emerald-400 font-mono text-base font-semibold">
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">🚀 Velocidad v(t)</span>
+          <span className="text-emerald-700 dark:text-emerald-400 font-mono text-base font-semibold">
             {currentV.toFixed(1)} m/s
           </span>
         </div>
 
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">📐 Ángulo v con eje x</span>
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">📐 Ángulo v con eje x</span>
           <span
             className={`font-mono text-base font-semibold ${
-              currentAngleDeg >= 0 ? 'text-amber-400' : 'text-purple-400'
+              currentAngleDeg >= 0 ? 'text-amber-700 dark:text-amber-400' : 'text-purple-700 dark:text-purple-400'
             }`}
           >
             {currentAngleDeg.toFixed(1)}°
           </span>
         </div>
 
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">↕️ Componente v_y</span>
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">↕️ Componente v_y</span>
           <span
             className={`font-mono text-base font-semibold ${
               Math.abs(currentVy) < 0.2
-                ? 'text-rose-400'
+                ? 'text-rose-700 dark:text-rose-400'
                 : currentVy > 0
-                ? 'text-amber-400'
-                : 'text-purple-400'
+                ? 'text-amber-700 dark:text-amber-400'
+                : 'text-purple-700 dark:text-purple-400'
             }`}
           >
             {currentVy.toFixed(1)} m/s
           </span>
         </div>
 
-        <div className="col-span-2 md:col-span-1 flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">🚦 Estado Cinemático</span>
-          <span className="text-slate-200 font-medium truncate">
+        <div className="col-span-2 md:col-span-1 flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">🚦 Estado Cinemático</span>
+          <span className="text-slate-800 dark:text-slate-200 font-medium truncate">
             {t === 0
               ? 'Lanzamiento inicial'
               : t < 2.15
@@ -624,7 +622,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
       </div>
 
       {/* Controles de Reproducción y Saltos Rápidos */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 px-5 py-4 bg-slate-900 border-t border-slate-800">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4 px-5 py-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
@@ -643,7 +641,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
 
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition-all active:scale-95 border border-slate-700"
+            className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-semibold transition-all active:scale-95 border border-slate-300 dark:border-slate-700"
           >
             <RotateCcw className="w-4 h-4" /> Reiniciar
           </button>
@@ -651,7 +649,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
 
         {/* Slider de tiempo */}
         <div className="flex items-center gap-3 w-full md:w-64">
-          <span className="text-slate-400 text-xs font-medium">0s</span>
+          <span className="text-slate-600 dark:text-slate-400 text-xs font-medium">0s</span>
           <input
             type="range"
             min={0}
@@ -662,28 +660,28 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
               setIsPlaying(false);
               setT(parseFloat(e.target.value));
             }}
-            className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+            className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400"
           />
-          <span className="text-slate-400 text-xs font-medium">{tImpact.toFixed(0)}s</span>
+          <span className="text-slate-600 dark:text-slate-400 text-xs font-medium">{tImpact.toFixed(0)}s</span>
         </div>
 
         {/* Saltos a eventos clave del enunciado */}
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             onClick={() => jumpTo(1.0)}
-            className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 rounded-lg text-xs font-medium transition-all"
+            className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-amber-700 dark:text-amber-300 border border-amber-500/30 rounded-lg text-xs font-medium transition-all"
           >
             🎯 t = 1 s (20 m/s, 37°)
           </button>
           <button
             onClick={() => jumpTo(tApogee)}
-            className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-medium transition-all"
+            className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-rose-700 dark:text-rose-300 border border-rose-500/30 rounded-lg text-xs font-medium transition-all"
           >
             🎯 Cúspide (39,2 m)
           </button>
           <button
             onClick={() => jumpTo(tImpact)}
-            className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-purple-300 border border-purple-500/30 rounded-lg text-xs font-medium transition-all"
+            className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-purple-700 dark:text-purple-300 border border-purple-500/30 rounded-lg text-xs font-medium transition-all"
           >
             🎯 Impacto (32 m/s, -60°)
           </button>

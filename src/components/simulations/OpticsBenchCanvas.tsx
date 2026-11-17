@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { OpticsSimulationConfig } from '@/types/exercise';
 import {
   ZoomIn,
@@ -17,6 +18,7 @@ interface OpticsBenchCanvasProps {
 
 export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Estado interactivo físico
   const [focalLength, setFocalLength] = useState<number>(config.focalLength);
@@ -114,7 +116,7 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
 
     canvas.addEventListener('wheel', onWheel, { passive: false });
     return () => canvas.removeEventListener('wheel', onWheel);
-  }, []);
+  }, [isDark, resizeTick]);
 
   // Dibujo continuo en Canvas
   useEffect(() => {
@@ -126,15 +128,16 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
     // Retina / High-DPI support
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
 
     // Fondo estilo laboratorio oscuro
-    ctx.fillStyle = '#060a12';
+    ctx.fillStyle = isDark ? '#060a12' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
 
     const vertexX = width * 0.65;
@@ -148,7 +151,7 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
     ctx.translate(-vertexX, -axisY);
 
     // 1. Cuadrícula técnica infinita que se desplaza y escala con el zoom
-    ctx.strokeStyle = 'rgba(30, 41, 59, 0.35)';
+    ctx.strokeStyle = isDark ? 'rgba(30, 41, 59, 0.35)' : 'rgba(148, 163, 184, 0.25)';
     ctx.lineWidth = 1 / zoom;
     const gridSize = 25;
     const gridLeft = vertexX - 2500;
@@ -198,7 +201,7 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
 
     ctx.save();
     ctx.lineWidth = 4 / zoom;
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.shadowColor = '#0284c7';
     ctx.shadowBlur = 12;
 
@@ -229,7 +232,7 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
     ctx.restore();
 
     // Etiqueta del Vértice (V)
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'center';
     ctx.fillText('V (Vértice)', vertexX, axisY + 28 / zoom);
@@ -310,7 +313,7 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
     ctx.beginPath();
     ctx.arc(objX, objY, 6 / zoom, 0, Math.PI * 2);
     ctx.fillStyle = '#38bdf8';
-    ctx.strokeStyle = '#ffffff';
+    ctx.strokeStyle = isDark ? '#ffffff' : '#0f172a';
     ctx.lineWidth = 2 / zoom;
     ctx.fill();
     ctx.stroke();
@@ -325,7 +328,7 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
       // RAYO 1: Paralelo al eje -> rebota pasando por el foco F
       ctx.save();
       ctx.lineWidth = 2 / zoom;
-      ctx.strokeStyle = '#38bdf8'; // Láser cian
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7'; // Láser cian
       ctx.shadowColor = '#38bdf8';
       ctx.shadowBlur = 8;
       // Incidente
@@ -361,7 +364,7 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
       // RAYO 2: Incide en el vértice V y se refleja simétrico
       ctx.save();
       ctx.lineWidth = 2 / zoom;
-      ctx.strokeStyle = '#34d399'; // Láser verde esmeralda
+      ctx.strokeStyle = isDark ? '#34d399' : '#047857'; // Láser verde esmeralda
       ctx.shadowColor = '#34d399';
       ctx.shadowBlur = 8;
       // Incidente
@@ -395,7 +398,7 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
       // RAYO 3: Pasa por el centro de curvatura C y rebota sobre sí mismo
       ctx.save();
       ctx.lineWidth = 1.5 / zoom;
-      ctx.strokeStyle = '#c084fc'; // Láser púrpura
+      ctx.strokeStyle = isDark ? '#c084fc' : '#7e22ce'; // Láser púrpura
       ctx.shadowColor = '#c084fc';
       ctx.shadowBlur = 6;
       ctx.beginPath();
@@ -520,20 +523,19 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
     setDragMode('none');
     setCursorStyle('grab');
   };
-
   return (
-    <div className="my-6 rounded-3xl bg-[#060a12] border border-slate-800 p-4 sm:p-5 shadow-2xl">
+    <div className="my-6 rounded-3xl bg-white dark:bg-[#060a12] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-2xl">
       {/* Header del simulador */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-200 dark:border-slate-800/80">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-sky-700 dark:text-cyan-400 shrink-0">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h4 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+            <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               Banco Óptico Interactivo HD: Trazado de Rayos Láser
             </h4>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">
               Desplaza el plano arrastrando con el ratón, ajusta el zoom con la rueda o los botones, y mueve el objeto azul.
             </p>
           </div>
@@ -542,7 +544,7 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
         <div className="flex items-center gap-1.5">
           <button
             onClick={handleResetView}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-colors"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors"
             title="Restablecer posición y zoom a 100%"
           >
             <Maximize2 className="w-3.5 h-3.5" />
@@ -550,7 +552,7 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
           </button>
           <button
             onClick={handleResetAll}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors"
             title="Restablecer valores originales del ejercicio"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -560,7 +562,7 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
       </div>
 
       {/* Canvas interactivo con controles flotantes de navegación */}
-      <div className="relative w-full h-[340px] sm:h-[420px] rounded-2xl overflow-hidden border border-slate-800 bg-[#060a12] select-none shadow-inner">
+      <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#060a12] select-none shadow-inner transition-colors duration-300">
         <canvas
           ref={canvasRef}
           onPointerDown={handlePointerDown}
@@ -572,32 +574,32 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
         />
 
         {/* Toolbar Flotante de Zoom y Navegación (Esquina superior derecha) */}
-        <div className="absolute top-3 right-3 flex items-center gap-1 p-1 rounded-xl bg-slate-900/85 backdrop-blur-md border border-slate-700/60 shadow-lg">
+        <div className="absolute top-3 right-3 flex items-center gap-1 p-1 rounded-xl bg-slate-900/85 backdrop-blur-md border border-slate-300 dark:border-slate-700/60 shadow-lg">
           <button
             onClick={handleZoomIn}
-            className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-cyan-500 hover:text-slate-950 text-slate-200 transition-colors"
+            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-cyan-500 hover:text-slate-950 text-slate-800 dark:text-slate-200 transition-colors"
             title="Acercar zoom (+)"
           >
             <ZoomIn className="w-4 h-4" />
           </button>
 
-          <span className="px-2 font-mono text-[11px] font-bold text-cyan-300 min-w-[44px] text-center">
+          <span className="px-2 font-mono text-[11px] font-bold text-sky-700 dark:text-cyan-300 min-w-[44px] text-center">
             {Math.round(zoom * 100)}%
           </span>
 
           <button
             onClick={handleZoomOut}
-            className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-cyan-500 hover:text-slate-950 text-slate-200 transition-colors"
+            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-cyan-500 hover:text-slate-950 text-slate-800 dark:text-slate-200 transition-colors"
             title="Alejar zoom (-)"
           >
             <ZoomOut className="w-4 h-4" />
           </button>
 
-          <div className="w-[1px] h-4 bg-slate-700 mx-0.5" />
+          <div className="w-[1px] h-4 bg-slate-200 dark:bg-slate-700 mx-0.5" />
 
           <button
             onClick={handleCenterOnObject}
-            className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-cyan-500 hover:text-slate-950 text-slate-200 transition-colors"
+            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-cyan-500 hover:text-slate-950 text-slate-800 dark:text-slate-200 transition-colors"
             title="Centrar en el objeto luminoso"
           >
             <Focus className="w-4 h-4" />
@@ -605,7 +607,7 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
 
           <button
             onClick={handleResetView}
-            className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
             title="Restablecer vista 100%"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -613,8 +615,8 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
         </div>
 
         {/* Leyenda y Tip flotante de navegación interactiva (Esquina inferior izquierda) */}
-        <div className="absolute bottom-3 left-3 px-3 py-1.5 rounded-xl bg-slate-900/85 backdrop-blur-md border border-slate-700/60 text-[11px] text-slate-300 flex items-center gap-2 pointer-events-none shadow-md">
-          <Move className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
+        <div className="absolute bottom-3 left-3 px-3 py-1.5 rounded-xl bg-slate-900/85 backdrop-blur-md border border-slate-300 dark:border-slate-700/60 text-[11px] text-slate-700 dark:text-slate-300 flex items-center gap-2 pointer-events-none shadow-md">
+          <Move className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400 animate-pulse" />
           <span>
             <strong>Arrastra</strong> para mover el plano • <strong>Rueda</strong> para zoom • <strong>Flecha azul</strong> para p
           </span>
@@ -627,8 +629,8 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
         <div className="space-y-3">
           <div>
             <div className="flex justify-between text-xs font-mono mb-1">
-              <span className="text-slate-400">Distancia Objeto (p):</span>
-              <span className="text-cyan-400 font-bold">{objectDistance} cm</span>
+              <span className="text-slate-600 dark:text-slate-400">Distancia Objeto (p):</span>
+              <span className="text-sky-700 dark:text-cyan-400 font-bold">{objectDistance} cm</span>
             </div>
             <input
               type="range"
@@ -637,14 +639,14 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
               step="1"
               value={objectDistance}
               onChange={(e) => setObjectDistance(parseFloat(e.target.value))}
-              className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+              className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
             />
           </div>
 
           <div>
             <div className="flex justify-between text-xs font-mono mb-1">
-              <span className="text-slate-400">Distancia Focal (f):</span>
-              <span className="text-amber-400 font-bold">{focalLength} cm</span>
+              <span className="text-slate-600 dark:text-slate-400">Distancia Focal (f):</span>
+              <span className="text-amber-700 dark:text-amber-400 font-bold">{focalLength} cm</span>
             </div>
             <input
               type="range"
@@ -653,14 +655,14 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
               step="1"
               value={focalLength}
               onChange={(e) => setFocalLength(parseFloat(e.target.value))}
-              className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400"
+              className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400"
             />
           </div>
 
           <div>
             <div className="flex justify-between text-xs font-mono mb-1">
-              <span className="text-slate-400">Zoom de Vista:</span>
-              <span className="text-slate-200 font-bold">{Math.round(zoom * 100)}%</span>
+              <span className="text-slate-600 dark:text-slate-400">Zoom de Vista:</span>
+              <span className="text-slate-800 dark:text-slate-200 font-bold">{Math.round(zoom * 100)}%</span>
             </div>
             <input
               type="range"
@@ -669,37 +671,37 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
               step="0.05"
               value={zoom}
               onChange={(e) => setZoom(parseFloat(e.target.value))}
-              className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-400"
+              className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-400"
             />
           </div>
         </div>
 
         {/* Diagnóstico en tiempo real */}
-        <div className="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 grid grid-cols-2 gap-2.5 text-xs font-mono">
+        <div className="p-3.5 rounded-2xl bg-white/90 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2.5 text-xs font-mono">
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase">Posición Imagen (q):</span>
-            <span className={`font-bold text-sm ${isVirtual ? 'text-purple-400' : 'text-rose-400'}`}>
+            <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase">Posición Imagen (q):</span>
+            <span className={`font-bold text-sm ${isVirtual ? 'text-purple-700 dark:text-purple-400' : 'text-rose-700 dark:text-rose-400'}`}>
               {isAtFocus ? 'En el infinito (∞)' : `${q.toFixed(2)} cm`}
             </span>
           </div>
 
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase">Aumento Lateral (M):</span>
-            <span className="font-bold text-sm text-slate-100">
+            <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase">Aumento Lateral (M):</span>
+            <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
               {isAtFocus ? 'Indefinido' : `${magnification.toFixed(2)}x`}
             </span>
           </div>
 
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase">Naturaleza:</span>
-            <span className={`font-semibold ${isVirtual ? 'text-purple-300' : 'text-rose-300'}`}>
+            <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase">Naturaleza:</span>
+            <span className={`font-semibold ${isVirtual ? 'text-purple-700 dark:text-purple-300' : 'text-rose-700 dark:text-rose-300'}`}>
               {isVirtual ? 'Virtual (detrás del espejo)' : 'Real (intersección real)'}
             </span>
           </div>
 
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase">Orientación:</span>
-            <span className="font-semibold text-slate-200">
+            <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase">Orientación:</span>
+            <span className="font-semibold text-slate-800 dark:text-slate-200">
               {magnification < 0 ? 'Invertida' : 'Derecha'}
             </span>
           </div>

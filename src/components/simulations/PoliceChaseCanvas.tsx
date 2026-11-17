@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { Play, Pause, RotateCcw, Shield, Zap, Flag, TrendingUp, Navigation } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
 
@@ -15,6 +16,7 @@ interface PoliceChaseCanvasProps {
 
 export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Modo de visualización: Carretera física vs Gráfico Cartesiano x(t)
   const [viewMode, setViewMode] = useState<'highway' | 'graph'>('highway');
@@ -130,18 +132,19 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
 
     // Fondo paisaje nocturno / ruta
     const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-    bgGrad.addColorStop(0, '#030712');
-    bgGrad.addColorStop(0.5, '#0b1329');
-    bgGrad.addColorStop(1, '#070c18');
+    bgGrad.addColorStop(0, isDark ? '#030712' : '#f8fafc');
+    bgGrad.addColorStop(0.5, isDark ? '#0b1329' : '#f8fafc');
+    bgGrad.addColorStop(1, isDark ? '#070c18' : '#f8fafc');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
@@ -164,7 +167,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
     ctx.fillRect(paddingX - 25, roadY, roadW + 50, roadH);
 
     // Línea discontinua
-    ctx.strokeStyle = '#facc15';
+    ctx.strokeStyle = isDark ? '#facc15' : '#b45309';
     ctx.lineWidth = 2;
     ctx.setLineDash([12, 12]);
     ctx.beginPath();
@@ -191,7 +194,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
 
     // Marca de encuentro (729,7 m)
     const encPx = toPx(xEncounter);
-    ctx.strokeStyle = '#34d399';
+    ctx.strokeStyle = isDark ? '#34d399' : '#047857';
     ctx.lineWidth = 2;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
@@ -200,7 +203,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = '#34d399';
+    ctx.fillStyle = isDark ? '#34d399' : '#047857';
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'center';
     ctx.fillText(`🚩 Alcance xe = ${fmt(xEncounter, 1)} m`, encPx, roadY + roadH + 15);
@@ -401,7 +404,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
     drawBikeWheel(14, 5);  // Rueda delantera
 
     // Horquilla delantera telescópica y suspensión
-    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(14, 5);
@@ -409,7 +412,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
     ctx.stroke();
 
     // Tubo de escape cromado hacia atrás
-    ctx.strokeStyle = '#e2e8f0';
+    ctx.strokeStyle = isDark ? '#e2e8f0' : '#334155';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(-4, 4);
@@ -440,7 +443,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
 
     // Baúl / Maleta lateral policial trasera
     ctx.fillStyle = '#0f172a';
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 0.8;
     ctx.beginPath();
     ctx.roundRect(-17, -5, 8, 7, 2);
@@ -568,7 +571,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
 
     // Vector velocidad policía con glow neón
     ctx.save();
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2.5;
     ctx.shadowColor = '#38bdf8';
     ctx.shadowBlur = 6;
@@ -586,7 +589,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
     ctx.fill();
     ctx.restore();
 
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 9px monospace';
     ctx.textAlign = 'center';
     ctx.fillText(
@@ -605,28 +608,27 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
       ctx.beginPath();
       ctx.arc(encPx, roadY + roadH / 2, 40, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#34d399';
+      ctx.strokeStyle = isDark ? '#34d399' : '#047857';
       ctx.lineWidth = 2.5;
       ctx.stroke();
       ctx.restore();
     }
-  }, [currentTime, xCar, xPolice, vPoliceCurrent, isEncountered]);
-
+  }, [currentTime, xCar, xPolice, vPoliceCurrent, isEncountered, isDark, resizeTick]);
   return (
-    <div className="rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
+    <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400">
             <Shield className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               Persecución Policial: Moto Patrullera y Automóvil Infractor
               <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">
                 MRUV (12s a 3 m/s²) + MRU
               </span>
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Auto a 100 km/h (27,8 m/s). Moto acelera durante 12s hasta 36 m/s y lo alcanza a los {fmt(tEncounter, 2)} s a {fmt(xEncounter, 1)} metros.
             </p>
           </div>
@@ -634,13 +636,13 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
 
         <div className="flex items-center gap-2">
           {/* Selector de modo de vista */}
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-950/80 border border-slate-800">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-50/95 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800">
             <button
               onClick={() => setViewMode('highway')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
                 viewMode === 'highway'
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
             >
               <Navigation className="w-3.5 h-3.5" />
@@ -650,8 +652,8 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
               onClick={() => setViewMode('graph')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
                 viewMode === 'graph'
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
             >
               <TrendingUp className="w-3.5 h-3.5" />
@@ -660,7 +662,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
           </div>
 
           {isEncountered && (
-            <div className="hidden sm:flex px-3.5 py-1 rounded-full bg-emerald-950 border border-emerald-500 text-emerald-300 text-xs font-mono font-bold animate-pulse items-center gap-1.5">
+            <div className="hidden sm:flex px-3.5 py-1 rounded-full bg-emerald-950 border border-emerald-500 text-emerald-700 dark:text-emerald-300 text-xs font-mono font-bold animate-pulse items-center gap-1.5">
               <Flag className="w-3.5 h-3.5" /> ¡Alcanzado en x = {fmt(xEncounter, 1)} m!
             </div>
           )}
@@ -669,12 +671,12 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
 
       {viewMode === 'highway' ? (
         <>
-          <div className="relative w-full h-[300px] sm:h-[350px] rounded-2xl overflow-hidden border border-slate-800/80 bg-[#030712]">
+          <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#030712] transition-colors duration-300">
             <canvas ref={canvasRef} className="w-full h-full block" />
           </div>
 
           {/* Controles de Carretera */}
-          <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
+          <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setIsPlaying(!isPlaying)}
@@ -689,7 +691,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
                   setCurrentTime(0);
                   setIsPlaying(false);
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-semibold transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-slate-700 text-xs font-semibold transition-colors"
                 title="Reiniciar a t = 0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -701,7 +703,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
                   setCurrentTime(tEncounter);
                   setIsPlaying(false);
                 }}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-mono font-semibold transition-all"
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-mono font-semibold transition-all"
               >
                 <Zap className="w-3.5 h-3.5" />
                 <span>Saltar al Alcance (te = {fmt(tEncounter, 2)}s)</span>
@@ -709,7 +711,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
             </div>
 
             <div className="flex-1 min-w-[200px] flex items-center gap-3">
-              <span className="text-xs font-mono text-slate-400">t = 0s</span>
+              <span className="text-xs font-mono text-slate-600 dark:text-slate-400">t = 0s</span>
               <input
                 type="range"
                 min="0"
@@ -720,9 +722,9 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
                   setCurrentTime(parseFloat(e.target.value));
                   setIsPlaying(false);
                 }}
-                className="flex-1 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+                className="flex-1 h-2 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
               />
-              <span className="text-xs font-mono text-cyan-300 font-bold w-14 text-right">
+              <span className="text-xs font-mono text-sky-700 dark:text-cyan-300 font-bold w-14 text-right">
                 {currentTime.toFixed(1)}s
               </span>
             </div>
@@ -730,25 +732,25 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
 
           {/* Telemetría */}
           <div className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono text-xs">
-            <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-              <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Tiempo</span>
-              <span className="text-sm font-bold text-amber-300">{currentTime.toFixed(2)} s</span>
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+              <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Tiempo</span>
+              <span className="text-sm font-bold text-amber-700 dark:text-amber-300">{currentTime.toFixed(2)} s</span>
             </div>
-            <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-              <span className="block text-[10px] text-amber-400 uppercase tracking-wider">Auto Infractor</span>
-              <span className="text-sm font-bold text-amber-400">{xCar.toFixed(1)} m</span>
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+              <span className="block text-[10px] text-amber-700 dark:text-amber-400 uppercase tracking-wider">Auto Infractor</span>
+              <span className="text-sm font-bold text-amber-700 dark:text-amber-400">{xCar.toFixed(1)} m</span>
             </div>
-            <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-              <span className="block text-[10px] text-sky-400 uppercase tracking-wider">Moto Policía</span>
-              <span className="text-sm font-bold text-sky-400">{xPolice.toFixed(1)} m</span>
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+              <span className="block text-[10px] text-sky-700 dark:text-sky-400 uppercase tracking-wider">Moto Policía</span>
+              <span className="text-sm font-bold text-sky-700 dark:text-sky-400">{xPolice.toFixed(1)} m</span>
             </div>
-            <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-              <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Ventaja Auto</span>
-              <span className="text-sm font-bold text-slate-200">{Math.max(0, separation).toFixed(1)} m</span>
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+              <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Ventaja Auto</span>
+              <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{Math.max(0, separation).toFixed(1)} m</span>
             </div>
-            <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-              <span className="block text-[10px] text-emerald-400 uppercase tracking-wider">Velocidad Moto</span>
-              <span className="text-sm font-bold text-emerald-400">{(vPoliceCurrent * 3.6).toFixed(1)} km/h</span>
+            <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+              <span className="block text-[10px] text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Velocidad Moto</span>
+              <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{(vPoliceCurrent * 3.6).toFixed(1)} km/h</span>
             </div>
           </div>
         </>

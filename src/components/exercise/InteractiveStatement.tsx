@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { InitialData } from '@/types/exercise';
 import { PHYSICS_COLORS } from '@/constants/physicsColors';
 import { KaTeXMath } from '@/components/common/KaTeXMath';
@@ -10,12 +10,58 @@ interface InteractiveStatementProps {
   initialData: InitialData[];
 }
 
+const normalizeMathForMatch = (raw: string): string => {
+  return raw
+    .replace(/\\text\{([^}]*)\}/g, '$1')
+    .replace(/\\mathrm\{([^}]*)\}/g, '$1')
+    .replace(/\\operatorname\{([^}]*)\}/g, '$1')
+    .replace(/\\vec\{([^}]*)\}/g, '$1')
+    .replace(/\\hat\{([^}]*)\}/g, '$1')
+    .replace(/\\check\{([^}]*)\}/g, '$1')
+    .replace(/\{,\}/g, ',')
+    .replace(/(\d)\.(\d)/g, '$1,$2')
+    .replace(/\^\\circ|\\circ/g, '°')
+    .replace(/\\alpha/g, 'α')
+    .replace(/\\beta/g, 'β')
+    .replace(/\\gamma/g, 'γ')
+    .replace(/\\theta/g, 'θ')
+    .replace(/\\mu/g, 'μ')
+    .replace(/\\omega/g, 'ω')
+    .replace(/\\rho/g, 'ρ')
+    .replace(/\\delta/g, 'δ')
+    .replace(/\\Delta/g, 'Δ')
+    .replace(/\\sin/g, 'sen')
+    .replace(/\\cdot|\\times/g, '·')
+    .replace(/\\le/g, '≤')
+    .replace(/\\ge/g, '≥')
+    .replace(/\\approx/g, '≈')
+    .replace(/\\left|\\right|\\,|\\;|\\qquad|\\quad/g, ' ')
+    .replace(/\^2/g, '²')
+    .replace(/\^3/g, '³')
+    .replace(/\^\{-1\}/g, '⁻¹')
+    .replace(/\^\{-2\}/g, '⁻²')
+    .replace(/₁/g, '1')
+    .replace(/₂/g, '2')
+    .replace(/₃/g, '3')
+    .replace(/₄/g, '4')
+    .replace(/₀/g, '0')
+    .replace(/_\{([^}]*)\}/g, '$1')
+    .replace(/_([a-zA-Z0-9]+)/g, '$1')
+    .replace(/[{}]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+};
+
 export const InteractiveStatement: React.FC<InteractiveStatementProps> = ({ statement, initialData }) => {
   // Estado para el dato actualmente activo en tooltip
   const [activeData, setActiveData] = useState<{
     items: InitialData[];
     targetRect?: DOMRect;
   } | null>(null);
+
+  useEffect(() => {
+    setActiveData(null);
+  }, [statement]);
 
   // Mapeo agrupado de menciones textuales a sus datos iniciales correspondientes
   const mentionMap = useMemo(() => {
@@ -117,21 +163,86 @@ export const InteractiveStatement: React.FC<InteractiveStatementProps> = ({ stat
       return <div key={lineIndex} className="h-2" />;
     }
 
-    const parts = line.split(/(\$[^$]+\$)/g);
+    const parts = line.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/g);
 
     return (
       <p key={lineIndex} className="leading-relaxed mb-2 text-slate-800 dark:text-slate-200 text-sm sm:text-base">
         {parts.map((part, pIdx) => {
           if (!part) return null;
 
+          if (part.startsWith('$$') && part.endsWith('$$')) {
+            const mathContent = part.slice(2, -2);
+            const normMath = normalizeMathForMatch(mathContent);
+            const matchedItems = initialData.filter((data) => {
+              if (data.mentionInStatement) {
+                const normMention = normalizeMathForMatch(data.mentionInStatement);
+                if (normMention && (normMath.includes(normMention) || normMention === normMath)) {
+                  return true;
+                }
+              }
+              return false;
+            });
+
+            if (matchedItems.length > 0) {
+              const primaryItem = matchedItems[0];
+              const colorMeta = PHYSICS_COLORS[primaryItem.colorKey] || PHYSICS_COLORS.distance;
+              return (
+                <span
+                  key={pIdx}
+                  onMouseEnter={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    setActiveData({ items: matchedItems, targetRect: rect });
+                  }}
+                  onClick={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    setActiveData({ items: matchedItems, targetRect: rect });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 my-1 rounded-lg cursor-pointer transition-all border font-semibold group"
+                  style={{
+                    backgroundColor: `${colorMeta.hex}18`,
+                    borderColor: `${colorMeta.hex}60`,
+                    color: colorMeta.hex,
+                  }}
+                  title="Toca para ver el análisis de este dato"
+                >
+                  <KaTeXMath math={mathContent} block={false} />
+                  <HelpCircle
+                    className="w-3.5 h-3.5 inline-block shrink-0 opacity-70 group-hover:opacity-100"
+                    style={{ color: colorMeta.hex }}
+                  />
+                </span>
+              );
+            }
+
+            return <KaTeXMath key={pIdx} math={mathContent} block className="my-2" />;
+          }
+
           if (part.startsWith('$') && part.endsWith('$')) {
             const mathContent = part.slice(1, -1);
+            const normMath = normalizeMathForMatch(mathContent);
 
             const matchedItems = initialData.filter((data) => {
-              if (data.mentionInStatement && mathContent.includes(data.mentionInStatement)) return true;
+              if (data.mentionInStatement) {
+                const normMention = normalizeMathForMatch(data.mentionInStatement);
+                if (
+                  normMention &&
+                  (normMath.includes(normMention) ||
+                    (normMath.length >= 2 &&
+                      !/^[a-zA-Z]$/.test(normMath) &&
+                      normMention.endsWith(normMath) &&
+                      (normMention.length === normMath.length ||
+                        normMention[normMention.length - normMath.length - 1] === ' ')))
+                ) {
+                  return true;
+                }
+              }
+              const normSym = normalizeMathForMatch(data.symbol);
+              const normVal = normalizeMathForMatch(data.value);
               return (
-                mathContent.includes(data.symbol) &&
-                (mathContent.includes(data.value) || data.value.includes(mathContent))
+                Boolean(normSym) &&
+                Boolean(normVal) &&
+                normMath.includes(normSym) &&
+                (normMath.includes(normVal) || normVal.includes(normMath))
               );
             });
 
@@ -189,10 +300,10 @@ export const InteractiveStatement: React.FC<InteractiveStatementProps> = ({ stat
           style={{
             borderColor: PHYSICS_COLORS[activeData.items[0].colorKey]?.hex || '#f59e0b',
             top: activeData.targetRect
-              ? Math.min(window.innerHeight - 260, Math.max(16, activeData.targetRect.bottom + 8))
+              ? Math.max(16, Math.min(window.innerHeight - 260, activeData.targetRect.bottom + 8))
               : '50%',
             left: activeData.targetRect
-              ? Math.min(window.innerWidth - 360, Math.max(16, activeData.targetRect.left - 40))
+              ? Math.max(16, Math.min(window.innerWidth - 360, activeData.targetRect.left - 40))
               : '50%',
           }}
         >

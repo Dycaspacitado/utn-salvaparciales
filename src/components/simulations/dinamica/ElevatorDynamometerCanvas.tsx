@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { ElevatorDynamometerSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Eye, EyeOff } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid } from './VectorUtils';
@@ -79,6 +80,7 @@ const STATES_INFO: Record<ElevatorStateKey, StateData> = {
 
 export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const [activeState, setActiveState] = useState<ElevatorStateKey>(config?.activeState ?? 'c');
   const [viewMode, setViewMode] = useState<'real' | 'dcl'>('real');
@@ -129,13 +131,13 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -533,7 +535,7 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
       );
       ctx.restore();
     }
-  }, [viewMode, activeState, tensionT, stateData, animTime]);
+  }, [viewMode, activeState, tensionT, stateData, animTime, isDark, resizeTick]);
 
   return (
     <div className="w-full space-y-3">
@@ -604,12 +606,14 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
       </div>
 
       {/* Canvas Container: ALTURA FIJA GARANTIZADA */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD Telemetría Técnica */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-sm space-y-1.5 pointer-events-none">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
               <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">
                 Lectura Dinamómetro Ascensor
@@ -655,7 +659,6 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 };

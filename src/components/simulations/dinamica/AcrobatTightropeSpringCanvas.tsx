@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { AcrobatTightropeSpringSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Eye, EyeOff, Layers, Sliders, Scale } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid } from './VectorUtils';
@@ -9,6 +10,7 @@ interface AcrobatTightropeSpringCanvasProps {
 
 export const AcrobatTightropeSpringCanvas: React.FC<AcrobatTightropeSpringCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros interactivos del problema
   const [spanLength, setSpanLength] = useState<number>(config?.spanLengthM ?? 8); // 8 m
@@ -48,13 +50,13 @@ export const AcrobatTightropeSpringCanvas: React.FC<AcrobatTightropeSpringCanvas
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -136,15 +138,15 @@ export const AcrobatTightropeSpringCanvas: React.FC<AcrobatTightropeSpringCanvas
       ctx.lineTo(post2X, topY);
       ctx.stroke();
 
-      // Rótulos de longitud de cada mitad del cable (hipotenusa)
+      // Rótulos de longitud de cada mitad del cable colocados POR ENCIMA del cable para nunca pisar la cota h / (Descenso)
       ctx.fillStyle = isDark ? '#38bdf8' : '#0369a1';
-      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      const label1X = (post1X + midX) / 2 - 14;
-      const label1Y = (topY + midY) / 2 + 16;
+      const label1X = (post1X + midX) / 2 + 6;
+      const label1Y = (topY + midY) / 2 - 12;
       ctx.fillText(`ℓ = ${halfHypot.toFixed(2)} m`, label1X, label1Y);
-      const label2X = (post2X + midX) / 2 + 14;
-      const label2Y = (topY + midY) / 2 + 16;
+      const label2X = (post2X + midX) / 2 - 6;
+      const label2Y = (topY + midY) / 2 - 12;
       ctx.fillText(`ℓ = ${halfHypot.toFixed(2)} m`, label2X, label2Y);
       ctx.restore();
 
@@ -214,10 +216,10 @@ export const AcrobatTightropeSpringCanvas: React.FC<AcrobatTightropeSpringCanvas
 
       // 6. Cotas del triángulo rectángulo (semiluz 4 m, descenso 3 m)
       ctx.save();
-      // Cota de descenso h
+      // Cota de descenso h separada a la derecha del acróbata y con fondo limpio
       ctx.strokeStyle = '#10b981';
       ctx.lineWidth = 1.5;
-      const dimSagX = midX + 60;
+      const dimSagX = Math.min(post2X - 24, midX + Math.max(48, cableSpanPx * 0.22));
       ctx.beginPath();
       ctx.moveTo(dimSagX, topY);
       ctx.lineTo(dimSagX, midY);
@@ -237,19 +239,27 @@ export const AcrobatTightropeSpringCanvas: React.FC<AcrobatTightropeSpringCanvas
       ctx.setLineDash([2, 2]);
       ctx.beginPath();
       ctx.moveTo(midX, topY);
-      ctx.lineTo(dimSagX + 10, topY);
+      ctx.lineTo(dimSagX + 8, topY);
       ctx.moveTo(midX, midY);
-      ctx.lineTo(dimSagX + 10, midY);
+      ctx.lineTo(dimSagX + 8, midY);
       ctx.stroke();
+      ctx.setLineDash([]);
 
-      ctx.fillStyle = '#10b981';
+      const sagMidY = (topY + midY) / 2;
+      const sagBoxX = Math.min(width - 92, dimSagX + 6);
+      ctx.fillStyle = isDark ? 'rgba(13, 17, 23, 0.85)' : 'rgba(248, 250, 252, 0.92)';
+      ctx.beginPath();
+      ctx.roundRect(sagBoxX, sagMidY - 14, 78, 30, 5);
+      ctx.fill();
+
+      ctx.fillStyle = isDark ? '#34d399' : '#059669';
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText(`h = ${sag} m`, dimSagX + 6, (topY + midY) / 2 + 3);
-      ctx.fillText('(Descenso)', dimSagX + 6, (topY + midY) / 2 + 15);
+      ctx.fillText(`h = ${sag} m`, sagBoxX + 4, sagMidY - 2);
+      ctx.fillText('(Descenso)', sagBoxX + 4, sagMidY + 12);
 
-      // Cota horizontal semiluz L/2 = 4 m
-      const dimTopY = topY - 26;
+      // Cota horizontal semiluz L/2 = 4 m bien arriba de la línea L₀
+      const dimTopY = topY - 32;
       ctx.setLineDash([]);
       ctx.strokeStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.beginPath();
@@ -278,7 +288,8 @@ export const AcrobatTightropeSpringCanvas: React.FC<AcrobatTightropeSpringCanvas
       const dclCenterX = width * 0.5;
       const dclCenterY = height * 0.48;
 
-      // 1. Ejes Canónicos Cartesianos XY
+      // 1. Ejes Canónicos Cartesianos XY (escalados para 280px..810px)
+      const sc = Math.min(1, (width - 40) / 380);
       ctx.save();
       ctx.strokeStyle = isDark ? '#475569' : '#cbd5e1';
       ctx.lineWidth = 1.2;
@@ -286,22 +297,22 @@ export const AcrobatTightropeSpringCanvas: React.FC<AcrobatTightropeSpringCanvas
 
       // Eje X
       ctx.beginPath();
-      ctx.moveTo(dclCenterX - 180, dclCenterY);
-      ctx.lineTo(dclCenterX + 180, dclCenterY);
+      ctx.moveTo(dclCenterX - 165 * sc, dclCenterY);
+      ctx.lineTo(dclCenterX + 165 * sc, dclCenterY);
       ctx.stroke();
 
       // Eje Y
       ctx.beginPath();
-      ctx.moveTo(dclCenterX, dclCenterY - 150);
-      ctx.lineTo(dclCenterX, dclCenterY + 150);
+      ctx.moveTo(dclCenterX, dclCenterY - 138 * sc);
+      ctx.lineTo(dclCenterX, dclCenterY + 138 * sc);
       ctx.stroke();
 
       ctx.setLineDash([]);
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 11px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('+X', dclCenterX + 195, dclCenterY + 4);
-      ctx.fillText('+Y', dclCenterX, dclCenterY - 160);
+      ctx.fillText('+X', dclCenterX + 178 * sc, dclCenterY + 4);
+      ctx.fillText('+Y', dclCenterX, dclCenterY - 148 * sc);
       ctx.restore();
 
       // 2. Partícula aislada (Nudo central)
@@ -317,11 +328,11 @@ export const AcrobatTightropeSpringCanvas: React.FC<AcrobatTightropeSpringCanvas
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('NUDO (O)', dclCenterX + 12, dclCenterY - 12);
+      ctx.fillText('NUDO (O)', dclCenterX + 12, dclCenterY + 14);
       ctx.restore();
 
       // 3. Vector Peso P hacia abajo
-      const weightVectorLen = 110;
+      const weightVectorLen = Math.round(98 * sc);
       drawVectorArrow(
         ctx,
         dclCenterX,
@@ -330,11 +341,11 @@ export const AcrobatTightropeSpringCanvas: React.FC<AcrobatTightropeSpringCanvas
         dclCenterY + weightVectorLen,
         '#ef4444',
         `P = ${acrobatWeight} N`,
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: 'end', labelOffset: 14 }
       );
 
       // 4. Vector Tensión T1 hacia arriba e izquierda a θ
-      const tensionLen = 135;
+      const tensionLen = Math.round(120 * sc);
       const t1EndX = dclCenterX - tensionLen * cosTheta;
       const t1EndY = dclCenterY - tensionLen * sinTheta;
 
@@ -345,8 +356,8 @@ export const AcrobatTightropeSpringCanvas: React.FC<AcrobatTightropeSpringCanvas
         t1EndX,
         t1EndY,
         '#38bdf8',
-        `T₁ = ${tensionN.toFixed(0)} N (θ = ${thetaDeg.toFixed(1)}°)`,
-        { labelPosition: 'end', labelOffset: 16 }
+        `T₁=${tensionN.toFixed(0)}N (${thetaDeg.toFixed(1)}°)`,
+        { labelPosition: 'end', labelOffset: 14 }
       );
 
       // 5. Vector Tensión T2 hacia arriba y derecha a θ
@@ -360,8 +371,8 @@ export const AcrobatTightropeSpringCanvas: React.FC<AcrobatTightropeSpringCanvas
         t2EndX,
         t2EndY,
         '#38bdf8',
-        `T₂ = ${tensionN.toFixed(0)} N (θ = ${thetaDeg.toFixed(1)}°)`,
-        { labelPosition: 'end', labelOffset: 16 }
+        `T₂=${tensionN.toFixed(0)}N (${thetaDeg.toFixed(1)}°)`,
+        { labelPosition: 'end', labelOffset: 14 }
       );
 
       // Proyecciones ortogonales punteadas de las componentes
@@ -379,44 +390,44 @@ export const AcrobatTightropeSpringCanvas: React.FC<AcrobatTightropeSpringCanvas
       ctx.lineTo(dclCenterX, dclCenterY);
       ctx.stroke();
 
-      ctx.fillStyle = '#10b981';
+      ctx.fillStyle = isDark ? '#34d399' : '#059669';
       ctx.font = '9.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`T₂y = ${(tensionN * sinTheta).toFixed(0)} N`, dclCenterX + 8, t2yY - 4);
       ctx.textAlign = 'center';
-      ctx.fillText(`T_y = ${(tensionN * sinTheta).toFixed(0)} N`, dclCenterX - 35, t2yY);
-      ctx.fillText(`T_y = ${(tensionN * sinTheta).toFixed(0)} N`, dclCenterX + 35, t2yY);
-
-      ctx.fillStyle = '#64748b';
-      ctx.fillText(`T_x = ${(tensionN * cosTheta).toFixed(0)} N`, t2xX - 30, dclCenterY + 14);
+      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+      ctx.fillText(`T₂x = ${(tensionN * cosTheta).toFixed(0)} N`, Math.min(width - 48, t2xX - 20), dclCenterY + 14);
       ctx.restore();
 
-      // Cuadro de balance estático
+      // Cuadro de balance estático en esquina inferior izquierda sin superposición
       ctx.save();
-      const infoX = width * 0.12;
-      const infoY = height * 0.78;
-      ctx.fillStyle = isDark ? 'rgba(30, 41, 59, 0.7)' : '#f8fafc';
+      const boxW = Math.min(205, width - 24);
+      const infoX = 16;
+      const infoY = height - 68;
+      ctx.fillStyle = isDark ? 'rgba(30, 41, 59, 0.82)' : 'rgba(248, 250, 252, 0.94)';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(infoX - 10, infoY - 14, 210, 56, 8);
+      ctx.roundRect(infoX, infoY, boxW, 54, 8);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('Condición de Equilibrio:', infoX, infoY);
+      ctx.fillText('Condición de Equilibrio:', infoX + 10, infoY + 16);
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
       ctx.font = '9.5px "JetBrains Mono", monospace';
-      ctx.fillText('ΣFy = 2·T·sen(θ) - P = 0', infoX, infoY + 16);
-      ctx.fillText('2 · (300 N) = 600 N  ✓', infoX, infoY + 30);
+      ctx.fillText('ΣFy = 2·T·sen(θ) - P = 0', infoX + 10, infoY + 32);
+      ctx.fillText(`2·(${(tensionN * sinTheta).toFixed(0)} N) = ${acrobatWeight} N ✓`, infoX + 10, infoY + 46);
       ctx.restore();
     }
-  }, [spanLength, acrobatWeight, sag, viewMode, halfSpan, halfHypot, deltaLTotal, sinTheta, cosTheta, thetaDeg, tensionN, springKNm]);
+  }, [spanLength, acrobatWeight, sag, viewMode, halfSpan, halfHypot, deltaLTotal, sinTheta, cosTheta, thetaDeg, tensionN, springKNm, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-slate-900 shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Toolbar Superior */}
@@ -454,57 +465,52 @@ export const AcrobatTightropeSpringCanvas: React.FC<AcrobatTightropeSpringCanvas
             {showHud ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
+      </div>
 
-        {/* HUD Telemetría Problema 32 */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-xs space-y-1.5 pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
-              <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">Equilibrio & Rigidez del Cable</span>
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-200">
-                2·T·sen(θ) = P
-              </span>
+      {/* Telemetría debajo del lienzo (cero superposición sobre montaje o DCL) */}
+      {showHud && (
+        <div className="p-3 rounded-2xl bg-white dark:bg-[#181614] border border-slate-200 dark:border-[#373432] shadow-sm space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-[#2c2a27] pb-1.5">
+            <span className="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300 uppercase">
+              Equilibrio & Rigidez del Cable
+            </span>
+            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-200">
+              2·T·sen(θ) = P
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-xs font-mono">
+            <div>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Peso Acróbata:</span>
+              <span className="font-bold text-rose-600 dark:text-rose-400">{acrobatWeight} N</span>
             </div>
-
-            <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-              <div>
-                <span className="text-[10px] text-slate-400 block">Peso Acróbata:</span>
-                <span className="font-bold text-rose-600 dark:text-rose-400">{acrobatWeight} N</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-400 block">Flecha / Descenso:</span>
-                <span className="font-bold text-slate-700 dark:text-[#e7e1de]">{sag.toFixed(1)} m</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-400 block">Longitud Deformada:</span>
-                <span className="font-bold text-slate-700 dark:text-[#e7e1de]">{totalLength.toFixed(2)} m</span>
-                <span className="text-[9px] text-slate-400"> (2 × 5 m)</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-400 block">Estiramiento ΔL:</span>
-                <span className="font-bold text-amber-600 dark:text-amber-400">{deltaLTotal.toFixed(2)} m</span>
-              </div>
-              <div className="col-span-2 pt-1 border-t border-slate-100 dark:border-[#2c2a27] grid grid-cols-2 gap-2">
-                <div>
-                  <span className="text-[10px] text-slate-400 block">Tensión T:</span>
-                  <span className="text-base font-extrabold text-blue-600 dark:text-blue-400">
-                    {tensionN.toFixed(0)} N
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-400 block">Constante k:</span>
-                  <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">
-                    {springKNm.toFixed(0)} N/m
-                  </span>
-                </div>
-              </div>
+            <div>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Flecha / Descenso:</span>
+              <span className="font-bold text-slate-800 dark:text-[#e7e1de]">{sag.toFixed(1)} m</span>
             </div>
-
-            <div className="mt-1 pt-1 border-t border-slate-100 dark:border-[#2c2a27] text-[9.5px] font-mono text-slate-500">
-              T = 500 N; k = 250 N/m (Cotejo oficial pág. 42)
+            <div>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Longitud Deformada:</span>
+              <span className="font-bold text-slate-800 dark:text-[#e7e1de]">{totalLength.toFixed(2)} m</span>
+            </div>
+            <div>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Estiramiento ΔL:</span>
+              <span className="font-bold text-amber-600 dark:text-amber-400">{deltaLTotal.toFixed(2)} m</span>
+            </div>
+            <div>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Tensión T:</span>
+              <span className="font-bold text-blue-600 dark:text-blue-400">{tensionN.toFixed(0)} N</span>
+            </div>
+            <div>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Constante k:</span>
+              <span className="font-bold text-emerald-600 dark:text-emerald-400">{springKNm.toFixed(0)} N/m</span>
             </div>
           </div>
-        )}
-      </div>
+
+          <div className="pt-1 border-t border-slate-100 dark:border-[#2c2a27] text-[10px] font-mono text-slate-500 dark:text-slate-400">
+            T = 500 N; k = 250 N/m (Cotejo oficial pág. 42)
+          </div>
+        </div>
+      )}
 
       {/* Controles y Sliders Dinámicos */}
       <div className="flex flex-col gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">

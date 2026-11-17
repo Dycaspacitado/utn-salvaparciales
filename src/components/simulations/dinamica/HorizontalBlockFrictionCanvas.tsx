@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { HorizontalBlockFrictionSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Eye, EyeOff, Layers, Sliders, Play, Pause, Activity } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface HorizontalBlockFrictionCanvasProps {
 
 export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros físicos del problema 38
   const massKg = config?.massKg ?? 40; // 40 kg
@@ -80,13 +82,13 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -181,7 +183,7 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('CARRIL CINEMÁTICO DEDICADO EXTERIOR (ACELERACIÓN Y VELOCIDAD)', 35, trackY - 14);
+      ctx.fillText('CARRIL CINEMÁTICO DEDICADO EXTERIOR (ACELERACIÓN Y VELOCIDAD)', 35, trackY - 18);
 
       // Vector Aceleración a sobre el bloque en el carril superior
       const trackBlockCenterX = currentBlockX + blockW / 2;
@@ -197,7 +199,7 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
           trackY,
           aColor,
           `a = ${accelMs2.toFixed(2)} m/s²`,
-          { labelPosition: 'above', labelOffset: 12 }
+          { labelPosition: 'below', labelOffset: 12 }
         );
       } else {
         ctx.fillStyle = '#10b981';
@@ -260,7 +262,7 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
       ctx.font = 'bold 13px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL Canónico: Bloque Aislado (m = 40 kg)', dclCenterX, dclCenterY - 130);
+      ctx.fillText('DCL Canónico: Bloque Aislado (m = 40 kg)', dclCenterX, dclCenterY - 160);
 
       // Bloque aislado central
       ctx.save();
@@ -349,7 +351,7 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('CARRIL EXTERIOR: ACELERACIÓN CINEMÁTICA RESULTANTE (CERO VECTOR EN EL CUERPO)', 45, dclTrackY - 12);
+      ctx.fillText('CARRIL EXTERIOR: ACELERACIÓN CINEMÁTICA RESULTANTE (CERO VECTOR EN EL CUERPO)', 45, dclTrackY - 18);
 
       if (Math.abs(accelMs2) > 0.05) {
         const dclALen = Math.min(110, Math.max(20, Math.abs(accelMs2) * 55));
@@ -363,7 +365,7 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
           dclTrackY,
           dclAColor,
           `a = ${accelMs2.toFixed(2)} m/s²`,
-          { labelPosition: 'above', labelOffset: 12 }
+          { labelPosition: 'below', labelOffset: 12 }
         );
       } else {
         ctx.fillStyle = '#10b981';
@@ -373,18 +375,7 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
       }
       ctx.restore();
     }
-  }, [
-    appliedForceN,
-    frictionN,
-    massKg,
-    normalN,
-    weightN,
-    accelMs2,
-    velocity,
-    posX,
-    simTime,
-    viewMode,
-  ]);
+  }, [appliedForceN, frictionN, massKg, normalN, weightN, accelMs2, velocity, posX, simTime, viewMode, isDark, resizeTick]);
 
   return (
     <div className="w-full flex flex-col gap-3">
@@ -485,47 +476,48 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
       </div>
 
       {/* Canvas con altura garantizada */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Telemetría HUD Flotante */}
-        {showHud && (
-          <div className="absolute top-3 right-3 p-3 rounded-xl bg-slate-900/90 dark:bg-black/90 backdrop-blur-md border border-slate-700 text-white font-mono text-xs space-y-1.5 shadow-xl max-w-xs pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-700 pb-1">
-              <span className="font-bold text-sky-400 flex items-center gap-1.5">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1">
+              <span className="font-bold text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5" /> Telemetría de Dinámica
               </span>
-              <span className="text-[10px] text-slate-400 uppercase">Problema 38</span>
+              <span className="text-[10px] text-slate-600 dark:text-slate-400 uppercase">Problema 38</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Fuerza Aplicada F:</span>
-              <span className="font-bold text-sky-400">{appliedForceN} N</span>
+              <span className="text-slate-600 dark:text-slate-400">Fuerza Aplicada F:</span>
+              <span className="font-bold text-sky-700 dark:text-sky-400">{appliedForceN} N</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Fuerza de Rozamiento f_r:</span>
-              <span className="font-bold text-red-400">{frictionN} N</span>
+              <span className="text-slate-600 dark:text-slate-400">Fuerza de Rozamiento f_r:</span>
+              <span className="font-bold text-red-600 dark:text-red-400">{frictionN} N</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Fuerza Resultante ΣF_x:</span>
-              <span className="font-bold text-amber-300">{netForceN} N</span>
+              <span className="text-slate-600 dark:text-slate-400">Fuerza Resultante ΣF_x:</span>
+              <span className="font-bold text-amber-700 dark:text-amber-300">{netForceN} N</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Masa Inercial m:</span>
-              <span className="font-bold text-slate-200">{massKg} kg</span>
+              <span className="text-slate-600 dark:text-slate-400">Masa Inercial m:</span>
+              <span className="font-bold text-slate-800 dark:text-slate-200">{massKg} kg</span>
             </div>
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-emerald-300">Aceleración a = ΣF/m:</span>
-              <span className="font-bold text-emerald-400">{accelMs2.toFixed(2)} m/s²</span>
+            <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
+              <span className="text-emerald-700 dark:text-emerald-300">Aceleración a = ΣF/m:</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-400">{accelMs2.toFixed(2)} m/s²</span>
             </div>
             {isPlaying && (
               <div className="flex justify-between">
-                <span className="text-purple-300">Velocidad Instantánea v:</span>
-                <span className="font-bold text-purple-400">{velocity.toFixed(2)} m/s</span>
+                <span className="text-purple-700 dark:text-purple-300">Velocidad Instantánea v:</span>
+                <span className="font-bold text-purple-700 dark:text-purple-400">{velocity.toFixed(2)} m/s</span>
               </div>
             )}
           </div>
         )}
-      </div>
     </div>
   );
 };

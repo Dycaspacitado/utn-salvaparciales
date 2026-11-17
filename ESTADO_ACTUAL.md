@@ -23,6 +23,8 @@
 3. **Regla #2:** Fidelidad Física 1:1 en Canvas/Simulaciones (sin cajas genéricas, con telemetría y controles).
 4. **Regla #3:** Estructura Completa del Visor de Ejercicios (Breadcrumbs, Canvas, Pasos 01-05, Trampas de Examen, Q&A).
 5. **Regla #4:** Protocolo Anti-Caídas: Registro obligatorio de avances en este archivo + builds verificados.
+6. **Regla #5:** Cero Superposición en DCL y simulaciones.
+7. **Regla #6 (en `AGENTS.md`):** Verificación de Simulaciones en el navegador, con `scripts/audit/check_canvas.js` y capturas. Barrido automático de las 126 rutas (`optica-01..16`, `cinematica-01..31`, `dinamica-01..79`) completado en desktop (1280×900) con 0 hallazgos en `check_canvas.js`, más prueba multi-ancho/tema en P31 y P36.
 
 ---
 
@@ -714,4 +716,42 @@
   * `get_figma_data`: Extracción estructural de nodos, layouts, paddings, tipografías y colores.
   * `download_figma_images`: Descarga directa de SVGs y PNGs vectoriales.
   * Script directo de soporte: `node scripts/figma-fetch.js <URL-o-FileKey> [nodeId]`.
+
+---
+
+## 🔧 Auditoría Integral Visual, Tema Dual y Fidelidad UTN FRBA (2026-11-16)
+* **Canon matemático y consistencia de guías (`|g| = 10 m/s²`, `sen 37° = 0,6`, `cos 37° = 0,8`):**
+  * Unificado `canonDoc: 'Resumen - Física 16.12.12 V.4.pdf'`, citas de páginas, saltos de línea `\n` reales, `letter` en secciones, envoltorios LaTeX y `mentionInStatement` en `src/data/exercises/dinamica.ts` (P06–P79).
+  * Ajustadas simulaciones P42, P43, P56, P64, P65 y P76 al canon `g = 10 m/s²` (conservando aclaración explícita donde la guía impresa usó `g = 9,8 m/s²`), más P15/P16 de Óptica.
+  * Normalización matemática y cierre automático de tooltip al cambiar de ejercicio en `InteractiveStatement.tsx`, junto con `FormattedMathText.tsx` y `StepCard.tsx`.
+* **Sistema Reactivo Dual (Modo Claro/Oscuro), Redimensionado y Motor Anti-Colisiones:**
+  * Sincronización DOM inmediata en `ThemeContext.tsx` (`applyThemeToDom` + `useLayoutEffect`), `useCanvasThemeResize.ts` (`MutationObserver` + transición suave de `200ms` al cambiar de tema), `canvasTheme.ts` (`__isDark` en `ctx`) y `ActionReactionFBDCanvas.tsx` (`isDark` y `resizeTick` en el array de dependencias).
+  * Motor universal anti-colisiones en tiempo de render en `VectorUtils.ts` (`__placedBoxes` / `__placedSegments`, envoltura de `ctx.fillText` para detección/desfase y evaluación de candidatos alternativos en `drawVectorArrow` usando `__isDark` sin depender de clases DOM desfasadas).
+  * Corrección puntual del Problema 36 (`CoupledCartsSpringCanvas.tsx`): `CARRIL` centrado y vectores `a_A`/`a_B` por debajo, fuerzas `F_e` escalonadas en compresión (`b`/`c`), y títulos DCL elevados sobre `N_A`/`N_B`; más ajustes de separación en 12 simulaciones hermanas de Dinámica.
+  * Ampliación de altura de lienzos en **77 archivos** de Dinámica (`h-[540px] sm:h-[600px] lg:h-[640px]`), **34 archivos** de Óptica/Cinemática (`h-[440px] sm:h-[500px]`) y `KinematicGraphPlot.tsx` (`h-72 sm:h-80`), desacople de **38 tarjetas flotantes `showHud`** por debajo del lienzo con paleta dual Claro/Oscuro, y limpieza de `bg-[#050811]` / `bg-[#050914]` / `bg-[#090e1d]` en `HorizontalThrowBuildingCanvas.tsx` y `SlideProjectorCanvas.tsx`.
+  * Removidos caracteres combinados U+20D7 (`a⃗`, `v⃗`, `r⃗`) en etiquetas Canvas para evitar el glifo faltante `▯`.
+* **Pruebas Estáticas y de Física Verificadas (tras los últimos cambios):**
+  * `scripts/audit/scan_escapes.py` (`optica.ts`, `cinematica.ts`, `dinamica.ts`): `exit=0`.
+  * `scripts/audit/verify_optica.py`: `ERRORES: 0 de 59` (`exit=0`).
+  * `scripts/audit/verify_cinematica.py`: `ERRORES: 0 de 141` (`exit=0`).
+  * `scripts/audit/verify_dinamica.py` (P1–P79 texto y simulaciones): `0 discrepancias de 332 (0 en el texto, 0 en simulaciones)` (`exit=0`).
+  * `npx tsc --noEmit`: `exit=0`.
+  * `npm run build` (`tsc && vite build`): `exit=0` (**1781 módulos transformados**, compilado en 11.18 s).
+* **Verificación Completa en Navegador (2026-11-17, Chrome Headless + CDP sobre `http://localhost:3000/`):**
+  * UI global: `NotificationsDrawer.tsx` contenido sin desborde en 375 px (`scrollWidth <= 375`), `InteractiveStatement.tsx` cierra su tooltip al navegar.
+  * **Guardia Universal y Motor Vectorial:**
+    * `src/utils/canvasLayoutGuard.ts` (conectado desde `src/hooks/useCanvasThemeResize.ts`): guardia global para las 126 simulaciones que evita desbordes de bordes de lienzo, recortes de texto sobre bordes de recuadros, solapamientos entre tarjetas/paneles y colisiones entre rótulos.
+    * `src/components/simulations/dinamica/VectorUtils.ts`: escalonamiento axial prioritario en `labelPosition: 'end'` con línea guía punteada (`> 22 px`), penalización frente a `rects` y `boxes`, y delegación limpia de texto a `canvasLayoutGuard`.
+  * **Correcciones específicas y capturas inspeccionadas:**
+    * Problema 31 (`dinamica-31` / `MarbleTableFourSpringsCanvas.tsx`): `Montaje 1:1` con cota `d` fuera de la línea verde, `Δx` alineada sin corte y subtítulos responsivos `k₁`–`k₄`; `DCL Mesada y Resortes` con escalonamiento alternado (`labelOffset` 14 y 42), sentidos físicos de 3.ª Ley en `RESORTE i` (`N_base` arriba, `F_mesada` abajo) y apilado vertical limpio en 375 px. Verificado con `check_canvas.js` = `0` hallazgos en `1280×900` y en `375 / 800 / 1400 px` (Modo Claro y Oscuro), e inspeccionado en capturas (`p31_montaje_light_desktop.png`, `p31_dcl_light_desktop.png`, `p31_dcl_dark_desktop.png`, `p31_dcl_light_375.png`).
+    * Problema 36 (`dinamica-36` / `CoupledCartsSpringCanvas.tsx`): escala móvil en `Montaje 1:1`, vectores `F_e` inferiores sin cruzar texto `"Carrito A/B"`, cota `L` elevada. Verificado con `check_canvas.js` = `0` hallazgos en `1280×900` (todos los modos/incisos, incluido DCL Aislado) y en `375 / 800 / 1400 px` (Modo Claro y Oscuro), e inspeccionado en capturas de Montaje Caso C Claro y Oscuro (`p36_montaje_c_light.png`, `p36_dcl_c_dark.png`).
+    * Otros ajustes puntuales verificados en el barrido: `DiamondLightSpeedCanvas.tsx` (`optica-07`), `PiecewiseForceMotionCanvas.tsx` (`dinamica-04`), `VerticalBucketWaterSpinCanvas.tsx` (`dinamica-57`), `RotatingRodCylinderThresholdCanvas.tsx` (`dinamica-59`), `StoneWellAcousticCanvas.tsx` (`cinematica-12`), `RainTrainRelativeAngleCanvas.tsx` (`cinematica-31`).
+  * **Barrido automático completo de las 126 rutas (`scripts/audit/check_canvas.js` canónico + CDP en `1280×900` Modo Claro):**
+    * `selfTest()`: `ok: true` (`missing: []`, `falseAlarm: false`).
+    * Cobertura: **126 de 126 rutas con canvas activo** (79 Dinámica + 16 Óptica + 31 Cinemática), recorriendo todos los botones de vista/DCL/inciso/fig/caso en cada ejercicio: **`flagged: 0`**, **`responsiveFlagged: 0`** (para P31 y P36 en `375 / 800 / 1400 px` Claro/Oscuro).
+    * Problema 55 (`dinamica-55` / `StackedBlocksPulleyFrictionCanvas.tsx`): rótulos `Bloque A/B`, `f_AB = 0`, `P_B = 80 N`, `N'_AB = 40 N`, `f_mesa`, `f_AB` y `T` reubicados con escala responsiva en `Ver DCL Desacoplado` para evitar cruces con flechas y líneas guía; `VectorUtils.ts` penaliza líneas guía que cruzan pastillas/recuadros y `canvasLayoutGuard.ts` verifica `__placedSegmentsCss` al ubicar textos posteriores. `scripts/audit/check_canvas.js` amplía `selfTest()` y analiza `flecha atraviesa texto` / `flecha atraviesa recuadro`, y `scripts/audit/test_all_canvases.mjs` (`npm run test:canvas`) corrige el filtrado de botones `"Ver DCL..."`. Verificado en `dinamica-55` (`task-4686`, `Fig. a/b/c` × `Montaje / Ver DCL` en `375 / 800 / 1400 px` Claro/Oscuro): `flagged=0, responsiveFlagged=0`.
+    * **Pendiente al continuar tras respaldo en GitHub:** agregar timeout por ruta en `test_all_canvases.mjs` (tras cuelgue sin timeout de `task-4690`), correr `npm run test:canvas` completo sobre las 126 rutas con la detección de flechas + `"Ver DCL..."` habilitada, y agregar la tarjeta explicativa de nomenclatura DCL (`F_AB`, `N_A`, `N_AB`, `N'_AB`, etc.) en el visor.
+  * **Compilación actual verificada antes del respaldo:** `npx tsc --noEmit` + `npm run build` limpios (`1781` módulos, `14.38 s`, `exit=0`).
+  * **Alcance no recorrido exhaustivamente:** no se evaluaron los anchos estrechos `375 / 800 px`, Modo Oscuro ni extremos de sliders cuadro a cuadro en los 123 ejercicios restantes más allá de P31, P36 y P55, ni aún las 125 rutas restantes con la nueva detección de `flecha atraviesa texto` y botones `"Ver DCL..."`.
+
 

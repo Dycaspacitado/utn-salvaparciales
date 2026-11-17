@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { MovablePulleyMechanicalAdvantageSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Eye, EyeOff, Layers, Sliders, Scale } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -11,6 +12,7 @@ export const MovablePulleyMechanicalAdvantageCanvas: React.FC<MovablePulleyMecha
   config,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const weightMN = config?.weightMN ?? 200; // 200 N (M = 20 kg)
   const weightSmallN = config?.weightSmallN ?? 50; // 50 N (m = 5 kg)
@@ -82,13 +84,13 @@ export const MovablePulleyMechanicalAdvantageCanvas: React.FC<MovablePulleyMecha
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -410,12 +412,12 @@ export const MovablePulleyMechanicalAdvantageCanvas: React.FC<MovablePulleyMecha
       });
       ctx.restore();
     }
-  }, [viewMode, simTime, dispM, dispm, aM, am, tension, weightMN, weightSmallN, massM, massSmall, g]);
+  }, [viewMode, simTime, dispM, dispm, aM, am, tension, weightMN, weightSmallN, massM, massSmall, g, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Toolbar Superior */}
@@ -455,8 +457,10 @@ export const MovablePulleyMechanicalAdvantageCanvas: React.FC<MovablePulleyMecha
         </div>
 
         {/* HUD Telemetría Dinámica */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-xs space-y-1.5 pointer-events-none">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
               <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">Aparejo Potencial</span>
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">
@@ -466,19 +470,19 @@ export const MovablePulleyMechanicalAdvantageCanvas: React.FC<MovablePulleyMecha
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               <div>
-                <span className="text-[10px] text-slate-400 block">Acel. M (baja):</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Acel. M (baja):</span>
                 <span className="font-bold text-rose-500">{aM.toFixed(2)} m/s²</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Acel. m (sube):</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Acel. m (sube):</span>
                 <span className="font-bold text-emerald-500">{am.toFixed(2)} m/s²</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Tensión T cuerda:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Tensión T cuerda:</span>
                 <span className="font-bold text-sky-600 dark:text-sky-400">{tension.toFixed(1)} N</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Soporte polea móvil:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Soporte polea móvil:</span>
                 <span className="font-bold text-purple-600 dark:text-purple-400">2T = {(2 * tension).toFixed(0)} N</span>
               </div>
             </div>
@@ -488,7 +492,6 @@ export const MovablePulleyMechanicalAdvantageCanvas: React.FC<MovablePulleyMecha
             </div>
           </div>
         )}
-      </div>
 
       {/* Controles de Reproducción */}
       <div className="flex flex-col gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">

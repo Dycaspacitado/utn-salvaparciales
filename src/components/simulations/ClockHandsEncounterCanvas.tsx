@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { ClockHandsEncounterSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Clock, Sparkles } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
@@ -9,6 +10,7 @@ interface ClockHandsEncounterCanvasProps {
 
 export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps> = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // t en minutos desde las 12:00:00 (t=0)
   // Tiempo de encuentro exacto: t_e = (12/11) * 60 min ≈ 65.4545 min (1h 05m 27.27s)
@@ -75,9 +77,10 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
@@ -86,8 +89,8 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
 
     // Fondo técnico espacial
     const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-    bgGrad.addColorStop(0, '#09111e');
-    bgGrad.addColorStop(1, '#0f172a');
+    bgGrad.addColorStop(0, isDark ? '#09111e' : '#f8fafc');
+    bgGrad.addColorStop(1, isDark ? '#0f172a' : '#f8fafc');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
@@ -109,7 +112,7 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
     // 1. Bisel exterior del reloj
     const bezelGrad = ctx.createRadialGradient(cx, cy, clockRadius * 0.85, cx, cy, clockRadius);
     bezelGrad.addColorStop(0, '#1e293b');
-    bezelGrad.addColorStop(0.9, '#0f172a');
+    bezelGrad.addColorStop(0.9, isDark ? '#0f172a' : '#f8fafc');
     bezelGrad.addColorStop(1, '#334155');
     ctx.fillStyle = bezelGrad;
     ctx.beginPath();
@@ -122,8 +125,8 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
 
     // 2. Esfera interior
     const faceGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, clockRadius * 0.94);
-    faceGrad.addColorStop(0, '#0f172a');
-    faceGrad.addColorStop(1, '#020617');
+    faceGrad.addColorStop(0, isDark ? '#0f172a' : '#f8fafc');
+    faceGrad.addColorStop(1, isDark ? '#020617' : '#f8fafc');
     ctx.fillStyle = faceGrad;
     ctx.beginPath();
     ctx.arc(cx, cy, clockRadius * 0.94, 0, 2 * Math.PI);
@@ -191,7 +194,7 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
     const minHandLen = clockRadius * 0.80;
     const mx = cx + minHandLen * Math.cos(minRad);
     const my = cy + minHandLen * Math.sin(minRad);
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 3;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -211,15 +214,15 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
 
     // 9. Marca visual especial de superposición a 32.73° (justo después del 1)
     if (isEncounterNear) {
-      ctx.fillStyle = '#fbbf24';
+      ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
       ctx.font = 'bold 12px monospace';
       ctx.textAlign = 'center';
       ctx.fillText('¡SUPERPOSICIÓN CANÓNICA!', cx, cy + clockRadius * 0.40);
-      ctx.fillStyle = '#34d399';
+      ctx.fillStyle = isDark ? '#34d399' : '#047857';
       ctx.font = '11px monospace';
       ctx.fillText('θ = 32,73° respecto a las 12', cx, cy + clockRadius * 0.52);
     }
-  }, [tMin, thetaMinDeg, thetaHourDeg, isEncounterNear, activeTab]);
+  }, [tMin, thetaMinDeg, thetaHourDeg, isEncounterNear, activeTab, isDark, resizeTick]);
 
   const handleReset = () => {
     setIsPlaying(false);
@@ -230,33 +233,32 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
     setIsPlaying(false);
     setTMin(tEncounterMin);
   };
-
   return (
-    <div className="w-full rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-6 text-slate-100 shadow-xl space-y-5">
+    <div className="w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 text-slate-900 dark:text-slate-100 shadow-xl space-y-5">
       {/* Cabecera y Selector de Vistas */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <span className="p-1.5 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
               <Clock className="w-4 h-4" />
             </span>
-            <h3 className="font-bold text-base text-slate-100">
+            <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">
               Simulación 1:1 — Encuentro Angular de Agujas de Reloj
             </h3>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Minutero (ωm = 360°/h) vs Horario (ωh = 30°/h) • Superposición analítica en t = 12/11 h
           </p>
         </div>
 
         {/* Pestañas */}
-        <div className="flex items-center p-1 rounded-xl bg-slate-950/80 border border-slate-800 text-xs">
+        <div className="flex items-center p-1 rounded-xl bg-slate-50/95 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-xs">
           <button
             onClick={() => setActiveTab('clock')}
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'clock'
                 ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             Esfera Analógica 1:1
@@ -266,7 +268,7 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'angle-graph'
                 ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             θm(t) y θh(t) vs t
@@ -276,18 +278,18 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
 
       {/* Contenido Visual */}
       {activeTab === 'clock' ? (
-        <div className="relative w-full aspect-[16/9] max-h-[460px] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+        <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
           <canvas ref={canvasRef} className="w-full h-full block" />
 
           {/* Reloj Digital y Telemetría Flotante */}
           <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-            <span className="px-3 py-1.5 rounded-xl bg-slate-900/95 backdrop-blur border border-amber-500/40 font-mono text-sm font-bold text-amber-400 shadow-lg">
+            <span className="px-3 py-1.5 rounded-xl bg-slate-900/95 backdrop-blur border border-amber-500/40 font-mono text-sm font-bold text-amber-700 dark:text-amber-400 shadow-lg">
               ⏰ {timeFormatted}
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-slate-700/60 font-mono text-xs text-sky-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-sky-700 dark:text-sky-400">
               Minutero: {thetaMinDeg.toFixed(1)}°
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-slate-700/60 font-mono text-xs text-amber-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-amber-700 dark:text-amber-400">
               Horario: {thetaHourDeg.toFixed(1)}°
             </span>
           </div>
@@ -295,18 +297,18 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
           {/* Estado de Encuentro */}
           <div className="absolute top-3 right-3">
             {isEncounterNear ? (
-              <span className="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold font-mono animate-pulse">
+              <span className="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 text-xs font-bold font-mono animate-pulse">
                 ✓ SUPERPUESTAS EN 13h 05m 27s
               </span>
             ) : (
-              <span className="px-3 py-1 rounded-xl bg-slate-800/80 text-slate-400 border border-slate-700 text-xs font-mono">
+              <span className="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700 text-xs font-mono">
                 Δθ = {Math.abs(thetaMinDeg - thetaHourDeg).toFixed(1)}°
               </span>
             )}
           </div>
         </div>
       ) : (
-        <div className="w-full p-4 rounded-2xl bg-slate-950 border border-slate-800">
+        <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
           <KinematicGraphPlot
             config={{
               title: 'Cruce Angular: θm(t) = 360°·t vs θh(t) = 30°·t + 360° (t en horas)',
@@ -347,7 +349,7 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
       )}
 
       {/* Controles y Scrubber */}
-      <div className="space-y-3 p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80">
+      <div className="space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button
@@ -360,7 +362,7 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
 
             <button
               onClick={handleReset}
-              className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all flex items-center gap-1 text-xs"
+              className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-all flex items-center gap-1 text-xs"
               title="Reiniciar a las 12:00 hs"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -369,7 +371,7 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
 
             <button
               onClick={handleJumpToEncounter}
-              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 font-medium text-xs transition-all flex items-center gap-1.5"
+              className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-amber-700 dark:text-amber-400 border border-amber-500/30 font-medium text-xs transition-all flex items-center gap-1.5"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Saltar al Encuentro (13h 05m 27s)</span>
@@ -377,15 +379,15 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
           </div>
 
           <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-400">Velocidad:</span>
+            <span className="text-slate-600 dark:text-slate-400">Velocidad:</span>
             {[2, 5, 15].map((spd) => (
               <button
                 key={spd}
                 onClick={() => setSpeedMultiplier(spd)}
                 className={`px-2 py-1 rounded-lg font-mono transition-all ${
                   speedMultiplier === spd
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                    : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                    ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {spd} min/s
@@ -396,9 +398,9 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
 
         {/* Scrubber temporal en minutos */}
         <div className="space-y-1">
-          <div className="flex justify-between text-xs text-slate-400 font-mono">
+          <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 font-mono">
             <span>12:00:00 (t = 0 min)</span>
-            <span className="text-amber-400 font-bold">
+            <span className="text-amber-700 dark:text-amber-400 font-bold">
               t = {tMin.toFixed(2)} min ({display24Hours}h {minutes}m {seconds}s)
             </span>
             <span>13:15:00 (t = 75 min)</span>
@@ -413,57 +415,57 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
               setIsPlaying(false);
               setTMin(parseFloat(e.target.value));
             }}
-            className="w-full accent-amber-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+            className="w-full accent-amber-500 cursor-pointer h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg"
           />
         </div>
       </div>
 
       {/* Telemetría Canónica */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Velocidad Minutero (ωm)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-sky-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-sky-700 dark:text-sky-400">
             360°/h
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             = 6°/min = 2π rad/h
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Velocidad Horario (ωh)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-amber-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-amber-700 dark:text-amber-400">
             30°/h
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             = 0,5°/min = π/6 rad/h
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Tiempo de Encuentro (te)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-emerald-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-emerald-700 dark:text-emerald-400">
             12/11 h
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             = 1,0909 h = 65,45 min
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Hora Oficial de Cátedra
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-amber-300">
+          <span className="text-base sm:text-lg font-bold font-mono text-amber-700 dark:text-amber-300">
             13h 05m 27s
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             Ángulo θ = 32,73°
           </span>
         </div>

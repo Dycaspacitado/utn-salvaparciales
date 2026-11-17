@@ -126,8 +126,176 @@ chk('P15 canvas','N_c [N]',4.5,.4*10+.05*10,tol=1e-3); chk('P15 canvas','V en la
 # P19 (ContactBlocksPushCanvas: 0,6 y 0,8)
 chk('P19 canvas','a, fig. b, toFixed(2) [m/s²]',3.2,round(20*.8/5,2),tol=1e-3); chk('P19 canvas','Fc, fig. b, toFixed(1) [N]',9.6,round(3*20*.8/5,1),tol=1e-3)
 
+# ---------- PARTE 2: TEXTO DEL EJERCICIO (P20–P79) ----------
+# P20
+a=(40*g*s37-10*g)/50; chk('P20','a [m/s²]',2.80,a); chk('P20','T [N]',128,10*(g+a)); chk('P20','RN [N]',320,40*g*c37)
+# P21
+a=(12-4)*g/(12+4); T=4*(g+a); chk('P21','a [m/s²]',5,a); chk('P21','T [N]',60,T); chk('P21','T\' techo [N]',120,2*T)
+# P22
+a=2*2/2**2; m_add=2*1*a/(g-a); chk('P22','a [m/s²]',1,a); chk('P22','m [kg]',2/9,m_add,tol=0.01); chk('P22','v [m/s]',2,a*2)
+# P23
+a=30*g/(5+15+30); chk('P23','a [m/s²]',6,a); chk('P23','T1 [N]',30,5*a); chk('P23','T2 [N]',90,15*a)
+# P24
+for case,F,ea1,ea2 in [('a',240,0,0),('b',400,0,0),('c',720,0,5),('d',912,1.4,9),('e',1200,5,15)]:
+    T=F/2
+    ca1=max(0.0,(T-40*g)/40); ca2=max(0.0,(T-24*g)/24)
+    chk('P24',f'{case}) a1 [m/s²]',ea1,ca1,tol=1e-3); chk('P24',f'{case}) a2 [m/s²]',ea2,ca2,tol=1e-3)
+# P25
+a=(6-4)*g/10; chk('P25','a [m/s²]',2,a); chk('P25','T2 [N]',48,6*(g-a)); chk('P25','T1 [N]',36,3*(g+a)); chk('P25','v [m/s]',2,sqrt(2*a*1))
+# P26 (ejemplo m1=3, m2=1, M=4)
+m1,m2=3,1; T=2*m1*m2*g/(m1+m2); dP=2*T-(m1+m2)*g; chk('P26','ΔP ejemplo [N]',-10,-(m1-m2)**2*g/(m1+m2)); chk('P26','2T - (m1+m2)g [N]',-10,dP)
+# P27
+M,m=.6,.4; a=m*g/(M+m); chk('P27','a [m/s²]',4,a); chk('P27','v(5) [m/s]',12,-8+a*5); chk('P27','x(5) [m]',10,-8*5+.5*a*25); chk('P27','L total [m]',26,8**2/(2*a)+(.5*a*(5-8/a)**2))
+# P28
+aM=(200-2*50)/(20+4*5); chk('P28','aM [m/s²]',2.5,aM); chk('P28','am [m/s²]',5,2*aM); chk('P28','T [N]',75,50+5*2*aM)
+# P29
+chk('P29','Δx [cm]',5,100/20)
+# P30 (ejemplo k1=30, k2=60)
+chk('P30','paralelo ke',90,30+60); chk('P30','serie ke',20,30*60/(30+60)); chk('P30','opuestos ke',90,30+60)
+# P31
+k_eq=4*10000; dx=500/k_eq; chk('P31','d libre [cm]',3.75,5-100*dx)
+# P32
+ell=hypot(4,3); s_th=3/ell; T=600/(2*s_th); dL=2*(ell-4); chk('P32','k [N/m]',250,T/dL)
+# P33
+k=5/0.20; chk('P33','k [N/m]',25,k); chk('P33','F [N]',2,k*0.20-0.3*g)
+# P34
+x=(50*20+30*40)/(50+30); chk('P34','x [cm]',27.5,x); chk('P34','Fe [N]',375,50*(x-20))
+# P35
+chk('P35','Δx [m]',0.2,12*8/480)
+# P36
+chk('P36','a) aA',12.5,50/4); chk('P36','a) aB',0,0); Fe=120*.2; chk('P36','b) aA',6.5,(50-Fe)/4); chk('P36','b) aB',4,Fe/6)
+ac=50/10; Fe=6*ac; chk('P36','c) L [cm]',25,50-100*Fe/120)
+# P37
+k=12/(0.7-0.4); m=12/g; chk('P37','a) k [N/m]',40,k); chk('P37','b) a [m/s²]',20/3,(12-k*0.10)/m); chk('P37','c) Δx [m]',0.6,(12+m*g)/k)
+# P38
+chk('P38','F [N]',50,40*1+10)
+# P39
+chk('P39','a) Fm [N]',2.5,(.1*g)/0.4); chk('P39','b) a [m/s²]',7,(.1*g-0.3*1)/0.1); chk('P39','c) fe [N]',1,.1*g)
+# P40
+P=8/0.2; chk('P40','a) P [N]',40,P); chk('P40','b) μe',0.25,10/P)
+# P41
+chk('P41','a) T [N]',2,.2*g); mu=.2/(0.8+0.2); fr=mu*0.8*g; a=(4-fr)/1.2; chk('P41','b) a [m/s²]',2,a); chk('P41','b) T12 [N]',3.2,fr+0.8*a); chk('P41','b) T23 [N]',1.6,.2*(g-a))
+# P42
+a=2*12/4**2; fr=2*g*s37-2*a; chk('P42','a) fr [N]',9,fr); chk('P42','b) μc',0.5625,fr/(2*g*c37))
+# P43
+a=2*4.75/1**2; fr=50*c37-4*a; N=4*g+50*s37; chk('P43','a) fr [N]',2,fr); chk('P43','b) μc',0.02857,fr/N,tol=0.02)
+# P44
+F=(4*0.5+20)/s30; N=4*g+F*c30; muc=20/N; F3=(muc*4*g)/(s30-muc*c30)
+chk('P44','a) F [N]',44,F); chk('P44','b) μc',0.256,muc); chk('P44','c) F [N]',36.8,F3)
+# P45 (guía usa cos 30° ≈ 0,87 en bajada para d y e; verificamos exacto y redondeado)
+fr=0.3*2*g*c30; asub=g*(s30+0.3*c30); tsub=22/asub; d=22**2/(2*asub)
+abaj_g=g*(s30-0.3*0.87); tb_g=sqrt(2*31.8/abaj_g); vb_g=abaj_g*tb_g
+chk('P45','a) fr [N]',5.2,fr); chk('P45','b) t [s]',2.9,tsub); chk('P45','c) d [m]',31.8,d)
+chk('P45','d) t baj (guía c30=0,87) [s]',5.16,tb_g); chk('P45','e) v baj (guía) [m/s]',12.33,vb_g); chk('P45','f) fr con 5 kg [N]',13,0.3*5*g*c30)
+# P46
+a=2*8/2**2; m=40/(2*g*s37-a); chk('P46','a) m [kg]',5,m); chk('P46','b) fr [N]',10,m*g*s37-m*a)
+# P47
+a=2*8/2**2; T=10*(g-a); fr=T-5*g*s37-5*a; chk('P47','a) a [m/s²]',4,a); chk('P47','b) T [N]',60,T); chk('P47','c) fr [N]',10,fr)
+# P48
+chk('P48','a) F [N]',63,(5+8)*1+20+30); chk('P48','b) T [N]',25,5*1+20)
+# P49
+fc=.2*60*g; a=(40*g+fc)/100; T=40*(g-a); chk('P49','a) a [m/s²]',5.2,a); chk('P49','b) T [N]',192,T)
+chk('P49','c) t [s]',0.385,2/a); chk('P49','c) h [m]',0.385,2**2/(2*a),tol=0.02) # guía imprime 0,39 m
+# P50
+N=18*g-100*s37; Fx=100*c37; chk('P50','a) μe',0.66,Fx/N,tol=0.015); chk('P50','b) μc',0.29,(Fx-18*2.5)/N)
+# P51
+chk('P51','a) fr [N]',4,4*g*s37-2*g)
+ab=(6*g*s37-2*g-0.2*6*g*c37)/8; chk('P51','b) a [m/s²]',0.8,ab); chk('P51','b) T [N]',21.6,2*(g+ab)); chk('P51','b) fr [N]',9.6,.2*6*g*c37)
+chk('P51','c) fr [N]',6,3*g-4*g*s37)
+m_add=(4*g*s37+.3*4*g*c37)/g-2; ad=((2+m_add)*g-4*g*s37-.2*4*g*c37)/(4+2+m_add)
+chk('P51','d) m\' [kg]',1.36,m_add); chk('P51','d) a [m/s²]',0.435,ad); chk('P51','d) T [N]',32.14,(2+m_add)*(g-ad))
+# P52
+fr=6*g*s37; N1=6*g*c37; chk('P52','a) fr [N]',36,fr); chk('P52','a) μe min',0.75,fr/N1)
+chk('P52','b) a [m/s²]',0.5,(80-10-fr-0.5*N1)/20); chk('P52','c) |a2|',5.71,80/14)
+chk('P52','c) a1 sub',11.66,(fr+10+0.5*N1)/6,tol=1e-3); chk('P52','c) a1 baj',3.66,(fr+10-0.5*N1)/6,tol=2e-3)
+# P53
+chk('P53','I a) fr [N]',32,.1*40*g*c37); aI=(40*g*s37-10*g-32)/50; chk('P53','I b) a [m/s²]',2.16,aI); chk('P53','I c) T [N]',121.6,10*(g+aI))
+chk('P53','II a) fr [N]',140,40*g*s37-10*g); chk('P53','II c) T [N]',100,10*g)
+# P54
+fA=.3*2*g*c30; fB=.2*3*g*c30; a=(47-2*g*s30-3*g*s30-fA-fB)/5
+chk('P54','a) ½a [m/s²]',1.16,0.5*a); chk('P54','b) FAB [N]',27,3*a+3*g*s30+fB,tol=0.008)
+# P55
+chk('P55','a) F [N]',30,.25*12*g); chk('P55','b) F [N]',40,.25*12*g+.25*4*g); chk('P55','c) F [N]',50,.25*12*g+2*.25*4*g)
+# P56
+muc=s37/c37; a=-muc*g; chk('P56','a) d [m]',1.67,5**2/(2*abs(a))); chk('P56','b) fx [N]',-75,10*a); chk('P56','b) fy [N]',100,10*g)
+# P57
+chk('P57','v [m/s]',3.16,sqrt(g*1))
+# P58
+w=2*pi*(100/3)/60; chk('P58','μe',0.11,w**2*0.092/g,tol=0.02)
+# P59
+w=2*pi*1; m=(95-50)/(2*g); R=(50+m*g)/(m*w**2); chk('P59','m [kg]',2.25,m); chk('P59','R [m]',0.82,R)
+# P60
+T2=.2*4*0.6; T1=T2+.1*4*0.1; chk('P60','T1 [N]',0.52,T1); chk('P60','T2 [N]',0.48,T2)
+# P61
+chk('P61','θ [°]',11.39,degrees(atan(25**2/(g*310))))
+# P62
+R=2*s30; chk('P62','v [m/s]',2.4,sqrt(g*R*tan(radians(30)))); chk('P62','T [N]',4.6,.4*g/c30)
+# P63
+chk('P63','T [s]',1.85,2*pi*sqrt(1*c30/g))
+# P64
+G=6.67e-11; RT=6.4e6; chk('P64','mT con g=10 [kg]',6.14e24,g*RT**2/G,tol=0.005)
+# P65
+MT=6e24; gp=G*MT/(7e6)**2; chk('P65','gp calc (G·MT/r²) [m/s²]',8.17,gp,tol=0.005)
+# P67
+T=86400; r=(G*MT*T**2/(4*pi**2))**(1/3); v_kmh=2*pi*r/T*3.6
+chk('P67','r [m]',4.23e7,r,tol=0.005); chk('P67','v (T=86400) [km/h]',11074,v_kmh,tol=0.005)
+# P68
+r=6.4e6+6.3e5; chk('P68','v [km/s]',7.5,sqrt(G*MT/r)/1000,tol=0.007)
+# P69
+chk('P69','d [m]',7.2,12*sqrt(90)/(sqrt(90)+sqrt(40)))
+# P70
+r=1.5e11; T=365.25*86400; chk('P70','Ms [kg]',2e30,4*pi**2*r**3/(G*T**2),tol=0.01)
+# P71
+T=5*365.25*86400; chk('P71','d [km]',4.386e8,(G*2e30*T**2/(4*pi**2))**(1/3)/1000)
+# P72
+F31=G*2*5/25; F21=G*2*3/16
+chk('P72','a) F1x [1e-11 N]',2.65,F31*1e11,tol=0.01); chk('P72','a) F1y [1e-11 N]',2.48,F21*1e11,tol=0.01)
+F24x=-G*7*3/25; F34y=-G*7*5/16; F14=G*7*2/41; F4x=F24x-F14*5/sqrt(41); F4y=F34y-F14*4/sqrt(41)
+chk('P72','b) F4x [1e-11 N]',-7.37,F4x*1e11,tol=0.005); chk('P72','b) F4y exacto [1e-11 N]',-16.01,F4y*1e11,tol=0.005)
+# P73
+chk('P73','d [1e5 km]',3.45,3.84/(1+sqrt(0.0123)),tol=0.005)
+# P74 (GP/GT=4, MP/MT=4 -> (RP/RT)^2=1)
+chk('P74','RP/RT',1,sqrt(4/4))
+# P75
+chk('P75','kv [N s/m]',100,700/7)
+# P76 (canon g=10)
+V=(4/3)*pi*0.005**3; fv=(7200-700)*V*g; kv=fv/0.45; eta=kv/(6*pi*0.005)
+chk('P76','a) fv (g=10) [1e-2 N]',3.40,fv*100); chk('P76','b) kv (g=10) [1e-2 N s/m]',7.56,kv*100); chk('P76','c) η (g=10) [N s/m²]',0.80,eta)
+# P77
+chk('P77','a) |F| [N]',250,abs(0.05*(400-500)/0.02))
+chk('P77','b) F [N]',4000,2*(10-(-30))/0.02)
+chk('P77','c) |F| [N]',10,0.04*(2*5*s30)/0.02)
+# P78
+chk('P78','0..0,4s F [1e-3 N]',-2,0.002*(-0.2-0.2)/0.4*1000); chk('P78','0..0,8s F [N]',0,0.002*(0.2-0.2)/0.8)
+# P79
+# Fx = -(t-2) -> int 1..3 = 0 ; Fy = 3(-t^2+1) -> int 1..3 = [ -t^3 + 3t ]_1^3 = (-27+9)-(-1+3) = -20
+chk('P79','Iy [N s]',-20,(-27+9)-(-1+3)); chk('P79','px(3) [N s]',-20,10*(-2)+0); chk('P79','py(3) [N s]',10,10*3-20)
+chk('P79','vx(3) [m/s]',-2,-20/10); chk('P79','vy(3) [m/s]',1,10/10)
+
+n_texto2=len(rows)
+# ---------- PARTE 2: SIMULACIONES (P20–P79 canvases) ----------
+chk('P20 canvas','accel [m/s²]',2.80,(400*.6-100)/50,tol=1e-3); chk('P20 canvas','tension [N]',128,100+10*2.80,tol=1e-3)
+chk('P28 canvas','aM [m/s²]',2.5,(200-100)/40,tol=1e-3); chk('P28 canvas','T [N]',75,50+5*5,tol=1e-3)
+chk('P32 canvas','T [N]',500,600/(2*0.6),tol=1e-3); chk('P32 canvas','k [N/m]',250,500/2,tol=1e-3)
+chk('P37 canvas','m [kg]',1.2,12/10,tol=1e-3); chk('P37 canvas','a b) [m/s²]',20/3,(12-40*0.1)/1.2,tol=1e-3)
+chk('P42 canvas','sinTheta = 0,6 / fr [N]',9,2*10*0.6-2*1.5,tol=1e-3)
+chk('P43 canvas','sin=0,6, cos=0,8 / fr [N]',2,50*0.8-4*9.5,tol=1e-3)
+chk('P45 canvas','aSubida [m/s²]',7.598,10*(s30+0.3*c30),tol=1e-3); chk('P45 canvas','tBajada [s]',5.15,sqrt(2*d/(10*(s30-0.3*c30))),tol=3e-3)
+chk('P51 canvas','a b) [m/s²]',0.8,(60*0.6-20-0.2*60*0.8)/8,tol=1e-3)
+chk('P52 canvas','a b) [m/s²]',0.5,(80-10-36-0.5*48)/20,tol=1e-3)
+chk('P54 canvas','accel [m/s²]',2.3215,(47-20*s30-30*s30-0.3*20*c30-0.2*30*c30)/5,tol=1e-3)
+chk('P56 canvas','mu = 0,75 / a [m/s²]',-7.5,-(0.6/0.8)*10,tol=1e-3)
+chk('P59 canvas','R [m]',0.8162,(50+2.25*10)/(2.25*(2*pi)**2),tol=1e-3)
+chk('P64 canvas','M_T (g=10) [1e24 kg]',6.14,10*(6.4e6)**2/6.67e-11/1e24,tol=2e-3)
+chk('P65 canvas','gp (G*MT/r²) [m/s²]',8.17,6.67e-11*6e24/(7e6)**2,tol=2e-3)
+chk('P76 canvas','fv (g=10) [1e-2 N]',3.40,(7200-700)*(4/3*pi*0.005**3)*10*100,tol=1e-3)
+chk('P79 canvas','Iy(3) [N s]',-20,-27+9-(-1+3),tol=1e-3)
+
 bad=[r for r in rows if 'ERROR' in r[4]]
 for i,r in enumerate(rows):
-    if i==n_texto: print('--- SIMULACIONES ---')
+    if i==n_texto: print('--- SIMULACIONES PARTE 1 (P1-P19) ---')
+    if i==n_texto2: print('--- SIMULACIONES PARTE 2 (P20-P79) ---')
     print(f'{r[0]:<16}{r[1]:<62}{r[2]!s:>10}{r[3]!s:>12}  {r[4]}')
-print(f'\n{len(bad)} discrepancias de {len(rows)} ({sum("ERROR" in r[4] for r in rows[:n_texto])} en el texto, {sum("ERROR" in r[4] for r in rows[n_texto:])} en simulaciones)')
+text_err = sum("ERROR" in r[4] for r in rows[:n_texto]) + sum("ERROR" in r[4] for r in rows[n_sim1:n_texto2]) if 'n_sim1' in globals() else sum("ERROR" in r[4] for r in rows if 'canvas' not in r[0])
+sim_err = sum("ERROR" in r[4] for r in rows if 'canvas' in r[0])
+print(f'\n{len(bad)} discrepancias de {len(rows)} ({text_err} en el texto, {sim_err} en simulaciones)')

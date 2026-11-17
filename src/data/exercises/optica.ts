@@ -3095,12 +3095,12 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
     cátedraAdvice: {
       professor: "Ing. Horacio Martínez",
       role: "Profesor Adjunto - Cátedra Física I",
-      text: "Regla de oro para sistemas centrados de dos lentes: LA IMAGEN DE LA PRIMERA LENTE ACTÚA COMO OBJETO DE LA SEGUNDA. La posición relativa es x2 = d - x'1 = 40 cm - 30 cm = 10 cm.",
+      text: "Regla de oro para sistemas centrados de dos lentes: LA IMAGEN DE LA PRIMERA LENTE ACTÚA COMO OBJETO DE LA SEGUNDA. Bajo la convención UTN (x'₁ < 0 real), la posición relativa es x₂ = d + x'₁ = 40 cm + (-30 cm) = 10 cm.",
     },
     catedraAdvice: {
       professor: "Ing. Horacio Martínez",
       role: "Profesor Adjunto - Cátedra Física I",
-      text: "Regla de oro para sistemas centrados de dos lentes: LA IMAGEN DE LA PRIMERA LENTE ACTÚA COMO OBJETO DE LA SEGUNDA. La posición relativa es x2 = d - x'1 = 40 cm - 30 cm = 10 cm.",
+      text: "Regla de oro para sistemas centrados de dos lentes: LA IMAGEN DE LA PRIMERA LENTE ACTÚA COMO OBJETO DE LA SEGUNDA. Bajo la convención UTN (x'₁ < 0 real), la posición relativa es x₂ = d + x'₁ = 40 cm + (-30 cm) = 10 cm.",
     },
     referenceFormula: {
       formula: "A_{\\text{total}} = A_1 \\cdot A_2, \\quad x_2 = d + x'_1 \\; (x'_1 < 0)",
@@ -3275,12 +3275,12 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
     cátedraAdvice: {
       professor: "Dra. Viviana Sánchez",
       role: "JTP Física I",
-      text: "El proyector proyecta sobre pantalla, por lo que la imagen es real e invertida (A = -24 => x' = 24x). La distancia solicitada entre la diapositiva y la pantalla es d = x + x' = 10 cm + 240 cm = 250 cm.",
+      text: "El proyector proyecta sobre pantalla, por lo que la imagen es real e invertida (A = -24 => x' = -24x). La distancia solicitada entre la diapositiva y la pantalla es d = x + |x'| = 10 cm + 240 cm = 250 cm.",
     },
     catedraAdvice: {
       professor: "Dra. Viviana Sánchez",
       role: "JTP Física I",
-      text: "El proyector proyecta sobre pantalla, por lo que la imagen es real e invertida (A = -24 => x' = 24x). La distancia solicitada entre la diapositiva y la pantalla es d = x + x' = 10 cm + 240 cm = 250 cm.",
+      text: "El proyector proyecta sobre pantalla, por lo que la imagen es real e invertida (A = -24 => x' = -24x). La distancia solicitada entre la diapositiva y la pantalla es d = x + |x'| = 10 cm + 240 cm = 250 cm.",
     },
     referenceFormula: {
       formula: "A = \\frac{x'}{x} = -24, \\quad \\frac{1}{x} - \\frac{1}{x'} = \\frac{1}{F}, \\quad d = x + |x'|",

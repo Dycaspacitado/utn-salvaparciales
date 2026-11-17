@@ -1,4 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
+import { fitLogicalViewport } from '@/utils/canvasTheme';
 import { DivergingLensAntSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Eye, ZoomIn } from 'lucide-react';
 
@@ -8,6 +10,7 @@ interface DivergingLensAntCanvasProps {
 
 export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Valores ópticos por defecto del Problema 13:
   // Objeto a 100 cm, F = -100 cm (P = -1 D), imagen virtual con x' = +50 cm
@@ -26,7 +29,7 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
 
   useEffect(() => {
     draw();
-  }, [objectDist]);
+  }, [objectDist, isDark, resizeTick]);
 
   const draw = () => {
     const canvas = canvasRef.current;
@@ -34,15 +37,14 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
-
-    ctx.clearRect(0, 0, width, height);
+    const width = 900;
+    const height = 400;
+    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#090d16' : '#f8fafc');
 
     // Fondo óptico degradado
     const bg = ctx.createLinearGradient(0, 0, 0, height);
-    bg.addColorStop(0, '#090d16');
-    bg.addColorStop(1, '#020617');
+    bg.addColorStop(0, isDark ? '#090d16' : '#f8fafc');
+    bg.addColorStop(1, isDark ? '#020617' : '#f8fafc');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
 
@@ -96,7 +98,7 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
 
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#f87171';
+      ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
       ctx.fillText(label, fx, axisY + 22);
       ctx.font = '9px sans-serif';
       ctx.fillText(`${absF} cm`, fx, axisY + 34);
@@ -128,13 +130,13 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
     ctx.fillStyle = glassGrad;
     ctx.fill();
 
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     // Símbolos de flechas divergentes en los extremos (prec/succ)
     ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     // Extremo superior: forma en V invertida invertida (divergente)
     ctx.beginPath();
     ctx.moveTo(lensX - 12, lensTop + 14);
@@ -152,7 +154,7 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
     ctx.restore();
 
     // Rótulo de la lente
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Lente Divergente', lensX, lensTop - 18);
@@ -289,14 +291,14 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.strokeStyle = '#fbbf24';
+    ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(lensX, axisY + 38);
     ctx.lineTo(antX, axisY + 38);
     ctx.stroke();
 
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`x = ${objectDist.toFixed(0)} cm (Objeto: Hormiga)`, (lensX + antX) / 2, axisY + 52);
@@ -312,14 +314,14 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
     drawAnt(imageX, axisY, magnification, true);
 
     // Cota de distancia de la imagen virtual
-    ctx.strokeStyle = '#c084fc';
+    ctx.strokeStyle = isDark ? '#c084fc' : '#7e22ce';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(lensX, axisY + 68);
     ctx.lineTo(imageX, axisY + 68);
     ctx.stroke();
 
-    ctx.fillStyle = '#c084fc';
+    ctx.fillStyle = isDark ? '#c084fc' : '#7e22ce';
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`x' = +${imageDist.toFixed(1)} cm (Imagen Virtual)`, (lensX + imageX) / 2, axisY + 82);
@@ -328,7 +330,7 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
     // Los rayos parten de la punta de la hormiga (cabeza/antena en antTipY):
     // 1. Rayo Paralelo:
     // Parte de antX a antTipY, viaja horizontalmente hacia la izquierda hasta la lente (lensX, antTipY).
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(antX, antTipY);
@@ -354,7 +356,7 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
     const uyF = dyF / distF;
 
     // Rayo refractado emergente hacia la izquierda:
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(lensX, antTipY);
@@ -379,7 +381,7 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
     const uxC = dxC / distC;
     const uyC = dyC / distC;
 
-    ctx.strokeStyle = '#34d399';
+    ctx.strokeStyle = isDark ? '#34d399' : '#047857';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(antX, antTipY);
@@ -400,92 +402,114 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
     ctx.beginPath();
     ctx.arc(imageX, imgTipY, 5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#ffffff';
+    ctx.strokeStyle = isDark ? '#ffffff' : '#0f172a';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.font = 'bold 10px sans-serif';
-    ctx.fillStyle = '#c084fc';
+    // Etiqueta encima del rayo paralelo con línea guía sutil hacia la intersección
+    const labelY = Math.min(imgTipY - 46, antTipY - 22);
+    ctx.save();
+    ctx.strokeStyle = isDark ? 'rgba(192, 132, 252, 0.7)' : 'rgba(126, 34, 206, 0.7)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 2]);
+    ctx.beginPath();
+    ctx.moveTo(imageX, imgTipY - 5);
+    ctx.lineTo(imageX, labelY + 10);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.font = 'bold 10.5px sans-serif';
+    const ivText = 'Intersección Virtual';
+    const ivW = ctx.measureText(ivText).width + 14;
+    const ivX = Math.max(12, Math.min(900 - ivW - 12, imageX - ivW / 2));
+    ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.94)';
+    ctx.strokeStyle = isDark ? '#c084fc' : '#7e22ce';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(ivX, labelY - 10, ivW, 20, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isDark ? '#e9d5ff' : '#6b21a8';
     ctx.textAlign = 'center';
-    ctx.fillText('Intersección Virtual', imageX, imgTipY - 14);
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ivText, ivX + ivW / 2, labelY);
+    ctx.restore();
   };
 
   const handleReset = () => {
     setObjectDist(100);
   };
-
   return (
-    <div className="flex flex-col w-full bg-slate-900 border border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl">
+    <div className="flex flex-col w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl">
       {/* Cabecera */}
-      <div className="flex flex-wrap items-center justify-between px-5 py-3.5 bg-slate-800/80 border-b border-slate-700/70 gap-3">
+      <div className="flex flex-wrap items-center justify-between px-5 py-3.5 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-700/70 gap-3">
         <div className="flex items-center gap-2.5">
           <span className="flex h-3 w-3 rounded-full bg-purple-400 animate-pulse" />
-          <h3 className="text-sm font-semibold text-slate-100 tracking-wide">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 tracking-wide">
             Banco Óptico 1:1 - Lente Delgada Divergente y Hormiga (Problema 13)
           </h3>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-2.5 py-1 bg-purple-500/10 text-purple-300 border border-purple-500/30 rounded-lg text-xs font-semibold">
+          <span className="px-2.5 py-1 bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/30 rounded-lg text-xs font-semibold">
             P = -1,0 D | F = -100 cm
           </span>
         </div>
       </div>
 
       {/* Canvas */}
-      <div className="relative w-full bg-slate-950 flex flex-col items-center justify-center p-4">
-        <div className="relative w-full max-w-4xl aspect-[16/7] min-h-[320px] flex items-center justify-center">
+      <div className="relative w-full bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4">
+        <div className="relative w-full max-w-4xl h-[440px] sm:h-[500px] flex items-center justify-center transition-colors duration-300">
           <canvas
             ref={canvasRef}
-            width={900}
-            height={400}
-            className="w-full h-full object-contain rounded-xl border border-slate-800 shadow-inner"
+            className="w-full h-full object-contain rounded-xl border border-slate-200 dark:border-slate-800 shadow-inner"
           />
         </div>
       </div>
 
       {/* Telemetría Óptica */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 px-5 py-3.5 bg-slate-950/70 border-t border-slate-800 text-xs">
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">🐜 Posición Hormiga (x)</span>
-          <span className="text-amber-400 font-mono text-base font-semibold">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 px-5 py-3.5 bg-slate-50/90 dark:bg-slate-950/70 border-t border-slate-200 dark:border-slate-800 text-xs">
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">🐜 Posición Hormiga (x)</span>
+          <span className="text-amber-700 dark:text-amber-400 font-mono text-base font-semibold">
             {objectDist.toFixed(0)} cm
           </span>
         </div>
 
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">🔍 Imagen Virtual (x')</span>
-          <span className="text-purple-400 font-mono text-base font-semibold">
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">🔍 Imagen Virtual (x')</span>
+          <span className="text-purple-700 dark:text-purple-400 font-mono text-base font-semibold">
             +{imageDist.toFixed(1)} cm
           </span>
         </div>
 
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">🎯 Distancia Focal (F)</span>
-          <span className="text-rose-400 font-mono text-base font-semibold">
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">🎯 Distancia Focal (F)</span>
+          <span className="text-rose-700 dark:text-rose-400 font-mono text-base font-semibold">
             -100,0 cm
           </span>
         </div>
 
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">⚡ Potencia Óptica (P)</span>
-          <span className="text-rose-400 font-mono text-base font-semibold">
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">⚡ Potencia Óptica (P)</span>
+          <span className="text-rose-700 dark:text-rose-400 font-mono text-base font-semibold">
             -1,00 D
           </span>
         </div>
 
-        <div className="col-span-2 md:col-span-1 flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">📐 Aumento Lateral (A)</span>
-          <span className="text-cyan-400 font-mono text-base font-semibold">
+        <div className="col-span-2 md:col-span-1 flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">📐 Aumento Lateral (A)</span>
+          <span className="text-sky-700 dark:text-cyan-400 font-mono text-base font-semibold">
             +{magnification.toFixed(2)}×
           </span>
         </div>
       </div>
 
       {/* Controles interactivos */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 px-5 py-4 bg-slate-900 border-t border-slate-800">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4 px-5 py-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-3 w-full md:w-80">
-          <span className="text-slate-400 text-xs font-medium whitespace-nowrap">Distancia Hormiga:</span>
+          <span className="text-slate-600 dark:text-slate-400 text-xs font-medium whitespace-nowrap">Distancia Hormiga:</span>
           <input
             type="range"
             min={40}
@@ -493,9 +517,9 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
             step={1}
             value={objectDist}
             onChange={(e) => setObjectDist(parseFloat(e.target.value))}
-            className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-400"
+            className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-400"
           />
-          <span className="text-purple-400 font-mono text-xs font-semibold w-12 text-right">
+          <span className="text-purple-700 dark:text-purple-400 font-mono text-xs font-semibold w-12 text-right">
             {objectDist.toFixed(0)}cm
           </span>
         </div>
@@ -503,14 +527,14 @@ export const DivergingLensAntCanvas: React.FC<DivergingLensAntCanvasProps> = ({ 
         <div className="flex items-center gap-2">
           <button
             onClick={() => setObjectDist(100)}
-            className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-purple-300 border border-purple-500/30 rounded-lg text-xs font-medium transition-all"
+            className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-purple-700 dark:text-purple-300 border border-purple-500/30 rounded-lg text-xs font-medium transition-all"
             title="Saltar a posición canónica del enunciado (x = 100 cm, x' = +50 cm)"
           >
             🎯 Saltar a Enunciado (x = 100 cm)
           </button>
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium transition-all border border-slate-700"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium transition-all border border-slate-300 dark:border-slate-700"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Reiniciar
           </button>

@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { RainTrainRelativeAngleSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, CloudRain, Sparkles, Train } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
@@ -9,6 +10,7 @@ interface RainTrainRelativeAngleCanvasProps {
 
 export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const baseTrainSpeed = config?.trainSpeedKmh ?? 50; // 50 km/h
   const baseRainAngle = config?.rainAngleDeg ?? 40; // 40°
@@ -61,16 +63,11 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
 
           // Fondo a través del vidrio: paisaje exterior que se desplaza hacia la izquierda según trainSpeed
           const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-          bgGrad.addColorStop(0, '#0c1524');
+          bgGrad.addColorStop(0, isDark ? '#0c1524' : '#f8fafc');
           bgGrad.addColorStop(0.7, '#1e293b');
-          bgGrad.addColorStop(1, '#0f172a');
+          bgGrad.addColorStop(1, isDark ? '#0f172a' : '#f8fafc');
           ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, width, height);
-
-          // Horizonte y postes exteriores desplazándose
-          const horizonY = height * 0.65;
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(0, horizonY, width, height - horizonY);
 
           // Vidrio de la ventanilla con marco
           const margin = 25;
@@ -89,6 +86,11 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
           glassGrad.addColorStop(1, 'rgba(56, 189, 248, 0.06)');
           ctx.fillStyle = glassGrad;
           ctx.fillRect(margin, margin, winW, winH);
+
+          // Horizonte y suelo exterior acotados dentro del vidrio de la ventanilla
+          const horizonY = height * 0.65;
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(margin + 1, horizonY, winW - 2, height - margin - horizonY - 1);
 
           // Trazas de lluvia sobre el vidrio
           // En la ventanilla, el tren avanza a la derecha (+X) => las gotas aparentan viajar hacia la izquierda (-X)
@@ -135,7 +137,7 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
           const arrowScale = 1.2;
 
           // Fondo HUD
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.88)' : 'rgba(255, 255, 255, 0.94)';
           ctx.strokeStyle = '#334155';
           ctx.lineWidth = 1;
           ctx.fillRect(hudX - 90, hudY - 45, 175, 120);
@@ -152,7 +154,7 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
           ctx.setLineDash([]);
 
           // Vector v_lluvia (vertical hacia abajo, 59.6 km/h)
-          ctx.strokeStyle = '#38bdf8';
+          ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
           ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.moveTo(hudX, hudY);
@@ -162,7 +164,7 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
           // Vector -v_tren (hacia la izquierda, trenSpeed km/h)
           const vRelEndX = hudX - trainSpeed * arrowScale;
           const vRelEndY = hudY + vRainVertical * arrowScale;
-          ctx.strokeStyle = '#f87171';
+          ctx.strokeStyle = isDark ? '#f87171' : '#dc2626';
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.moveTo(hudX, vRelEndY);
@@ -170,7 +172,7 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
           ctx.stroke();
 
           // Vector resultante de impacto relativo v_rel
-          ctx.strokeStyle = '#fbbf24';
+          ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
           ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.moveTo(hudX, hudY);
@@ -179,7 +181,7 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
 
           // Arco del ángulo θ con la vertical
           if (trainSpeed > 5) {
-            ctx.strokeStyle = '#fbbf24';
+            ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.arc(hudX, hudY, 24, Math.PI / 2, Math.PI / 2 + angleRad);
@@ -187,20 +189,20 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
           }
 
           // Rótulos del HUD
-          ctx.fillStyle = '#fbbf24';
+          ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
           ctx.font = 'bold 11px monospace';
           ctx.textAlign = 'left';
           ctx.fillText(`θ = ${angleDeg.toFixed(1)}°`, hudX - 80, hudY - 26);
           ctx.font = '10px monospace';
-          ctx.fillStyle = '#38bdf8';
+          ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
           ctx.fillText(`v_lluvia: 59,6 km/h`, hudX - 80, hudY - 10);
-          ctx.fillStyle = '#f87171';
+          ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
           ctx.fillText(`v_tren: ${trainSpeed.toFixed(0)} km/h`, hudX - 80, hudY + 6);
-          ctx.fillStyle = '#fbbf24';
+          ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
           ctx.fillText(`v_rel: ${vImpactRel.toFixed(1)} km/h`, hudX - 80, hudY + 22);
 
           // Línea indicadora del ángulo sobre la ventanilla
-          ctx.fillStyle = '#f8fafc';
+          ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
           ctx.font = 'bold 12px monospace';
           ctx.textAlign = 'left';
           ctx.fillText(
@@ -218,34 +220,33 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, [trainSpeed, angleRad, angleDeg, vImpactRel, isPlaying, activeTab, vRainVertical]);
-
+  }, [trainSpeed, angleRad, angleDeg, vImpactRel, isPlaying, activeTab, vRainVertical, isDark, resizeTick]);
   return (
-    <div className="w-full rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-6 text-slate-100 shadow-xl space-y-5">
+    <div className="w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 text-slate-900 dark:text-slate-100 shadow-xl space-y-5">
       {/* Cabecera */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20">
+            <span className="p-1.5 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/20">
               <CloudRain className="w-4 h-4" />
             </span>
-            <h3 className="font-bold text-base text-slate-100">
+            <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">
               Simulación 1:1 — Gotas de Lluvia sobre Ventanilla de Tren
             </h3>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Tren detenido: gotas verticales • Tren a 50 km/h: trazas a 40° • v_lluvia = 59,6 km/h
           </p>
         </div>
 
         {/* Pestañas */}
-        <div className="flex items-center p-1 rounded-xl bg-slate-950/80 border border-slate-800 text-xs">
+        <div className="flex items-center p-1 rounded-xl bg-slate-50/95 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-xs">
           <button
             onClick={() => setActiveTab('window')}
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'window'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             Ventanilla 1:1
@@ -255,7 +256,7 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'angle-speed-graph'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             Ángulo θ vs Rapidez del Tren
@@ -265,24 +266,24 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
 
       {/* Visualización */}
       {activeTab === 'window' ? (
-        <div className="relative w-full aspect-[16/9] max-h-[460px] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+        <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
           <canvas ref={canvasRef} className="w-full h-full block" />
 
           {/* Badges Flotantes */}
           <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-sky-500/40 font-mono text-xs text-sky-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-sky-500/40 font-mono text-xs text-sky-700 dark:text-sky-400">
               v_tren: {trainSpeed} km/h
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-amber-500/40 font-mono text-xs text-amber-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-amber-500/40 font-mono text-xs text-amber-700 dark:text-amber-400">
               Ángulo con la vertical: {angleDeg.toFixed(1)}°
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-emerald-500/40 font-mono text-xs text-emerald-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-emerald-500/40 font-mono text-xs text-emerald-700 dark:text-emerald-400">
               v_caída lluvia: 59,6 km/h
             </span>
           </div>
         </div>
       ) : (
-        <div className="w-full p-4 rounded-2xl bg-slate-950 border border-slate-800">
+        <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
           <KinematicGraphPlot
             config={{
               title: 'Inclinación de las Trazas: θ(v_tren) = arctan(v_tren / 59,6)',
@@ -312,7 +313,7 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
       )}
 
       {/* Selector Rápido y Slider de Velocidad del Tren */}
-      <div className="space-y-3 p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80">
+      <div className="space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button
@@ -327,8 +328,8 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
               onClick={() => setTrainSpeed(0)}
               className={`px-3 py-2 rounded-xl font-medium text-xs transition-all flex items-center gap-1.5 ${
                 trainSpeed === 0
-                  ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
-                  : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                  ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/40'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -339,8 +340,8 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
               onClick={() => setTrainSpeed(50)}
               className={`px-3 py-2 rounded-xl font-medium text-xs transition-all flex items-center gap-1.5 ${
                 trainSpeed === 50
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                  : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                  ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" />
@@ -348,7 +349,7 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
             </button>
           </div>
 
-          <span className="text-xs text-slate-400 font-mono">
+          <span className="text-xs text-slate-600 dark:text-slate-400 font-mono">
             {trainSpeed === 0
               ? 'Trazas perfectamente verticales paralelas al vidrio.'
               : trainSpeed === 50
@@ -359,9 +360,9 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
 
         {/* Slider de Velocidad del Tren */}
         <div className="space-y-1">
-          <div className="flex justify-between text-xs text-slate-400 font-mono">
+          <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 font-mono">
             <span>0 km/h (Parado)</span>
-            <span className="text-amber-400 font-bold">
+            <span className="text-amber-700 dark:text-amber-400 font-bold">
               v_tren = {trainSpeed} km/h • Inclinación θ = {angleDeg.toFixed(1)}°
             </span>
             <span>100 km/h (Rápido)</span>
@@ -373,57 +374,57 @@ export const RainTrainRelativeAngleCanvas: React.FC<RainTrainRelativeAngleCanvas
             step={1}
             value={trainSpeed}
             onChange={(e) => setTrainSpeed(parseInt(e.target.value))}
-            className="w-full accent-amber-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+            className="w-full accent-amber-500 cursor-pointer h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg"
           />
         </div>
       </div>
 
       {/* Telemetría Canónica */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Velocidad Caída Lluvia (|vL|)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-sky-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-sky-700 dark:text-sky-400">
             59,6 km/h
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             50 / tan(40°) = 59,59 km/h
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Velocidad del Tren (vT)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-amber-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-amber-700 dark:text-amber-400">
             50 km/h
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             Horizontal constante
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Ángulo con la Vertical (θ)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-emerald-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-emerald-700 dark:text-emerald-400">
             40,0°
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             tan(θ) = v_tren / v_lluvia
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Velocidad Impacto Ventanilla
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-amber-300">
+          <span className="text-base sm:text-lg font-bold font-mono text-amber-700 dark:text-amber-300">
             77,8 km/h
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             |v_rel| = 50 / sin(40°)
           </span>
         </div>

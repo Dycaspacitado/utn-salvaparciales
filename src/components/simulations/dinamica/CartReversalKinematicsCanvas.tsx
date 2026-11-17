@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { CartReversalKinematicsSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Eye, EyeOff, Layers, Sliders, FastForward, Flag } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface CartReversalKinematicsCanvasProps {
 
 export const CartReversalKinematicsCanvas: React.FC<CartReversalKinematicsCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const cartMass = config?.cartMassKg ?? 0.6; // 0.6 kg (600 g)
   const hangMass = config?.hangMassKg ?? 0.4; // 0.4 kg (400 g)
@@ -92,13 +94,13 @@ export const CartReversalKinematicsCanvas: React.FC<CartReversalKinematicsCanvas
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -460,12 +462,12 @@ export const CartReversalKinematicsCanvas: React.FC<CartReversalKinematicsCanvas
       });
       ctx.restore();
     }
-  }, [viewMode, simTime, currentX, currentV, currentL, currentD, a, tension, cartMass, hangMass, g, tInv, xInv]);
+  }, [viewMode, simTime, currentX, currentV, currentL, currentD, a, tension, cartMass, hangMass, g, tInv, xInv, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Toolbar Superior */}
@@ -505,8 +507,10 @@ export const CartReversalKinematicsCanvas: React.FC<CartReversalKinematicsCanvas
         </div>
 
         {/* HUD Telemetría Cinemática y Dinámica */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-xs space-y-1.5 pointer-events-none">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
               <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">Cinemática y Dinámica</span>
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200">
@@ -516,7 +520,7 @@ export const CartReversalKinematicsCanvas: React.FC<CartReversalKinematicsCanvas
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               <div>
-                <span className="text-[10px] text-slate-400 block">Velocidad v(t):</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Velocidad v(t):</span>
                 <span
                   className={`font-bold ${
                     currentV < 0 ? 'text-rose-500' : currentV > 0 ? 'text-emerald-500' : 'text-amber-500'
@@ -524,22 +528,22 @@ export const CartReversalKinematicsCanvas: React.FC<CartReversalKinematicsCanvas
                 >
                   {currentV.toFixed(2)} m/s
                 </span>
-                <span className="text-[9px] text-slate-400 block">
+                <span className="text-[9px] text-slate-600 dark:text-slate-400 block">
                   {currentV < 0 ? '← Izquierda' : currentV > 0 ? '→ Derecha' : 'Detenido (v=0)'}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Posición x(t):</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Posición x(t):</span>
                 <span className="font-bold text-sky-600 dark:text-sky-400">
                   {currentX >= 0 ? `+${currentX.toFixed(2)}` : currentX.toFixed(2)} m
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Longitud Recorrida L:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Longitud Recorrida L:</span>
                 <span className="font-bold text-amber-600 dark:text-amber-400">{currentL.toFixed(2)} m</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Desplazamiento d:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Desplazamiento d:</span>
                 <span className="font-bold text-purple-600 dark:text-purple-400">{currentD.toFixed(2)} m</span>
               </div>
             </div>
@@ -550,7 +554,6 @@ export const CartReversalKinematicsCanvas: React.FC<CartReversalKinematicsCanvas
             </div>
           </div>
         )}
-      </div>
 
       {/* Controles de Reproducción y Puntos Clave */}
       <div className="flex flex-col gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">

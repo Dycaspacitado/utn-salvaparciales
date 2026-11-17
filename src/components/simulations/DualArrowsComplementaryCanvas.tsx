@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { DualArrowsComplementarySimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, LineChart, Target, Compass, Sparkles } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
@@ -13,6 +14,7 @@ const notableSin = (deg: number) => (deg === 37 ? 0.6 : deg === 53 ? 0.8 : Math.
 
 export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros físicos del problema 19 de la cátedra UTN
   const v0 = config?.v0 ?? 50; // 50 m/s
@@ -109,9 +111,10 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
@@ -120,9 +123,9 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
 
     // Fondo degradado cielo diurno / técnico
     const sky = ctx.createLinearGradient(0, 0, 0, height);
-    sky.addColorStop(0, '#0c1729');
-    sky.addColorStop(0.7, '#13233d');
-    sky.addColorStop(1, '#0b1324');
+    sky.addColorStop(0, isDark ? '#0c1729' : '#f8fafc');
+    sky.addColorStop(0.7, isDark ? '#13233d' : '#f1f5f9');
+    sky.addColorStop(1, isDark ? '#0b1324' : '#f8fafc');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, height);
 
@@ -158,7 +161,7 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
     ctx.stroke();
 
     // Grilla métrica horizontal cada 40 m
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(148, 163, 184, 0.25)';
     ctx.lineWidth = 1;
     ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
     ctx.font = '10px monospace';
@@ -213,7 +216,7 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
     ctx.arc(origX, groundY - 6, 6, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#e2e8f0';
+    ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Punto de Disparo (0, 0)', origX, groundY + 30);
@@ -221,7 +224,7 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
     // Dibujo del blanco común (Diana a 240 m)
     const targetX = toScreenX(range);
     // Soporte diana
-    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(targetX, groundY);
@@ -243,7 +246,7 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
     ctx.fill();
 
     // Banderín en la diana
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 10px sans-serif';
     ctx.fillText(`Blanco Común (${range} m)`, targetX, groundY + 30);
 
@@ -275,7 +278,7 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
       ctx.arc(apogeeX, apogeeY, 4, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
       ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'center';
       ctx.fillText(`${label} (h = ${hMax}m)`, apogeeX, apogeeY - 8);
@@ -375,8 +378,7 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
       drawTrail(v0x2, v0y2, tImpact2, t, '#f59e0b');
       drawPhysicalArrow(a2.x, a2.y, a2.angle, '#f59e0b', 2, a2.isFlying);
     }
-  }, [t, filterView, activeTab, a1, a2]);
-
+  }, [t, filterView, activeTab, a1, a2, isDark, resizeTick]);
   return (
     <div className="w-full space-y-4">
       {/* Selector de pestañas */}
@@ -427,7 +429,7 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
         {/* Filtro de flechas */}
         {activeTab === 'scenario' && (
           <div className="flex items-center gap-1 text-xs">
-            <span className="text-slate-400 text-[11px] font-mono mr-1">Ver:</span>
+            <span className="text-slate-600 dark:text-slate-400 text-[11px] font-mono mr-1">Ver:</span>
             <button
               onClick={() => setFilterView('both')}
               className={`px-2 py-1 rounded-lg font-medium text-[11px] ${
@@ -465,17 +467,17 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
       {/* Vista principal: Canvas o Gráficos */}
       {activeTab === 'scenario' ? (
         <div className="space-y-3">
-          <div className="relative w-full aspect-[16/9] min-h-[340px] max-h-[460px] rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-inner">
+          <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-inner transition-colors duration-300">
             <canvas ref={canvasRef} className="w-full h-full block" />
 
             {/* Badges superiores sobre el canvas */}
             <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
               <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-white text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
-                <Target className="w-3.5 h-3.5 text-sky-400" />
+                <Target className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
                 Alcance común: {range} m
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-amber-300 text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-amber-700 dark:text-amber-300 text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                 37° + 53° = 90° (Complementarios)
               </span>
             </div>
@@ -600,21 +602,21 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <span className="text-slate-400 text-[11px]">Posición X:</span>
+                  <span className="text-slate-600 dark:text-slate-400 text-[11px]">Posición X:</span>
                   <p className="font-mono font-bold text-slate-800 dark:text-slate-200">{a1.x.toFixed(1)} m</p>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[11px]">Altura Y:</span>
+                  <span className="text-slate-600 dark:text-slate-400 text-[11px]">Altura Y:</span>
                   <p className="font-mono font-bold text-slate-800 dark:text-slate-200">{a1.y.toFixed(1)} m</p>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[11px]">Velocidad Vx / Vy:</span>
+                  <span className="text-slate-600 dark:text-slate-400 text-[11px]">Velocidad Vx / Vy:</span>
                   <p className="font-mono text-slate-700 dark:text-slate-300">
                     {a1.vx.toFixed(0)} / {a1.vy.toFixed(1)} m/s
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[11px]">Módulo |V| e Inclinación:</span>
+                  <span className="text-slate-600 dark:text-slate-400 text-[11px]">Módulo |V| e Inclinación:</span>
                   <p className="font-mono text-slate-700 dark:text-slate-300">
                     {a1.vMag.toFixed(1)} m/s ({a1.angle.toFixed(1)}°)
                   </p>
@@ -639,21 +641,21 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <span className="text-slate-400 text-[11px]">Posición X:</span>
+                  <span className="text-slate-600 dark:text-slate-400 text-[11px]">Posición X:</span>
                   <p className="font-mono font-bold text-slate-800 dark:text-slate-200">{a2.x.toFixed(1)} m</p>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[11px]">Altura Y:</span>
+                  <span className="text-slate-600 dark:text-slate-400 text-[11px]">Altura Y:</span>
                   <p className="font-mono font-bold text-slate-800 dark:text-slate-200">{a2.y.toFixed(1)} m</p>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[11px]">Velocidad Vx / Vy:</span>
+                  <span className="text-slate-600 dark:text-slate-400 text-[11px]">Velocidad Vx / Vy:</span>
                   <p className="font-mono text-slate-700 dark:text-slate-300">
                     {a2.vx.toFixed(0)} / {a2.vy.toFixed(1)} m/s
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[11px]">Módulo |V| e Inclinación:</span>
+                  <span className="text-slate-600 dark:text-slate-400 text-[11px]">Módulo |V| e Inclinación:</span>
                   <p className="font-mono text-slate-700 dark:text-slate-300">
                     {a2.vMag.toFixed(1)} m/s ({a2.angle.toFixed(1)}°)
                   </p>

@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { VerticalSpringReleaseSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Eye, EyeOff, Layers, Sliders, Play, Pause, Activity } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid } from './VectorUtils';
@@ -9,6 +10,7 @@ interface VerticalSpringReleaseCanvasProps {
 
 export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros físicos del problema 37
   const weightN = config?.weightN ?? 12; // 12 N
@@ -92,13 +94,13 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -332,15 +334,15 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('+Y (arriba)', dclCenterX + 10, dclCenterY - 130);
+      ctx.fillText('+Y (arriba)', dclCenterX + 10, dclCenterY - 142);
       ctx.fillText('+X', dclCenterX + 100, dclCenterY - 8);
       ctx.restore();
 
-      // Título DCL
+      // Título DCL arriba del diagrama
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 13px "JetBrains Mono", monospace';
+      ctx.font = `bold ${width < 420 ? 11 : 13}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
-      ctx.fillText('DCL: Cuerpo Suspendido Aislado (m = 1,2 kg)', dclCenterX, dclCenterY - 150);
+      ctx.fillText('DCL: Cuerpo Suspendido (m = 1,2 kg)', width / 2, 24);
 
       // Cuerpo circular aislado
       ctx.save();
@@ -360,9 +362,9 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
       ctx.fillText(`${massKg} kg`, dclCenterX, dclCenterY + 12);
       ctx.restore();
 
-      // Vector Fuerza Elástica Fe hacia arriba
+      // Vector Fuerza Elástica Fe hacia arriba (rótulo a la izquierda para no tocar '+Y (arriba)' ni el título)
       if (springForceN > 0) {
-        const feLen = Math.min(110, Math.max(25, springForceN * 4));
+        const feLen = Math.min(92, Math.max(25, springForceN * 3.5));
         drawVectorArrow(
           ctx,
           dclCenterX,
@@ -371,12 +373,12 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
           dclCenterY - bodyRadius - feLen,
           '#0284c7',
           `F_e = ${springForceN.toFixed(1)} N`,
-          { labelPosition: 'end', labelOffset: 16 }
+          { labelPosition: 'left', labelOffset: 12 }
         );
       }
 
       // Vector Peso P = 12 N hacia abajo
-      const pLen = Math.min(110, weightN * 4);
+      const pLen = Math.min(96, weightN * 3.8);
       drawVectorArrow(
         ctx,
         dclCenterX,
@@ -385,27 +387,27 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
         dclCenterY + bodyRadius + pLen,
         '#ef4444',
         `P = ${weightN} N`,
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: 'left', labelOffset: 12 }
       );
 
-      // Carril lateral cinemático exterior en DCL
-      const dclTrackX = width * 0.8;
+      // Carril lateral cinemático exterior en DCL (adaptado a móvil)
+      const dclTrackX = width < 440 ? width * 0.72 : width * 0.78;
       ctx.save();
       ctx.setLineDash([3, 3]);
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(dclTrackX, dclCenterY - 130);
-      ctx.lineTo(dclTrackX, dclCenterY + 130);
+      ctx.moveTo(dclTrackX, dclCenterY - 115);
+      ctx.lineTo(dclTrackX, dclCenterY + 115);
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('CARRIL EXTERIOR', dclTrackX, dclCenterY - 140);
+      ctx.fillText('CARRIL EXTERIOR', dclTrackX, dclCenterY - 142);
 
       if (Math.abs(accelUpMs2) > 0.1) {
-        const aLen = Math.min(100, Math.max(20, Math.abs(accelUpMs2) * 9));
+        const aLen = Math.min(90, Math.max(20, Math.abs(accelUpMs2) * 8));
         const aTargetY = accelUpMs2 > 0 ? dclCenterY - aLen : dclCenterY + aLen;
         const aColor = accelUpMs2 > 0 ? '#10b981' : '#f97316';
         const aText = accelUpMs2 > 0 ? `a = ${accelUpMs2.toFixed(2)} m/s²` : `a = ${accelDownMs2.toFixed(2)} m/s²`;
@@ -417,7 +419,7 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
           aTargetY,
           aColor,
           aText,
-          { labelPosition: 'right', labelOffset: 14 }
+          { labelPosition: 'end', labelOffset: 14 }
         );
       } else {
         ctx.fillStyle = '#10b981';
@@ -427,24 +429,7 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
       }
       ctx.restore();
     }
-  }, [
-    activeState,
-    currentLengthM,
-    effectiveLengthM,
-    elongationM,
-    springForceN,
-    netForceUpN,
-    accelUpMs2,
-    accelDownMs2,
-    weightN,
-    massKg,
-    kNm,
-    l0M,
-    lEquilM,
-    isPlaying,
-    animTime,
-    viewMode,
-  ]);
+  }, [activeState, currentLengthM, effectiveLengthM, elongationM, springForceN, netForceUpN, accelUpMs2, accelDownMs2, weightN, massKg, kNm, l0M, lEquilM, isPlaying, animTime, viewMode, isDark, resizeTick]);
 
   return (
     <div className="w-full flex flex-col gap-3">
@@ -550,45 +535,51 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
       </div>
 
       {/* Contenedor Canvas Altura Garantizada */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-50 dark:bg-slate-900 shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
+      </div>
 
-        {/* Telemetría HUD Flotante */}
-        {showHud && (
-          <div className="absolute top-3 right-3 p-3 rounded-xl bg-slate-900/90 dark:bg-black/90 backdrop-blur-md border border-slate-700 text-white font-mono text-xs space-y-1.5 shadow-xl max-w-xs pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-700 pb-1">
-              <span className="font-bold text-amber-400 flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5" /> Telemetría Vertical
-              </span>
-              <span className="text-[10px] text-slate-400 uppercase">
-                {activeState === 'custom' ? 'Modo Continuo' : `Estado (${activeState})`}
-              </span>
+      {/* Telemetría debajo del lienzo para cero superposición sobre el carril exterior */}
+      {showHud && (
+        <div className="p-3 rounded-xl bg-white dark:bg-[#0d1117] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-2 shadow-sm">
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-1.5">
+            <span className="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+              <Activity className="w-3.5 h-3.5" /> Telemetría Vertical
+            </span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase">
+              {activeState === 'custom' ? 'Modo Continuo' : `Estado (${activeState})`}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div>
+              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Longitud Natural L₀</span>
+              <span className="font-bold text-sky-600 dark:text-sky-400">{(l0M * 100).toFixed(0)} cm</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Longitud Natural L₀:</span>
-              <span className="font-bold text-sky-400">{(l0M * 100).toFixed(0)} cm</span>
+            <div>
+              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Longitud Actual L</span>
+              <span className="font-bold text-amber-600 dark:text-amber-300">{(effectiveLengthM * 100).toFixed(1)} cm</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Longitud Actual L:</span>
-              <span className="font-bold text-amber-300">{(effectiveLengthM * 100).toFixed(1)} cm</span>
+            <div>
+              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Elongación Δx</span>
+              <span className="font-bold text-amber-600 dark:text-amber-400">{(elongationM * 100).toFixed(1)} cm</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Elongación Δx:</span>
-              <span className="font-bold text-amber-400">{(elongationM * 100).toFixed(1)} cm</span>
+            <div>
+              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Fuerza Elástica F_e</span>
+              <span className="font-bold text-sky-600 dark:text-sky-400">{springForceN.toFixed(1)} N (↑)</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Fuerza Elástica F_e:</span>
-              <span className="font-bold text-sky-400">{springForceN.toFixed(1)} N (↑)</span>
+            <div>
+              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Peso P = m·g</span>
+              <span className="font-bold text-red-600 dark:text-red-400">{weightN} N (↓)</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Peso P = m·g:</span>
-              <span className="font-bold text-red-400">{weightN} N (↓)</span>
-            </div>
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-emerald-300">Aceleración a:</span>
+            <div>
+              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Aceleración a</span>
               <span
                 className={`font-bold ${
-                  accelUpMs2 > 0 ? 'text-emerald-400' : accelDownMs2 > 0 ? 'text-orange-400' : 'text-slate-300'
+                  accelUpMs2 > 0
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : accelDownMs2 > 0
+                    ? 'text-orange-600 dark:text-orange-400'
+                    : 'text-slate-600 dark:text-slate-300'
                 }`}
               >
                 {Math.abs(accelUpMs2) < 0.05
@@ -599,8 +590,8 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
               </span>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -32,6 +32,8 @@ Las líneas citadas corresponden al commit `af85b72` (última modificación de `
 
 **Regla #5, P5 (`ActionReactionFBDCanvas`):** ✅ Corregidas las superposiciones de las Fig. a, b y d del diagrama general y de todas las figuras en "Cuerpos Aislados", que se reescribió con un mismo dibujo para los cuatro casos. Se revisaron las cuatro figuras en las dos vistas, con las masas por defecto y al máximo, con canvas de 281, 572, 644, 648 y 814 px, en modo oscuro y (a 814 px) en modo claro. Con poco ancho, el dibujo se adapta: en "Cuerpos Aislados" de las Fig. b y d, por debajo de unos 807 px no se muestra el panel de análisis; en celulares (menos de 570 px) tampoco se muestran la leyenda ni el panel en el diagrama general. El canvas ahora se redibuja al cambiar de tamaño o de tema.
 
+**Regla #5, resto de P1–P19:** ⏳ Sin corregir. `scripts/audit/check_canvas.js`, con el canvas a 814 px y en la vista inicial de cada simulación (sin recorrer sus botones), marca avisos en 15 de 19: P1 (16), P2 (3), P3 (15), P4 (19), P6 (8), P7 (4), P9 (7), P11 (4), P12 (24), P13 (4), P14 (1), P15 (1), P16 (27), P17 (4) y P19 (5). Sin avisos: P5, P8, P10 (9 elementos rotados no evaluados) y P18. A 572 px, P8 también tiene avisos (2). Los avisos no son problemas uno a uno: algunos pueden ser falsos positivos, como las pastillas sobre franjas decorativas. Se miraron capturas de P1, P9, P13 y P16 a 572 px, y en esas hay superposiciones reales.
+
 Las secciones que siguen describen el estado de la primera pasada.
 
 ## Resumen
@@ -259,3 +261,23 @@ Decisión del usuario: el enunciado debe ser idéntico a la guía, y el material
 - **Simulaciones:** se leyeron las constantes y las fórmulas de las 19, y todos los rótulos con números. Las de P6, P7, P8, P9, P10, P14 y P19 se comprobaron además en el navegador, capturando los textos que dibuja cada canvas.
 - **No se revisó** cuadro por cuadro la geometría de los dibujos, la superposición de rótulos (Regla #5) ni el modo claro/oscuro.
 - **Pastillas:** el conteo sale de simular el algoritmo con un script. No se abrió cada enunciado en el navegador.
+
+---
+
+## Auditoría Ampliada P20–P79, Tema Dual y Cero Superposición (2026-11-16)
+
+### Verificación estática y matemática
+- **`scripts/audit/verify_dinamica.py` (P1–P79):** **0 discrepancias de 332** (`0 en el texto`, `0 en simulaciones`).
+- **`scripts/audit/verify_optica.py`:** **0 errores de 59**.
+- **`scripts/audit/verify_cinematica.py`:** **0 errores de 141**.
+- **`scripts/audit/scan_escapes.py`:** salida `0` sobre `optica.ts`, `cinematica.ts` y `dinamica.ts`.
+- **Canon `|g| = 10 m/s²`, `sen 37° = 0,6`, `cos 37° = 0,8`:** unificado en `dinamica.ts` (P06–P79) y reflejado en simulaciones P42, P43, P56, P64, P65 y P76 (con nota explícita donde la guía impresa usó `g = 9,8 m/s²`).
+- **Pastillas `InteractiveStatement.tsx`:** normalización matemática (`normalizeMathForMatch`), regex `$$...$$`, tope de ancho móvil y cierre automático de tooltip al cambiar de enunciado (**0 misses** en chequeo estático sobre P1–P79).
+
+### Actualización de tema Claro/Oscuro, ResizeObserver y Regla #5
+- Aplicados `useCanvasThemeResize` / `fitLogicalViewport`, redibujado reactivo en cambio de tema Claro <-> Oscuro y prevención de solapamiento en `VectorUtils.ts` y `KinematicGraphPlot.tsx` sobre los **79 lienzos de Dinámica** y **47 lienzos de Óptica/Cinemática**, además de eliminar `\u20d7` (`a⃗` -> `a`) en etiquetas Canvas para evitar glifos `▯`.
+- **Qué se recorrió en navegador (`http://localhost:3000/`, Modo Claro y Oscuro, desktop ~1400 px / tablet ~800 px / móvil 375 px):**
+  - UI global: `NotificationsDrawer` en 375 px (`scrollWidth <= 375`) y cierre de tooltip de `InteractiveStatement` al navegar entre ejercicios.
+  - Casos corregidos e inspeccionados: `cinematica-04` (`DeceleratingCarObserverCanvas`), `optica-11` (`PrismRefractionCanvas`), `optica-13` (`DivergingLensAntCanvas`), `dinamica-24` (`MovablePulleyLiftCanvas`), `dinamica-32` (`AcrobatTightropeSpringCanvas`), `dinamica-37` (`VerticalSpringReleaseCanvas`), `dinamica-45` (`InclineUpwardLaunchFrictionCanvas`), `dinamica-52` (`InclineTwoCartsStringCutCanvas`), `dinamica-56` (`NestedBoxInclineDecelerationCanvas`) y `dinamica-79` (`TimeVaryingForceImpulseCanvas`), incluyendo capturas verificadas de `dinamica-45` (DCL Modo Claro) y `dinamica-52` (etapa `pulled` Modo Claro).
+  - Barrido adicional en navegador sobre: `dinamica-05, 10, 14, 15, 19, 28, 34, 41, 42, 43, 51, 52, 60, 64, 65, 72, 76`, `optica-01, 08, 15, 16` y `cinematica-06, 09, 10, 14, 17, 19, 21`, más desacople de telemetría bajo el lienzo en `CoupledCartsSpringCanvas` (`tsc` limpio).
+- **Qué no se recorrió en navegador:** no se abrieron los 79 ejercicios de Dinámica ni los 48 restantes uno por uno con todos los sliders en todos sus extremos después del último cambio (sólo la muestra de re-verificación anterior).

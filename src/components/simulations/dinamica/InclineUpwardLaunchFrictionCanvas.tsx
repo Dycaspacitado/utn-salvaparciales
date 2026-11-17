@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { InclineUpwardLaunchFrictionSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Eye, EyeOff, Layers, Play, Pause, Activity, Clock, ShieldCheck, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid } from './VectorUtils';
@@ -11,6 +12,7 @@ export const InclineUpwardLaunchFrictionCanvas: React.FC<InclineUpwardLaunchFric
   config,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros canónicos del Problema 45
   const defaultMass = config?.massKg ?? 2;
@@ -111,13 +113,13 @@ export const InclineUpwardLaunchFrictionCanvas: React.FC<InclineUpwardLaunchFric
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo técnico
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -172,19 +174,21 @@ export const InclineUpwardLaunchFrictionCanvas: React.FC<InclineUpwardLaunchFric
       ctx.font = '9px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
 
-      // Marca en la cúspide (d_max)
+      // Marca en la cúspide (d_max) bajo la esquina superior para no invadir la pista
       ctx.beginPath();
       ctx.moveTo(rampTopX, rampTopY);
-      ctx.lineTo(rampTopX - nX * 12, rampTopY - nY * 12);
+      ctx.lineTo(rampTopX, rampTopY + 12);
       ctx.stroke();
-      ctx.fillText('d_max = 31,8 m', rampTopX - nX * 22, rampTopY - nY * 22);
+      ctx.textAlign = 'right';
+      ctx.fillText('d_max = 31,8 m', rampTopX - 4, rampTopY + 24);
 
       // Marca en la base
       ctx.beginPath();
       ctx.moveTo(rampBaseX, rampBaseY);
-      ctx.lineTo(rampBaseX - nX * 12, rampBaseY - nY * 12);
+      ctx.lineTo(rampBaseX, rampBaseY + 12);
       ctx.stroke();
-      ctx.fillText('0 m', rampBaseX - nX * 20, rampBaseY - nY * 20);
+      ctx.textAlign = 'left';
+      ctx.fillText('0 m', rampBaseX + 4, rampBaseY + 14);
 
       // 3. Bloque
       const fracDist = Math.max(0, Math.min(1, currentDistM / dMax));
@@ -216,7 +220,7 @@ export const InclineUpwardLaunchFrictionCanvas: React.FC<InclineUpwardLaunchFric
       ctx.restore();
 
       // 4. Carril cinemático exterior dedicado (REGLA DE ORO #5)
-      const offsetTrack = 72;
+      const offsetTrack = Math.min(102, height * 0.22);
       const trackStartX = rampBaseX - nX * offsetTrack;
       const trackStartY = rampBaseY - nY * offsetTrack;
       const trackEndX = rampTopX - nX * offsetTrack;
@@ -231,34 +235,36 @@ export const InclineUpwardLaunchFrictionCanvas: React.FC<InclineUpwardLaunchFric
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.font = '9.5px "JetBrains Mono", monospace';
-      ctx.textAlign = 'left';
+      // Título superior centrado fuera de la zona de vectores
+      const aVal = phase === 'subida' ? '7,60 m/s²' : '2,40 m/s²';
+      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
       ctx.fillText(
-        `CARRIL CINEMÁTICO (${phase.toUpperCase()}: ${
-          phase === 'subida' ? 'FRENADO a = 7,60 m/s²' : 'ACELERACIÓN a = 2,40 m/s²'
-        })`,
-        trackStartX,
-        trackStartY - 12
+        width < 460
+          ? `CARRIL ${phase.toUpperCase()} · a = ${aVal}`
+          : `CARRIL CINEMÁTICO (${phase.toUpperCase()}: ${phase === 'subida' ? 'FRENADO' : 'ACELERACIÓN'} a = ${aVal})`,
+        width / 2,
+        22
       );
 
       // Vector de aceleración en carril (SIEMPRE apunta hacia ABAJO de la rampa)
-      const aLen = phase === 'subida' ? 85 : 55;
-      const aVal = phase === 'subida' ? '7,60 m/s²' : '2,40 m/s²';
+      const aLen = phase === 'subida' ? 75 : 52;
+      const aAnchor = Math.min(rampLengthPx * 0.68, 175);
       drawVectorArrow(
         ctx,
-        trackStartX + 120 * uX,
-        trackStartY + 120 * uY,
-        trackStartX + (120 - aLen) * uX,
-        trackStartY + (120 - aLen) * uY,
+        trackStartX + aAnchor * uX,
+        trackStartY + aAnchor * uY,
+        trackStartX + (aAnchor - aLen) * uX,
+        trackStartY + (aAnchor - aLen) * uY,
         '#ef4444',
-        `a⃗ = ${aVal} (hacia abajo)`,
+        `a = ${aVal} ↓`,
         { labelPosition: 'above', labelOffset: 12 }
       );
 
-      // Vector velocidad instantánea
+      // Vector velocidad instantánea (rótulo debajo para nunca tocar el carril superior)
       if (currentSpeedMs > 0.1) {
-        const vLen = Math.min(80, currentSpeedMs * 3.5);
+        const vLen = Math.min(72, currentSpeedMs * 3.1);
         const vDirX = phase === 'subida' ? uX : -uX;
         const vDirY = phase === 'subida' ? uY : -uY;
 
@@ -270,7 +276,7 @@ export const InclineUpwardLaunchFrictionCanvas: React.FC<InclineUpwardLaunchFric
           blockCenterY + vDirY * vLen,
           '#10b981',
           `v = ${currentSpeedMs.toFixed(1)} m/s`,
-          { labelPosition: 'end', labelOffset: 14 }
+          { labelPosition: 'below', labelOffset: 16 }
         );
       }
       ctx.restore();
@@ -278,8 +284,9 @@ export const InclineUpwardLaunchFrictionCanvas: React.FC<InclineUpwardLaunchFric
       // =======================================================================
       // MODO DCL DINÁMICO: DESACOPLADO CON INVERSIÓN SEGÚN SUBIDA / BAJADA
       // =======================================================================
+      const sc = Math.min(1, (width - 32) / 360);
       const dclCenterX = width * 0.48;
-      const dclCenterY = height * 0.52;
+      const dclCenterY = height * 0.54;
 
       ctx.save();
       ctx.translate(dclCenterX, dclCenterY);
@@ -290,32 +297,53 @@ export const InclineUpwardLaunchFrictionCanvas: React.FC<InclineUpwardLaunchFric
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 4]);
 
+      const axisLenX = Math.round(145 * sc);
+      const axisLenY = Math.round(132 * sc);
+
       // Eje X' (- = hacia abajo rampa, + = hacia arriba rampa)
       ctx.beginPath();
-      ctx.moveTo(-160, 0);
-      ctx.lineTo(160, 0);
+      ctx.moveTo(-axisLenX, 0);
+      ctx.lineTo(axisLenX, 0);
       ctx.stroke();
 
       // Eje Y' (+ = normal hacia arriba, - = hacia piso)
       ctx.beginPath();
-      ctx.moveTo(0, -140);
-      ctx.lineTo(0, 140);
+      ctx.moveTo(0, -axisLenY);
+      ctx.lineTo(0, axisLenY);
       ctx.stroke();
       ctx.setLineDash([]);
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText("+X' (Arriba rampa)", 125, -8);
-      ctx.fillText("-X' (Abajo rampa)", -165, -8);
+      ctx.fillText("+X'", axisLenX + 4, 4);
+      ctx.textAlign = 'right';
+      ctx.fillText("-X'", -axisLenX - 4, 4);
       ctx.textAlign = 'center';
-      ctx.fillText("+Y' (Normal)", 0, -145);
-      ctx.fillText("-Y'", 0, 150);
+      ctx.fillText("+Y'", 0, -axisLenY - 8);
+      ctx.fillText("-Y'", 0, axisLenY + 14);
 
-      // Bloque aislado
+      // Dimensiones del bloque aislado
       const bw = selectedMass === 2 ? 64 : 76;
       const bh = selectedMass === 2 ? 44 : 52;
-      ctx.fillStyle = isDark ? 'rgba(56, 189, 248, 0.22)' : 'rgba(14, 165, 233, 0.16)';
+
+      // 4. Peso total P (dibujado primero para emerger limpio desde detrás del rótulo de masa)
+      const pLen = 122 * sc;
+      const pTipX = -pLen * Math.sin(thetaRad);
+      const pTipY = pLen * Math.cos(thetaRad);
+      drawVectorArrow(
+        ctx,
+        0,
+        0,
+        pTipX,
+        pTipY,
+        '#ef4444',
+        `P = ${currentWeightN} N`,
+        { labelPosition: 'end', labelOffset: 14 }
+      );
+
+      // Bloque aislado opaco sobre el origen de P para no tachar 'm = ...'
+      ctx.fillStyle = isDark ? '#172554' : '#e0f2fe';
       ctx.strokeStyle = '#0284c7';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -335,82 +363,65 @@ export const InclineUpwardLaunchFrictionCanvas: React.FC<InclineUpwardLaunchFric
         0,
         -bh / 2,
         0,
-        -120,
+        -108 * sc,
         '#10b981',
         `N = ${currentNormalN.toFixed(1)} N`,
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: 'end', labelOffset: 14 }
       );
 
-      // 2. Componente tangencial del peso Px en -X' (hacia abajo de la rampa)
+      // 2. Componente tangencial del peso Px en -X' (hacia arriba del eje para no chocar con f_r)
       drawVectorArrow(
         ctx,
         -bw / 2,
-        -8,
-        -115,
-        -8,
+        -11 * sc,
+        -105 * sc,
+        -11 * sc,
         '#38bdf8',
         `P_x = ${currentPxN.toFixed(1)} N`,
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: 'above', labelOffset: 10 }
       );
 
-      // 3. Componente normal del peso Py en -Y'
+      // 3. Componente normal del peso Py en -Y' (rótulo a la derecha lejos de P total)
       drawVectorArrow(
         ctx,
         0,
         bh / 2,
         0,
-        120,
+        92 * sc,
         '#a855f7',
         `P_y = ${currentNormalN.toFixed(1)} N`,
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: 'right', labelOffset: 12 }
       );
 
-      // 4. Peso total P
-      const pLen = 135;
-      const pTipX = -pLen * Math.sin(thetaRad);
-      const pTipY = pLen * Math.cos(thetaRad);
-      drawVectorArrow(
-        ctx,
-        0,
-        0,
-        pTipX,
-        pTipY,
-        '#ef4444',
-        `P = ${currentWeightN} N`,
-        { labelPosition: 'end', labelOffset: 16 }
-      );
-
-      // 5. Rozamiento f_r: INVERSIÓN DINÁMICA SEGÚN FASE (REGLA DE ORO #5)
+      // 5. Rozamiento f_r: INVERSIÓN DINÁMICA SEGÚN FASE (debajo de -X' para separarse de P_x)
       if (phase === 'subida') {
-        // En subida: bloque va hacia +X', luego f_r se opone y apunta a -X' (abajo rampa)
         drawVectorArrow(
           ctx,
           -bw / 2,
-          10,
-          -95,
-          10,
+          11 * sc,
+          -88 * sc,
+          11 * sc,
           '#f59e0b',
           `f_r = ${currentFrN.toFixed(1)} N (frena)`,
-          { labelPosition: 'end', labelOffset: 16 }
+          { labelPosition: 'below', labelOffset: 10 }
         );
       } else {
-        // En bajada: bloque desciende hacia -X', luego f_r se opone y apunta a +X' (arriba rampa)
         drawVectorArrow(
           ctx,
           bw / 2,
           0,
-          95,
+          88 * sc,
           0,
           '#f59e0b',
           `f_r = ${currentFrN.toFixed(1)} N (frena)`,
-          { labelPosition: 'end', labelOffset: 16 }
+          { labelPosition: 'end', labelOffset: 14 }
         );
       }
       ctx.restore();
 
-      // Carril exterior con la aceleración neta de la fase
-      const carrilX = width * 0.82;
-      const carrilY = 55;
+      // Carril exterior con la aceleración neta de la fase (sin combinar U+20D7 para evitar glifo ▯)
+      const carrilX = width < 460 ? width * 0.74 : width * 0.80;
+      const carrilY = 26;
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
@@ -422,11 +433,11 @@ export const InclineUpwardLaunchFrictionCanvas: React.FC<InclineUpwardLaunchFric
         carrilX - 35,
         carrilY + 20,
         '#ef4444',
-        phase === 'subida' ? 'a⃗ = 7,60 m/s² ↓' : 'a⃗ = 2,40 m/s² ↓',
-        { labelPosition: 'end', labelOffset: 16 }
+        phase === 'subida' ? 'a = 7,60 m/s² ↓' : 'a = 2,40 m/s² ↓',
+        { labelPosition: 'below', labelOffset: 12 }
       );
     }
-  }, [viewMode, phase, selectedMass, tPhase, currentDistM, currentSpeedMs, isPlaying, thetaRad, currentNormalN, currentPxN, currentFrN, currentWeightN]);
+  }, [viewMode, phase, selectedMass, tPhase, currentDistM, currentSpeedMs, isPlaying, thetaRad, currentNormalN, currentPxN, currentFrN, currentWeightN, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
@@ -556,61 +567,58 @@ export const InclineUpwardLaunchFrictionCanvas: React.FC<InclineUpwardLaunchFric
       </div>
 
       {/* Canvas con altura garantizada estricta */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-50 dark:bg-slate-900 shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
+      </div>
 
-        {/* Telemetría HUD Flotante */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-slate-900/90 dark:bg-black/90 backdrop-blur-md border border-slate-700 text-white font-mono text-xs space-y-1.5 shadow-xl max-w-xs pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-700 pb-1">
-              <span className="font-bold text-sky-400 flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5" /> Lanzamiento Inclinado 30°
+      {/* Telemetría debajo del lienzo (cero superposición sobre rampa o DCL) */}
+      {showHud && (
+        <div className="p-3 rounded-xl bg-white dark:bg-[#0d1117] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-2 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-1.5">
+            <span className="font-bold text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
+              <Activity className="w-3.5 h-3.5" /> Lanzamiento Inclinado 30°
+            </span>
+            <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold uppercase">Problema 45</span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+            <div>
+              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Fase Activa</span>
+              <span className="font-bold text-amber-600 dark:text-amber-300">
+                {phase === 'subida' ? 'Subida (Frena)' : 'Bajada (Acelera)'}
               </span>
-              <span className="text-[10px] text-amber-400 uppercase">Problema 45</span>
             </div>
-
-            <div className="flex justify-between">
-              <span className="text-slate-400">Fase Activa:</span>
-              <span className="font-bold text-amber-300">
-                {phase === 'subida' ? 'Subida (Vrena)' : 'Bajada (Acelera)'}
-              </span>
+            <div>
+              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Posición s</span>
+              <span className="font-bold text-emerald-600 dark:text-emerald-400">{currentDistM.toFixed(1)} m</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Posición sobre plano:</span>
-              <span className="font-bold text-emerald-400">{currentDistM.toFixed(1)} m</span>
+            <div>
+              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Velocidad v</span>
+              <span className="font-bold text-sky-600 dark:text-sky-400">{currentSpeedMs.toFixed(1)} m/s</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Velocidad Instantánea:</span>
-              <span className="font-bold text-sky-400">{currentSpeedMs.toFixed(1)} m/s</span>
+            <div>
+              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">a) d_máx</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-300">31,8 m (t = 2,9 s)</span>
             </div>
-
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-slate-400">a) d_máx (hasta frenar):</span>
-              <span className="font-bold text-emerald-300">31,8 m (t = 2,9 s)</span>
+            <div>
+              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">a_subida</span>
+              <span className="font-bold text-slate-800 dark:text-slate-200">7,60 m/s² (frena)</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">a_subida:</span>
-              <span className="font-bold text-slate-200">7,60 m/s² (frena)</span>
+            <div>
+              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">b) ¿Desciende?</span>
+              <span className="font-bold text-emerald-600 dark:text-emerald-400">Sí (P_x &gt; f_r)</span>
             </div>
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-slate-400">b) ¿Desciende?:</span>
-              <span className="font-bold text-emerald-400">Sí (P_x &gt; f_r)</span>
+            <div>
+              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">a_bajada / v_regreso</span>
+              <span className="font-bold text-amber-600 dark:text-amber-300">2,40 m/s² | 12,3 m/s (t = 5,16 s)</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">a_bajada:</span>
-              <span className="font-bold text-sky-300">2,40 m/s²</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">v_regreso:</span>
-              <span className="font-bold text-amber-300">12,3 m/s (t = 5,16 s)</span>
-            </div>
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-emerald-300 font-bold">c) Dependencia masa:</span>
-              <span className="font-bold text-emerald-300">Independiente (0%)</span>
+            <div>
+              <span className="text-slate-500 dark:text-slate-400 block text-[10px]">c) Dependencia masa</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-300">Independiente (0%)</span>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

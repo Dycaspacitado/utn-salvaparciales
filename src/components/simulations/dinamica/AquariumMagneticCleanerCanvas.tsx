@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { AquariumMagneticCleanerSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Eye, EyeOff, Layers, Sliders, Play, Pause, Activity } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid } from './VectorUtils';
@@ -9,6 +10,7 @@ interface AquariumMagneticCleanerCanvasProps {
 
 export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros físicos del problema 39
   const massKg = (config?.massG ?? 100) / 1000; // 0.1 kg (100 g)
@@ -106,13 +108,13 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -363,7 +365,7 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
       ctx.font = 'bold 13px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL: Limpiador Interior Aislado (m = 0,1 kg)', dclCenterX, dclCenterY - 140);
+      ctx.fillText('DCL: Limpiador Interior Aislado (m = 0,1 kg)', dclCenterX, dclCenterY - 165);
 
       // Bloque aislado central
       ctx.save();
@@ -454,7 +456,7 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('CARRIL CINEMÁTICO', dclTrackX, dclCenterY - 130);
+      ctx.fillText('CARRIL CINEMÁTICO', dclTrackX, dclCenterY - 150);
 
       if (willSlide) {
         const aLen = Math.min(100, Math.max(25, accelDownMs2 * 12));
@@ -476,19 +478,7 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
       }
       ctx.restore();
     }
-  }, [
-    activeCase,
-    magForceN,
-    normalN,
-    feMax,
-    willSlide,
-    actualFrictionN,
-    accelDownMs2,
-    weightN,
-    slideY,
-    fallVelocity,
-    viewMode,
-  ]);
+  }, [activeCase, magForceN, normalN, feMax, willSlide, actualFrictionN, accelDownMs2, weightN, slideY, fallVelocity, viewMode, isDark, resizeTick]);
 
   return (
     <div className="w-full flex flex-col gap-3">
@@ -594,39 +584,41 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
       </div>
 
       {/* Canvas con altura garantizada */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Telemetría HUD Flotante */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-slate-900/90 dark:bg-black/90 backdrop-blur-md border border-slate-700 text-white font-mono text-xs space-y-1.5 shadow-xl max-w-xs pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-700 pb-1">
-              <span className="font-bold text-emerald-400 flex items-center gap-1.5">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1">
+              <span className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5" /> Pecera & Magnetismo
               </span>
-              <span className="text-[10px] text-slate-400 uppercase">
+              <span className="text-[10px] text-slate-600 dark:text-slate-400 uppercase">
                 {activeCase === 'custom' ? 'Continuo' : `Caso (${activeCase})`}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Normal N = F_mag:</span>
-              <span className="font-bold text-sky-400">{normalN.toFixed(1)} N</span>
+              <span className="text-slate-600 dark:text-slate-400">Normal N = F_mag:</span>
+              <span className="font-bold text-sky-700 dark:text-sky-400">{normalN.toFixed(1)} N</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Peso Limpiador P:</span>
-              <span className="font-bold text-red-400">{weightN} N (100 g)</span>
+              <span className="text-slate-600 dark:text-slate-400">Peso Limpiador P:</span>
+              <span className="font-bold text-red-600 dark:text-red-400">{weightN} N (100 g)</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Rozamiento Máx f_e,máx:</span>
-              <span className="font-bold text-amber-300">{feMax.toFixed(2)} N (μ_e={muE})</span>
+              <span className="text-slate-600 dark:text-slate-400">Rozamiento Máx f_e,máx:</span>
+              <span className="font-bold text-amber-700 dark:text-amber-300">{feMax.toFixed(2)} N (μ_e={muE})</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Rozamiento Real f_r:</span>
-              <span className="font-bold text-emerald-400">{actualFrictionN.toFixed(2)} N</span>
+              <span className="text-slate-600 dark:text-slate-400">Rozamiento Real f_r:</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-400">{actualFrictionN.toFixed(2)} N</span>
             </div>
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-slate-300">Estado Cinemático:</span>
-              <span className={`font-bold ${willSlide ? 'text-orange-400' : 'text-emerald-400'}`}>
+            <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
+              <span className="text-slate-700 dark:text-slate-300">Estado Cinemático:</span>
+              <span className={`font-bold ${willSlide ? 'text-orange-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                 {willSlide ? '¡Desliza hacia abajo!' : 'En Reposo (Sostenido)'}
               </span>
             </div>
@@ -638,7 +630,6 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
             )}
           </div>
         )}
-      </div>
     </div>
   );
 };

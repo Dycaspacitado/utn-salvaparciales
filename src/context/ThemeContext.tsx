@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useLayoutEffect, useState } from 'react';
 
 export type Theme = 'dark' | 'light';
 
@@ -13,36 +13,50 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 const THEME_STORAGE_KEY = 'salvaparciales_theme';
 
+function applyThemeToDom(t: Theme) {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  if (t === 'dark') {
+    root.classList.add('dark');
+    root.classList.remove('light');
+  } else {
+    root.classList.remove('dark');
+    root.classList.add('light');
+  }
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, t);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
+    let initial: Theme = 'dark';
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem(THEME_STORAGE_KEY);
       if (stored === 'light' || stored === 'dark') {
-        return stored;
+        initial = stored;
       }
-      // Si no hay preferencia guardada, por defecto iniciamos en dark (Warm Amber Dark de Figma)
-      return 'dark';
     }
-    return 'dark';
+    applyThemeToDom(initial);
+    return initial;
   });
 
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-      root.classList.remove('light');
-    } else {
-      root.classList.remove('dark');
-      root.classList.add('light');
-    }
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  useLayoutEffect(() => {
+    applyThemeToDom(theme);
   }, [theme]);
 
   const toggleTheme = () => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setThemeState((prev) => {
+      const next: Theme = prev === 'dark' ? 'light' : 'dark';
+      applyThemeToDom(next);
+      return next;
+    });
   };
 
   const setTheme = (newTheme: Theme) => {
+    applyThemeToDom(newTheme);
     setThemeState(newTheme);
   };
 

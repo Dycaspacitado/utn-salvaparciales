@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { RelativeMotionTrainCarSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Eye, Sparkles } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
@@ -11,6 +12,7 @@ type ReferenceFrame = 'earth' | 'train' | 'car' | 'person';
 
 export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Velocidades canónicas en km/h
   const vTrainKmh = config?.vTrainKmh ?? 50; // +50 km/h (hacia derecha)
@@ -86,9 +88,10 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
@@ -97,8 +100,8 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
 
     // Fondo técnico espacial
     const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-    bgGrad.addColorStop(0, '#09111e');
-    bgGrad.addColorStop(1, '#0f172a');
+    bgGrad.addColorStop(0, isDark ? '#09111e' : '#f8fafc');
+    bgGrad.addColorStop(1, isDark ? '#0f172a' : '#f8fafc');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
@@ -148,7 +151,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
     // Cuerpo del vagón
     ctx.fillStyle = '#1e3a8a'; // Azul institucional
     ctx.fillRect(trainScreenX, trainScreenY, trainW, trainH);
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2;
     ctx.strokeRect(trainScreenX, trainScreenY, trainW, trainH);
 
@@ -168,7 +171,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
 
     // Rótulo del tren y vector de velocidad
     const vTrainFrame = getVelocityInFrame('train');
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'center';
     ctx.fillText(`Tren (${vTrainFrame >= 0 ? '+' : ''}${vTrainFrame.toFixed(0)} km/h)`, trainScreenX + trainW / 2, trainScreenY - 26);
@@ -239,7 +242,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
     ctx.strokeRect(0, roadY - 18, width, 36);
 
     // Línea divisoria de asfalto
-    ctx.strokeStyle = '#fbbf24';
+    ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.lineWidth = 2;
     ctx.setLineDash([12, 16]);
     ctx.lineDashOffset = -shiftEarth;
@@ -261,7 +264,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
     ctx.beginPath();
     ctx.roundRect(carScreenX, carScreenY, carW, carH, 6);
     ctx.fill();
-    ctx.strokeStyle = '#f87171';
+    ctx.strokeStyle = isDark ? '#f87171' : '#dc2626';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
@@ -280,43 +283,42 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
 
     // Rótulo del automóvil
     const vCarFrame = getVelocityInFrame('car');
-    ctx.fillStyle = '#f87171';
+    ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'center';
     ctx.fillText(`Automóvil (${vCarFrame >= 0 ? '+' : ''}${vCarFrame.toFixed(0)} km/h)`, carScreenX + carW / 2, carScreenY + carH + 18);
-  }, [t, frame, activeTab]);
+  }, [t, frame, activeTab, isDark, resizeTick]);
 
   const handleReset = () => {
     setIsPlaying(false);
     setT(0);
   };
-
   return (
-    <div className="w-full rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-6 text-slate-100 shadow-xl space-y-5">
+    <div className="w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 text-slate-900 dark:text-slate-100 shadow-xl space-y-5">
       {/* Cabecera y Selector de Sistema de Referencia */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20">
+            <span className="p-1.5 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/20">
               <Eye className="w-4 h-4" />
             </span>
-            <h3 className="font-bold text-base text-slate-100">
+            <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">
               Simulación 1:1 — Movimiento Relativo Unidimensional
             </h3>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Transformación de Galileo en 1D: v(A/C) = v(A/B) + v(B/C) • Selector de observador inercial
           </p>
         </div>
 
         {/* Pestañas de Vista */}
-        <div className="flex items-center p-1 rounded-xl bg-slate-950/80 border border-slate-800 text-xs">
+        <div className="flex items-center p-1 rounded-xl bg-slate-50/95 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-xs">
           <button
             onClick={() => setActiveTab('scenario')}
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'scenario'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             Escenario 1:1
@@ -326,7 +328,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'position-graph'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             Gráfico x(t) en Tierra
@@ -335,9 +337,9 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
       </div>
 
       {/* Selector de Sistema de Referencia (SR) Activo */}
-      <div className="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-slate-950/70 border border-slate-800">
-        <span className="text-xs font-semibold text-slate-400 flex items-center gap-1.5 mr-1">
-          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+      <div className="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+        <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 flex items-center gap-1.5 mr-1">
+          <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
           Observador (SR Fijo):
         </span>
         <button
@@ -345,7 +347,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
           className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all ${
             frame === 'earth'
               ? 'bg-sky-500 text-slate-950 shadow-md'
-              : 'bg-slate-800 text-slate-300 hover:bg-slate-750'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-750'
           }`}
         >
           🌍 SR Tierra (v_tierra = 0)
@@ -355,7 +357,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
           className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all ${
             frame === 'train'
               ? 'bg-sky-500 text-slate-950 shadow-md'
-              : 'bg-slate-800 text-slate-300 hover:bg-slate-750'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-750'
           }`}
         >
           🚆 SR Tren (Tren inmóvil)
@@ -365,7 +367,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
           className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all ${
             frame === 'car'
               ? 'bg-rose-500 text-slate-950 shadow-md'
-              : 'bg-slate-800 text-slate-300 hover:bg-slate-750'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-750'
           }`}
         >
           🚗 SR Automóvil (Auto inmóvil)
@@ -375,7 +377,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
           className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all ${
             frame === 'person'
               ? 'bg-amber-500 text-slate-950 shadow-md'
-              : 'bg-slate-800 text-slate-300 hover:bg-slate-750'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-750'
           }`}
         >
           🚶 SR Persona (Persona inmóvil)
@@ -384,24 +386,24 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
 
       {/* Visualización */}
       {activeTab === 'scenario' ? (
-        <div className="relative w-full aspect-[16/9] max-h-[460px] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+        <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
           <canvas ref={canvasRef} className="w-full h-full block" />
 
           {/* Badges Flotantes con Velocidades en el SR Actual */}
           <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-sky-500/40 font-mono text-xs text-sky-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-sky-500/40 font-mono text-xs text-sky-700 dark:text-sky-400">
               Tren: {getVelocityInFrame('train') >= 0 ? '+' : ''}{getVelocityInFrame('train')} km/h
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-amber-500/40 font-mono text-xs text-amber-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-amber-500/40 font-mono text-xs text-amber-700 dark:text-amber-400">
               Persona: {getVelocityInFrame('person') >= 0 ? '+' : ''}{getVelocityInFrame('person')} km/h
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-rose-500/40 font-mono text-xs text-rose-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-rose-500/40 font-mono text-xs text-rose-700 dark:text-rose-400">
               Auto: {getVelocityInFrame('car') >= 0 ? '+' : ''}{getVelocityInFrame('car')} km/h
             </span>
           </div>
         </div>
       ) : (
-        <div className="w-full p-4 rounded-2xl bg-slate-950 border border-slate-800">
+        <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
           <KinematicGraphPlot
             config={{
               title: 'Ecuaciones Horarias de Posición x(t) respecto de la Tierra (km vs horas)',
@@ -445,7 +447,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
       )}
 
       {/* Controles de Reproducción */}
-      <div className="space-y-3 p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80">
+      <div className="space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button
@@ -458,7 +460,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
 
             <button
               onClick={handleReset}
-              className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all flex items-center gap-1 text-xs"
+              className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-all flex items-center gap-1 text-xs"
               title="Reiniciar animación"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -470,7 +472,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
                 setIsPlaying(false);
                 setT(2.5);
               }}
-              className="p-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition-all flex items-center gap-1.5 text-xs font-semibold"
+              className="p-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-500/40 transition-all flex items-center gap-1.5 text-xs font-semibold"
               title="Saltar al Cruce Relativo entre Tren y Automóvil"
             >
               <Sparkles className="w-3.5 h-3.5" />
@@ -478,7 +480,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
             </button>
           </div>
 
-          <span className="text-xs text-slate-400 font-mono">
+          <span className="text-xs text-slate-600 dark:text-slate-400 font-mono">
             {frame === 'earth' && 'Observador en la Tierra viendo pasar los tres móviles.'}
             {frame === 'train' && 'Observador sentado en el tren viendo caminar a la persona y volar al auto a 140 km/h.'}
             {frame === 'car' && 'Observador en el auto viendo acercarse al tren a 140 km/h y a la persona a 135 km/h.'}
@@ -487,10 +489,10 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
         </div>
 
         {/* Scrubber temporal continuo */}
-        <div className="space-y-1 pt-1 border-t border-slate-800/60">
-          <div className="flex justify-between text-xs text-slate-400 font-mono">
+        <div className="space-y-1 pt-1 border-t border-slate-200 dark:border-slate-800/60">
+          <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 font-mono">
             <span>t = 0,00 s</span>
-            <span className="text-sky-400 font-bold">t = {t.toFixed(2)} s</span>
+            <span className="text-sky-700 dark:text-sky-400 font-bold">t = {t.toFixed(2)} s</span>
             <span>t = 10,00 s</span>
           </div>
           <input
@@ -503,45 +505,45 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
               setIsPlaying(false);
               setT(parseFloat(e.target.value));
             }}
-            className="w-full accent-sky-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+            className="w-full accent-sky-500 cursor-pointer h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg"
           />
         </div>
       </div>
 
       {/* Telemetría Canónica — Respuestas a los 3 Incisos Oficiales */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-        <div className="p-3.5 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Inciso a) Persona respecto de Tierra
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-emerald-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-emerald-700 dark:text-emerald-400">
             v = 45 km/h
           </span>
-          <span className="text-[10px] text-slate-300 block mt-0.5">
+          <span className="text-[10px] text-slate-700 dark:text-slate-300 block mt-0.5">
             Mismo sentido que el tren (+45 km/h)
           </span>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Inciso b) Tren respecto del Auto
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-sky-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-sky-700 dark:text-sky-400">
             v = 140 km/h
           </span>
-          <span className="text-[10px] text-slate-300 block mt-0.5">
+          <span className="text-[10px] text-slate-700 dark:text-slate-300 block mt-0.5">
             Mismo sentido que el tren (+140 km/h)
           </span>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Inciso c) Auto respecto de la Persona
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-rose-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-rose-700 dark:text-rose-400">
             v = 135 km/h
           </span>
-          <span className="text-[10px] text-slate-300 block mt-0.5">
+          <span className="text-[10px] text-slate-700 dark:text-slate-300 block mt-0.5">
             Sentido contrario al tren (-135 km/h)
           </span>
         </div>

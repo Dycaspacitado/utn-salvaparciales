@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { CartBarSystemSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Sliders, Eye, EyeOff, Layers, ArrowLeftRight } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface CartBarSystemCanvasProps {
 
 export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const cartMassKg = config?.cartMassKg ?? 0.4; // 400 g = 0.4 kg
   const barMassKg = config?.barMassKg ?? 0.05; // 50 g = 0.05 kg
@@ -80,13 +82,13 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -243,7 +245,7 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
       ctx.font = 'bold 12px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL CARRITO (Aislado)', dclCartX, dclCenterY - 145);
+      ctx.fillText('DCL CARRITO (Aislado)', dclCartX, dclCenterY - 170);
       ctx.fillText('m_c = 0,40 kg (400 g)', dclCartX, dclCenterY - 128);
 
       // Partícula Carrito
@@ -306,7 +308,7 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
       ctx.font = 'bold 12px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL BARRA (Aislada)', dclBarX, dclCenterY - 145);
+      ctx.fillText('DCL BARRA (Aislada)', dclBarX, dclCenterY - 170);
       ctx.fillText('m_b = 0,05 kg (50 g)', dclBarX, dclCenterY - 128);
 
       // Partícula Barra
@@ -377,7 +379,7 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
       ctx.fillText(`|F_c→b| = |F_b→c| = ${fUnion.toFixed(2)} N (horizontal)`, width / 2, height - 20);
       ctx.restore();
     }
-  }, [viewMode, forceExt, cartMassKg, barMassKg, accel, fUnion, pCart, pBar, currentDisp]);
+  }, [viewMode, forceExt, cartMassKg, barMassKg, accel, fUnion, pCart, pBar, currentDisp, isDark, resizeTick]);
 
   return (
     <div className="w-full space-y-3">
@@ -421,13 +423,15 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
         </button>
       </div>
 
-      {/* Canvas Container: ALTURA FIJA GARANTIZADA w-full h-[480px] sm:h-[520px] */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner">
+      {/* Canvas Container: ALTURA FIJA GARANTIZADA w-full h-[540px] sm:h-[600px] lg:h-[640px] */}
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD Telemetría */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-xs space-y-1.5 pointer-events-none">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
               <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">Sistema Carrito + Barra</span>
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300">
@@ -437,27 +441,27 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               <div>
-                <span className="text-[10px] text-slate-400 block">Fuerza Aplicada:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Fuerza Aplicada:</span>
                 <span className="font-bold text-indigo-600 dark:text-indigo-400">{forceExt.toFixed(2)} N</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Fuerza de Unión:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Fuerza de Unión:</span>
                 <span className="font-bold text-emerald-600 dark:text-emerald-400">{fUnion.toFixed(2)} N</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Aceleración a:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Aceleración a:</span>
                 <span className="font-bold text-amber-600 dark:text-amber-400">{accel.toFixed(2)} m/s²</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Velocidad v(t):</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Velocidad v(t):</span>
                 <span className="font-bold text-purple-600 dark:text-purple-400">{currentVel.toFixed(2)} m/s</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Masa Carrito:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Masa Carrito:</span>
                 <span className="font-bold text-blue-600 dark:text-blue-400">400 g</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Masa Barra:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Masa Barra:</span>
                 <span className="font-bold text-amber-600 dark:text-amber-400">50 g</span>
               </div>
             </div>
@@ -467,7 +471,6 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
             </div>
           </div>
         )}
-      </div>
 
       {/* Controles de Simulación y Slider de Fuerza */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">

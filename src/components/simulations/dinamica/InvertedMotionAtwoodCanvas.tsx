@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { InvertedMotionAtwoodSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Eye, EyeOff, FastForward } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface InvertedMotionAtwoodCanvasProps {
 
 export const InvertedMotionAtwoodCanvas: React.FC<InvertedMotionAtwoodCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const m1 = config?.m1Kg ?? 60; // 60 kg
   const m2 = config?.m2Kg ?? 40; // 40 kg
@@ -82,13 +84,13 @@ export const InvertedMotionAtwoodCanvas: React.FC<InvertedMotionAtwoodCanvasProp
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -417,7 +419,7 @@ export const InvertedMotionAtwoodCanvas: React.FC<InvertedMotionAtwoodCanvasProp
       ctx.fillStyle = isDark ? '#93c5fd' : '#1d4ed8';
       ctx.font = 'bold 13px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL Bloque 1 (Horizontal)', center1X, dclCenterY - 130);
+      ctx.fillText('DCL Bloque 1 (Horizontal)', center1X, dclCenterY - 160);
       ctx.restore();
 
       // --- DCL CUERPO 2 (m2 = 40 kg) ---
@@ -494,10 +496,10 @@ export const InvertedMotionAtwoodCanvas: React.FC<InvertedMotionAtwoodCanvasProp
       ctx.fillStyle = isDark ? '#6ee7b7' : '#047857';
       ctx.font = 'bold 13px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL Bloque 2 (Vertical)', center2X, dclCenterY - 130);
+      ctx.fillText('DCL Bloque 2 (Vertical)', center2X, dclCenterY - 160);
       ctx.restore();
     }
-  }, [viewMode, simTime, currentDispM, currentVelMs, accel, tension, p1, p2, m1, m2]);
+  }, [viewMode, simTime, currentDispM, currentVelMs, accel, tension, p1, p2, m1, m2, isDark, resizeTick]);
 
   // Fase actual
   const currentPhase =
@@ -559,12 +561,14 @@ export const InvertedMotionAtwoodCanvas: React.FC<InvertedMotionAtwoodCanvasProp
       </div>
 
       {/* Canvas Container: ALTURA FIJA GARANTIZADA */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD Telemetría Técnica */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-sm space-y-1.5 pointer-events-none">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
               <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">
                 Telemetría Dinámica Atwood
@@ -606,12 +610,11 @@ export const InvertedMotionAtwoodCanvas: React.FC<InvertedMotionAtwoodCanvasProp
               </div>
             </div>
 
-            <div className="text-[9px] text-slate-400 font-mono">
+            <div className="text-[9px] text-slate-600 dark:text-slate-400 font-mono">
               v₀ = -1 m/s (izq) frena hasta detenerse a t = 0,25 s (Δx = -12,5 cm) y luego acelera a la derecha.
             </div>
           </div>
         )}
-      </div>
 
       {/* Controles de Simulación y Barra de Tiempo */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">

@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { Eye, Layers, RotateCcw } from 'lucide-react';
-import { useTheme } from '@/context/ThemeContext';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
+import { fitLogicalViewport } from '@/utils/canvasTheme';
 import { drawTechnicalGrid, drawVectorArrow } from './VectorUtils';
 import { BankedCurveHighwaySimulationConfig } from '@/types/exercise';
 
@@ -9,9 +10,9 @@ interface Props {
 }
 
 export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
+  const theme = isDark ? 'dark' : 'light';
 
   // States
   const [speedV, setSpeedV] = useState<number>(25); // m/s
@@ -40,10 +41,9 @@ export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
-
-    ctx.clearRect(0, 0, width, height);
+    const width = 800;
+    const height = 520;
+    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
     const groundY = height - 100;
@@ -82,7 +82,7 @@ export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 2;
       ctx.stroke();
-      ctx.fillStyle = '#fbbf24';
+      ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
       ctx.font = 'bold 11px monospace';
       ctx.fillText(`θ = ${thetaDeg.toFixed(2)}°`, roadOriginX + 85, groundY - 14);
 
@@ -257,11 +257,10 @@ export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
       ctx.fillStyle = '#10b981';
       ctx.font = 'bold 11px monospace';
       ctx.fillText(`ÁNGULO PERALTE: ${thetaDeg.toFixed(2)}°`, hudX + 12, hudY + 115);
-    }
-  }, [isDark, viewMode, showHud, speedV, radiusR, thetaRad, thetaDeg, tanTheta, ac]);
+    }  }, [isDark, viewMode, showHud, speedV, radiusR, thetaRad, thetaDeg, tanTheta, ac, resizeTick]);
 
   return (
-    <div className="w-full flex flex-col items-center bg-slate-900 border border-slate-800 rounded-xl p-4 text-white">
+    <div className="w-full flex flex-col items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-slate-900 dark:text-white transition-colors">
       {/* Controls Bar */}
       <div className="w-full flex flex-wrap items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-2">
@@ -275,11 +274,11 @@ export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+          <div className="flex bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5 border border-slate-200 dark:border-slate-700">
             <button
               onClick={() => setViewMode('physical')}
               className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium transition ${
-                viewMode === 'physical' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                viewMode === 'physical' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Layers size={12} />
@@ -288,7 +287,7 @@ export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
             <button
               onClick={() => setViewMode('dcl')}
               className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium transition ${
-                viewMode === 'dcl' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                viewMode === 'dcl' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               DCL Ejes Canónicos
@@ -300,7 +299,7 @@ export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
             className={`p-1.5 rounded-lg border text-xs font-medium transition ${
               showHud
                 ? 'bg-blue-500/20 border-blue-500/40 text-blue-400'
-                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+                : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
             title="Alternar Telemetría"
           >
@@ -310,21 +309,19 @@ export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
       </div>
 
       {/* Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] bg-slate-950 rounded-lg overflow-hidden border border-slate-800">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] bg-slate-50 dark:bg-slate-950 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 transition-colors">
         <canvas
           ref={canvasRef}
-          width={800}
-          height={520}
           className="w-full h-full object-contain"
         />
       </div>
 
       {/* Sliders */}
-      <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 px-1 text-xs text-slate-400">
+      <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 px-1 text-xs text-slate-600 dark:text-slate-400">
         <div className="flex flex-col gap-1">
           <div className="flex justify-between">
             <span>Velocidad v:</span>
-            <span className="text-white font-mono">{speedV} m/s ({(speedV * 3.6).toFixed(0)} km/h)</span>
+            <span className="text-slate-900 dark:text-white font-mono">{speedV} m/s ({(speedV * 3.6).toFixed(0)} km/h)</span>
           </div>
           <input
             type="range"
@@ -333,14 +330,14 @@ export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
             step={1}
             value={speedV}
             onChange={(e) => setSpeedV(parseInt(e.target.value))}
-            className="accent-blue-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer"
+            className="accent-blue-500 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer"
           />
         </div>
 
         <div className="flex flex-col gap-1">
           <div className="flex justify-between">
             <span>Radio de Curva R:</span>
-            <span className="text-white font-mono">{radiusR} m</span>
+            <span className="text-slate-900 dark:text-white font-mono">{radiusR} m</span>
           </div>
           <input
             type="range"
@@ -349,7 +346,7 @@ export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
             step={10}
             value={radiusR}
             onChange={(e) => setRadiusR(parseInt(e.target.value))}
-            className="accent-blue-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer"
+            className="accent-blue-500 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer"
           />
         </div>
       </div>

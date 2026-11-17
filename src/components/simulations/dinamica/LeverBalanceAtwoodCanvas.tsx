@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { LeverBalanceAtwoodSimulationConfig } from '@/types/exercise';
 import { Play, RotateCcw, Eye, EyeOff, Layers, Scale, Lock, Unlock, Sliders, CheckCircle2 } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface LeverBalanceAtwoodCanvasProps {
 
 export const LeverBalanceAtwoodCanvas: React.FC<LeverBalanceAtwoodCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const [m1, setM1] = useState<number>(config?.m1Kg ?? 3); // 3 kg
   const [m2, setM2] = useState<number>(config?.m2Kg ?? 1); // 1 kg
@@ -126,13 +128,13 @@ export const LeverBalanceAtwoodCanvas: React.FC<LeverBalanceAtwoodCanvasProps> =
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo técnico canónico
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -597,30 +599,12 @@ export const LeverBalanceAtwoodCanvas: React.FC<LeverBalanceAtwoodCanvasProps> =
       });
       ctx.restore();
     }
-  }, [
-    viewMode,
-    m1,
-    m2,
-    g,
-    isLocked,
-    isCompensated,
-    currentTilt,
-    atwoodDisp,
-    leftArmForce,
-    rightArmForce,
-    accel,
-    tension,
-    staticFpolea,
-    dynamicFpolea,
-    currentPlateWeight,
-    currentPlateMass,
-    deltaMass,
-  ]);
+  }, [viewMode, m1, m2, g, isLocked, isCompensated, currentTilt, atwoodDisp, leftArmForce, rightArmForce, accel, tension, staticFpolea, dynamicFpolea, currentPlateWeight, currentPlateMass, deltaMass, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Toolbar Superior */}
@@ -660,8 +644,10 @@ export const LeverBalanceAtwoodCanvas: React.FC<LeverBalanceAtwoodCanvasProps> =
         </div>
 
         {/* HUD Telemetría Dinámica */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-xs space-y-1.5 pointer-events-none">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
               <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">Balanza de Atwood</span>
               <span
@@ -679,21 +665,21 @@ export const LeverBalanceAtwoodCanvas: React.FC<LeverBalanceAtwoodCanvasProps> =
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               <div>
-                <span className="text-[10px] text-slate-400 block">Fuerza Polea (Izq):</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Fuerza Polea (Izq):</span>
                 <span className="font-bold text-amber-600 dark:text-amber-400">{leftArmForce.toFixed(1)} N</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Fuerza Plato (Der):</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Fuerza Plato (Der):</span>
                 <span className="font-bold text-emerald-600 dark:text-emerald-400">{rightArmForce.toFixed(1)} N</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Tensión T cuerda:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Tensión T cuerda:</span>
                 <span className="font-bold text-sky-600 dark:text-sky-400">
                   {isLocked ? 'Estática' : `${tension.toFixed(1)} N`}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Aceleración a:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Aceleración a:</span>
                 <span className="font-bold text-rose-500">{isLocked ? '0 m/s²' : `${accel.toFixed(2)} m/s²`}</span>
               </div>
             </div>
@@ -710,7 +696,6 @@ export const LeverBalanceAtwoodCanvas: React.FC<LeverBalanceAtwoodCanvasProps> =
             </div>
           </div>
         )}
-      </div>
 
       {/* Controles Interactivos */}
       <div className="flex flex-col gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">

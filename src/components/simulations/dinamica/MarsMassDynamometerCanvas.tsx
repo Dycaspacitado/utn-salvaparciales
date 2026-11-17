@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { MarsMassDynamometerSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Play, Pause, Globe2, Eye, EyeOff } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface MarsMassDynamometerCanvasProps {
 
 export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const massKg = config?.massKg ?? 1; // 1 kg patrón
   const [selectedPlanet, setSelectedPlanet] = useState<'earth' | 'mars' | 'moon'>(config?.planet ?? 'mars');
@@ -66,13 +68,13 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -308,11 +310,11 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
       ctx.fillText(`m = ${massKg} kg (Invariante)`, hudX + 10, hudY + 42);
       ctx.restore();
     }
-  }, [selectedPlanet, currentPlanet, massKg, forceH, accelH, timeH, showHud]);
+  }, [selectedPlanet, currentPlanet, massKg, forceH, accelH, timeH, showHud, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative w-full h-[480px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432]">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
         <button
           onClick={() => setShowHud(!showHud)}

@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { Sparkles, RotateCcw, Waves, Eye } from 'lucide-react';
 
 export interface PoolLightConeSimulationConfig {
@@ -13,6 +14,7 @@ interface PoolLightConeCanvasProps {
 
 export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const depth = config?.depthMeters || 2.0; // 2 metros
   const nWater = config?.refractiveIndexWater || 4 / 3;
@@ -38,15 +40,16 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
 
     // Fondo oscuro
-    ctx.fillStyle = '#050a14';
+    ctx.fillStyle = isDark ? '#050a14' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
 
     // Geometría en píxeles
@@ -68,12 +71,12 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
     ctx.fillRect(width * 0.1, surfaceY, width * 0.8, poolBottomY - surfaceY);
 
     // Fondo y paredes de la piscina (azulejos)
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2;
     ctx.strokeRect(width * 0.1, surfaceY, width * 0.8, poolBottomY - surfaceY);
 
     // Superficie del agua con oleaje sutil
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(width * 0.1, surfaceY);
@@ -99,7 +102,7 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
     ctx.beginPath();
     ctx.arc(bulbX, bulbY - 4, 8, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#ffffff';
+    ctx.strokeStyle = isDark ? '#ffffff' : '#0f172a';
     ctx.lineWidth = 2;
     ctx.stroke();
 
@@ -121,7 +124,7 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
     ctx.fill();
 
     // Rayos en ángulo crítico (Bordes del cono)
-    ctx.strokeStyle = '#fbbf24';
+    ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.lineWidth = 2;
     ctx.setLineDash([4, 2]);
 
@@ -158,13 +161,13 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
     ctx.ellipse(poolCenterX, surfaceY, rPx, 10, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = '#fef08a';
+    ctx.strokeStyle = isDark ? '#fef08a' : '#b45309';
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
 
     // Cota del diámetro de la mancha (D = 4.536 m)
-    ctx.strokeStyle = '#34d399';
+    ctx.strokeStyle = isDark ? '#34d399' : '#047857';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(spotLeftPx, surfaceY - 24);
@@ -193,14 +196,14 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
 
     // Cota de profundidad h = 2 m
     const depthCotaX = width * 0.14;
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(depthCotaX, surfaceY);
     ctx.lineTo(depthCotaX, poolBottomY);
     ctx.stroke();
 
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'right';
     ctx.fillText(`h = ${depth.toFixed(1)} m`, depthCotaX - 6, (surfaceY + poolBottomY) / 2);
@@ -236,7 +239,7 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
       ctx.lineTo(reflX, poolBottomY);
       ctx.stroke();
 
-      ctx.fillStyle = '#fca5a5';
+      ctx.fillStyle = isDark ? '#fca5a5' : '#dc2626';
       ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'left';
       ctx.fillText(`Reflexión Total Interna (${rayAngleDeg}° > ${thetaCDeg.toFixed(1)}°)`, hitX + 8, surfaceY + 20);
@@ -247,13 +250,13 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
       const airOutX = hitX + 60 * Math.sin(airRad);
       const airOutY = surfaceY - 60 * Math.cos(airRad);
 
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.beginPath();
       ctx.moveTo(hitX, surfaceY);
       ctx.lineTo(airOutX, airOutY);
       ctx.stroke();
 
-      ctx.fillStyle = '#7dd3fc';
+      ctx.fillStyle = isDark ? '#7dd3fc' : '#0369a1';
       ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'left';
       ctx.fillText(`Refracción al aire (θ₂ = ${((airRad * 180) / Math.PI).toFixed(1)}°)`, hitX + 8, surfaceY - 14);
@@ -261,50 +264,49 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
     ctx.restore();
 
     // Ángulo crítico rotulado en el foco
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.font = '10px monospace';
     ctx.textAlign = 'center';
     ctx.fillText(`θc = ${thetaCDeg.toFixed(1)}°`, bulbX + 22, bulbY - 30);
-  }, [depth, nWater, diameterMeters, radiusMeters, thetaCDeg, rayAngleDeg]);
-
+  }, [depth, nWater, diameterMeters, radiusMeters, thetaCDeg, rayAngleDeg, isDark, resizeTick]);
   return (
-    <div className="rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
+    <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+          <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-sky-700 dark:text-cyan-400">
             <Waves className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               Piscina con Foco Subacuático y Mancha Luminosa Superficial
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-sky-700 dark:text-cyan-300 border border-cyan-500/30">
                 Ángulo Límite θc = 48.6°
               </span>
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Profundidad h = 2 m. Solo los rayos con θ ≤ θc logran emerger al aire, formando una mancha circular de diámetro D = 4,536 m.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 text-xs font-mono">
-          <span className="text-amber-400 flex items-center gap-1">
+          <span className="text-amber-700 dark:text-amber-400 flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Cono Refractante
           </span>
-          <span className="text-rose-400 flex items-center gap-1">
+          <span className="text-rose-700 dark:text-rose-400 flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-full bg-rose-400"></span> Reflexión Total (Oscuridad)
           </span>
         </div>
       </div>
 
-      <div className="relative w-full h-[320px] sm:h-[370px] rounded-2xl overflow-hidden border border-slate-800/80 bg-[#050a14]">
+      <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#050a14] transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
       </div>
 
       {/* Control interactivo del rayo explorador */}
-      <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="text-xs font-semibold text-slate-300">Explorar Rayo:</span>
+          <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Explorar Rayo:</span>
           <input
             type="range"
             min="0"
@@ -312,9 +314,9 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
             step="1"
             value={rayAngleDeg}
             onChange={(e) => setRayAngleDeg(parseFloat(e.target.value))}
-            className="w-40 sm:w-60 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+            className="w-40 sm:w-60 h-2 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
           />
-          <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${rayAngleDeg >= thetaCDeg ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'}`}>
+          <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${rayAngleDeg >= thetaCDeg ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30' : 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/30'}`}>
             θ₁ = {rayAngleDeg}° {rayAngleDeg >= thetaCDeg ? '(Reflexión Total)' : '(Emerge al aire)'}
           </span>
         </div>
@@ -322,7 +324,7 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
         <div className="flex items-center gap-2">
           <button
             onClick={() => setRayAngleDeg(Math.round(thetaCDeg))}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-500/40 text-xs font-semibold transition-colors"
             title="Saltar directamente al ángulo límite crítico θc = 48,6°"
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -331,7 +333,7 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
 
           <button
             onClick={() => setRayAngleDeg(35)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-semibold transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-slate-700 text-xs font-semibold transition-colors"
             title="Reiniciar ángulo al valor inicial (35°)"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -342,21 +344,21 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
 
       {/* Telemetría */}
       <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Profundidad (h)</span>
-          <span className="text-sm font-bold text-sky-400">{depth.toFixed(2)} m</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Profundidad (h)</span>
+          <span className="text-sm font-bold text-sky-700 dark:text-sky-400">{depth.toFixed(2)} m</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Ángulo Crítico (θc)</span>
-          <span className="text-sm font-bold text-amber-300">{thetaCDeg.toFixed(2)}°</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Ángulo Crítico (θc)</span>
+          <span className="text-sm font-bold text-amber-700 dark:text-amber-300">{thetaCDeg.toFixed(2)}°</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Radio mancha (R)</span>
-          <span className="text-sm font-bold text-emerald-400">{radiusMeters.toFixed(3)} m</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Radio mancha (R)</span>
+          <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{radiusMeters.toFixed(3)} m</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-emerald-400 uppercase tracking-wider">Diámetro Final (D)</span>
-          <span className="text-sm font-bold text-emerald-300">{diameterMeters.toFixed(3)} m</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Diámetro Final (D)</span>
+          <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">{diameterMeters.toFixed(3)} m</span>
         </div>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { CoupledCartsSpringSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Eye, EyeOff, Layers, Sliders, Play, Pause, Activity } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface CoupledCartsSpringCanvasProps {
 
 export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros físicos del problema 36
   const maKg = config?.maKg ?? 4; // 4 kg
@@ -87,13 +89,13 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -105,21 +107,21 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
       // MODO 1: MONTAJE FÍSICO 1:1 - MESA, DOS CARRITOS, RESORTE Y FUERZA F
       // =======================================================================
       const groundY = height * 0.65;
-      const wheelR = 8;
-      const cartH = 46;
-      const cartW = 76;
+      const sc = Math.min(1, width / 540);
+      const wheelR = Math.max(6, Math.round(8 * sc));
+      const cartH = Math.max(46, Math.round(52 * sc));
+      const cartW = Math.round(76 * sc);
+      const forceArrowLen = Math.round(65 * sc);
 
-      // Desplazamiento global animado por tiempo si está en Play
-      // Promedio de aceleración del centro de masa: a_cm = F / (mA + mB) = 5 m/s^2
-      const timeOffsetPx = isPlaying ? ((0.5 * 5 * animTime * animTime) % 150) : 0;
-
-      // Escala gráfica de resorte: L0 = 0.5 m => 160 px (320 px/m)
-      const pxPerM = 280;
+      // Escala gráfica de resorte: L0 = 0.5 m => 140 px * sc
+      const pxPerM = 280 * sc;
       const springLengthPx = currentSpringLength * pxPerM;
 
-      // Posición de los carritos
-      const baseLeftX = width * 0.16 + timeOffsetPx;
-      const cartAX = baseLeftX;
+      // Posición de los carritos garantizando margen completo incluso en 280 px
+      const baseStaticLeft = Math.max(forceArrowLen + 14, width * 0.14);
+      const maxRoom = Math.max(0, width - 16 - (baseStaticLeft + cartW * 2 + springLengthPx));
+      const timeOffsetPx = isPlaying && maxRoom > 12 ? ((0.5 * 5 * animTime * animTime) % maxRoom) : 0;
+      const cartAX = baseStaticLeft + timeOffsetPx;
       const cartBX = cartAX + cartW + springLengthPx;
 
       // 1. Mesa lisa con rayado inferior
@@ -146,18 +148,18 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
         ctx.fill();
         ctx.stroke();
 
-        // Rótulo de masa
+        // Rótulo de masa en la franja superior del chasis (libre de vectores de choque inferiores)
         ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.font = 'bold 12px "JetBrains Mono", monospace';
+        ctx.font = `bold ${width < 420 ? 10 : 11.5}px "JetBrains Mono", monospace`;
         ctx.textAlign = 'center';
-        ctx.fillText(`Carrito ${name}`, x + w / 2, y - h / 2 - 3);
-        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.fillText(`Carrito ${name}`, x + w / 2, y - h + 13);
+        ctx.font = `bold ${width < 420 ? 9 : 10}px "JetBrains Mono", monospace`;
         ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-        ctx.fillText(`m = ${mass} kg`, x + w / 2, y - h / 2 + 11);
+        ctx.fillText(`m = ${mass} kg`, x + w / 2, y - h + 25);
 
         // Ruedas
-        const w1X = x + 16;
-        const w2X = x + w - 16;
+        const w1X = x + Math.max(11, w * 0.21);
+        const w2X = x + w - Math.max(11, w * 0.21);
         const wheelY = y - wheelR;
 
         [w1X, w2X].forEach((wx) => {
@@ -201,12 +203,12 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
         '#9333ea'
       );
 
-      // Resorte helicoidal entre carrito A y carrito B
+      // Resorte helicoidal entre carrito A y carrito B (ubicado en la zona inferior del chasis)
       const springStartX = cartAX + cartW;
       const springEndX = cartBX;
-      const springCenterY = groundY - cartH / 2 - wheelR / 2;
+      const springCenterY = groundY - wheelR - 10;
       const coils = 9;
-      const coilRad = 14;
+      const coilRad = Math.max(8, Math.round(11 * sc));
       const springStep = (springEndX - springStartX) / (coils * 2);
 
       ctx.save();
@@ -228,7 +230,7 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
 
       // Cota de longitud del resorte L y compresión Δx
       ctx.save();
-      const dimY = springCenterY - 30;
+      const dimY = width < 460 ? Math.min(groundY - cartH - 36, height * 0.42) : Math.min(groundY - cartH - 14, springCenterY - 30);
       ctx.strokeStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -247,17 +249,18 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.font = `bold ${width < 460 ? 9.5 : 10}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
       ctx.fillText(
-        `L = ${(currentSpringLength * 100).toFixed(0)} cm (Δx = ${(currentDx * 100).toFixed(0)} cm)`,
+        width < 460
+          ? `L=${(currentSpringLength * 100).toFixed(0)}cm (Δx=${(currentDx * 100).toFixed(0)}cm)`
+          : `L = ${(currentSpringLength * 100).toFixed(0)} cm (Δx = ${(currentDx * 100).toFixed(0)} cm)`,
         (springStartX + springEndX) / 2,
-        dimY - 6
+        dimY - 8
       );
       ctx.restore();
 
       // Vector Fuerza Externa F = 50 N aplicada sobre A hacia la derecha
-      const forceArrowLen = 65;
       drawVectorArrow(
         ctx,
         cartAX - forceArrowLen,
@@ -266,13 +269,13 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
         springCenterY,
         '#ef4444',
         `F = ${forceN} N`,
-        { labelPosition: 'above', labelOffset: 14 }
+        { labelPosition: 'above', labelOffset: 24 }
       );
 
-      // Si el resorte está comprimido, dibujar vectores de fuerza elástica en los puntos de contacto
+      // Si el resorte está comprimido, dibujar vectores de fuerza elástica escalonados sin solape
       if (springForceFe > 0) {
-        const feLen = Math.min(60, Math.max(18, springForceFe * 1.5));
-        // Sobre A: resorte empuja hacia la izquierda
+        const feLen = Math.min(Math.round(52 * sc), Math.max(16, springForceFe * 1.3 * sc));
+        // Sobre A: resorte empuja hacia la izquierda (etiqueta debajo de la mesa/ruedas)
         drawVectorArrow(
           ctx,
           springStartX,
@@ -281,10 +284,10 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
           springCenterY,
           '#f59e0b',
           `F_e = ${springForceFe.toFixed(0)} N`,
-          { labelPosition: 'below', labelOffset: 14 }
+          { labelPosition: 'below', labelOffset: 24 }
         );
 
-        // Sobre B: resorte empuja hacia la derecha
+        // Sobre B: resorte empuja hacia la derecha (etiqueta nivel 2 debajo para no tocar a F_e de A)
         drawVectorArrow(
           ctx,
           springEndX,
@@ -293,14 +296,14 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
           springCenterY,
           '#f59e0b',
           `F_e = ${springForceFe.toFixed(0)} N`,
-          { labelPosition: 'below', labelOffset: 14 }
+          { labelPosition: 'below', labelOffset: 48 }
         );
       }
 
       // =======================================================================
       // CARRIL CINEMÁTICO DEDICADO SUPERIOR (REGLA DE ORO #5: DESACOPLADO DEL CUERPO)
       // =======================================================================
-      const trackY = height * 0.18;
+      const trackY = height * 0.19;
       ctx.save();
       ctx.setLineDash([3, 3]);
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
@@ -310,12 +313,18 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
       ctx.lineTo(width - 30, trackY);
       ctx.stroke();
 
-      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText('CARRIL CINEMÁTICO DE ACELERACIONES (DESACOPLADO DE CUERPOS)', 35, trackY - 14);
+      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+      ctx.font = `bold ${width < 460 ? 8.5 : 10}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        width < 460
+          ? 'CARRIL DE ACELERACIONES (DESACOPLADO)'
+          : 'CARRIL CINEMÁTICO DE ACELERACIONES (DESACOPLADO DE CUERPOS)',
+        width / 2,
+        trackY - 20
+      );
 
-      // Vector aA en carril cinemático sobre Carrito A
+      // Vector aA en carril cinemático DEBAJO de la línea del carril para nunca tocar el título
       const trackAX = cartAX + cartW / 2;
       const accelALen = Math.min(85, Math.max(15, accelA * 6));
       drawVectorArrow(
@@ -326,10 +335,10 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
         trackY,
         '#0284c7',
         `a_A = ${accelA.toFixed(2)} m/s²`,
-        { labelPosition: 'above', labelOffset: 12 }
+        { labelPosition: 'below', labelOffset: 14 }
       );
 
-      // Vector aB en carril cinemático sobre Carrito B
+      // Vector aB en carril cinemático DEBAJO de la línea del carril
       const trackBX = cartBX + cartW / 2;
       if (accelB > 0.05) {
         const accelBLen = Math.min(85, Math.max(15, accelB * 6));
@@ -341,14 +350,14 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
           trackY,
           '#9333ea',
           `a_B = ${accelB.toFixed(2)} m/s²`,
-          { labelPosition: 'above', labelOffset: 12 }
+          { labelPosition: 'below', labelOffset: 14 }
         );
       } else {
         // En reposo instantáneo inicial
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
         ctx.font = 'bold 10px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('a_B = 0 m/s²', trackBX, trackY - 8);
+        ctx.fillText('a_B = 0 m/s²', trackBX, trackY + 18);
         ctx.beginPath();
         ctx.arc(trackBX, trackY, 4, 0, Math.PI * 2);
         ctx.fillStyle = '#9333ea';
@@ -357,16 +366,16 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
       ctx.restore();
     } else {
       // =======================================================================
-      // MODO 2: DCL CUERPOS AISLADOS / EJES CANÓNICOS
+      // MODO 2: DCL CUERPOS AISLADOS / EJES CANÓNICOS (ESCALADO Y CERO SOLAPES)
       // =======================================================================
-      const dclCenterY = height * 0.52;
-      const blockW = 68;
-      const blockH = 50;
+      const dclCenterY = height * 0.58;
+      const sc = Math.min(1, width / 560);
+      const blockW = Math.round(68 * sc);
+      const blockH = Math.round(50 * sc);
 
-      // Carrito A aislado a la izquierda
-      const dclAX = width * 0.28;
-      // Carrito B aislado a la derecha
-      const dclBX = width * 0.72;
+      // Carrito A aislado a la izquierda y Carrito B a la derecha
+      const dclAX = width < 420 ? width * 0.27 : width * 0.28;
+      const dclBX = width < 420 ? width * 0.73 : width * 0.72;
 
       // Dibujar Ejes Canónicos tenues en el fondo de cada cuerpo
       [dclAX, dclBX].forEach((cx, idx) => {
@@ -376,24 +385,24 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
         ctx.setLineDash([2, 3]);
         // Eje X
         ctx.beginPath();
-        ctx.moveTo(cx - 90, dclCenterY);
-        ctx.lineTo(cx + 90, dclCenterY);
+        ctx.moveTo(cx - 88 * sc, dclCenterY);
+        ctx.lineTo(cx + 88 * sc, dclCenterY);
         ctx.stroke();
         // Eje Y
         ctx.beginPath();
-        ctx.moveTo(cx, dclCenterY - 85);
-        ctx.lineTo(cx, dclCenterY + 85);
+        ctx.moveTo(cx, dclCenterY - 82 * sc);
+        ctx.lineTo(cx, dclCenterY + 82 * sc);
         ctx.stroke();
         ctx.restore();
 
-        // Título del cuerpo
+        // Título bien separado por encima de la punta de N_A / N_B
         ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-        ctx.font = 'bold 13px "JetBrains Mono", monospace';
+        ctx.font = `bold ${width < 420 ? 11 : 13}px "JetBrains Mono", monospace`;
         ctx.textAlign = 'center';
         ctx.fillText(
           idx === 0 ? `DCL: Carrito A (${maKg} kg)` : `DCL: Carrito B (${mbKg} kg)`,
           cx,
-          dclCenterY - 95
+          dclCenterY - 135
         );
       });
 
@@ -414,16 +423,17 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
       ctx.restore();
 
       // Fuerzas de A:
+      const fArrowScale = sc;
       // Normal NA (arriba, 40 N)
       drawVectorArrow(
         ctx,
         dclAX,
         dclCenterY - blockH / 2,
         dclAX,
-        dclCenterY - blockH / 2 - 50,
+        dclCenterY - blockH / 2 - 48 * sc,
         '#10b981',
         'N_A = 40 N',
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: 'end', labelOffset: 14 }
       );
       // Peso PA (abajo, 40 N)
       drawVectorArrow(
@@ -431,25 +441,25 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
         dclAX,
         dclCenterY + blockH / 2,
         dclAX,
-        dclCenterY + blockH / 2 + 50,
+        dclCenterY + blockH / 2 + 48 * sc,
         '#ef4444',
         'P_A = 40 N',
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: 'end', labelOffset: 14 }
       );
       // Fuerza externa F = 50 N hacia la derecha
       drawVectorArrow(
         ctx,
         dclAX + blockW / 2,
         dclCenterY,
-        dclAX + blockW / 2 + 65,
+        dclAX + blockW / 2 + 56 * fArrowScale,
         dclCenterY,
         '#ef4444',
         `F = ${forceN} N`,
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: 'end', labelOffset: 14 }
       );
       // Fuerza elástica Fe hacia la izquierda (si está comprimido)
       if (springForceFe > 0) {
-        const feLen = Math.min(65, Math.max(20, springForceFe * 1.5));
+        const feLen = Math.min(58, Math.max(18, springForceFe * 1.4)) * sc;
         drawVectorArrow(
           ctx,
           dclAX - blockW / 2,
@@ -458,7 +468,7 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
           dclCenterY,
           '#f59e0b',
           `F_e = ${springForceFe.toFixed(0)} N`,
-          { labelPosition: 'end', labelOffset: 16 }
+          { labelPosition: 'end', labelOffset: 14 }
         );
       }
 
@@ -485,10 +495,10 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
         dclBX,
         dclCenterY - blockH / 2,
         dclBX,
-        dclCenterY - blockH / 2 - 60,
+        dclCenterY - blockH / 2 - 58 * sc,
         '#10b981',
         'N_B = 60 N',
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: 'end', labelOffset: 14 }
       );
       // Peso PB (abajo, 60 N)
       drawVectorArrow(
@@ -496,14 +506,14 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
         dclBX,
         dclCenterY + blockH / 2,
         dclBX,
-        dclCenterY + blockH / 2 + 60,
+        dclCenterY + blockH / 2 + 58 * sc,
         '#ef4444',
         'P_B = 60 N',
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: 'end', labelOffset: 14 }
       );
       // Fuerza elástica Fe hacia la derecha
       if (springForceFe > 0) {
-        const feLen = Math.min(65, Math.max(20, springForceFe * 1.5));
+        const feLen = Math.min(58, Math.max(18, springForceFe * 1.4)) * sc;
         drawVectorArrow(
           ctx,
           dclBX + blockW / 2,
@@ -512,12 +522,12 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
           dclCenterY,
           '#f59e0b',
           `F_e = ${springForceFe.toFixed(0)} N`,
-          { labelPosition: 'end', labelOffset: 16 }
+          { labelPosition: 'end', labelOffset: 14 }
         );
       }
 
       // Carril superior desacoplado de aceleración en DCL
-      const dclTrackY = height * 0.16;
+      const dclTrackY = height * 0.14;
       ctx.save();
       ctx.setLineDash([3, 3]);
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
@@ -527,12 +537,18 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
       ctx.lineTo(width - 40, dclTrackY);
       ctx.stroke();
 
-      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText('CARRIL EXTERIOR: ACELERACIONES CINEMÁTICAS (CERO VECTOR SOBRE EL DCL)', 45, dclTrackY - 12);
+      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+      ctx.font = `bold ${width < 460 ? 8.5 : 10}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        width < 460
+          ? 'CARRIL EXTERIOR (ACELERACIONES)'
+          : 'CARRIL EXTERIOR: ACELERACIONES CINEMÁTICAS (CERO VECTOR SOBRE EL DCL)',
+        width / 2,
+        dclTrackY - 18
+      );
 
-      const dclALen = Math.min(80, Math.max(15, accelA * 6));
+      const dclALen = Math.min(80, Math.max(15, accelA * 6)) * sc;
       drawVectorArrow(
         ctx,
         dclAX,
@@ -541,11 +557,11 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
         dclTrackY,
         '#0284c7',
         `a_A = ${accelA.toFixed(2)} m/s²`,
-        { labelPosition: 'above', labelOffset: 12 }
+        { labelPosition: 'below', labelOffset: 14 }
       );
 
       if (accelB > 0.05) {
-        const dclBLen = Math.min(80, Math.max(15, accelB * 6));
+        const dclBLen = Math.min(80, Math.max(15, accelB * 6)) * sc;
         drawVectorArrow(
           ctx,
           dclBX,
@@ -554,33 +570,17 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
           dclTrackY,
           '#9333ea',
           `a_B = ${accelB.toFixed(2)} m/s²`,
-          { labelPosition: 'above', labelOffset: 12 }
+          { labelPosition: 'below', labelOffset: 14 }
         );
       } else {
-        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
         ctx.font = 'bold 10px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('a_B = 0 m/s²', dclBX, dclTrackY - 6);
+        ctx.fillText('a_B = 0 m/s²', dclBX, dclTrackY + 18);
       }
       ctx.restore();
     }
-  }, [
-    activeState,
-    compressionM,
-    currentSpringLength,
-    currentDx,
-    springForceFe,
-    accelA,
-    accelB,
-    forceN,
-    maKg,
-    mbKg,
-    kNm,
-    l0M,
-    isPlaying,
-    animTime,
-    viewMode,
-  ]);
+  }, [activeState, compressionM, currentSpringLength, currentDx, springForceFe, accelA, accelB, forceN, maKg, mbKg, kNm, l0M, isPlaying, animTime, viewMode, isDark, resizeTick]);
 
   return (
     <div className="w-full flex flex-col gap-3">
@@ -684,43 +684,45 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
       </div>
 
       {/* Contenedor Canvas Altura Garantizada */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-50 dark:bg-slate-900 shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
+      </div>
 
-        {/* Telemetría HUD Flotante */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-slate-900/90 dark:bg-black/90 backdrop-blur-md border border-slate-700 text-white font-mono text-xs space-y-1.5 shadow-xl max-w-xs pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-700 pb-1">
-              <span className="font-bold text-sky-400 flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5" /> Telemetría Dinámica
-              </span>
-              <span className="text-[10px] text-slate-400 uppercase">
-                {activeState === 'custom' ? 'Modo Libre' : `Caso (${activeState})`}
-              </span>
+      {/* Telemetría debajo del lienzo (cero superposición) */}
+      {showHud && (
+        <div className="w-full p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-xs space-y-2 shadow-sm">
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1.5">
+            <span className="font-bold text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
+              <Activity className="w-3.5 h-3.5" /> Telemetría Dinámica
+            </span>
+            <span className="text-[10px] text-slate-600 dark:text-slate-400 uppercase">
+              {activeState === 'custom' ? 'Modo Libre' : `Caso (${activeState})`}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <div>
+              <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Fuerza Externa F</span>
+              <span className="font-bold text-red-600 dark:text-red-400">{forceN} N</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Fuerza Externa F:</span>
-              <span className="font-bold text-red-400">{forceN} N</span>
+            <div>
+              <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Deformación Δx</span>
+              <span className="font-bold text-amber-600 dark:text-amber-300">{(currentDx * 100).toFixed(1)} cm</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Deformación Δx:</span>
-              <span className="font-bold text-amber-300">{(currentDx * 100).toFixed(1)} cm</span>
+            <div>
+              <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Fuerza Elástica F_e</span>
+              <span className="font-bold text-amber-600 dark:text-amber-400">{springForceFe.toFixed(1)} N</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Fuerza Elástica F_e:</span>
-              <span className="font-bold text-amber-400">{springForceFe.toFixed(1)} N</span>
+            <div>
+              <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Aceleración Carrito A</span>
+              <span className="font-bold text-sky-600 dark:text-sky-400">{accelA.toFixed(2)} m/s²</span>
             </div>
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-sky-300">Aceleración Carrito A:</span>
-              <span className="font-bold text-sky-400">{accelA.toFixed(2)} m/s²</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-purple-300">Aceleración Carrito B:</span>
-              <span className="font-bold text-purple-400">{accelB.toFixed(2)} m/s²</span>
+            <div>
+              <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Aceleración Carrito B</span>
+              <span className="font-bold text-purple-600 dark:text-purple-400">{accelB.toFixed(2)} m/s²</span>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

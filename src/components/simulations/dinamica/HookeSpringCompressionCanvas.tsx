@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { HookeSpringCompressionSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Eye, EyeOff, Layers, Sliders, ArrowLeft, Ruler } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface HookeSpringCompressionCanvasProps {
 
 export const HookeSpringCompressionCanvas: React.FC<HookeSpringCompressionCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const [springK, setSpringK] = useState<number>(config?.springKNCm ?? 20); // 20 N/cm (= 2000 N/m)
   const [appliedForce, setAppliedForce] = useState<number>(config?.forceN ?? 100); // 100 N
@@ -36,13 +38,13 @@ export const HookeSpringCompressionCanvas: React.FC<HookeSpringCompressionCanvas
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -386,12 +388,12 @@ export const HookeSpringCompressionCanvas: React.FC<HookeSpringCompressionCanvas
       );
       ctx.restore();
     }
-  }, [viewMode, springK, appliedForce, deltaXCm, deltaXM]);
+  }, [viewMode, springK, appliedForce, deltaXCm, deltaXM, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Toolbar Superior */}
@@ -431,8 +433,10 @@ export const HookeSpringCompressionCanvas: React.FC<HookeSpringCompressionCanvas
         </div>
 
         {/* HUD Telemetría Ley de Hooke */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-xs space-y-1.5 pointer-events-none">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
               <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">Ley de Hooke (Compresión)</span>
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200">
@@ -442,16 +446,16 @@ export const HookeSpringCompressionCanvas: React.FC<HookeSpringCompressionCanvas
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               <div>
-                <span className="text-[10px] text-slate-400 block">Fuerza Aplicada F:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Fuerza Aplicada F:</span>
                 <span className="font-bold text-rose-600 dark:text-rose-400">{appliedForce} N</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Constante k:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Constante k:</span>
                 <span className="font-bold text-sky-600 dark:text-sky-400">{springK} N/cm</span>
-                <span className="text-[9px] text-slate-400">({springKNm} N/m)</span>
+                <span className="text-[9px] text-slate-600 dark:text-slate-400">({springKNm} N/m)</span>
               </div>
               <div className="col-span-2 pt-1 border-t border-slate-100 dark:border-[#2c2a27]">
-                <span className="text-[10px] text-slate-400 block">Compresión Resultante Δx:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Compresión Resultante Δx:</span>
                 <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">
                   {deltaXCm.toFixed(2)} cm
                 </span>
@@ -464,7 +468,6 @@ export const HookeSpringCompressionCanvas: React.FC<HookeSpringCompressionCanvas
             </div>
           </div>
         )}
-      </div>
 
       {/* Controles y Sliders Dinámicos */}
       <div className="flex flex-col gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">

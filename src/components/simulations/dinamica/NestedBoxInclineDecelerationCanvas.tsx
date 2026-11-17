@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { Play, Pause, RotateCcw, Eye, Layers } from 'lucide-react';
-import { useTheme } from '@/context/ThemeContext';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
+import { fitLogicalViewport } from '@/utils/canvasTheme';
 import { drawTechnicalGrid, drawVectorArrow } from './VectorUtils';
 import { NestedBoxInclineDecelerationSimulationConfig } from '@/types/exercise';
 
@@ -9,9 +10,9 @@ interface Props {
 }
 
 export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) => {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
+  const theme = isDark ? 'dark' : 'light';
 
   // States
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -26,15 +27,17 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
   const mTotal = 30; // kg
   const g = 10; // m/s^2
   const thetaRad = 37 * (Math.PI / 180);
-  const mu = Math.tan(thetaRad); // 0.7535 ~ 0.75
+  const sin37 = 0.6;
+  const cos37 = 0.8;
+  const mu = sin37 / cos37; // 0.75 exacto (canon UTN: sen 37° = 0,6 ; cos 37° = 0,8)
 
   // Kinematics
   // On incline: v = 5 m/s constant
   const v0 = 5.0; // m/s
   // Incline length = 5 m -> t_incline = 1.0 s
   const tIncline = 1.0;
-  // Horizontal plane: a = -mu * g = -7.535 m/s^2
-  const aHoriz = -mu * g; // -7.535 m/s^2
+  // Horizontal plane: a = -mu * g = -7.50 m/s^2
+  const aHoriz = -mu * g; // -7.50 m/s^2
   const tHorizStop = v0 / Math.abs(aHoriz); // ~0.667 s
   const dHorizStop = (v0 * v0) / (2 * Math.abs(aHoriz)); // ~1.66 m
   const totalDuration = tIncline + tHorizStop;
@@ -100,10 +103,9 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
-
-    ctx.clearRect(0, 0, width, height);
+    const width = 800;
+    const height = 520;
+    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
     if (viewMode === 'physical') {
@@ -225,7 +227,7 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
           boxX - 60,
           laneY,
           '#ef4444',
-          'a = -7.54 m/s² (Frenado)',
+          'a = -7.50 m/s² (Frenado)',
           { labelPosition: 'end', labelOffset: 16 }
         );
       }
@@ -267,134 +269,104 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
         ctx.fillText(`d = 1.67 m (Detención)`, markX, groundY + 30);
       }
     } else {
-      // DCL VIEW: Desacoplado 100% - Cero superposición
-      const centerX = width / 2;
-      const leftX = centerX - 160;
-      const rightX = centerX + 160;
-      const cy = height / 2 - 15;
+      // DCL VIEW: Desacoplado 100% - Cero superposición en 280px..810px
+      const isNarrow = width < 460;
+      const sc = Math.min(1, width / 560);
+      const leftX = isNarrow ? width * 0.26 : Math.max(125, width / 2 - Math.min(175, width * 0.24));
+      const rightX = isNarrow ? width * 0.74 : Math.min(width - 135, width / 2 + Math.min(175, width * 0.24));
+      const cy = height * 0.50;
 
       // Inner box DCL (Left)
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = `bold ${isNarrow ? 11 : 13}px sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText('DCL: Caja Interior (m = 10 kg)', leftX, cy - 130);
+      ctx.fillText(isNarrow ? 'DCL Interior (10 kg)' : 'DCL: Caja Interior (m = 10 kg)', leftX, 26);
 
-      const bW = 60;
-      const bH = 50;
+      const bW = Math.round(56 * sc);
+      const bH = Math.round(46 * sc);
       ctx.fillStyle = isDark ? 'rgba(245, 158, 11, 0.3)' : 'rgba(245, 158, 11, 0.2)';
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 2;
       ctx.fillRect(leftX - bW / 2, cy - bH / 2, bW, bH);
       ctx.strokeRect(leftX - bW / 2, cy - bH / 2, bW, bH);
       ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-      ctx.font = 'bold 11px sans-serif';
+      ctx.font = 'bold 10.5px sans-serif';
       ctx.fillText('10 kg', leftX, cy + 4);
 
-      // Inner box forces:
       // Weight Pint = 100 N downward
-      drawVectorArrow(ctx, leftX, cy + bH / 2, leftX, cy + bH / 2 + 70, '#f87171', 'P = 100 N', {
+      drawVectorArrow(ctx, leftX, cy + bH / 2, leftX, cy + bH / 2 + 64 * sc, '#f87171', 'P = 100 N', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
       // Normal Nint = 100 N upward
-      drawVectorArrow(ctx, leftX, cy - bH / 2, leftX, cy - bH / 2 - 70, '#38bdf8', 'N = 100 N', {
+      drawVectorArrow(ctx, leftX, cy - bH / 2, leftX, cy - bH / 2 - 64 * sc, '#38bdf8', 'N = 100 N', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
       // Horizontal contact force from outer box: f = -75 N i (to the left)
-      drawVectorArrow(ctx, leftX - bW / 2, cy, leftX - bW / 2 - 75, cy, '#a855f7', 'fx = -75 N', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, leftX - bW / 2, cy, leftX - bW / 2 - 58 * sc, cy, '#a855f7', 'fx = -75 N', {
+        labelPosition: 'above',
+        labelOffset: 10,
       });
 
-      // Net contact force vector pill: f = -75 i + 100 j
+      // Net contact force summary placed cleanly at bottom margin
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
       ctx.font = '10px monospace';
-      ctx.fillText('f_ext->int = (-75 î + 100 ĵ) N', leftX, cy + 95);
+      ctx.textAlign = 'center';
+      ctx.fillText('f_ext->int = (-75 î + 100 ĵ) N', leftX, height - 22);
 
       // Outer box DCL (Right)
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = `bold ${isNarrow ? 11 : 13}px sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText('DCL: Caja Exterior (M = 20 kg)', rightX, cy - 130);
+      ctx.fillText(isNarrow ? 'DCL Exterior (20 kg)' : 'DCL: Caja Exterior (M = 20 kg)', rightX, 26);
 
-      const obW = 80;
-      const obH = 60;
+      // Acceleration lane cleanly near top below title, above N_suelo
+      drawVectorArrow(ctx, rightX + 18, 56, rightX - 36 * sc, 56, '#ef4444', 'a = -7.50 m/s²', {
+        labelPosition: 'below',
+        labelOffset: 10,
+      });
+
+      const obW = Math.round(74 * sc);
+      const obH = Math.round(54 * sc);
       ctx.fillStyle = isDark ? 'rgba(59, 130, 246, 0.3)' : 'rgba(59, 130, 246, 0.2)';
       ctx.strokeStyle = '#3b82f6';
       ctx.lineWidth = 2;
       ctx.fillRect(rightX - obW / 2, cy - obH / 2, obW, obH);
       ctx.strokeRect(rightX - obW / 2, cy - obH / 2, obW, obH);
-      ctx.fillStyle = '#60a5fa';
-      ctx.font = 'bold 11px sans-serif';
+      ctx.fillStyle = isDark ? '#60a5fa' : '#1d4ed8';
+      ctx.font = 'bold 10.5px sans-serif';
       ctx.fillText('20 kg', rightX, cy + 4);
 
-      // Outer box forces:
-      // Weight Pext = 200 N downward
-      drawVectorArrow(ctx, rightX - 15, cy + obH / 2, rightX - 15, cy + obH / 2 + 55, '#f87171', 'P = 200 N', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      // Outer box forces (P and N'int strictly on opposite left/right sides so never touch!)
+      drawVectorArrow(ctx, rightX - 14, cy + obH / 2, rightX - 14, cy + obH / 2 + 66 * sc, '#f87171', 'P = 200 N', {
+        labelPosition: 'left',
+        labelOffset: 10,
       });
-      // Reaction of inner box N'int = 100 N downward
-      drawVectorArrow(ctx, rightX + 15, cy + obH / 2, rightX + 15, cy + obH / 2 + 55, '#fb923c', "N'int = 100 N", {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, rightX + 14, cy + obH / 2, rightX + 14, cy + obH / 2 + 48 * sc, '#fb923c', "N'int = 100 N", {
+        labelPosition: 'right',
+        labelOffset: 10,
       });
-      // Ground normal Nsuelo = 300 N upward
-      drawVectorArrow(ctx, rightX, cy - obH / 2, rightX, cy - obH / 2 - 80, '#38bdf8', 'N_suelo = 300 N', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      // Ground normal Nsuelo = 300 N upward (label below acceleration lane)
+      drawVectorArrow(ctx, rightX, cy - obH / 2, rightX, cy - obH / 2 - 74 * sc, '#38bdf8', 'N_suelo = 300 N', {
+        labelPosition: 'right',
+        labelOffset: 10,
       });
-      // Ground friction fr = 225 N backward (to the left)
-      drawVectorArrow(ctx, rightX - obW / 2, cy + 15, rightX - obW / 2 - 75, cy + 15, '#eab308', 'fr_suelo = 225 N', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      // Ground friction fr = 225 N backward (above arrow to avoid hitting Left panel)
+      drawVectorArrow(ctx, rightX - obW / 2, cy, rightX - obW / 2 - 58 * sc, cy, '#eab308', 'fr = 225 N', {
+        labelPosition: 'above',
+        labelOffset: 10,
       });
-      // Reaction from inner box fx' = 75 N forward (to the right)
-      drawVectorArrow(ctx, rightX + obW / 2, cy, rightX + obW / 2 + 65, cy, '#a855f7', "f'x = 75 N", {
-        labelPosition: 'end',
-        labelOffset: 16,
-      });
-
-      // Acceleration lane for outer box
-      drawVectorArrow(ctx, rightX, cy - obH / 2 - 95, rightX - 55, cy - obH / 2 - 95, '#ef4444', 'a = -7.54 m/s²', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      // Reaction from inner box fx' = 75 N forward (above arrow to stay inside right edge)
+      drawVectorArrow(ctx, rightX + obW / 2, cy, rightX + obW / 2 + 50 * sc, cy, '#a855f7', "f'x = 75 N", {
+        labelPosition: 'above',
+        labelOffset: 10,
       });
     }
-
-    // Telemetry HUD
-    if (showHud) {
-      const hudW = 230;
-      const hudH = 130;
-      const hudX = width - hudW - 15;
-      const hudY = 15;
-
-      ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)';
-      ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(hudX, hudY, hudW, hudH, 8);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 11px sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('TELEMETRÍA DINÁMICA', hudX + 12, hudY + 20);
-
-      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.font = '10px monospace';
-      ctx.fillText(`Fase: ${isHorizPhase ? 'Plano Horizontal' : 'Rampa a 37°'}`, hudX + 12, hudY + 40);
-      ctx.fillText(`Velocidad v: ${currentV.toFixed(2)} m/s`, hudX + 12, hudY + 58);
-      ctx.fillText(`Aceleración a: ${currentA.toFixed(2)} m/s²`, hudX + 12, hudY + 76);
-      ctx.fillText(`Dist. Horizontal: ${horizDist.toFixed(2)} / 1.67 m`, hudX + 12, hudY + 94);
-      ctx.fillText(`Fuerza Contacto: (-75î + 100ĵ) N`, hudX + 12, hudY + 112);
-    }
-  }, [isDark, viewMode, showHud, time, currentV, currentA, horizDist, isHorizPhase]);
+  }, [isDark, viewMode, showHud, time, currentV, currentA, horizDist, isHorizPhase, resizeTick]);
 
   return (
-    <div className="w-full flex flex-col items-center bg-slate-900 border border-slate-800 rounded-xl p-4 text-white">
+    <div className="w-full flex flex-col items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-slate-900 dark:text-white transition-colors">
       {/* Top Controls Bar */}
       <div className="w-full flex flex-wrap items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-2">
@@ -407,7 +379,7 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
           </button>
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-semibold transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-white rounded-lg text-xs font-semibold transition"
           >
             <RotateCcw size={14} />
             Reiniciar
@@ -422,11 +394,11 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
 
         <div className="flex items-center gap-2">
           {/* Multi-view toggle */}
-          <div className="flex bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+          <div className="flex bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5 border border-slate-200 dark:border-slate-700">
             <button
               onClick={() => setViewMode('physical')}
               className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium transition ${
-                viewMode === 'physical' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                viewMode === 'physical' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Layers size={12} />
@@ -435,7 +407,7 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
             <button
               onClick={() => setViewMode('dcl')}
               className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium transition ${
-                viewMode === 'dcl' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                viewMode === 'dcl' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               DCL Cajas Desacopladas
@@ -447,7 +419,7 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
             className={`p-1.5 rounded-lg border text-xs font-medium transition ${
               showHud
                 ? 'bg-blue-500/20 border-blue-500/40 text-blue-400'
-                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+                : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
             title="Alternar Telemetría"
           >
@@ -457,17 +429,41 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
       </div>
 
       {/* Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] bg-slate-950 rounded-lg overflow-hidden border border-slate-800">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] bg-slate-50 dark:bg-slate-950 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 transition-colors">
         <canvas
           ref={canvasRef}
-          width={800}
-          height={520}
           className="w-full h-full object-contain"
         />
       </div>
 
+      {/* Telemetría debajo del lienzo */}
+      {showHud && (
+        <div className="w-full mt-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div>
+            <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Fase activa</span>
+            <span className="font-bold text-sky-600 dark:text-sky-400">{isHorizPhase ? 'Plano Horizontal' : 'Rampa a 37°'}</span>
+          </div>
+          <div>
+            <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Velocidad v</span>
+            <span className="font-bold text-emerald-600 dark:text-emerald-400">{currentV.toFixed(2)} m/s</span>
+          </div>
+          <div>
+            <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Aceleración a</span>
+            <span className="font-bold text-rose-600 dark:text-rose-400">{currentA.toFixed(2)} m/s²</span>
+          </div>
+          <div>
+            <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Dist. Horizontal</span>
+            <span className="font-bold text-amber-600 dark:text-amber-400">{horizDist.toFixed(2)} / 1.67 m</span>
+          </div>
+          <div className="col-span-2">
+            <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Fuerza de Contacto (ext→int)</span>
+            <span className="font-bold text-purple-600 dark:text-purple-400">(-75 î + 100 ĵ) N</span>
+          </div>
+        </div>
+      )}
+
       {/* Bottom Timeline Scrub */}
-      <div className="w-full flex items-center justify-between gap-4 mt-3 px-1 text-xs text-slate-400">
+      <div className="w-full flex items-center justify-between gap-4 mt-3 px-1 text-xs text-slate-600 dark:text-slate-400">
         <span>t = {time.toFixed(2)} s</span>
         <input
           type="range"
@@ -479,7 +475,7 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
             setIsPlaying(false);
             setTime(parseFloat(e.target.value));
           }}
-          className="flex-1 accent-blue-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer"
+          className="flex-1 accent-blue-500 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer"
         />
         <span>Total: {totalDuration.toFixed(2)} s</span>
       </div>

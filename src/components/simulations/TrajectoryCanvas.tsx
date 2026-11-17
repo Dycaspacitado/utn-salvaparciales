@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { KinematicsSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Activity } from 'lucide-react';
 
@@ -8,6 +9,7 @@ interface TrajectoryCanvasProps {
 
 export const TrajectoryCanvas: React.FC<TrajectoryCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros físicos
   const v0 = config.v0;
@@ -65,15 +67,16 @@ export const TrajectoryCanvas: React.FC<TrajectoryCanvasProps> = ({ config }) =>
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
 
     // Fondo oscuro
-    ctx.fillStyle = '#060a12';
+    ctx.fillStyle = isDark ? '#060a12' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
 
     // Margen y origen
@@ -90,7 +93,7 @@ export const TrajectoryCanvas: React.FC<TrajectoryCanvasProps> = ({ config }) =>
     const scaleY = (height - paddingBottom - paddingTop) / Math.max(5, yMax * 1.35);
 
     // Cuadrícula cartesiana
-    ctx.strokeStyle = 'rgba(30, 41, 59, 0.4)';
+    ctx.strokeStyle = isDark ? 'rgba(30, 41, 59, 0.4)' : 'rgba(148, 163, 184, 0.25)';
     ctx.lineWidth = 1;
     const stepMeters = Math.ceil(xMax / 8) || 10;
 
@@ -121,7 +124,7 @@ export const TrajectoryCanvas: React.FC<TrajectoryCanvasProps> = ({ config }) =>
     }
 
     // Ejes X e Y
-    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(originX, paddingTop);
@@ -148,7 +151,7 @@ export const TrajectoryCanvas: React.FC<TrajectoryCanvasProps> = ({ config }) =>
 
     // 2. Trayectoria recorrida hasta currentTime (Línea sólida cian con glow)
     ctx.save();
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.shadowColor = '#0284c7';
     ctx.shadowBlur = 10;
     ctx.lineWidth = 3;
@@ -237,7 +240,7 @@ export const TrajectoryCanvas: React.FC<TrajectoryCanvasProps> = ({ config }) =>
       '#f87171',
       `g = 9.8 m/s²`
     );
-  }, [currentTime, v0x, v0y, g, tFlight, xMax, yMax]);
+  }, [currentTime, v0x, v0y, g, tFlight, xMax, yMax, isDark, resizeTick]);
 
   // Valores instantáneos para telemetría
   const currentX = v0x * currentTime;
@@ -245,20 +248,19 @@ export const TrajectoryCanvas: React.FC<TrajectoryCanvasProps> = ({ config }) =>
   const currentVx = v0x;
   const currentVy = v0y - g * currentTime;
   const currentV = Math.sqrt(currentVx * currentVx + currentVy * currentVy);
-
   return (
-    <div className="my-6 rounded-2xl bg-[#060a12] border border-slate-800 p-4 sm:p-5 shadow-xl">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-800/80">
+    <div className="my-6 rounded-2xl bg-white dark:bg-[#060a12] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-200 dark:border-slate-800/80">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+          <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
             <Activity className="w-4 h-4" />
           </div>
           <div>
-            <h4 className="text-sm sm:text-base font-bold text-slate-100">
+            <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
               Simulador Cinemático: Trayectoria Parabólica y Vectores Dinámicos
             </h4>
-            <p className="text-[11px] text-slate-400">
-              Observa la descomposición de la velocidad <span className="text-emerald-400 font-mono">v(t)</span> y el vector gravedad constante <span className="text-red-400 font-mono">g</span>.
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">
+              Observa la descomposición de la velocidad <span className="text-emerald-700 dark:text-emerald-400 font-mono">v(t)</span> y el vector gravedad constante <span className="text-red-400 font-mono">g</span>.
             </p>
           </div>
         </div>
@@ -278,7 +280,7 @@ export const TrajectoryCanvas: React.FC<TrajectoryCanvasProps> = ({ config }) =>
               setCurrentTime(0);
               setIsPlaying(true);
             }}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium transition-colors"
             title="Reiniciar tiro"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -289,7 +291,7 @@ export const TrajectoryCanvas: React.FC<TrajectoryCanvasProps> = ({ config }) =>
               setCurrentTime(tFlight / 2);
               setIsPlaying(false);
             }}
-            className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold transition-all"
+            className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-500/40 text-xs font-semibold transition-all"
             title="Saltar a altura máxima (vértice parabólico)"
           >
             Saltar al Vértice ({ (tFlight/2).toFixed(2) }s)
@@ -300,7 +302,7 @@ export const TrajectoryCanvas: React.FC<TrajectoryCanvasProps> = ({ config }) =>
               setCurrentTime(tFlight);
               setIsPlaying(false);
             }}
-            className="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-semibold transition-all"
+            className="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 border border-rose-500/40 text-xs font-semibold transition-all"
             title="Saltar al impacto en el suelo"
           >
             Saltar al Impacto ({ tFlight.toFixed(2) }s)
@@ -310,8 +312,8 @@ export const TrajectoryCanvas: React.FC<TrajectoryCanvasProps> = ({ config }) =>
             onClick={() => setPlaybackSpeed((s) => (s === 1 ? 0.3 : 1))}
             className={`px-2 py-1 rounded text-[11px] font-mono font-medium border transition-colors ${
               playbackSpeed < 1
-                ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
-                : 'bg-slate-800 border-slate-700 text-slate-400'
+                ? 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300'
+                : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
             }`}
           >
             {playbackSpeed < 1 ? '0.3x (Lento)' : '1x (Normal)'}
@@ -320,13 +322,13 @@ export const TrajectoryCanvas: React.FC<TrajectoryCanvasProps> = ({ config }) =>
       </div>
 
       {/* Canvas */}
-      <div className="relative w-full h-[300px] sm:h-[350px] rounded-xl overflow-hidden border border-slate-800/80 bg-black">
+      <div className="relative w-full h-[440px] sm:h-[500px] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-black transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
       </div>
 
       {/* Slider de tiempo */}
       <div className="mt-4 flex items-center gap-3">
-        <span className="text-xs font-mono text-slate-400 min-w-[55px]">
+        <span className="text-xs font-mono text-slate-600 dark:text-slate-400 min-w-[55px]">
           t = {currentTime.toFixed(2)}s
         </span>
         <input
@@ -339,30 +341,30 @@ export const TrajectoryCanvas: React.FC<TrajectoryCanvasProps> = ({ config }) =>
             setCurrentTime(parseFloat(e.target.value));
             setIsPlaying(false);
           }}
-          className="flex-1 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+          className="flex-1 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
         />
-        <span className="text-xs font-mono text-slate-400 min-w-[55px] text-right">
+        <span className="text-xs font-mono text-slate-600 dark:text-slate-400 min-w-[55px] text-right">
           {tFlight.toFixed(2)}s max
         </span>
       </div>
 
       {/* Telemetría en tiempo real */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-xs font-mono">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs font-mono">
         <div>
-          <span className="text-slate-400 block text-[10px] uppercase">Posición X:</span>
-          <span className="text-cyan-400 font-bold text-sm">{currentX.toFixed(2)} m</span>
+          <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase">Posición X:</span>
+          <span className="text-sky-700 dark:text-cyan-400 font-bold text-sm">{currentX.toFixed(2)} m</span>
         </div>
         <div>
-          <span className="text-slate-400 block text-[10px] uppercase">Altura Y:</span>
-          <span className="text-cyan-400 font-bold text-sm">{currentY.toFixed(2)} m</span>
+          <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase">Altura Y:</span>
+          <span className="text-sky-700 dark:text-cyan-400 font-bold text-sm">{currentY.toFixed(2)} m</span>
         </div>
         <div>
-          <span className="text-slate-400 block text-[10px] uppercase">Velocidad |v|:</span>
-          <span className="text-emerald-400 font-bold text-sm">{currentV.toFixed(2)} m/s</span>
+          <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase">Velocidad |v|:</span>
+          <span className="text-emerald-700 dark:text-emerald-400 font-bold text-sm">{currentV.toFixed(2)} m/s</span>
         </div>
         <div>
-          <span className="text-slate-400 block text-[10px] uppercase">Componentes (vx, vy):</span>
-          <span className="text-slate-200 font-medium text-xs">
+          <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase">Componentes (vx, vy):</span>
+          <span className="text-slate-800 dark:text-slate-200 font-medium text-xs">
             ({currentVx.toFixed(1)}, {currentVy.toFixed(1)}) m/s
           </span>
         </div>

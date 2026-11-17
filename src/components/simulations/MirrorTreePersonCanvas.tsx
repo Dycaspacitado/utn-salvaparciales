@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { Eye, Sparkles, CheckCircle2, Ruler, RotateCcw } from 'lucide-react';
 
 export interface MirrorTreePersonSimulationConfig {
@@ -14,6 +15,7 @@ interface MirrorTreePersonCanvasProps {
 
 export const MirrorTreePersonCanvas: React.FC<MirrorTreePersonCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros interactivos ajustables
   const [personDist, setPersonDist] = useState<number>(config?.personDistMeters || 2.0); // 2 m
@@ -51,17 +53,18 @@ export const MirrorTreePersonCanvas: React.FC<MirrorTreePersonCanvasProps> = ({ 
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
 
     // Fondo oscuro técnico
     const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-    bgGrad.addColorStop(0, '#040714');
-    bgGrad.addColorStop(1, '#091326');
+    bgGrad.addColorStop(0, isDark ? '#040714' : '#f8fafc');
+    bgGrad.addColorStop(1, isDark ? '#091326' : '#f8fafc');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
@@ -197,7 +200,7 @@ export const MirrorTreePersonCanvas: React.FC<MirrorTreePersonCanvasProps> = ({ 
     ctx.fillText("(Detrás del espejo)", virtualTreePxX, toPxY(treeHeight) - 2);
 
     // Etiqueta del árbol real
-    ctx.fillStyle = '#34d399';
+    ctx.fillStyle = isDark ? '#34d399' : '#047857';
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'center';
     ctx.fillText(`Árbol Real (h = ${treeHeight.toFixed(1)}m)`, treePxX, toPxY(treeHeight) - 12);
@@ -253,7 +256,7 @@ export const MirrorTreePersonCanvas: React.FC<MirrorTreePersonCanvasProps> = ({ 
 
     drawPerson();
 
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'center';
     ctx.fillText('Persona (Ojo a 1.6m)', personPxX, toPxY(1.8) - 4);
@@ -287,7 +290,7 @@ export const MirrorTreePersonCanvas: React.FC<MirrorTreePersonCanvasProps> = ({ 
 
     // Rayos reales reflejados (desde el árbol real hacia el espejo)
     ctx.save();
-    ctx.strokeStyle = '#facc15';
+    ctx.strokeStyle = isDark ? '#facc15' : '#b45309';
     ctx.lineWidth = 2;
     ctx.shadowColor = '#facc15';
     ctx.shadowBlur = 6;
@@ -318,7 +321,7 @@ export const MirrorTreePersonCanvas: React.FC<MirrorTreePersonCanvasProps> = ({ 
 
     // 5. Dibujar la porción MÍNIMA útil del espejo plano en la pared
     ctx.save();
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 6;
     ctx.shadowColor = '#38bdf8';
     ctx.shadowBlur = 12;
@@ -329,7 +332,7 @@ export const MirrorTreePersonCanvas: React.FC<MirrorTreePersonCanvasProps> = ({ 
     ctx.restore();
 
     // Cota del espejo con corchete y valor oficial
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 1.5;
     const bracketX = wallPxX - 16;
     ctx.beginPath();
@@ -339,7 +342,7 @@ export const MirrorTreePersonCanvas: React.FC<MirrorTreePersonCanvasProps> = ({ 
     ctx.lineTo(bracketX, mBottomPxY);
     ctx.stroke();
 
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'right';
     ctx.fillText(`L_mín = ${minMirrorLength.toFixed(2)} m`, bracketX - 10, (mTopPxY + mBottomPxY) / 2 + 4);
@@ -369,44 +372,43 @@ export const MirrorTreePersonCanvas: React.FC<MirrorTreePersonCanvasProps> = ({ 
     drawDimH(personPxX, treePxX, groundPxY + 18, `1 m`, '#f59e0b');
     drawDimH(wallPxX, treePxX, groundPxY + 38, `3 m (Árbol al Espejo)`, '#34d399');
     drawDimH(virtualTreePxX, wallPxX, groundPxY + 18, `3 m (Imagen Virtual)`, 'rgba(56, 189, 248, 0.6)');
-  }, [personDist, treeDistBehind, treeHeight, minMirrorLength, mirrorTopY, mirrorBottomY]);
-
+  }, [personDist, treeDistBehind, treeHeight, minMirrorLength, mirrorTopY, mirrorBottomY, isDark, resizeTick]);
   return (
-    <div className="rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden my-6">
+    <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden my-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+          <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-sky-700 dark:text-cyan-400">
             <Ruler className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               Espejo Plano y Campo Visual: Persona y Árbol de 3 m
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-sky-700 dark:text-cyan-300 border border-cyan-500/30">
                 Semejanza de Triángulos: L_mín = 1,2 m
               </span>
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               El observador ve la imagen virtual del árbol completa mediante el cono de rayos que incide en el espejo.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold">
+        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950 border border-cyan-500/40 text-sky-700 dark:text-cyan-300 text-xs font-mono font-bold">
           <CheckCircle2 className="w-3.5 h-3.5" /> Longitud exacta requerida: 1,20 m
         </div>
       </div>
 
       {/* Canvas */}
-      <div className="relative w-full h-[320px] sm:h-[380px] rounded-2xl overflow-hidden border border-slate-800/80 bg-[#030712]">
+      <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#030712] transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
       </div>
 
       {/* Controles Interactivos */}
-      <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
         {/* Slider de distancia de la persona al espejo */}
         <div className="flex-1 min-w-[200px] flex items-center gap-2">
-          <span className="text-xs font-mono text-slate-400">Persona-Espejo:</span>
+          <span className="text-xs font-mono text-slate-600 dark:text-slate-400">Persona-Espejo:</span>
           <input
             type="range"
             min="1.0"
@@ -414,16 +416,16 @@ export const MirrorTreePersonCanvas: React.FC<MirrorTreePersonCanvasProps> = ({ 
             step="0.1"
             value={personDist}
             onChange={(e) => setPersonDist(parseFloat(e.target.value))}
-            className="flex-1 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+            className="flex-1 h-2 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
           />
-          <span className="text-xs font-mono text-cyan-300 font-bold min-w-[36px] text-right">
+          <span className="text-xs font-mono text-sky-700 dark:text-cyan-300 font-bold min-w-[36px] text-right">
             {personDist.toFixed(1)}m
           </span>
         </div>
 
         {/* Slider de distancia del árbol detrás de la persona */}
         <div className="flex-1 min-w-[200px] flex items-center gap-2">
-          <span className="text-xs font-mono text-slate-400">Persona-Árbol:</span>
+          <span className="text-xs font-mono text-slate-600 dark:text-slate-400">Persona-Árbol:</span>
           <input
             type="range"
             min="0.5"
@@ -431,9 +433,9 @@ export const MirrorTreePersonCanvas: React.FC<MirrorTreePersonCanvasProps> = ({ 
             step="0.1"
             value={treeDistBehind}
             onChange={(e) => setTreeDistBehind(parseFloat(e.target.value))}
-            className="flex-1 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400"
+            className="flex-1 h-2 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400"
           />
-          <span className="text-xs font-mono text-amber-300 font-bold min-w-[36px] text-right">
+          <span className="text-xs font-mono text-amber-700 dark:text-amber-300 font-bold min-w-[36px] text-right">
             {treeDistBehind.toFixed(1)}m
           </span>
         </div>
@@ -446,7 +448,7 @@ export const MirrorTreePersonCanvas: React.FC<MirrorTreePersonCanvasProps> = ({ 
               setTreeDistBehind(1.0);
               setTreeHeight(3.0);
             }}
-            className="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+            className="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-500/40 text-xs font-semibold flex items-center gap-1.5 transition-colors"
             title="Saltar a configuración oficial del problema (L = 1,20 m)"
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -458,7 +460,7 @@ export const MirrorTreePersonCanvas: React.FC<MirrorTreePersonCanvasProps> = ({ 
               setTreeDistBehind(1.0);
               setTreeHeight(3.0);
             }}
-            className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+            className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
             title="Restablecer valores iniciales (2 m, 1 m, 3 m)"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -469,21 +471,21 @@ export const MirrorTreePersonCanvas: React.FC<MirrorTreePersonCanvasProps> = ({ 
 
       {/* Telemetría y deducción analítica */}
       <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Dist. Ojo - Imagen</span>
-          <span className="text-sm font-bold text-sky-400">d = 2m + 3m = 5 m</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Dist. Ojo - Imagen</span>
+          <span className="text-sm font-bold text-sky-700 dark:text-sky-400">d = 2m + 3m = 5 m</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Relación Semejanza</span>
-          <span className="text-sm font-bold text-amber-300">2m / 5m = 0,40</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Relación Semejanza</span>
+          <span className="text-sm font-bold text-amber-700 dark:text-amber-300">2m / 5m = 0,40</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Longitud Mínima</span>
-          <span className="text-sm font-bold text-emerald-400">L = 0,40 · 3m = {minMirrorLength.toFixed(2)} m</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Longitud Mínima</span>
+          <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">L = 0,40 · 3m = {minMirrorLength.toFixed(2)} m</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Cota en Pared</span>
-          <span className="text-sm font-bold text-slate-200">De 0,96m a 2,16m</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Cota en Pared</span>
+          <span className="text-sm font-bold text-slate-800 dark:text-slate-200">De 0,96m a 2,16m</span>
         </div>
       </div>
     </div>

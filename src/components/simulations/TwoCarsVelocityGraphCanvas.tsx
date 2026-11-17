@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState, useMemo } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { TwoCarsVelocityGraphSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, TrendingUp, Compass, Activity, Flag } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
@@ -10,6 +11,7 @@ interface TwoCarsVelocityGraphCanvasProps {
 export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProps> = ({ config }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros físicos del problema
   const x01 = 0; // Móvil 1 arranca en el origen
@@ -93,17 +95,15 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
     // Dimensionado con DPR
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
-
     const dpr = window.devicePixelRatio || 1;
     const w = rect.width;
     const h = rect.height;
     canvas.width = w * dpr;
     canvas.height = h * dpr;
-    ctx.resetTransform();
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     // Fondo oscuro con atmósfera
-    ctx.fillStyle = '#060a14';
+    ctx.fillStyle = isDark ? '#060a14' : '#f8fafc';
     ctx.fillRect(0, 0, w, h);
 
     // Rango espacial visible en X: de -10m a 240m para ver todo el fenómeno
@@ -146,7 +146,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
     ctx.fillRect(0, roadY - roadH / 2, w, roadH);
 
     // Líneas divisorias de carril (discontinuas blancas)
-    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
     ctx.lineWidth = 2;
     ctx.setLineDash([16, 14]);
     ctx.beginPath();
@@ -227,7 +227,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
       ctx.arc(pxEncounter, roadY, 55, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#34d399';
+      ctx.fillStyle = isDark ? '#34d399' : '#047857';
       ctx.font = 'bold 13px system-ui';
       ctx.textAlign = 'center';
       ctx.fillText(`🚩 ¡ENCUENTRO! x = 137,1 m (t = 11,7 s)`, pxEncounter, roadY - roadH / 2 - 25);
@@ -253,7 +253,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
       ctx.fillText(`Δx = ${distBetween.toFixed(1)} m`, (p1 + p2) / 2, roadY - 5);
       ctx.restore();
     }
-  }, [t, car1, car2, distBetween, activeTab]);
+  }, [t, car1, car2, distBetween, activeTab, isDark, resizeTick]);
 
   // Dibujado realista de Móvil 1 (Cyan / Celeste)
   const drawCar1 = (
@@ -308,7 +308,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
     ctx.lineTo(carL / 2, 5);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#7dd3fc';
+    ctx.strokeStyle = isDark ? '#7dd3fc' : '#0284c7';
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -352,7 +352,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
     }
 
     // Etiqueta distintiva encima
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 10px system-ui';
     ctx.textAlign = 'center';
     ctx.fillText('Móvil (1)', 0, -carH - 6);
@@ -505,7 +505,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
 
     // Rayos giratorios
     ctx.rotate(rot);
-    ctx.strokeStyle = '#e2e8f0';
+    ctx.strokeStyle = isDark ? '#e2e8f0' : '#334155';
     ctx.lineWidth = 1;
     for (let i = 0; i < 4; i++) {
       ctx.beginPath();
@@ -515,35 +515,34 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
     }
     ctx.restore();
   };
-
   return (
     <div
       ref={containerRef}
-      className="w-full bg-[#080d1a] border border-slate-800 rounded-3xl p-5 shadow-2xl flex flex-col gap-4"
+      className="w-full bg-white dark:bg-[#080d1a] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-2xl flex flex-col gap-4"
     >
       {/* Cabecera con selector de Pestañas */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800/80">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
-            <h3 className="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               Encuentro de Dos Móviles a Partir del Gráfico v(t)
             </h3>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Móvil 1: a₁ = +2 m/s² (MRUV acelerado) | Móvil 2: v₀₂ = 15 m/s, a₂ = -1 m/s² (MRUV desacelerado)
           </p>
         </div>
 
         {/* Botones de Pestañas */}
         <div className="flex items-center gap-2">
-          <div className="p-1 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-1">
+          <div className="p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-1">
             <button
               onClick={() => setActiveTab('scenario')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'scenario'
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/30'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
             >
               🛣️ Escenario
@@ -552,8 +551,8 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
               onClick={() => setActiveTab('graph_x')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'graph_x'
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/30'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
             >
               📈 Gráfica x(t)
@@ -562,8 +561,8 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
               onClick={() => setActiveTab('graph_v')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'graph_v'
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/30'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
             >
               📊 Gráfica v(t) Enunciado
@@ -576,17 +575,17 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
       {activeTab === 'scenario' ? (
         <div className="flex flex-col gap-4">
           {/* Canvas Escenario */}
-          <div className="relative w-full h-[260px] sm:h-[300px] rounded-2xl overflow-hidden border border-slate-800/80 bg-[#060a14]">
+          <div className="relative w-full h-[260px] sm:h-[300px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#060a14]">
             <canvas ref={canvasRef} className="w-full h-full block" />
 
             {/* Insignia de estado */}
-            <div className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-700/60 text-xs font-mono text-slate-300 shadow-md">
+            <div className="absolute top-3 left-3 bg-white/95 dark:bg-slate-900/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700/60 text-xs font-mono text-slate-700 dark:text-slate-300 shadow-md">
               {t < tEncounter ? (
-                <span className="text-amber-300 font-semibold">
+                <span className="text-amber-700 dark:text-amber-300 font-semibold">
                   Móvil 2 al frente (Δx = +{distBetween.toFixed(1)} m)
                 </span>
               ) : (
-                <span className="text-emerald-400 font-semibold">
+                <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
                   🚩 Móvil 1 sobrepasó (Δx = {distBetween.toFixed(1)} m)
                 </span>
               )}
@@ -596,54 +595,54 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
           {/* Panel de Telemetría Numérica */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {/* Móvil 1 */}
-            <div className="p-3 rounded-xl bg-slate-900/70 border border-cyan-500/30">
-              <span className="text-[11px] font-semibold text-cyan-400 block mb-1">
+            <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/70 border border-cyan-500/30">
+              <span className="text-[11px] font-semibold text-sky-700 dark:text-cyan-400 block mb-1">
                 🚗 Móvil 1 (MRUV a₁ = +2)
               </span>
-              <div className="text-xs font-mono text-slate-300 space-y-0.5">
-                <div>x₁: <span className="font-bold text-cyan-300">{car1.x.toFixed(1)} m</span></div>
-                <div>v₁: <span className="font-bold text-cyan-300">{car1.v.toFixed(1)} m/s</span></div>
+              <div className="text-xs font-mono text-slate-700 dark:text-slate-300 space-y-0.5">
+                <div>x₁: <span className="font-bold text-sky-700 dark:text-cyan-300">{car1.x.toFixed(1)} m</span></div>
+                <div>v₁: <span className="font-bold text-sky-700 dark:text-cyan-300">{car1.v.toFixed(1)} m/s</span></div>
               </div>
             </div>
 
             {/* Móvil 2 */}
-            <div className="p-3 rounded-xl bg-slate-900/70 border border-amber-500/30">
-              <span className="text-[11px] font-semibold text-amber-400 block mb-1">
+            <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/70 border border-amber-500/30">
+              <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 block mb-1">
                 🏎️ Móvil 2 (MRUV a₂ = -1)
               </span>
-              <div className="text-xs font-mono text-slate-300 space-y-0.5">
-                <div>x₂: <span className="font-bold text-amber-300">{car2.x.toFixed(1)} m</span></div>
-                <div>v₂: <span className="font-bold text-amber-300">{car2.v.toFixed(1)} m/s</span></div>
+              <div className="text-xs font-mono text-slate-700 dark:text-slate-300 space-y-0.5">
+                <div>x₂: <span className="font-bold text-amber-700 dark:text-amber-300">{car2.x.toFixed(1)} m</span></div>
+                <div>v₂: <span className="font-bold text-amber-700 dark:text-amber-300">{car2.v.toFixed(1)} m/s</span></div>
               </div>
             </div>
 
             {/* Separación Relativa */}
-            <div className="p-3 rounded-xl bg-slate-900/70 border border-purple-500/30">
-              <span className="text-[11px] font-semibold text-purple-400 block mb-1">
+            <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/70 border border-purple-500/30">
+              <span className="text-[11px] font-semibold text-purple-700 dark:text-purple-400 block mb-1">
                 📏 Separación (x₂ - x₁)
               </span>
-              <div className="text-xs font-mono text-slate-300 space-y-0.5">
-                <div>Δx: <span className="font-bold text-purple-300">{distBetween.toFixed(1)} m</span></div>
-                <div className="text-[10px] text-slate-400">
+              <div className="text-xs font-mono text-slate-700 dark:text-slate-300 space-y-0.5">
+                <div>Δx: <span className="font-bold text-purple-700 dark:text-purple-300">{distBetween.toFixed(1)} m</span></div>
+                <div className="text-[10px] text-slate-600 dark:text-slate-400">
                   {distBetween > 0 ? 'Móvil 2 adelanta' : 'Móvil 1 adelanta'}
                 </div>
               </div>
             </div>
 
             {/* Cronómetro */}
-            <div className="p-3 rounded-xl bg-slate-900/70 border border-emerald-500/30">
-              <span className="text-[11px] font-semibold text-emerald-400 block mb-1">
+            <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/70 border border-emerald-500/30">
+              <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 block mb-1">
                 ⏱️ Tiempo Transcurrido
               </span>
-              <div className="text-xs font-mono text-slate-300 space-y-0.5">
-                <div className="text-base font-bold text-emerald-300">{t.toFixed(2)} s</div>
-                <div className="text-[10px] text-slate-400">t_max = 18 s</div>
+              <div className="text-xs font-mono text-slate-700 dark:text-slate-300 space-y-0.5">
+                <div className="text-base font-bold text-emerald-700 dark:text-emerald-300">{t.toFixed(2)} s</div>
+                <div className="text-[10px] text-slate-600 dark:text-slate-400">t_max = 18 s</div>
               </div>
             </div>
           </div>
 
           {/* Controles de Reproducción y Slider */}
-          <div className="flex flex-col gap-3 p-3.5 rounded-2xl bg-slate-900/50 border border-slate-800">
+          <div className="flex flex-col gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <button
@@ -658,14 +657,14 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
                     setIsPlaying(false);
                     setT(0);
                   }}
-                  className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+                  className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors"
                   title="Reiniciar a t = 0"
                 >
                   <RotateCcw className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => setPlaybackSpeed(playbackSpeed === 1 ? 2 : playbackSpeed === 2 ? 0.5 : 1)}
-                  className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono font-bold"
+                  className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-mono font-bold"
                   title="Velocidad de reproducción"
                 >
                   {playbackSpeed}x
@@ -679,7 +678,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
                     setT(0);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium transition-colors"
                 >
                   t = 0 s
                 </button>
@@ -688,7 +687,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
                     setT(tVEqual);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-purple-950/60 hover:bg-purple-900 border border-purple-500/40 text-purple-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-purple-950/60 hover:bg-purple-900 border border-purple-500/40 text-purple-700 dark:text-purple-300 text-xs font-bold transition-colors"
                 >
                   ⚖️ t = 5 s (v₁=v₂)
                 </button>
@@ -697,7 +696,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
                     setT(tEncounter);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition-colors"
                 >
                   🚩 t = 11,7 s (Encuentro)
                 </button>
@@ -706,7 +705,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
                     setT(tMax2);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-rose-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-bold transition-colors"
                 >
                   🛑 t = 15 s (x₂máx)
                 </button>
@@ -715,7 +714,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
 
             {/* Slider de tiempo */}
             <div className="flex items-center gap-3">
-              <span className="text-xs font-mono text-slate-400">0s</span>
+              <span className="text-xs font-mono text-slate-600 dark:text-slate-400">0s</span>
               <input
                 type="range"
                 min={0}
@@ -726,9 +725,9 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
                   setT(parseFloat(e.target.value));
                   setIsPlaying(false);
                 }}
-                className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+                className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
               />
-              <span className="text-xs font-mono text-slate-400">{tMax}s</span>
+              <span className="text-xs font-mono text-slate-600 dark:text-slate-400">{tMax}s</span>
             </div>
           </div>
         </div>

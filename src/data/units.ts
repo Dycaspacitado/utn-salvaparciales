@@ -22,7 +22,7 @@ export const UNITS: UnitInfo[] = [
     pdfFilename: 'Guia-de-problemas-cinematica.pdf',
     color: '#38bdf8',
     iconName: 'TrendingUp',
-    exerciseCount: 22,
+    exerciseCount: 32,
     topics: ['MRU / MRUV', 'Encuentro de Móviles', 'Tiro Vertical y Caída Libre', 'Tiro Oblicuo', 'Ecuaciones Horarias'],
   },
   {
@@ -34,7 +34,7 @@ export const UNITS: UnitInfo[] = [
     pdfFilename: 'BF1AP4 2007 - DinamProblemPtoMaterial.pdf',
     color: '#f43f5e',
     iconName: 'Flame',
-    exerciseCount: 76,
+    exerciseCount: 79,
     topics: ['Leyes de Newton', 'Fuerza de Rozamiento', 'Trabajo y Energía', 'Conservación de la Energía', 'Choques e Impulso'],
   },
   {

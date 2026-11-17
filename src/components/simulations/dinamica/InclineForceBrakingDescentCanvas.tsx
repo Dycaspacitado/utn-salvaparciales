@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { InclineForceBrakingDescentSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Play, Pause, Layers, Eye, EyeOff, Activity, Clock, ShieldCheck, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid } from './VectorUtils';
@@ -11,6 +12,7 @@ export const InclineForceBrakingDescentCanvas: React.FC<InclineForceBrakingDesce
   config,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros canónicos de la Cátedra (Problema 46)
   const angleDeg = config?.angleDeg ?? 37;
@@ -114,13 +116,13 @@ export const InclineForceBrakingDescentCanvas: React.FC<InclineForceBrakingDesce
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo técnico
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -454,7 +456,7 @@ export const InclineForceBrakingDescentCanvas: React.FC<InclineForceBrakingDesce
         );
       }
     }
-  }, [activeCase, currentPosM, viewMode, angleDeg, distFreeM]);
+  }, [activeCase, currentPosM, viewMode, angleDeg, distFreeM, isDark, resizeTick]);
 
   return (
     <div className="space-y-3">
@@ -552,57 +554,58 @@ export const InclineForceBrakingDescentCanvas: React.FC<InclineForceBrakingDesce
       </div>
 
       {/* Canvas con altura garantizada estricta */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Telemetría HUD Flotante */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-slate-900/90 dark:bg-black/90 backdrop-blur-md border border-slate-700 text-white font-mono text-xs space-y-1.5 shadow-xl max-w-xs pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-700 pb-1">
-              <span className="font-bold text-sky-400 flex items-center gap-1.5">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1">
+              <span className="font-bold text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5" /> Dinámica del Plano 37°
               </span>
-              <span className="text-[10px] text-amber-400 uppercase">Problema 46</span>
+              <span className="text-[10px] text-amber-600 dark:text-amber-400 uppercase">Problema 46</span>
             </div>
 
             <div className="flex justify-between">
-              <span className="text-slate-400">Régimen Activo:</span>
-              <span className="font-bold text-amber-300">
+              <span className="text-slate-600 dark:text-slate-400">Régimen Activo:</span>
+              <span className="font-bold text-amber-700 dark:text-amber-300">
                 {activeCase === 'without-force' ? 'F = 0 (MRUV Baja)' : 'F = 40 N (MRU Sube)'}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Posición en Rampa:</span>
-              <span className="font-bold text-emerald-400">{currentPosM.toFixed(2)} m</span>
+              <span className="text-slate-600 dark:text-slate-400">Posición en Rampa:</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-400">{currentPosM.toFixed(2)} m</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Velocidad Instantánea:</span>
-              <span className="font-bold text-sky-400">{currentSpeedMs.toFixed(2)} m/s</span>
+              <span className="text-slate-600 dark:text-slate-400">Velocidad Instantánea:</span>
+              <span className="font-bold text-sky-700 dark:text-sky-400">{currentSpeedMs.toFixed(2)} m/s</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Aceleración:</span>
-              <span className="font-bold text-purple-400">{currentAccelMs2.toFixed(2)} m/s²</span>
+              <span className="text-slate-600 dark:text-slate-400">Aceleración:</span>
+              <span className="font-bold text-purple-700 dark:text-purple-400">{currentAccelMs2.toFixed(2)} m/s²</span>
             </div>
 
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-slate-400">a) Masa inercial m:</span>
-              <span className="font-bold text-emerald-300">5 kg</span>
+            <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
+              <span className="text-slate-600 dark:text-slate-400">a) Masa inercial m:</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-300">5 kg</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">b) Fuerza de roce f_r:</span>
-              <span className="font-bold text-amber-300">10 N (μ = 0,25)</span>
+              <span className="text-slate-600 dark:text-slate-400">b) Fuerza de roce f_r:</span>
+              <span className="font-bold text-amber-700 dark:text-amber-300">10 N (μ = 0,25)</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Peso tangencial P_x:</span>
-              <span className="font-bold text-red-400">30 N</span>
+              <span className="text-slate-600 dark:text-slate-400">Peso tangencial P_x:</span>
+              <span className="font-bold text-red-600 dark:text-red-400">30 N</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Fuerza Normal N:</span>
+              <span className="text-slate-600 dark:text-slate-400">Fuerza Normal N:</span>
               <span className="font-bold text-blue-400">40 N</span>
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 };

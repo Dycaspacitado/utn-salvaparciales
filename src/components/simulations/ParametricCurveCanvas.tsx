@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { ParametricCurveSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Activity, Sparkles, Compass } from 'lucide-react';
 
@@ -8,6 +9,7 @@ interface ParametricCurveCanvasProps {
 
 export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const tMax = config?.tMax || 3.0; // segundos
   const [currentTime, setCurrentTime] = useState<number>(1.2);
@@ -59,17 +61,18 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
 
     // Fondo oscuro con gradiente
     const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-    bgGrad.addColorStop(0, '#060a14');
-    bgGrad.addColorStop(1, '#0b1120');
+    bgGrad.addColorStop(0, isDark ? '#060a14' : '#f8fafc');
+    bgGrad.addColorStop(1, isDark ? '#0b1120' : '#f8fafc');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
@@ -141,7 +144,7 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
 
     // 2. Ejes coordenados principales con flechas
     ctx.lineWidth = 2;
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
 
     // Eje +X
     ctx.beginPath();
@@ -248,7 +251,7 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
     ctx.restore();
 
     // Valores proyectados
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
     ctx.font = '10px monospace';
     ctx.textAlign = 'center';
     ctx.fillText(`x=${currentX.toFixed(1)}m`, currPxX, originPxY - 6);
@@ -283,9 +286,9 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
     // Texto vector r(t) en punto medio
     const midX = (originPxX + currPxX) / 2;
     const midY = (originPxY + currPxY) / 2;
-    ctx.fillStyle = '#c7d2fe';
+    ctx.fillStyle = isDark ? '#c7d2fe' : '#4338ca';
     ctx.font = 'bold 11px monospace';
-    ctx.fillText('r⃗(t)', midX - 15, midY - 6);
+    ctx.fillText('r(t)', midX - 15, midY - 6);
     ctx.restore();
 
     // 7. Vector velocidad v(t) tangente (Cian/Verde)
@@ -295,7 +298,7 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
     const vEndPxY = currPxY + -currentVy * scaleY * (vVisualScale / 20); // vy físico es negativo, en canvas screen hacia abajo
 
     ctx.save();
-    ctx.strokeStyle = '#34d399';
+    ctx.strokeStyle = isDark ? '#34d399' : '#047857';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(currPxX, currPxY);
@@ -317,9 +320,9 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = '#34d399';
+    ctx.fillStyle = isDark ? '#34d399' : '#047857';
     ctx.font = 'bold 11px monospace';
-    ctx.fillText(`v⃗ (${currentV.toFixed(1)} m/s)`, vEndPxX + 6, vEndPxY + 4);
+    ctx.fillText(`v (${currentV.toFixed(1)} m/s)`, vEndPxX + 6, vEndPxY + 4);
     ctx.restore();
 
     // 8. Vector aceleración a(t) = 4 î (Puramente horizontal hacia +X)
@@ -328,7 +331,7 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
     const aEndPxY = currPxY;
 
     ctx.save();
-    ctx.strokeStyle = '#f87171';
+    ctx.strokeStyle = isDark ? '#f87171' : '#dc2626';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(currPxX, currPxY);
@@ -344,7 +347,7 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
     ctx.fill();
 
     ctx.font = 'bold 11px monospace';
-    ctx.fillText('a⃗=4 î m/s²', aEndPxX + 4, aEndPxY - 6);
+    ctx.fillText('a = 4 î m/s²', aEndPxX + 4, aEndPxY - 6);
     ctx.restore();
 
     // 9. Partícula móvil con brillo y resplandor
@@ -356,7 +359,7 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
     ctx.arc(currPxX, currPxY, 6.5, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(currPxX, currPxY, 9, 0, Math.PI * 2);
@@ -365,7 +368,7 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
 
     // 10. Cartel informativo con la ecuación de la trayectoria
     ctx.save();
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.85)' : 'rgba(255, 255, 255, 0.94)';
     ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -373,32 +376,31 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'left';
     ctx.fillText('Ecuación de la Trayectoria:', width - 230, 34);
-    ctx.fillStyle = '#f1f5f9';
+    ctx.fillStyle = isDark ? '#f1f5f9' : '#1e293b';
     ctx.font = '12px monospace';
     ctx.fillText('x = ½ y²  (Parábola horizontal)', width - 230, 52);
     ctx.restore();
-  }, [currentTime, tMax]);
-
+  }, [currentTime, tMax, isDark, resizeTick]);
   return (
-    <div className="rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden">
+    <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden">
       {/* Header con título y badges didácticos */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+          <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-sky-700 dark:text-cyan-400">
             <Compass className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               Trayectoria Paramétrica en el Plano (x, y)
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-sky-700 dark:text-cyan-300 border border-cyan-500/30">
                 Escala Auto-Fit 100%
               </span>
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Visualización a escala completa de la ley horaria r⃗(t) = 2t² î - 2t ĵ y su parábola x = ½ y².
             </p>
           </div>
@@ -409,17 +411,17 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
           <span className="flex items-center gap-1 text-indigo-400">
             <span className="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> r⃗(t) Posición
           </span>
-          <span className="flex items-center gap-1 text-emerald-400">
+          <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> v⃗(t) Velocidad
           </span>
-          <span className="flex items-center gap-1 text-rose-400">
+          <span className="flex items-center gap-1 text-rose-700 dark:text-rose-400">
             <span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span> a⃗ Aceleración
           </span>
         </div>
       </div>
 
       {/* Canvas principal con altura óptima */}
-      <div className="relative w-full h-[360px] sm:h-[430px] rounded-2xl overflow-hidden border border-slate-800/80 bg-[#060a14]">
+      <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#060a14] transition-colors duration-300">
         <canvas
           ref={canvasRef}
           className="w-full h-full block"
@@ -427,7 +429,7 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
       </div>
 
       {/* Controles de reproducción interactiva */}
-      <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
         {/* Play/Pause y Reset */}
         <div className="flex items-center gap-2">
           <button
@@ -442,7 +444,7 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
               setCurrentTime(0);
               setIsPlaying(true);
             }}
-            className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+            className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition-colors"
             title="Reiniciar al instante t = 0"
           >
             <RotateCcw className="w-4 h-4" />
@@ -453,7 +455,7 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
               setCurrentTime(1.0);
               setIsPlaying(false);
             }}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold transition-all"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-500/40 text-xs font-semibold transition-all"
             title="Saltar a instante clave t = 1,00 s (x = 2 m, y = -2 m)"
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -461,7 +463,7 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
           </button>
 
           {/* Selector de velocidad */}
-          <div className="flex items-center rounded-lg bg-slate-800/80 border border-slate-700/60 p-0.5 text-xs font-mono">
+          <div className="flex items-center rounded-lg bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700/60 p-0.5 text-xs font-mono">
             {[0.5, 1, 1.5].map((spd) => (
               <button
                 key={spd}
@@ -469,7 +471,7 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
                 className={`px-2 py-0.5 rounded ${
                   playbackSpeed === spd
                     ? 'bg-cyan-600 text-white font-bold'
-                    : 'text-slate-400 hover:text-slate-200'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {spd}x
@@ -480,7 +482,7 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
 
         {/* Timeline Slider */}
         <div className="flex-1 min-w-[200px] flex items-center gap-3">
-          <span className="text-xs font-mono text-slate-400">t = 0s</span>
+          <span className="text-xs font-mono text-slate-600 dark:text-slate-400">t = 0s</span>
           <input
             type="range"
             min="0"
@@ -491,9 +493,9 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
               setCurrentTime(parseFloat(e.target.value));
               setIsPlaying(false);
             }}
-            className="flex-1 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+            className="flex-1 h-2 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
           />
-          <span className="text-xs font-mono text-cyan-300 font-bold w-14 text-right">
+          <span className="text-xs font-mono text-sky-700 dark:text-cyan-300 font-bold w-14 text-right">
             {currentTime.toFixed(2)}s
           </span>
         </div>
@@ -501,25 +503,25 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
 
       {/* Telemetría física en tiempo real */}
       <div className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono text-xs">
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Tiempo t</span>
-          <span className="text-sm font-bold text-amber-300">{currentTime.toFixed(2)} s</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Tiempo t</span>
+          <span className="text-sm font-bold text-amber-700 dark:text-amber-300">{currentTime.toFixed(2)} s</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Posición X (2t²)</span>
-          <span className="text-sm font-bold text-cyan-300">+{currentX.toFixed(2)} m</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Posición X (2t²)</span>
+          <span className="text-sm font-bold text-sky-700 dark:text-cyan-300">+{currentX.toFixed(2)} m</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Posición Y (-2t)</span>
-          <span className="text-sm font-bold text-sky-400">{currentY.toFixed(2)} m</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Posición Y (-2t)</span>
+          <span className="text-sm font-bold text-sky-700 dark:text-sky-400">{currentY.toFixed(2)} m</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Rapidez |v⃗|</span>
-          <span className="text-sm font-bold text-emerald-400">{currentV.toFixed(2)} m/s</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Rapidez |v⃗|</span>
+          <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{currentV.toFixed(2)} m/s</span>
         </div>
-        <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Aceleración a⃗</span>
-          <span className="text-sm font-bold text-rose-400">4.00 î m/s²</span>
+        <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Aceleración a⃗</span>
+          <span className="text-sm font-bold text-rose-700 dark:text-rose-400">4.00 î m/s²</span>
         </div>
       </div>
     </div>

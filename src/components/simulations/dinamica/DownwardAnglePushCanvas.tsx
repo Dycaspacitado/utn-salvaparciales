@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { DownwardAnglePushSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Eye, EyeOff, Layers, Play, Pause, Activity, Zap } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -11,6 +12,7 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
   config,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros canónicos del Problema 44
   const massKg = config?.massKg ?? 4;
@@ -111,13 +113,13 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo técnico
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -221,7 +223,7 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = '9px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('CARRIL CINEMÁTICO DEDICADO EXTERIOR', startX, trackY - 10);
+      ctx.fillText('CARRIL CINEMÁTICO DEDICADO EXTERIOR', startX, trackY - 16);
 
       if (activeMode === 'accelerated') {
         drawVectorArrow(
@@ -231,8 +233,8 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
           startX + 100,
           trackY,
           '#ef4444',
-          'a⃗ = 0,50 m/s²',
-          { labelPosition: 'above', labelOffset: 8 }
+          'a = 0,50 m/s²',
+          { labelPosition: 'below', labelOffset: 12 }
         );
       } else {
         drawVectorArrow(
@@ -242,8 +244,8 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
           startX + 100,
           trackY,
           '#10b981',
-          'v⃗ = cte (a = 0)',
-          { labelPosition: 'above', labelOffset: 8 }
+          'v = cte (a = 0)',
+          { labelPosition: 'below', labelOffset: 12 }
         );
       }
       ctx.restore();
@@ -404,7 +406,7 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
           carrilX + 35,
           carrilY + 20,
           '#ef4444',
-          'a⃗ = 0,5 m/s²',
+          'a = 0,5 m/s²',
           { labelPosition: 'end', labelOffset: 16 }
         );
       } else {
@@ -415,13 +417,13 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
           carrilX + 35,
           carrilY + 20,
           '#10b981',
-          'v⃗ = cte (a = 0)',
+          'v = cte (a = 0)',
           { labelPosition: 'end', labelOffset: 16 }
         );
       }
       ctx.restore();
     }
-  }, [viewMode, activeMode, currentF, currentN, currentFr, currentFx, currentFy, pos, isPlaying, thetaRad]);
+  }, [viewMode, activeMode, currentF, currentN, currentFr, currentFx, currentFy, pos, isPlaying, thetaRad, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
@@ -499,49 +501,50 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
       </div>
 
       {/* Canvas con altura garantizada estricta */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Telemetría HUD Flotante */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-slate-900/90 dark:bg-black/90 backdrop-blur-md border border-slate-700 text-white font-mono text-xs space-y-1.5 shadow-xl max-w-xs pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-700 pb-1">
-              <span className="font-bold text-sky-400 flex items-center gap-1.5">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1">
+              <span className="font-bold text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5" /> Telemetría Problema 44
               </span>
-              <span className="text-[10px] text-amber-400 uppercase">
+              <span className="text-[10px] text-amber-600 dark:text-amber-400 uppercase">
                 {activeMode === 'accelerated' ? 'Acelerado' : 'MRU'}
               </span>
             </div>
 
             <div className="flex justify-between">
-              <span className="text-slate-400">Ángulo con la Vertical:</span>
-              <span className="font-bold text-amber-300">30° (F_x = 0,5 F)</span>
+              <span className="text-slate-600 dark:text-slate-400">Ángulo con la Vertical:</span>
+              <span className="font-bold text-amber-700 dark:text-amber-300">30° (F_x = 0,5 F)</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Aceleración a:</span>
-              <span className="font-bold text-sky-300">{currentA.toFixed(2)} m/s²</span>
+              <span className="text-slate-600 dark:text-slate-400">Aceleración a:</span>
+              <span className="font-bold text-sky-700 dark:text-sky-300">{currentA.toFixed(2)} m/s²</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Rozamiento f_r:</span>
-              <span className="font-bold text-amber-400">{currentFr.toFixed(1)} N</span>
+              <span className="text-slate-600 dark:text-slate-400">Rozamiento f_r:</span>
+              <span className="font-bold text-amber-600 dark:text-amber-400">{currentFr.toFixed(1)} N</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Normal N = P + F_y:</span>
-              <span className="font-bold text-purple-300">{currentN.toFixed(1)} N</span>
+              <span className="text-slate-600 dark:text-slate-400">Normal N = P + F_y:</span>
+              <span className="font-bold text-purple-700 dark:text-purple-300">{currentN.toFixed(1)} N</span>
             </div>
 
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-sky-300 font-bold">Fuerza Aplicada F:</span>
-              <span className="font-bold text-sky-300">{currentF.toFixed(1)} N</span>
+            <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
+              <span className="text-sky-700 dark:text-sky-300 font-bold">Fuerza Aplicada F:</span>
+              <span className="font-bold text-sky-700 dark:text-sky-300">{currentF.toFixed(1)} N</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-emerald-300 font-bold">Coeficiente μ_c:</span>
-              <span className="font-bold text-emerald-300">0,256</span>
+              <span className="text-emerald-700 dark:text-emerald-300 font-bold">Coeficiente μ_c:</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-300">0,256</span>
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 };

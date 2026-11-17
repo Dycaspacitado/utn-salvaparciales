@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { CircularMotionTrajectorySimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Compass, Sparkles, Activity } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
@@ -9,6 +10,7 @@ interface CircularMotionTrajectoryCanvasProps {
 
 export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const R = config?.radius ?? 3; // 3 m
   const sweepAngleDeg = config?.sweepAngleDeg ?? 30; // 30°
@@ -71,9 +73,10 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
@@ -82,8 +85,8 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
 
     // Fondo técnico espacial
     const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-    bgGrad.addColorStop(0, '#09111e');
-    bgGrad.addColorStop(1, '#0f172a');
+    bgGrad.addColorStop(0, isDark ? '#09111e' : '#f8fafc');
+    bgGrad.addColorStop(1, isDark ? '#0f172a' : '#f8fafc');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
@@ -95,7 +98,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
     const rPx = R * scale;
 
     // Cuadrícula métrica milimetrada
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(148, 163, 184, 0.25)';
     ctx.lineWidth = 1;
     const gridStep = scale * 1; // cada 1 m
     for (let x = cx % gridStep; x < width; x += gridStep) {
@@ -143,7 +146,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
     const midSweepAngle = -sweepRad / 2;
     const labelRx = cx + (rPx * 0.6) * Math.cos(midSweepAngle);
     const labelRy = cy + (rPx * 0.6) * Math.sin(midSweepAngle);
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'center';
     ctx.fillText('Δθ = 30° (0,5 s)', labelRx + 15, labelRy);
@@ -175,7 +178,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
     const py = cy - rPx * Math.sin(curAngleRad);
 
     // Vector posición r(t)
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
@@ -282,11 +285,11 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
     ctx.fill();
 
     // Rótulo de la partícula
-    ctx.fillStyle = '#e2e8f0';
+    ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'left';
     ctx.fillText('Punto Material', px + 10, py - 10);
-  }, [t, curAngleRad, showVectors, activeTab, R, sweepAngleDeg]);
+  }, [t, curAngleRad, showVectors, activeTab, R, sweepAngleDeg, isDark, resizeTick]);
 
   const handleReset = () => {
     setIsPlaying(false);
@@ -297,33 +300,32 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
     setIsPlaying(false);
     setT(sweepTime);
   };
-
   return (
-    <div className="w-full rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-6 text-slate-100 shadow-xl space-y-5">
+    <div className="w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 text-slate-900 dark:text-slate-100 shadow-xl space-y-5">
       {/* Cabecera y Selector de Vistas */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20">
+            <span className="p-1.5 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/20">
               <Compass className="w-4 h-4" />
             </span>
-            <h3 className="font-bold text-base text-slate-100">
+            <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">
               Simulación 1:1 — Movimiento Circular Uniforme (MCU)
             </h3>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Radio constante R = 3 m • Rapidez uniforme • Barrido angular de 30° en 0,5 s
           </p>
         </div>
 
         {/* Pestañas */}
-        <div className="flex items-center p-1 rounded-xl bg-slate-950/80 border border-slate-800 text-xs">
+        <div className="flex items-center p-1 rounded-xl bg-slate-50/95 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-xs">
           <button
             onClick={() => setActiveTab('scenario')}
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'scenario'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             Escenario 1:1
@@ -333,7 +335,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'angle-time'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             θ(t) vs t
@@ -343,7 +345,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'tangential-speed'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             v(t) & an(t)
@@ -353,18 +355,18 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
 
       {/* Contenido Visual */}
       {activeTab === 'scenario' ? (
-        <div className="relative w-full aspect-[16/9] max-h-[460px] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+        <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
           <canvas ref={canvasRef} className="w-full h-full block" />
 
           {/* Badges Flotantes de Telemetría Rápida */}
           <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-slate-700/60 font-mono text-xs text-sky-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-sky-700 dark:text-sky-400">
               t: {t.toFixed(2)} s
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-slate-700/60 font-mono text-xs text-amber-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-amber-700 dark:text-amber-400">
               θ: {curAngleDeg.toFixed(1)}° ({(curAngleRad % (2 * Math.PI)).toFixed(2)} rad)
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-slate-700/60 font-mono text-xs text-emerald-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-emerald-700 dark:text-emerald-400">
               v: {vTangential.toFixed(2)} m/s (π)
             </span>
           </div>
@@ -374,8 +376,8 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
               onClick={() => setShowVectors(!showVectors)}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold border backdrop-blur transition-all ${
                 showVectors
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                  : 'bg-slate-800/80 text-slate-400 border-slate-700'
+                  ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
+                  : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
               }`}
             >
               {showVectors ? '✓ Vectores Visibles' : 'Ocultar Vectores'}
@@ -383,7 +385,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
           </div>
         </div>
       ) : activeTab === 'angle-time' ? (
-        <div className="w-full p-4 rounded-2xl bg-slate-950 border border-slate-800">
+        <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
           <KinematicGraphPlot
             config={{
               title: 'Posición Angular θ(t) = ω · t (Radianes vs Segundos)',
@@ -411,7 +413,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
           />
         </div>
       ) : (
-        <div className="w-full p-4 rounded-2xl bg-slate-950 border border-slate-800">
+        <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
           <KinematicGraphPlot
             config={{
               title: 'Módulos Cinemáticos Constantes: v = π m/s y an = π²/3 m/s²',
@@ -447,7 +449,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
       )}
 
       {/* Controles de Reproducción y Scrubber */}
-      <div className="space-y-3 p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80">
+      <div className="space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button
@@ -460,7 +462,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
 
             <button
               onClick={handleReset}
-              className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all flex items-center gap-1 text-xs"
+              className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-all flex items-center gap-1 text-xs"
               title="Reiniciar a t = 0 s"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -469,7 +471,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
 
             <button
               onClick={handleJumpToSweep}
-              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 border border-sky-500/30 font-medium text-xs transition-all flex items-center gap-1.5"
+              className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sky-700 dark:text-sky-400 border border-sky-500/30 font-medium text-xs transition-all flex items-center gap-1.5"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Ver Instante del Enunciado (t = 0,5 s)</span>
@@ -477,15 +479,15 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
           </div>
 
           <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-400">Velocidad:</span>
+            <span className="text-slate-600 dark:text-slate-400">Velocidad:</span>
             {[0.5, 1, 2].map((spd) => (
               <button
                 key={spd}
                 onClick={() => setPlaybackSpeed(spd)}
                 className={`px-2 py-1 rounded-lg font-mono transition-all ${
                   playbackSpeed === spd
-                    ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
-                    : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                    ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/40'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {spd}x
@@ -496,9 +498,9 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
 
         {/* Barra Deslizadora Temporal (Scrubber) */}
         <div className="space-y-1">
-          <div className="flex justify-between text-xs text-slate-400 font-mono">
+          <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 font-mono">
             <span>t = 0,00 s (Origen)</span>
-            <span className="text-sky-400 font-bold">t = {t.toFixed(2)} s</span>
+            <span className="text-sky-700 dark:text-sky-400 font-bold">t = {t.toFixed(2)} s</span>
             <span>T = 6,00 s (1 Vuelta Completa)</span>
           </div>
           <input
@@ -511,57 +513,57 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
               setIsPlaying(false);
               setT(parseFloat(e.target.value));
             }}
-            className="w-full accent-sky-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+            className="w-full accent-sky-500 cursor-pointer h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg"
           />
         </div>
       </div>
 
       {/* Panel de Telemetría Detallada de Cátedra */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Velocidad Angular (ω)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-sky-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-sky-700 dark:text-sky-400">
             π/3 rad/s
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             ≈ 1,047 rad/s (cte)
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Período (T)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-amber-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-amber-700 dark:text-amber-400">
             6,00 s
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             Frecuencia f = 1/6 Hz
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Rapidez Tangencial (|v|)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-emerald-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-emerald-700 dark:text-emerald-400">
             π m/s
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             ≈ 3,14 m/s (tangente)
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Aceleración Centrípeta (|an|)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-rose-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-rose-700 dark:text-rose-400">
             π²/3 m/s²
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             ≈ 3,29 m/s² (hacia O)
           </span>
         </div>

@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { ThreeBlocksLinkedComparisonSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Eye, EyeOff, Layers, Play, Pause, Activity, GitCompare } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -11,6 +12,7 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
   config,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Masas oficiales (Problema 41 UTN FRBA)
   const m1G = config?.m1G ?? 800; // 800 g = 0.8 kg
@@ -120,13 +122,13 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo técnico
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -380,7 +382,7 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = '9px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('CARRIL CINEMÁTICO DEDICADO', tableStartX + 20, trackY - 6);
+      ctx.fillText('CARRIL CINEMÁTICO DEDICADO', tableStartX + 20, trackY - 16);
 
       if (activeFigure === 'I') {
         // Velocidad constante (a = 0)
@@ -391,8 +393,8 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
           tableStartX + 190,
           trackY,
           '#10b981',
-          'v⃗ = cte (a = 0)',
-          { labelPosition: 'above', labelOffset: 8 }
+          'v = cte (a = 0)',
+          { labelPosition: 'below', labelOffset: 12 }
         );
       } else {
         // Aceleración constante a = 2.0 m/s²
@@ -403,8 +405,8 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
           tableStartX + 170,
           trackY,
           '#ef4444',
-          'a⃗ = 2,0 m/s²',
-          { labelPosition: 'above', labelOffset: 8 }
+          'a = 2,0 m/s²',
+          { labelPosition: 'below', labelOffset: 12 }
         );
       }
       ctx.restore();
@@ -441,7 +443,7 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
 
         ctx.font = 'bold 10px "JetBrains Mono", monospace';
         ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
-        ctx.fillText('DCL CUERPO 3 (a = 0)', col1X, cyBlock3 - 75);
+        ctx.fillText('DCL CUERPO 3 (a = 0)', col1X, cyBlock3 - 106);
 
         // Fuerzas en m3
         // Normal N13 (de 1 sobre 3) hacia arriba = 2 N
@@ -477,7 +479,7 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
 
         ctx.font = 'bold 10px "JetBrains Mono", monospace';
         ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
-        ctx.fillText('DCL CUERPO 1 (Mesa)', col2X, cyBlock1 - 95);
+        ctx.fillText('DCL CUERPO 1 (Mesa)', col2X, cyBlock1 - 122);
 
         // Normal de la mesa hacia arriba = 10 N
         drawVectorArrow(ctx, col2X, cyBlock1 - 25, col2X, cyBlock1 - 85, '#10b981', 'N_mesa = 10 N', {
@@ -522,7 +524,7 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
 
         ctx.font = 'bold 10px "JetBrains Mono", monospace';
         ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
-        ctx.fillText('DCL CUERPO 2 (Colgado)', col3X, cyBlock2 - 80);
+        ctx.fillText('DCL CUERPO 2 (Colgado)', col3X, cyBlock2 - 108);
 
         // Tensión hacia arriba = 2 N
         drawVectorArrow(ctx, col3X, cyBlock2 - 20, col3X, cyBlock2 - 70, '#38bdf8', 'T = 2 N', {
@@ -561,7 +563,7 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
 
         ctx.font = 'bold 10px "JetBrains Mono", monospace';
         ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
-        ctx.fillText('DCL CUERPO 1 (a = 2 m/s²)', col1X, cyBlock1 - 90);
+        ctx.fillText('DCL CUERPO 1 (a = 2 m/s²)', col1X, cyBlock1 - 118);
 
         // Normal N1 = 8 N
         drawVectorArrow(ctx, col1X, cyBlock1 - 24, col1X, cyBlock1 - 80, '#10b981', 'N₁ = 8 N', {
@@ -592,7 +594,7 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
           col1X + 30,
           cyBlock1 + 98,
           '#ef4444',
-          'a⃗ = 2 m/s²',
+          'a = 2 m/s²',
           { labelPosition: 'end', labelOffset: 16 }
         );
         ctx.restore();
@@ -613,22 +615,22 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
 
         ctx.font = 'bold 10px "JetBrains Mono", monospace';
         ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
-        ctx.fillText('DCL CUERPO 2 (Intermedio)', col2X, cyBlock2 - 85);
+        ctx.fillText('DCL CUERPO 2 (Intermedio)', col2X, cyBlock2 - 116);
 
         // TA arriba = 3.2 N
-        drawVectorArrow(ctx, col2X, cyBlock2 - 20, col2X, cyBlock2 - 80, '#38bdf8', 'T_A = 3,2 N', {
+        drawVectorArrow(ctx, col2X, cyBlock2 - 20, col2X, cyBlock2 - 75, '#38bdf8', 'T_A = 3,2 N', {
           labelPosition: 'end',
-          labelOffset: 16,
+          labelOffset: 14,
         });
-        // P2 abajo = 2 N (descentrado izquierda para cero superposición)
+        // P2 abajo = 2 N (etiqueta izquierda)
         drawVectorArrow(ctx, col2X - 10, cyBlock2 + 20, col2X - 10, cyBlock2 + 66, '#ef4444', 'P₂ = 2 N', {
-          labelPosition: 'end',
-          labelOffset: 16,
+          labelPosition: 'left',
+          labelOffset: 10,
         });
-        // TB abajo = 1.6 N (descentrado derecha para cero superposición)
+        // TB abajo = 1.6 N (etiqueta derecha)
         drawVectorArrow(ctx, col2X + 10, cyBlock2 + 20, col2X + 10, cyBlock2 + 58, '#a855f7', 'T_B = 1,6 N', {
-          labelPosition: 'end',
-          labelOffset: 16,
+          labelPosition: 'right',
+          labelOffset: 10,
         });
 
         // Carril cinemático vertical exterior para m2
@@ -639,7 +641,7 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
           col2X + 44,
           cyBlock2 + 25,
           '#ef4444',
-          'a⃗ ↓',
+          'a ↓',
           { labelPosition: 'end', labelOffset: 12 }
         );
         ctx.restore();
@@ -660,12 +662,12 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
 
         ctx.font = 'bold 10px "JetBrains Mono", monospace';
         ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
-        ctx.fillText('DCL CUERPO 3 (Inferior)', col3X, cyBlock3 - 75);
+        ctx.fillText('DCL CUERPO 3 (Inferior)', col3X, cyBlock3 - 102);
 
         // TB arriba = 1.6 N
-        drawVectorArrow(ctx, col3X, cyBlock3 - 20, col3X, cyBlock3 - 65, '#a855f7', 'T_B = 1,6 N', {
+        drawVectorArrow(ctx, col3X, cyBlock3 - 20, col3X, cyBlock3 - 62, '#a855f7', 'T_B = 1,6 N', {
           labelPosition: 'end',
-          labelOffset: 16,
+          labelOffset: 14,
         });
         // P3 abajo = 2 N
         drawVectorArrow(ctx, col3X, cyBlock3 + 20, col3X, cyBlock3 + 75, '#ef4444', 'P₃ = 2 N', {
@@ -681,13 +683,13 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
           col3X + 44,
           cyBlock3 + 25,
           '#ef4444',
-          'a⃗ ↓',
+          'a ↓',
           { labelPosition: 'end', labelOffset: 12 }
         );
         ctx.restore();
       }
     }
-  }, [activeFigure, viewMode, pos, vel, isPlaying]);
+  }, [activeFigure, viewMode, pos, vel, isPlaying, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
@@ -757,17 +759,19 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
       </div>
 
       {/* Canvas con altura garantizada estricta */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Telemetría HUD Flotante */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-slate-900/90 dark:bg-black/90 backdrop-blur-md border border-slate-700 text-white font-mono text-xs space-y-1.5 shadow-xl max-w-xs pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-700 pb-1">
-              <span className="font-bold text-sky-400 flex items-center gap-1.5">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1">
+              <span className="font-bold text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5" /> Telemetría Problema 41
               </span>
-              <span className="text-[10px] text-amber-400 uppercase">
+              <span className="text-[10px] text-amber-600 dark:text-amber-400 uppercase">
                 {activeFigure === 'I' ? 'Figura I' : 'Figura II'}
               </span>
             </div>
@@ -775,65 +779,64 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
             {activeFigure === 'I' ? (
               <>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Estado Cinemático:</span>
-                  <span className="font-bold text-emerald-400">MRU (v = cte)</span>
+                  <span className="text-slate-600 dark:text-slate-400">Estado Cinemático:</span>
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400">MRU (v = cte)</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Aceleración a:</span>
-                  <span className="font-bold text-slate-200">0,0 m/s²</span>
+                  <span className="text-slate-600 dark:text-slate-400">Aceleración a:</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">0,0 m/s²</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Normal mesa N₁:</span>
-                  <span className="font-bold text-sky-400">10,0 N (m₁+m₃)g</span>
+                  <span className="text-slate-600 dark:text-slate-400">Normal mesa N₁:</span>
+                  <span className="font-bold text-sky-700 dark:text-sky-400">10,0 N (m₁+m₃)g</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Tensión Cuerda T:</span>
-                  <span className="font-bold text-sky-400">2,0 N (P₂)</span>
+                  <span className="text-slate-600 dark:text-slate-400">Tensión Cuerda T:</span>
+                  <span className="font-bold text-sky-700 dark:text-sky-400">2,0 N (P₂)</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Fricción entre 1 y 3:</span>
-                  <span className="font-bold text-purple-300">f₁₃ = 0 N</span>
+                  <span className="text-slate-600 dark:text-slate-400">Fricción entre 1 y 3:</span>
+                  <span className="font-bold text-purple-700 dark:text-purple-300">f₁₃ = 0 N</span>
                 </div>
-                <div className="flex justify-between pt-1 border-t border-slate-800">
-                  <span className="text-amber-300 font-bold">Coeficiente μ_d:</span>
-                  <span className="font-bold text-amber-300">0,20 (2N / 10N)</span>
+                <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
+                  <span className="text-amber-700 dark:text-amber-300 font-bold">Coeficiente μ_d:</span>
+                  <span className="font-bold text-amber-700 dark:text-amber-300">0,20 (2N / 10N)</span>
                 </div>
               </>
             ) : (
               <>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Estado Cinemático:</span>
+                  <span className="text-slate-600 dark:text-slate-400">Estado Cinemático:</span>
                   <span className="font-bold text-orange-400">MRUV Acelerado</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Normal mesa N₁:</span>
-                  <span className="font-bold text-sky-400">8,0 N (m₁ solo)</span>
+                  <span className="text-slate-600 dark:text-slate-400">Normal mesa N₁:</span>
+                  <span className="font-bold text-sky-700 dark:text-sky-400">8,0 N (m₁ solo)</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Rozamiento mesa f_r₁:</span>
-                  <span className="font-bold text-amber-300">1,6 N (0,2 × 8N)</span>
+                  <span className="text-slate-600 dark:text-slate-400">Rozamiento mesa f_r₁:</span>
+                  <span className="font-bold text-amber-700 dark:text-amber-300">1,6 N (0,2 × 8N)</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Peso Colgante P₂₃:</span>
-                  <span className="font-bold text-emerald-400">4,0 N (m₂+m₃)g</span>
+                  <span className="text-slate-600 dark:text-slate-400">Peso Colgante P₂₃:</span>
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400">4,0 N (m₂+m₃)g</span>
                 </div>
-                <div className="flex justify-between pt-1 border-t border-slate-800">
-                  <span className="text-emerald-300 font-bold">Aceleración a:</span>
-                  <span className="font-bold text-emerald-300">2,00 m/s²</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-sky-300 font-bold">Tensión T_A (sup):</span>
-                  <span className="font-bold text-sky-300">3,20 N</span>
+                <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
+                  <span className="text-emerald-700 dark:text-emerald-300 font-bold">Aceleración a:</span>
+                  <span className="font-bold text-emerald-700 dark:text-emerald-300">2,00 m/s²</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-purple-300 font-bold">Tensión T_B (inf):</span>
-                  <span className="font-bold text-purple-300">1,60 N</span>
+                  <span className="text-sky-700 dark:text-sky-300 font-bold">Tensión T_A (sup):</span>
+                  <span className="font-bold text-sky-700 dark:text-sky-300">3,20 N</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-purple-700 dark:text-purple-300 font-bold">Tensión T_B (inf):</span>
+                  <span className="font-bold text-purple-700 dark:text-purple-300">1,60 N</span>
                 </div>
               </>
             )}
           </div>
         )}
-      </div>
     </div>
   );
 };

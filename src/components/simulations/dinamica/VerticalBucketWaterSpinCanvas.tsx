@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { Play, Pause, RotateCcw, Eye, Layers } from 'lucide-react';
-import { useTheme } from '@/context/ThemeContext';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
+import { fitLogicalViewport } from '@/utils/canvasTheme';
 import { drawTechnicalGrid, drawVectorArrow } from './VectorUtils';
 import { VerticalBucketWaterSpinSimulationConfig } from '@/types/exercise';
 
@@ -9,9 +10,9 @@ interface Props {
 }
 
 export const VerticalBucketWaterSpinCanvas: React.FC<Props> = ({ config }) => {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
+  const theme = isDark ? 'dark' : 'light';
 
   // States
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
@@ -70,10 +71,9 @@ export const VerticalBucketWaterSpinCanvas: React.FC<Props> = ({ config }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
-
-    ctx.clearRect(0, 0, width, height);
+    const width = 800;
+    const height = 520;
+    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
     const centerX = width / 2 - (viewMode === 'physical' ? 30 : 0);
@@ -197,16 +197,16 @@ export const VerticalBucketWaterSpinCanvas: React.FC<Props> = ({ config }) => {
       ctx.textAlign = 'center';
       ctx.fillText('CÉNIT (Punto Crítico Superior)', centerX, centerY - radiusPx - 18);
     } else {
-      // DCL COMPARISON VIEW: Zenith (Top) vs Nadir (Bottom)
+      // DCL COMPARISON VIEW: Zenith (Left) vs Nadir (Right)
       const leftX = width / 2 - 160;
       const rightX = width / 2 + 160;
-      const cy = height / 2;
+      const cy = showHud ? Math.max(height * 0.62, 315) : height / 2;
 
       // 1. ZENITH (Top)
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.font = 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('CÉNIT (Punto Superior - Condición Crítica)', leftX, cy - 130);
+      ctx.fillText('CÉNIT (Punto Superior - Condición Crítica)', leftX, cy - 140);
 
       // Bucket & Water representation
       ctx.fillStyle = isDark ? 'rgba(56, 189, 248, 0.25)' : 'rgba(2, 132, 199, 0.15)';
@@ -254,7 +254,7 @@ export const VerticalBucketWaterSpinCanvas: React.FC<Props> = ({ config }) => {
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.font = 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('NADIR (Punto Inferior - Máxima Tracción)', rightX, cy - 130);
+      ctx.fillText('NADIR (Punto Inferior - Máxima Tracción)', rightX, cy - 140);
 
       ctx.fillStyle = isDark ? 'rgba(56, 189, 248, 0.25)' : 'rgba(2, 132, 199, 0.15)';
       ctx.strokeStyle = '#38bdf8';
@@ -324,11 +324,10 @@ export const VerticalBucketWaterSpinCanvas: React.FC<Props> = ({ config }) => {
         hudX + 12,
         hudY + 115
       );
-    }
-  }, [isDark, viewMode, showHud, speedV, angle, ac, omega]);
+    }  }, [isDark, viewMode, showHud, speedV, angle, ac, omega, resizeTick]);
 
   return (
-    <div className="w-full flex flex-col items-center bg-slate-900 border border-slate-800 rounded-xl p-4 text-white">
+    <div className="w-full flex flex-col items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-slate-900 dark:text-white transition-colors">
       {/* Controls Bar */}
       <div className="w-full flex flex-wrap items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-2">
@@ -341,7 +340,7 @@ export const VerticalBucketWaterSpinCanvas: React.FC<Props> = ({ config }) => {
           </button>
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-semibold transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-white rounded-lg text-xs font-semibold transition"
           >
             <RotateCcw size={14} />
             Reiniciar
@@ -355,11 +354,11 @@ export const VerticalBucketWaterSpinCanvas: React.FC<Props> = ({ config }) => {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+          <div className="flex bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5 border border-slate-200 dark:border-slate-700">
             <button
               onClick={() => setViewMode('physical')}
               className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium transition ${
-                viewMode === 'physical' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                viewMode === 'physical' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Layers size={12} />
@@ -368,7 +367,7 @@ export const VerticalBucketWaterSpinCanvas: React.FC<Props> = ({ config }) => {
             <button
               onClick={() => setViewMode('dcl')}
               className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium transition ${
-                viewMode === 'dcl' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                viewMode === 'dcl' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               DCL Cénit vs Nadir
@@ -380,7 +379,7 @@ export const VerticalBucketWaterSpinCanvas: React.FC<Props> = ({ config }) => {
             className={`p-1.5 rounded-lg border text-xs font-medium transition ${
               showHud
                 ? 'bg-blue-500/20 border-blue-500/40 text-blue-400'
-                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+                : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
             title="Alternar Telemetría"
           >
@@ -390,17 +389,15 @@ export const VerticalBucketWaterSpinCanvas: React.FC<Props> = ({ config }) => {
       </div>
 
       {/* Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] bg-slate-950 rounded-lg overflow-hidden border border-slate-800">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] bg-slate-50 dark:bg-slate-950 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 transition-colors">
         <canvas
           ref={canvasRef}
-          width={800}
-          height={520}
           className="w-full h-full object-contain"
         />
       </div>
 
       {/* Bottom Speed Slider */}
-      <div className="w-full flex items-center justify-between gap-4 mt-3 px-1 text-xs text-slate-400">
+      <div className="w-full flex items-center justify-between gap-4 mt-3 px-1 text-xs text-slate-600 dark:text-slate-400">
         <span>v = 1.50 m/s (Derrame)</span>
         <div className="flex-1 flex flex-col items-center">
           <input
@@ -410,9 +407,9 @@ export const VerticalBucketWaterSpinCanvas: React.FC<Props> = ({ config }) => {
             step={0.05}
             value={speedV}
             onChange={(e) => setSpeedV(parseFloat(e.target.value))}
-            className="w-full accent-blue-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer"
+            className="w-full accent-blue-500 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer"
           />
-          <span className="text-white font-mono mt-1">Velocidad: {speedV.toFixed(2)} m/s</span>
+          <span className="text-slate-900 dark:text-white font-mono mt-1">Velocidad: {speedV.toFixed(2)} m/s</span>
         </div>
         <span>v = 6.00 m/s (Supercrítica)</span>
       </div>

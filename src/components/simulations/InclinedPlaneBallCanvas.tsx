@@ -1,4 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
+import { fitLogicalViewport } from '@/utils/canvasTheme';
 import { InclinedPlaneBallSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, LineChart } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
@@ -9,6 +11,7 @@ interface InclinedPlaneBallCanvasProps {
 
 export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const x0 = config?.x0 ?? 7; // cm
   const v0 = config?.v0 ?? 6; // cm/s
@@ -59,7 +62,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, [isPlaying, t]);
+  }, [isPlaying, t, isDark, resizeTick]);
 
   const draw = () => {
     const canvas = canvasRef.current;
@@ -67,15 +70,14 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
-
-    ctx.clearRect(0, 0, width, height);
+    const width = 900;
+    const height = 400;
+    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#090d16' : '#f8fafc');
 
     // Fondo oscuro con gradiente
     const bg = ctx.createLinearGradient(0, 0, 0, height);
-    bg.addColorStop(0, '#090d16');
-    bg.addColorStop(1, '#020617');
+    bg.addColorStop(0, isDark ? '#090d16' : '#f8fafc');
+    bg.addColorStop(1, isDark ? '#020617' : '#f8fafc');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
 
@@ -100,7 +102,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
     ctx.stroke();
 
     // Textura de rayas en el suelo
-    ctx.strokeStyle = 'rgba(51, 65, 85, 0.4)';
+    ctx.strokeStyle = isDark ? 'rgba(51, 65, 85, 0.4)' : 'rgba(148, 163, 184, 0.25)';
     ctx.lineWidth = 1.5;
     for (let gx = 30; gx < width - 30; gx += 20) {
       ctx.beginPath();
@@ -128,7 +130,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
     ctx.stroke();
 
     // Riel metálico / superficie deslizante pulida sobre la rampa
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 3.5;
     ctx.beginPath();
     ctx.moveTo(baseX, groundY);
@@ -136,12 +138,12 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
     ctx.stroke();
 
     // Arco de ángulo del plano inclinado θ
-    ctx.strokeStyle = '#fbbf24';
+    ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(baseX, groundY, 45, -angleRad, 0);
     ctx.stroke();
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.font = 'bold 12px sans-serif';
     ctx.fillText('θ', baseX + 52, groundY - 10);
 
@@ -178,7 +180,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
     // Rótulo del eje +x a lo largo del plano
     const arrowX = topX + 25 * Math.cos(angleRad);
     const arrowY = topY - 25 * Math.sin(angleRad);
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.fillStyle = '#38bdf8';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -191,7 +193,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
 
     // Banderas / puntos notables sobre la rampa:
     // 1. Origen x = 0 (Base del plano)
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 11px sans-serif';
     ctx.fillText('x = 0 (Base)', baseX - 10, groundY + 22);
 
@@ -206,7 +208,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
     ctx.lineTo(p0X, groundY + 15);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.font = '10px sans-serif';
     ctx.fillText('x₀ = 7 cm', p0X, groundY + 28);
 
@@ -221,7 +223,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
     ctx.lineTo(pMaxX, groundY + 15);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#f87171';
+    ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
     ctx.font = 'bold 11px sans-serif';
     ctx.fillText('x_máx = 16 cm', pMaxX, groundY + 28);
     ctx.font = '9px sans-serif';
@@ -264,13 +266,13 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
     ballGrad.addColorStop(0, '#ffffff');
     ballGrad.addColorStop(0.3, '#cbd5e1');
     ballGrad.addColorStop(0.7, '#475569');
-    ballGrad.addColorStop(1, '#0f172a');
+    ballGrad.addColorStop(1, isDark ? '#0f172a' : '#f8fafc');
 
     ctx.fillStyle = ballGrad;
     ctx.beginPath();
     ctx.arc(ballCenterX, ballCenterY, ballRadius, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
@@ -302,7 +304,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
     const aEndX = aStartX + aDirX * aLen;
     const aEndY = aStartY + aDirY * aLen;
 
-    ctx.strokeStyle = '#34d399';
+    ctx.strokeStyle = isDark ? '#34d399' : '#047857';
     ctx.fillStyle = '#34d399';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -331,7 +333,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
       const vEndX = vStartX + vDirX * vMag;
       const vEndY = vStartY + vDirY * vMag;
 
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.fillStyle = '#38bdf8';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -352,7 +354,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
       ctx.textAlign = currentV > 0 ? 'left' : 'right';
       ctx.fillText(`v = ${currentV.toFixed(1)} cm/s`, vEndX + 10 * arrowSign, vEndY - 8);
     } else {
-      ctx.fillStyle = '#f87171';
+      ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('v = 0 (Reposo en cúspide)', ballCenterX, ballCenterY - ballRadius - 12);
@@ -368,25 +370,24 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
     setIsPlaying(false);
     setT(timeVal);
   };
-
   return (
-    <div className="flex flex-col w-full bg-slate-900 border border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl">
+    <div className="flex flex-col w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl">
       {/* Cabecera */}
-      <div className="flex flex-wrap items-center justify-between px-5 py-3.5 bg-slate-800/80 border-b border-slate-700/70 gap-3">
+      <div className="flex flex-wrap items-center justify-between px-5 py-3.5 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-700/70 gap-3">
         <div className="flex items-center gap-2.5">
           <span className="flex h-3 w-3 rounded-full bg-emerald-400 animate-pulse" />
-          <h3 className="text-sm font-semibold text-slate-100 tracking-wide">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 tracking-wide">
             Simulación 1:1 - Disparo de Bolita en Plano Inclinado (Problema 6)
           </h3>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-700">
+        <div className="flex items-center gap-1.5 bg-white/95 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-300 dark:border-slate-700">
           <button
             onClick={() => setActiveTab('scenario')}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'scenario'
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             📐 Plano Inclinado 1:1
@@ -395,8 +396,8 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
             onClick={() => setActiveTab('graphX')}
             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'graphX'
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             <LineChart className="w-3.5 h-3.5" />
@@ -406,8 +407,8 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
             onClick={() => setActiveTab('graphV')}
             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'graphV'
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             <LineChart className="w-3.5 h-3.5" />
@@ -417,14 +418,12 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
       </div>
 
       {/* Área del Canvas */}
-      <div className="relative w-full bg-slate-950 flex flex-col items-center justify-center p-4">
+      <div className="relative w-full bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4">
         {activeTab === 'scenario' && (
-          <div className="relative w-full max-w-4xl aspect-[16/7] min-h-[320px] flex items-center justify-center">
+          <div className="relative w-full max-w-4xl h-[440px] sm:h-[500px] flex items-center justify-center transition-colors duration-300">
             <canvas
               ref={canvasRef}
-              width={900}
-              height={400}
-              className="w-full h-full object-contain rounded-xl border border-slate-800 shadow-inner"
+              className="w-full h-full object-contain rounded-xl border border-slate-200 dark:border-slate-800 shadow-inner"
             />
           </div>
         )}
@@ -491,46 +490,46 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
       </div>
 
       {/* Telemetría */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 px-5 py-3.5 bg-slate-950/70 border-t border-slate-800 text-xs">
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">⏱️ Tiempo (t)</span>
-          <span className="text-slate-100 font-mono text-base font-semibold">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 px-5 py-3.5 bg-slate-50/90 dark:bg-slate-950/70 border-t border-slate-200 dark:border-slate-800 text-xs">
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">⏱️ Tiempo (t)</span>
+          <span className="text-slate-900 dark:text-slate-100 font-mono text-base font-semibold">
             {t.toFixed(2)} s
           </span>
         </div>
 
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">📍 Posición en Rampa x(t)</span>
-          <span className="text-emerald-400 font-mono text-base font-semibold">
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">📍 Posición en Rampa x(t)</span>
+          <span className="text-emerald-700 dark:text-emerald-400 font-mono text-base font-semibold">
             {currentX.toFixed(2)} cm
           </span>
         </div>
 
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">🚀 Velocidad Tangente v(t)</span>
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">🚀 Velocidad Tangente v(t)</span>
           <span
             className={`font-mono text-base font-semibold ${
               Math.abs(currentV) < 0.1
-                ? 'text-rose-400'
+                ? 'text-rose-700 dark:text-rose-400'
                 : currentV > 0
-                ? 'text-cyan-400'
-                : 'text-amber-400'
+                ? 'text-sky-700 dark:text-cyan-400'
+                : 'text-amber-700 dark:text-amber-400'
             }`}
           >
             {currentV.toFixed(2)} cm/s
           </span>
         </div>
 
-        <div className="flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">⚡ Aceleración a</span>
-          <span className="text-rose-400 font-mono text-base font-semibold">
+        <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">⚡ Aceleración a</span>
+          <span className="text-rose-700 dark:text-rose-400 font-mono text-base font-semibold">
             -2,00 cm/s²
           </span>
         </div>
 
-        <div className="col-span-2 md:col-span-1 flex flex-col bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <span className="text-slate-400 font-medium">🚦 Fase del Movimiento</span>
-          <span className="text-slate-200 font-medium truncate">
+        <div className="col-span-2 md:col-span-1 flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <span className="text-slate-600 dark:text-slate-400 font-medium">🚦 Fase del Movimiento</span>
+          <span className="text-slate-800 dark:text-slate-200 font-medium truncate">
             {t < 2.9
               ? 'Ascendiendo (desacelerando)'
               : t <= 3.1
@@ -543,7 +542,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
       </div>
 
       {/* Controles de reproducción */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 px-5 py-4 bg-slate-900 border-t border-slate-800">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4 px-5 py-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
@@ -562,7 +561,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
 
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition-all active:scale-95 border border-slate-700"
+            className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-semibold transition-all active:scale-95 border border-slate-300 dark:border-slate-700"
           >
             <RotateCcw className="w-4 h-4" /> Reiniciar
           </button>
@@ -570,7 +569,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
 
         {/* Slider */}
         <div className="flex items-center gap-3 w-full md:w-72">
-          <span className="text-slate-400 text-xs font-medium">0s</span>
+          <span className="text-slate-600 dark:text-slate-400 text-xs font-medium">0s</span>
           <input
             type="range"
             min={0}
@@ -581,22 +580,22 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
               setIsPlaying(false);
               setT(parseFloat(e.target.value));
             }}
-            className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-400"
+            className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-400"
           />
-          <span className="text-slate-400 text-xs font-medium">7.5s</span>
+          <span className="text-slate-600 dark:text-slate-400 text-xs font-medium">7.5s</span>
         </div>
 
         {/* Saltos */}
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => jumpTo(3)}
-            className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-medium transition-all"
+            className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-rose-700 dark:text-rose-300 border border-rose-500/30 rounded-lg text-xs font-medium transition-all"
           >
             🎯 x_máx (t = 3 s)
           </button>
           <button
             onClick={() => jumpTo(7)}
-            className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 rounded-lg text-xs font-medium transition-all"
+            className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sky-700 dark:text-cyan-300 border border-cyan-500/30 rounded-lg text-xs font-medium transition-all"
           >
             🎯 Base x = 0 (t = 7 s)
           </button>

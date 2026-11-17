@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { CarEncounterSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Zap, Compass, Car, Flag } from 'lucide-react';
 
@@ -8,6 +9,7 @@ interface CarEncounterCanvasProps {
 
 export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Modo: 'opposite' (sentido contrario, inciso a) o 'same' (mismo sentido, inciso b)
   const [directionMode, setDirectionMode] = useState<'opposite' | 'same'>('opposite');
@@ -98,19 +100,20 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
 
     // Fondo cielo / paisaje
     const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
-    skyGrad.addColorStop(0, '#040814');
-    skyGrad.addColorStop(0.45, '#0a1329');
-    skyGrad.addColorStop(0.65, '#132142');
-    skyGrad.addColorStop(1, '#080d1a');
+    skyGrad.addColorStop(0, isDark ? '#040814' : '#f8fafc');
+    skyGrad.addColorStop(0.45, isDark ? '#0a1329' : '#f8fafc');
+    skyGrad.addColorStop(0.65, isDark ? '#132142' : '#f1f5f9');
+    skyGrad.addColorStop(1, isDark ? '#080d1a' : '#f8fafc');
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, width, height);
 
@@ -142,7 +145,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
     ctx.fillRect(paddingX - 20, roadY + roadHeight - 4, roadWidth + 40, 4);
 
     // Línea divisoria central discontinua
-    ctx.strokeStyle = '#facc15';
+    ctx.strokeStyle = isDark ? '#facc15' : '#b45309';
     ctx.lineWidth = 2.5;
     ctx.setLineDash([14, 14]);
     ctx.beginPath();
@@ -170,13 +173,13 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
       ctx.fill();
 
       // Letra del mojón
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
       ctx.font = 'bold 11px monospace';
       ctx.textAlign = 'center';
       ctx.fillText(label, px, postY + 2);
 
       // Distancia
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
       ctx.font = '9px monospace';
       ctx.fillText(sublabel, px, postY + 16);
 
@@ -201,7 +204,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
     // Marca de encuentro
     const encPx = toPx(xEncounter);
     ctx.save();
-    ctx.strokeStyle = '#34d399';
+    ctx.strokeStyle = isDark ? '#34d399' : '#047857';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
@@ -210,7 +213,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
     ctx.stroke();
     ctx.restore();
 
-    ctx.fillStyle = '#34d399';
+    ctx.fillStyle = isDark ? '#34d399' : '#047857';
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'center';
     ctx.fillText(`🚩 Encuentro: ${xEncounter >= 1000 ? `${(xEncounter / 1000).toFixed(1)} km` : `${xEncounter} m`}`, encPx, roadY + roadHeight + 15);
@@ -281,7 +284,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
       ctx.fillRect(10, -11, 8, 4);
 
       // Vector velocidad v1 (flecha verde sobre el auto)
-      ctx.strokeStyle = '#34d399';
+      ctx.strokeStyle = isDark ? '#34d399' : '#047857';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(0, -22);
@@ -323,7 +326,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = '#fca5a5';
+        ctx.fillStyle = isDark ? '#fca5a5' : '#dc2626';
         ctx.font = 'bold 9px monospace';
         ctx.textAlign = 'center';
         ctx.fillText(`Espera (${(delaySec - currentTime).toFixed(0)}s)`, 0, -26);
@@ -394,7 +397,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
 
       // Vector velocidad v2
       if (!isWaiting) {
-        ctx.strokeStyle = '#38bdf8';
+        ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.moveTo(0, 22);
@@ -431,48 +434,47 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
       ctx.beginPath();
       ctx.arc((car1PxX + car2PxX) / 2, roadY + roadHeight / 2, 36, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#34d399';
+      ctx.strokeStyle = isDark ? '#34d399' : '#047857';
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.restore();
     }
-  }, [currentTime, directionMode, x1, x2, isEncountered, tEncounter, xEncounter]);
+  }, [currentTime, directionMode, x1, x2, isEncountered, tEncounter, xEncounter, isDark, resizeTick]);
 
   const formatMinSec = (sec: number) => {
     const m = Math.floor(sec / 60);
     const s = Math.floor(sec % 60);
     return `${m}m ${s.toString().padStart(2, '0')}s`;
   };
-
   return (
-    <div className="rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden">
+    <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden">
       {/* Header con selección de Inciso A / B */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+          <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-400">
             <Car className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               Encuentro de Automóviles en Ruta
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 Simulación Vehicular 1:1
               </span>
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Auto 1 (108 km/h en A) y Auto 2 (72 km/h en B con 30s de retraso) a lo largo de 5,4 km.
             </p>
           </div>
         </div>
 
         {/* Pestañas para alternar entre Inciso a) y Inciso b) */}
-        <div className="flex items-center p-1 rounded-xl bg-slate-950/80 border border-slate-800 text-xs font-semibold">
+        <div className="flex items-center p-1 rounded-xl bg-slate-50/95 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-xs font-semibold">
           <button
             onClick={() => handleModeChange('opposite')}
             className={`px-3 py-1.5 rounded-lg transition-all ${
               directionMode === 'opposite'
                 ? 'bg-cyan-600 text-white shadow-md shadow-cyan-900/40'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             a) Sentido Contrario
@@ -482,7 +484,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
             className={`px-3 py-1.5 rounded-lg transition-all ${
               directionMode === 'same'
                 ? 'bg-amber-600 text-white shadow-md shadow-amber-900/40'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             b) Mismo Sentido
@@ -491,7 +493,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
       </div>
 
       {/* Canvas principal */}
-      <div className="relative w-full h-[300px] sm:h-[350px] rounded-2xl overflow-hidden border border-slate-800/80 bg-[#060a14]">
+      <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#060a14] transition-colors duration-300">
         <canvas
           ref={canvasRef}
           className="w-full h-full block"
@@ -499,7 +501,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
 
         {/* Banner de estado de encuentro */}
         {isEncountered && (
-          <div className="absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-emerald-950/90 border border-emerald-500 text-emerald-300 font-mono text-xs font-bold shadow-xl flex items-center gap-2 animate-pulse">
+          <div className="absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-emerald-950/90 border border-emerald-500 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-bold shadow-xl flex items-center gap-2 animate-pulse">
             <Flag className="w-3.5 h-3.5" />
             ¡Punto de Encuentro! te = {formatMinSec(tEncounter)} | xe = {(xEncounter / 1000).toFixed(1)} km
           </div>
@@ -507,7 +509,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
       </div>
 
       {/* Barra de controles interactivos */}
-      <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
@@ -521,7 +523,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
               setCurrentTime(0);
               setIsPlaying(true);
             }}
-            className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+            className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition-colors"
             title="Reiniciar a t = 0"
           >
             <RotateCcw className="w-4 h-4" />
@@ -532,7 +534,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
               setCurrentTime(tEncounter);
               setIsPlaying(false);
             }}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-mono font-semibold transition-all"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-mono font-semibold transition-all"
             title="Saltar directamente al instante del encuentro"
           >
             <Zap className="w-3.5 h-3.5" />
@@ -540,7 +542,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
           </button>
 
           {/* Velocidad */}
-          <div className="flex items-center rounded-lg bg-slate-800/80 border border-slate-700/60 p-0.5 text-xs font-mono">
+          <div className="flex items-center rounded-lg bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700/60 p-0.5 text-xs font-mono">
             {[1, 2, 5].map((spd) => (
               <button
                 key={spd}
@@ -548,7 +550,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
                 className={`px-2 py-0.5 rounded ${
                   playbackSpeed === spd
                     ? 'bg-cyan-600 text-white font-bold'
-                    : 'text-slate-400 hover:text-slate-200'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {spd}x
@@ -559,7 +561,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
 
         {/* Timeline Slider */}
         <div className="flex-1 min-w-[200px] flex items-center gap-3">
-          <span className="text-xs font-mono text-slate-400">t = 0</span>
+          <span className="text-xs font-mono text-slate-600 dark:text-slate-400">t = 0</span>
           <input
             type="range"
             min="0"
@@ -570,9 +572,9 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
               setCurrentTime(parseFloat(e.target.value));
               setIsPlaying(false);
             }}
-            className="flex-1 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+            className="flex-1 h-2 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
           />
-          <span className="text-xs font-mono text-cyan-300 font-bold w-16 text-right">
+          <span className="text-xs font-mono text-sky-700 dark:text-cyan-300 font-bold w-16 text-right">
             {formatMinSec(currentTime)}
           </span>
         </div>
@@ -580,25 +582,25 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
 
       {/* Telemetría física en tiempo real */}
       <div className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono text-xs">
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Cronómetro</span>
-          <span className="text-sm font-bold text-amber-300">{formatMinSec(currentTime)}</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Cronómetro</span>
+          <span className="text-sm font-bold text-amber-700 dark:text-amber-300">{formatMinSec(currentTime)}</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
           <span className="block text-[10px] text-red-400 uppercase tracking-wider">Auto 1 (30 m/s)</span>
           <span className="text-sm font-bold text-red-400">{(x1 / 1000).toFixed(2)} km</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-sky-400 uppercase tracking-wider">Auto 2 (20 m/s)</span>
-          <span className="text-sm font-bold text-sky-400">{(x2 / 1000).toFixed(2)} km</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-sky-700 dark:text-sky-400 uppercase tracking-wider">Auto 2 (20 m/s)</span>
+          <span className="text-sm font-bold text-sky-700 dark:text-sky-400">{(x2 / 1000).toFixed(2)} km</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Separación</span>
-          <span className="text-sm font-bold text-slate-200">{(separation / 1000).toFixed(2)} km</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Separación</span>
+          <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{(separation / 1000).toFixed(2)} km</span>
         </div>
-        <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-emerald-400 uppercase tracking-wider">Recorrido 1 / 2</span>
-          <span className="text-sm font-bold text-emerald-400">
+        <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Recorrido 1 / 2</span>
+          <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
             {(dist1 / 1000).toFixed(1)}k / {(dist2 / 1000).toFixed(1)}k
           </span>
         </div>

@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState, useMemo } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { RocketAscentSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Rocket, Flame, Compass, Globe } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
@@ -9,6 +10,7 @@ interface RocketAscentCanvasProps {
 
 export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros físicos
   const tBurn = config.burnTime ?? 60.0; // 60 s de combustión
@@ -126,14 +128,12 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
 
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
-
     const dpr = window.devicePixelRatio || 1;
     const w = rect.width;
     const h = rect.height;
     canvas.width = w * dpr;
     canvas.height = h * dpr;
-    ctx.resetTransform();
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     // Bounding Box vertical:
     // Suelo y = 0 en Y = h - 65px
@@ -148,9 +148,9 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
     // 1. Fondo de la atmósfera según la altitud del cohete
     // Gradiente dinámico vertical que simula las capas de la Tierra
     const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
-    skyGrad.addColorStop(0, '#020308'); // Espacio exterior (negro estrellado)
-    skyGrad.addColorStop(0.2, '#070b19'); // Termosfera
-    skyGrad.addColorStop(0.45, '#131b38'); // Mesosfera
+    skyGrad.addColorStop(0, isDark ? '#020308' : '#f8fafc'); // Espacio exterior (negro estrellado)
+    skyGrad.addColorStop(0.2, isDark ? '#070b19' : '#f8fafc'); // Termosfera
+    skyGrad.addColorStop(0.45, isDark ? '#131b38' : '#f1f5f9'); // Mesosfera
     skyGrad.addColorStop(0.7, '#1e3a8a'); // Estratosfera
     skyGrad.addColorStop(0.9, '#38bdf8'); // Troposfera
     skyGrad.addColorStop(1, '#bae6fd'); // Aire cerca del suelo
@@ -274,7 +274,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
       // Evento: Impacto en tierra
       drawEventGlow(ctx, rocketPx, groundPy, '#34d399', '¡Impacto en el suelo! (t = 320,9 s)');
     }
-  }, [t, rocketState, tBurn, tApex, tTotal, hMax, activeTab]);
+  }, [t, rocketState, tBurn, tApex, tTotal, hMax, activeTab, isDark, resizeTick]);
 
   // Dibujado del halo y cartel de evento
   const drawEventGlow = (
@@ -409,7 +409,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
     ctx.translate(px, py);
 
     // Etiqueta lateral con altitud y velocidad
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'left';
     ctx.fillText(`y = ${(rocketState.y / 1000).toFixed(2)} km`, 18, -4);
@@ -419,32 +419,31 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
 
     ctx.restore();
   };
-
   return (
-    <div className="w-full bg-[#080d1a] border border-slate-800 rounded-3xl p-5 shadow-2xl flex flex-col gap-4">
+    <div className="w-full bg-white dark:bg-[#080d1a] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-2xl flex flex-col gap-4">
       {/* Cabecera con selector de Pestañas */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800/80">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
-            <h3 className="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               Ascenso de Cohete: Fase Propulsada y Tiro Vertical Libre
             </h3>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Fase 1: a = 19,5 m/s² (1 min) | Fase 2: Partícula libre con g = 10 m/s² | h_máx = 103545 m
           </p>
         </div>
 
         {/* Botones de Pestañas */}
         <div className="flex items-center gap-2">
-          <div className="p-1 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-1">
+          <div className="p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-1">
             <button
               onClick={() => setActiveTab('scenario')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'scenario'
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/30'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
             >
               🚀 Escenario de Vuelo
@@ -453,8 +452,8 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
               onClick={() => setActiveTab('graph_y')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'graph_y'
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/30'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
             >
               📈 Gráfica Altura y(t)
@@ -466,41 +465,41 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
       {activeTab === 'scenario' ? (
         <div className="flex flex-col gap-4">
           {/* Canvas */}
-          <div className="relative w-full h-[380px] sm:h-[440px] rounded-2xl overflow-hidden border border-slate-800/80 bg-[#060a14]">
+          <div className="relative w-full h-[380px] sm:h-[440px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#060a14] transition-colors duration-300">
             <canvas ref={canvasRef} className="w-full h-full block" />
 
             {/* Insignia de fase del vuelo */}
-            <div className="absolute top-3 left-3 bg-slate-900/85 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-700/60 text-xs font-mono text-slate-300 shadow-lg">
+            <div className="absolute top-3 left-3 bg-slate-900/85 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700/60 text-xs font-mono text-slate-700 dark:text-slate-300 shadow-lg">
               {rocketState.phase === 'ready' ? (
-                <span className="text-slate-300 font-semibold flex items-center gap-1.5">
-                  <Rocket className="w-3.5 h-3.5 text-cyan-400" />
+                <span className="text-slate-700 dark:text-slate-300 font-semibold flex items-center gap-1.5">
+                  <Rocket className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400" />
                   Listo para despegue (Plataforma de lanzamiento)
                 </span>
               ) : rocketState.phase === 'burn' ? (
-                <span className="text-amber-300 font-semibold flex items-center gap-1.5">
-                  <Flame className="w-3.5 h-3.5 text-amber-400 animate-bounce" />
+                <span className="text-amber-700 dark:text-amber-300 font-semibold flex items-center gap-1.5">
+                  <Flame className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 animate-bounce" />
                   Fase 1: Propulsión activa (a = +19,5 m/s²)
                 </span>
               ) : rocketState.phase === 'coasting' ? (
-                <span className="text-cyan-300 font-semibold flex items-center gap-1.5">
-                  <Rocket className="w-3.5 h-3.5 text-cyan-400" />
+                <span className="text-sky-700 dark:text-cyan-300 font-semibold flex items-center gap-1.5">
+                  <Rocket className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400" />
                   Fase 2: Ascenso inercial libre (a = -10 m/s²)
                 </span>
               ) : rocketState.phase === 'falling' ? (
-                <span className="text-rose-300 font-semibold flex items-center gap-1.5">
-                  <Compass className="w-3.5 h-3.5 text-rose-400" />
+                <span className="text-rose-700 dark:text-rose-300 font-semibold flex items-center gap-1.5">
+                  <Compass className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400" />
                   Fase 3: Caída libre balística (a = -10 m/s²)
                 </span>
               ) : (
-                <span className="text-emerald-400 font-bold">
+                <span className="text-emerald-700 dark:text-emerald-400 font-bold">
                   Fin del Vuelo: Impacto en Tierra
                 </span>
               )}
             </div>
 
             {/* Insignia de capa atmosférica */}
-            <div className="absolute top-3 right-3 bg-slate-900/85 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-700/60 text-xs font-mono text-cyan-300 shadow-lg">
-              <Globe className="w-3.5 h-3.5 inline mr-1 text-cyan-400" />
+            <div className="absolute top-3 right-3 bg-slate-900/85 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700/60 text-xs font-mono text-sky-700 dark:text-cyan-300 shadow-lg">
+              <Globe className="w-3.5 h-3.5 inline mr-1 text-sky-700 dark:text-cyan-400" />
               {rocketState.y < 12000
                 ? 'Troposfera'
                 : rocketState.y < 50000
@@ -515,41 +514,41 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
 
           {/* Telemetría */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="p-3 rounded-xl bg-slate-900/70 border border-cyan-500/30">
-              <span className="text-[11px] font-semibold text-cyan-400 block mb-1">
+            <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/70 border border-cyan-500/30">
+              <span className="text-[11px] font-semibold text-sky-700 dark:text-cyan-400 block mb-1">
                 🏔️ Altitud y
               </span>
-              <div className="text-xs font-mono text-slate-300 space-y-0.5">
-                <div className="text-base font-bold text-cyan-300">
+              <div className="text-xs font-mono text-slate-700 dark:text-slate-300 space-y-0.5">
+                <div className="text-base font-bold text-sky-700 dark:text-cyan-300">
                   {(rocketState.y / 1000).toFixed(2)} km
                 </div>
-                <div className="text-[10px] text-slate-400">{rocketState.y.toFixed(0)} m</div>
+                <div className="text-[10px] text-slate-600 dark:text-slate-400">{rocketState.y.toFixed(0)} m</div>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-900/70 border border-amber-500/30">
-              <span className="text-[11px] font-semibold text-amber-400 block mb-1">
+            <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/70 border border-amber-500/30">
+              <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 block mb-1">
                 ⚡ Velocidad v
               </span>
-              <div className="text-xs font-mono text-slate-300 space-y-0.5">
-                <div className="text-base font-bold text-amber-300">
+              <div className="text-xs font-mono text-slate-700 dark:text-slate-300 space-y-0.5">
+                <div className="text-base font-bold text-amber-700 dark:text-amber-300">
                   {rocketState.v.toFixed(1)} m/s
                 </div>
-                <div className="text-[10px] text-slate-400">
+                <div className="text-[10px] text-slate-600 dark:text-slate-400">
                   {(rocketState.v * 3.6).toFixed(0)} km/h (Mach {(Math.abs(rocketState.v) / 340).toFixed(1)})
                 </div>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-900/70 border border-purple-500/30">
-              <span className="text-[11px] font-semibold text-purple-400 block mb-1">
+            <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/70 border border-purple-500/30">
+              <span className="text-[11px] font-semibold text-purple-700 dark:text-purple-400 block mb-1">
                 🚀 Aceleración a
               </span>
-              <div className="text-xs font-mono text-slate-300 space-y-0.5">
-                <div className="text-base font-bold text-purple-300">
+              <div className="text-xs font-mono text-slate-700 dark:text-slate-300 space-y-0.5">
+                <div className="text-base font-bold text-purple-700 dark:text-purple-300">
                   {rocketState.a > 0 ? `+${rocketState.a.toFixed(1)}` : rocketState.a.toFixed(1)} m/s²
                 </div>
-                <div className="text-[10px] text-slate-400">
+                <div className="text-[10px] text-slate-600 dark:text-slate-400">
                   {rocketState.phase === 'ready'
                     ? 'En reposo en plataforma'
                     : rocketState.phase === 'burn'
@@ -559,13 +558,13 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-900/70 border border-emerald-500/30">
-              <span className="text-[11px] font-semibold text-emerald-400 block mb-1">
+            <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/70 border border-emerald-500/30">
+              <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 block mb-1">
                 ⏱️ Tiempo de Vuelo
               </span>
-              <div className="text-xs font-mono text-slate-300 space-y-0.5">
-                <div className="text-base font-bold text-emerald-300">{t.toFixed(1)} s</div>
-                <div className="text-[10px] text-slate-400">
+              <div className="text-xs font-mono text-slate-700 dark:text-slate-300 space-y-0.5">
+                <div className="text-base font-bold text-emerald-700 dark:text-emerald-300">{t.toFixed(1)} s</div>
+                <div className="text-[10px] text-slate-600 dark:text-slate-400">
                   {Math.floor(t / 60)}m {Math.floor(t % 60)}s (Total: 320,9 s)
                 </div>
               </div>
@@ -573,7 +572,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
           </div>
 
           {/* Controles de Reproducción y Saltos Clave */}
-          <div className="flex flex-col gap-3 p-3.5 rounded-2xl bg-slate-900/50 border border-slate-800">
+          <div className="flex flex-col gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <button
@@ -588,7 +587,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
                     setIsPlaying(false);
                     setT(0);
                   }}
-                  className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+                  className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors"
                   title="Reiniciar a t = 0"
                 >
                   <RotateCcw className="w-4 h-4" />
@@ -599,7 +598,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
                       playbackSpeed === 1 ? 5 : playbackSpeed === 5 ? 10 : playbackSpeed === 10 ? 20 : 1
                     )
                   }
-                  className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono font-bold"
+                  className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-mono font-bold"
                   title="Velocidad de reproducción"
                 >
                   {playbackSpeed}x
@@ -613,7 +612,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
                     setT(0);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium transition-colors"
                 >
                   t = 0 s
                 </button>
@@ -622,7 +621,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
                     setT(tBurn);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900 border border-amber-500/40 text-amber-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-bold transition-colors"
                 >
                   🔥 t = 60 s (Fin combustible)
                 </button>
@@ -631,7 +630,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
                     setT(tApex);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-rose-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-bold transition-colors"
                 >
                   🚀 t = 177 s (Apogeo máx)
                 </button>
@@ -640,7 +639,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
                     setT(tTotal);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition-colors"
                 >
                   💥 t = 320,9 s (Impacto)
                 </button>
@@ -649,7 +648,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
 
             {/* Slider de tiempo */}
             <div className="flex items-center gap-3">
-              <span className="text-xs font-mono text-slate-400">0s</span>
+              <span className="text-xs font-mono text-slate-600 dark:text-slate-400">0s</span>
               <input
                 type="range"
                 min={0}
@@ -660,9 +659,9 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
                   setT(parseFloat(e.target.value));
                   setIsPlaying(false);
                 }}
-                className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+                className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
               />
-              <span className="text-xs font-mono text-slate-400">{tSimMax}s</span>
+              <span className="text-xs font-mono text-slate-600 dark:text-slate-400">{tSimMax}s</span>
             </div>
           </div>
         </div>

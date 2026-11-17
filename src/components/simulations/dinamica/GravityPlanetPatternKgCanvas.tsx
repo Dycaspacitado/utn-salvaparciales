@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { GravityPlanetPatternKgSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, CheckCircle, XCircle, ArrowDown, MoveRight, Scale } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface GravityPlanetPatternKgCanvasProps {
 
 export const GravityPlanetPatternKgCanvas: React.FC<GravityPlanetPatternKgCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const gEarth = config?.gravityEarth ?? 10; // 10 m/s^2
   const gPlanet = gEarth * (config?.gravityPlanetFactor ?? 6); // 60 m/s^2 (6 * g)
@@ -58,14 +60,13 @@ export const GravityPlanetPatternKgCanvas: React.FC<GravityPlanetPatternKgCanvas
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -314,7 +315,7 @@ export const GravityPlanetPatternKgCanvas: React.FC<GravityPlanetPatternKgCanvas
       ctx.fillStyle = '#10b981';
       ctx.fillText('Lo que se sextuplica es la FUERZA PESO (60 N), mientras su masa sigue siendo 1 kg.', midX, scaleY + 76);
     }
-  }, [testMode, time, isPlaying, gEarth, gPlanet]);
+  }, [testMode, time, isPlaying, gEarth, gPlanet, isDark, resizeTick]);
 
   return (
     <div className="space-y-4">

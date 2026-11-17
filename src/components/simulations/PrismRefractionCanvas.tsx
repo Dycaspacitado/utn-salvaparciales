@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { PrismRefractionSimulationConfig } from '@/types/exercise';
 import { Compass, RotateCcw, Eye, Info, Sparkles } from 'lucide-react';
 
@@ -8,6 +9,7 @@ interface PrismRefractionCanvasProps {
 
 export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Estados interactivos
   const [alphaDeg, setAlphaDeg] = useState<number>(config?.prismAngleDeg || 25);
@@ -39,19 +41,20 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
 
     // Fondo técnico oscuro
-    ctx.fillStyle = '#060a12';
+    ctx.fillStyle = isDark ? '#060a12' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
 
     // Grilla sutil milimetrada
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.035)' : 'rgba(148, 163, 184, 0.25)';
     ctx.lineWidth = 1;
     const step = 25;
     for (let x = 0; x < width; x += step) {
@@ -94,13 +97,13 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     // Rótulo del prisma
     ctx.font = 'bold 12px Inter, sans-serif';
-    ctx.fillStyle = '#67e8f9';
+    ctx.fillStyle = isDark ? '#67e8f9' : '#0369a1';
     ctx.fillText(`Prisma n = ${nPrism.toFixed(2)}`, apexX + 16, baseY - 20);
 
     // 2. Trazado del Rayo Luminoso
@@ -116,7 +119,7 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
     const hitY = rayY;
 
     // Rayo incidente (amarillo/ámbar)
-    ctx.strokeStyle = '#fbbf24';
+    ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(rayStartX, rayY);
@@ -133,7 +136,7 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
     ctx.fill();
 
     // Rayo interno dentro del prisma (sin desviación en la cara vertical normal)
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(apexX, rayY);
@@ -169,7 +172,7 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
     ctx.setLineDash([]);
 
     ctx.font = '10px monospace';
-    ctx.fillStyle = '#cbd5e1';
+    ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
     ctx.fillText('Normal (N)', nEndX + 6, nEndY + 2);
 
     // 4. Rayo Emergente y Desviación
@@ -185,17 +188,20 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
 
       // Extensión rectilínea sin desvío del rayo incidente original (línea punteada)
       if (showExtension) {
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+        const extEndX = Math.min(width - 14, hitX + emergLen * 0.94);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
         ctx.lineWidth = 1.5;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
         ctx.moveTo(hitX, hitY);
-        ctx.lineTo(hitX + emergLen * 0.85, hitY);
+        ctx.lineTo(extEndX, hitY);
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.font = '10px monospace';
-        ctx.fillStyle = '#f59e0b';
-        ctx.fillText('Dirección original incidente', hitX + emergLen * 0.4, hitY - 8);
+        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+        ctx.textAlign = 'right';
+        ctx.fillText(width < 360 ? 'Dir. original' : 'Dirección original incidente', extEndX, hitY - 12);
+        ctx.textAlign = 'left';
       }
 
       // Rayo emergente real refractado (verde cian brillante)
@@ -223,33 +229,33 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
       // Arcos de Ángulos Canónicos (alpha, beta, delta)
       if (showAngles) {
         // Arco en el vértice superior del prisma (alpha)
-        ctx.strokeStyle = '#38bdf8';
+        ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.arc(apexX, apexY, 32, Math.PI / 2 - alphaRad, Math.PI / 2);
         ctx.stroke();
-        ctx.fillStyle = '#38bdf8';
+        ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
         ctx.font = 'bold 12px Inter, sans-serif';
         ctx.fillText(`α = ${alphaDeg}°`, apexX + 10, apexY + 48);
 
-        // Arco de emergencia beta (entre el rayo emergente y la normal)
+        // Arco de emergencia beta (ubicado encima de la horizontal punteada para no cruzarse con Dirección original / δ)
         ctx.strokeStyle = '#a855f7';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         // de normAngle a deltaRad
         ctx.arc(hitX, hitY, 44, normAngle, deltaRad);
         ctx.stroke();
-        ctx.fillStyle = '#c084fc';
-        ctx.fillText(`β = ${formatDegMin(betaDeg)}`, hitX + 50, hitY + 2);
+        ctx.fillStyle = isDark ? '#c084fc' : '#7e22ce';
+        ctx.fillText(`β = ${formatDegMin(betaDeg)}`, hitX + 40, hitY - 22);
 
-        // Arco de desviación delta (entre la prolongación horizontal y el rayo emergente)
+        // Arco de desviación delta (debajo de la prolongación horizontal)
         ctx.strokeStyle = '#f59e0b';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(hitX, hitY, 78, 0, deltaRad);
+        ctx.arc(hitX, hitY, 72, 0, deltaRad);
         ctx.stroke();
-        ctx.fillStyle = '#fbbf24';
-        ctx.fillText(`δ = ${formatDegMin(deltaDeg)}`, hitX + 88, hitY + 20);
+        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+        ctx.fillText(`δ = ${formatDegMin(deltaDeg)}`, hitX + 66, hitY + 26);
       }
     } else {
       // Reflexión Total Interna
@@ -258,29 +264,38 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
       ctx.fillText('¡REFLEXIÓN TOTAL INTERNA! (sin > 1)', hitX + 10, hitY - 15);
     }
 
-    // Telemetría canónica inferior
+    // Telemetría canónica inferior (adaptativa Modo Claro/Oscuro y móvil)
     const barY = height - 48;
-    ctx.fillStyle = 'rgba(3, 7, 18, 0.88)';
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)';
+    ctx.fillStyle = isDark ? 'rgba(3, 7, 18, 0.88)' : 'rgba(248, 250, 252, 0.95)';
+    ctx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.3)' : 'rgba(148, 163, 184, 0.45)';
     ctx.lineWidth = 1;
+    ctx.beginPath();
     ctx.roundRect(14, barY, width - 28, 40, 8);
     ctx.fill();
     ctx.stroke();
 
-    ctx.font = 'bold 11px Inter, sans-serif';
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillText('RESULTADOS DE CÁTEDRA UTN:', 24, barY + 24);
+    if (width < 430) {
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+      ctx.fillText(`α=${alphaDeg}°  |  β=${formatDegMin(betaDeg)}  |  δ=${formatDegMin(deltaDeg)}`, width / 2, barY + 24);
+      ctx.textAlign = 'left';
+    } else {
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+      ctx.fillText('CÁTEDRA UTN:', 24, barY + 24);
 
-    ctx.font = '11px monospace';
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillText(`α = ${alphaDeg}°`, width * 0.34, barY + 24);
+      ctx.font = '11px monospace';
+      ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+      ctx.fillText(`α = ${alphaDeg}°`, width * 0.28, barY + 24);
 
-    ctx.fillStyle = '#c084fc';
-    ctx.fillText(`β = ${formatDegMin(betaDeg)}`, width * 0.50, barY + 24);
+      ctx.fillStyle = isDark ? '#c084fc' : '#7e22ce';
+      ctx.fillText(`β = ${formatDegMin(betaDeg)}`, width * 0.46, barY + 24);
 
-    ctx.fillStyle = '#fbbf24';
-    ctx.fillText(`δ = β - α = ${formatDegMin(deltaDeg)}`, width * 0.70, barY + 24);
-  }, [alphaDeg, nPrism, showAngles, showExtension, alphaRad, betaDeg, deltaDeg, isTotalInternalReflection]);
+      ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+      ctx.fillText(`δ = ${formatDegMin(deltaDeg)}`, width * 0.68, barY + 24);
+    }
+  }, [alphaDeg, nPrism, showAngles, showExtension, alphaRad, betaDeg, deltaDeg, isTotalInternalReflection, isDark, resizeTick]);
 
   const handleReset = () => {
     setAlphaDeg(25);
@@ -288,22 +303,21 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
     setShowAngles(true);
     setShowExtension(true);
   };
-
   return (
-    <div className="rounded-3xl bg-slate-900/90 border border-slate-800 overflow-hidden shadow-2xl p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+    <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xl p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800/80 pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
+          <div className="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-sky-700 dark:text-cyan-400">
             <Compass className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               Marcha de Rayos 1:1 en Prisma Óptico con Desviación Angular
-              <span className="text-[11px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 font-mono font-normal border border-cyan-500/30">
+              <span className="text-[11px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-sky-700 dark:text-cyan-300 font-mono font-normal border border-cyan-500/30">
                 Problema 11 Canónico
               </span>
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Deducción geométrica rigurosa de los ángulos α, β y el ángulo de desviación δ = β − α.
             </p>
           </div>
@@ -311,7 +325,7 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
 
         <button
           onClick={handleReset}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold border border-slate-300 dark:border-slate-700 transition-colors"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Valores Oficiales</span>
@@ -319,16 +333,16 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
       </div>
 
       {/* Canvas */}
-      <div className="relative w-full h-84 rounded-2xl overflow-hidden border border-slate-800 bg-[#060a12]">
+      <div className="relative w-full h-84 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#060a12]">
         <canvas ref={canvasRef} className="w-full h-full block" />
       </div>
 
       {/* Controles interactivos */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-        <div className="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-700/60 space-y-2">
+        <div className="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700/60 space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-300 font-medium">Ángulo del prisma (α):</span>
-            <span className="font-mono font-bold text-cyan-300">{alphaDeg}°</span>
+            <span className="text-slate-700 dark:text-slate-300 font-medium">Ángulo del prisma (α):</span>
+            <span className="font-mono font-bold text-sky-700 dark:text-cyan-300">{alphaDeg}°</span>
           </div>
           <input
             type="range"
@@ -337,21 +351,21 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
             step="1"
             value={alphaDeg}
             onChange={(e) => setAlphaDeg(parseInt(e.target.value))}
-            className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+            className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400"
           />
-          <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+          <div className="flex justify-between text-[10px] text-slate-600 dark:text-slate-400 font-mono">
             <span>10°</span>
-            <button onClick={() => setAlphaDeg(25)} className="text-cyan-400 font-bold hover:underline">
+            <button onClick={() => setAlphaDeg(25)} className="text-sky-700 dark:text-cyan-400 font-bold hover:underline">
               25° (UTN)
             </button>
             <span>40°</span>
           </div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-700/60 space-y-2">
+        <div className="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700/60 space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-300 font-medium">Índice del vidrio (n):</span>
-            <span className="font-mono font-bold text-cyan-300">{nPrism.toFixed(2)}</span>
+            <span className="text-slate-700 dark:text-slate-300 font-medium">Índice del vidrio (n):</span>
+            <span className="font-mono font-bold text-sky-700 dark:text-cyan-300">{nPrism.toFixed(2)}</span>
           </div>
           <input
             type="range"
@@ -360,26 +374,26 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
             step="0.05"
             value={nPrism}
             onChange={(e) => setNPrism(parseFloat(e.target.value))}
-            className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+            className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400"
           />
-          <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+          <div className="flex justify-between text-[10px] text-slate-600 dark:text-slate-400 font-mono">
             <span>1.10</span>
-            <button onClick={() => setNPrism(1.5)} className="text-cyan-400 font-bold hover:underline">
+            <button onClick={() => setNPrism(1.5)} className="text-sky-700 dark:text-cyan-400 font-bold hover:underline">
               1.50 (UTN)
             </button>
             <span>1.80</span>
           </div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-700/60 flex flex-col justify-between space-y-2">
-          <span className="text-xs text-slate-300 font-medium">Capas visuales didácticas:</span>
+        <div className="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700/60 flex flex-col justify-between space-y-2">
+          <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">Capas visuales didácticas:</span>
           <div className="flex gap-2">
             <button
               onClick={() => setShowAngles(!showAngles)}
               className={`flex-1 py-1.5 px-2 rounded-xl text-[11px] font-semibold border transition-all ${
                 showAngles
-                  ? 'bg-purple-500/20 text-purple-300 border-purple-500/40'
-                  : 'bg-slate-800 text-slate-400 border-slate-700'
+                  ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-500/40'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
               }`}
             >
               {showAngles ? '✓ Ángulos' : 'Ángulos'}
@@ -388,8 +402,8 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
               onClick={() => setShowExtension(!showExtension)}
               className={`flex-1 py-1.5 px-2 rounded-xl text-[11px] font-semibold border transition-all ${
                 showExtension
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                  : 'bg-slate-800 text-slate-400 border-slate-700'
+                  ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
               }`}
             >
               {showExtension ? '✓ Prolongación' : 'Prolongación'}

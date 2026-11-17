@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { InclinedPlaneObliqueForceSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Sliders, Eye, EyeOff, Layers } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface InclinedPlaneObliqueForceCanvasProps {
 
 export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForceCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const weightP = config?.weightN ?? 600; // 600 N
   const massKg = weightP / 10; // 60 kg (g = 10 m/s^2)
@@ -86,13 +88,13 @@ export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForce
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -636,23 +638,7 @@ export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForce
 
       ctx.restore();
     }
-  }, [
-    forcePull,
-    normalRN,
-    accelParallel,
-    currentVel,
-    currentDisp,
-    simTime,
-    F_paralela,
-    F_perpendicular,
-    P_paralela,
-    P_perpendicular,
-    netForceParallel,
-    inclineRad,
-    weightP,
-    showHud,
-    viewMode,
-  ]);
+  }, [forcePull, normalRN, accelParallel, currentVel, currentDisp, simTime, F_paralela, F_perpendicular, P_paralela, P_perpendicular, netForceParallel, inclineRad, weightP, showHud, viewMode, isDark, resizeTick]);
 
   const handleReset = () => {
     setIsPlaying(false);
@@ -661,7 +647,7 @@ export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForce
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432]">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Conmutador de Vistas: Montaje Físico 1:1 vs DCL Canónico Ejes X'-Y' */}

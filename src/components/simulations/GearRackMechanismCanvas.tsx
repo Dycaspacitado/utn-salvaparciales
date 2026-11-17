@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { GearRackMechanismSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Cog, Sparkles } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
@@ -9,6 +10,7 @@ interface GearRackMechanismCanvasProps {
 
 export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const r1Cm = config?.r1Cm ?? 3; // 3 cm
   const r2Cm = config?.r2Cm ?? 15; // 15 cm
@@ -57,9 +59,10 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
@@ -68,8 +71,8 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
 
     // Fondo técnico
     const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-    bgGrad.addColorStop(0, '#09111e');
-    bgGrad.addColorStop(1, '#0f172a');
+    bgGrad.addColorStop(0, isDark ? '#09111e' : '#f8fafc');
+    bgGrad.addColorStop(1, isDark ? '#0f172a' : '#f8fafc');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
@@ -164,7 +167,7 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
       ctx.font = 'bold 11px monospace';
       ctx.textAlign = 'center';
       ctx.fillText(label, cx, cy - rPitch - 16);
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
       ctx.font = '10px monospace';
       ctx.fillText(sublabel, cx, cy - rPitch - 4);
     };
@@ -257,42 +260,41 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
     ctx.font = 'bold 12px monospace';
     ctx.textAlign = 'center';
     ctx.fillText('Cremallera: |v| = 9,42 m/s (3π m/s)', (arrowStartX + arrowEndX) / 2, arrowY - 8);
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
     ctx.font = '10px monospace';
     ctx.fillText('Desplazamiento horizontal uniforme', (arrowStartX + arrowEndX) / 2, arrowY + 16);
-  }, [t, omega1, omega2, v_m_s, activeTab]);
+  }, [t, omega1, omega2, v_m_s, activeTab, isDark, resizeTick]);
 
   const handleReset = () => {
     setIsPlaying(false);
     setT(0);
   };
-
   return (
-    <div className="w-full rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-6 text-slate-100 shadow-xl space-y-5">
+    <div className="w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 text-slate-900 dark:text-slate-100 shadow-xl space-y-5">
       {/* Cabecera */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <span className="p-1.5 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
               <Cog className="w-4 h-4" />
             </span>
-            <h3 className="font-bold text-base text-slate-100">
+            <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">
               Simulación 1:1 — Engranajes y Mecanismo Cremallera
             </h3>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Piñón (50 rps) acoplado a rueda (r=15 cm) • Conversión rotacional a traslación lineal de cremallera
           </p>
         </div>
 
         {/* Pestañas */}
-        <div className="flex items-center p-1 rounded-xl bg-slate-950/80 border border-slate-800 text-xs">
+        <div className="flex items-center p-1 rounded-xl bg-slate-50/95 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-xs">
           <button
             onClick={() => setActiveTab('scenario')}
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'scenario'
                 ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             Mecanismo 1:1
@@ -302,7 +304,7 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'velocity-graph'
                 ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
             }`}
           >
             Gráficos Cinemáticos
@@ -312,24 +314,24 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
 
       {/* Visualización */}
       {activeTab === 'scenario' ? (
-        <div className="relative w-full aspect-[16/9] max-h-[460px] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+        <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
           <canvas ref={canvasRef} className="w-full h-full block" />
 
           {/* Badges Flotantes */}
           <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-slate-700/60 font-mono text-xs text-sky-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-sky-700 dark:text-sky-400">
               n1: {rps1} rps (314,2 rad/s)
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-amber-500/40 font-mono text-xs text-amber-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-amber-500/40 font-mono text-xs text-amber-700 dark:text-amber-400">
               ω2: {omega2.toFixed(2)} s⁻¹ (20π)
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur border border-emerald-500/40 font-mono text-xs text-emerald-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-emerald-500/40 font-mono text-xs text-emerald-700 dark:text-emerald-400">
               v_cremallera: {v_m_s.toFixed(2)} m/s (3π)
             </span>
           </div>
         </div>
       ) : (
-        <div className="w-full p-4 rounded-2xl bg-slate-950 border border-slate-800">
+        <div className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
           <KinematicGraphPlot
             config={{
               title: 'Velocidad Angular ω2 y Velocidad Lineal de Cremallera',
@@ -365,7 +367,7 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
       )}
 
       {/* Controles y Scrubber */}
-      <div className="space-y-3 p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80">
+      <div className="space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button
@@ -378,7 +380,7 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
 
             <button
               onClick={handleReset}
-              className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all flex items-center gap-1 text-xs"
+              className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-all flex items-center gap-1 text-xs"
               title="Reiniciar"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -390,7 +392,7 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
                 setIsPlaying(false);
                 setT(1.0);
               }}
-              className="p-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition-all flex items-center gap-1.5 text-xs font-semibold"
+              className="p-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-500/40 transition-all flex items-center gap-1.5 text-xs font-semibold"
               title="Saltar a Avance de Cremallera tras 1 s (x = 9,42 m)"
             >
               <Sparkles className="w-3.5 h-3.5" />
@@ -399,15 +401,15 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
           </div>
 
           <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-400">Velocidad:</span>
+            <span className="text-slate-600 dark:text-slate-400">Velocidad:</span>
             {[0.5, 1, 2].map((spd) => (
               <button
                 key={spd}
                 onClick={() => setPlaybackSpeed(spd)}
                 className={`px-2 py-1 rounded-lg font-mono transition-all ${
                   playbackSpeed === spd
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                    : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                    ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {spd}x
@@ -418,9 +420,9 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
 
         {/* Scrubber temporal */}
         <div className="space-y-1">
-          <div className="flex justify-between text-xs text-slate-400 font-mono">
+          <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 font-mono">
             <span>t = 0,00 s</span>
-            <span className="text-amber-400 font-bold">
+            <span className="text-amber-700 dark:text-amber-400 font-bold">
               t = {t.toFixed(2)} s (Avance cremallera: {(v_m_s * t).toFixed(1)} m)
             </span>
             <span>t = 4,00 s</span>
@@ -435,57 +437,57 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
               setIsPlaying(false);
               setT(parseFloat(e.target.value));
             }}
-            className="w-full accent-amber-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+            className="w-full accent-amber-500 cursor-pointer h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg"
           />
         </div>
       </div>
 
       {/* Telemetría Canónica */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Engranaje 1 (Motriz)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-sky-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-sky-700 dark:text-sky-400">
             50 rps
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             ω1 = 100π rad/s (314,2 s⁻¹)
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Engranaje 2 (ω2)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-amber-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-amber-700 dark:text-amber-400">
             62,8 s⁻¹
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             = 20π rad/s (10 rps)
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Velocidad Cremallera (|v|)
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-emerald-400">
+          <span className="text-base sm:text-lg font-bold font-mono text-emerald-700 dark:text-emerald-400">
             9,42 m/s
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             = 3π m/s (tangencial)
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/40 border border-slate-800/60">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60">
+          <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
             Relación de Radios
           </span>
-          <span className="text-base sm:text-lg font-bold font-mono text-amber-300">
+          <span className="text-base sm:text-lg font-bold font-mono text-amber-700 dark:text-amber-300">
             r2 / r1 = 5:1
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">
             Reductora de giro
           </span>
         </div>

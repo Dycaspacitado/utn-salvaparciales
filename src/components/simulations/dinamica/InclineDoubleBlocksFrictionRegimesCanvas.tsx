@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { InclineDoubleBlocksFrictionRegimesSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Play, Pause, Layers, Eye, EyeOff, Activity, ShieldCheck, Scale } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid } from './VectorUtils';
@@ -13,6 +14,7 @@ export const InclineDoubleBlocksFrictionRegimesCanvas: React.FC<InclineDoubleBlo
   config,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const [regime, setRegime] = useState<RegimeType>(config?.regime ?? 'I');
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -102,13 +104,13 @@ export const InclineDoubleBlocksFrictionRegimesCanvas: React.FC<InclineDoubleBlo
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const w = rect.width;
     const h = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, w, h);
@@ -352,7 +354,7 @@ export const InclineDoubleBlocksFrictionRegimesCanvas: React.FC<InclineDoubleBlo
 
       ctx.restore();
     }
-  }, [viewMode, regime, simTime, accel, tension, friction, feMax, isMoving, m1, m2, thetaRad, p1x, p1y, n1, p2]);
+  }, [viewMode, regime, simTime, accel, tension, friction, feMax, isMoving, m1, m2, thetaRad, p1x, p1y, n1, p2, isDark, resizeTick]);
 
   return (
     <div className="w-full flex flex-col gap-3 font-sans">
@@ -447,44 +449,45 @@ export const InclineDoubleBlocksFrictionRegimesCanvas: React.FC<InclineDoubleBlo
       </div>
 
       {/* Canvas con altura garantizada */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD Flotante */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-slate-900/90 dark:bg-black/90 backdrop-blur-md border border-slate-700 text-white font-mono text-xs space-y-1.5 shadow-xl max-w-xs pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-700 pb-1">
-              <span className="font-bold text-sky-400 flex items-center gap-1.5">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1">
+              <span className="font-bold text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5" /> Dinámica (Problema 53)
               </span>
-              <span className="text-[10px] text-amber-400 font-bold uppercase">{`Caso ${regime}`}</span>
+              <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold uppercase">{`Caso ${regime}`}</span>
             </div>
 
             <div className="flex justify-between">
-              <span className="text-slate-400">a) Rozamiento f_r:</span>
-              <span className="font-bold text-amber-300">{friction.toFixed(1)} N</span>
+              <span className="text-slate-600 dark:text-slate-400">a) Rozamiento f_r:</span>
+              <span className="font-bold text-amber-700 dark:text-amber-300">{friction.toFixed(1)} N</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">b) Módulo aceleración a:</span>
-              <span className={`font-bold ${accel > 0 ? 'text-purple-400' : 'text-emerald-400'}`}>
+              <span className="text-slate-600 dark:text-slate-400">b) Módulo aceleración a:</span>
+              <span className={`font-bold ${accel > 0 ? 'text-purple-700 dark:text-purple-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                 {accel > 0 ? `${accel.toFixed(2)} m/s²` : '0 m/s² (Reposo)'}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">c) Tensión de cuerda T:</span>
-              <span className="font-bold text-emerald-300">{tension.toFixed(1)} N</span>
+              <span className="text-slate-600 dark:text-slate-400">c) Tensión de cuerda T:</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-300">{tension.toFixed(1)} N</span>
             </div>
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-slate-400">Tendencia motriz (P₁ₓ - P₂):</span>
-              <span className="font-bold text-sky-300">140 N</span>
+            <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
+              <span className="text-slate-600 dark:text-slate-400">Tendencia motriz (P₁ₓ - P₂):</span>
+              <span className="font-bold text-sky-700 dark:text-sky-300">140 N</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Límite estático f_e,max:</span>
-              <span className="font-bold text-slate-300">{feMax.toFixed(1)} N</span>
+              <span className="text-slate-600 dark:text-slate-400">Límite estático f_e,max:</span>
+              <span className="font-bold text-slate-700 dark:text-slate-300">{feMax.toFixed(1)} N</span>
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 };

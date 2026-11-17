@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { ActionReactionFBDSimulationConfig } from '@/types/exercise';
 import { Layers, ShieldAlert, Sparkles, CheckCircle2, Sliders, LayoutGrid, Split, RotateCcw } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -787,21 +788,8 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
     setFbdMode('equilibrium');
   };
 
-  // Redibuja al cambiar el tamaño del canvas o el tema claro/oscuro
-  const [redrawTick, setRedrawTick] = useState<number>(0);
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const redraw = () => setRedrawTick((t) => t + 1);
-    const resizeObserver = new ResizeObserver(redraw);
-    resizeObserver.observe(canvas);
-    const themeObserver = new MutationObserver(redraw);
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => {
-      resizeObserver.disconnect();
-      themeObserver.disconnect();
-    };
-  }, []);
+  // Hook reactivo centralizado de tema claro/oscuro y redimensionado (sin depender solo de DOM class)
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Dibujado
   useEffect(() => {
@@ -813,14 +801,13 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -1565,7 +1552,7 @@ export const ActionReactionFBDCanvas: React.FC<ActionReactionFBDCanvasProps> = (
         );
       }
     }
-  }, [activeFigure, fbdMode, viewMode, massA, massB, pA, pB, redrawTick]);
+  }, [activeFigure, fbdMode, viewMode, massA, massB, pA, pB, isDark, resizeTick]);
 
   return (
     <div className="space-y-4">

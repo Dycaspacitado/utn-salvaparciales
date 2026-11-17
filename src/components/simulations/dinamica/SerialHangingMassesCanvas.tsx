@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { SerialHangingMassesSimulationConfig } from '@/types/exercise';
 import { Eye, EyeOff } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -60,6 +61,7 @@ const SERIAL_STATES: Record<SerialStateKey, SerialStateData> = {
 
 export const SerialHangingMassesCanvas: React.FC<SerialHangingMassesCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const m1 = config?.m1Kg ?? 0.1; // 100 g = 0.1 kg
   const m2 = config?.m2Kg ?? 0.2; // 200 g = 0.2 kg
@@ -83,13 +85,13 @@ export const SerialHangingMassesCanvas: React.FC<SerialHangingMassesCanvasProps>
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -372,7 +374,7 @@ export const SerialHangingMassesCanvas: React.FC<SerialHangingMassesCanvasProps>
       ctx.fillStyle = isDark ? '#93c5fd' : '#1d4ed8';
       ctx.font = 'bold 12.5px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL Bloque 1 (Superior)', dcl1X, dclCenterY - 125);
+      ctx.fillText('DCL Bloque 1 (Superior)', dcl1X, dclCenterY - 160);
       ctx.font = '10px monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.fillText('Σ Fy = T₁ - T₂ - P₁ = m₁·ay', dcl1X, height - 32);
@@ -442,13 +444,13 @@ export const SerialHangingMassesCanvas: React.FC<SerialHangingMassesCanvasProps>
       ctx.fillStyle = isDark ? '#6ee7b7' : '#047857';
       ctx.font = 'bold 12.5px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL Bloque 2 (Inferior)', dcl2X, dclCenterY - 125);
+      ctx.fillText('DCL Bloque 2 (Inferior)', dcl2X, dclCenterY - 160);
       ctx.font = '10px monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.fillText('Σ Fy = T₂ - P₂ = m₂·ay', dcl2X, height - 32);
       ctx.restore();
     }
-  }, [viewMode, activeState, stateInfo]);
+  }, [viewMode, activeState, stateInfo, isDark, resizeTick]);
 
   return (
     <div className="w-full space-y-3">
@@ -519,12 +521,14 @@ export const SerialHangingMassesCanvas: React.FC<SerialHangingMassesCanvasProps>
       </div>
 
       {/* Canvas Container: ALTURA FIJA GARANTIZADA */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD Telemetría Técnica */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-sm space-y-1.5 pointer-events-none">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
               <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">
                 Tensiones en Masas en Serie
@@ -556,7 +560,6 @@ export const SerialHangingMassesCanvas: React.FC<SerialHangingMassesCanvasProps>
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 };

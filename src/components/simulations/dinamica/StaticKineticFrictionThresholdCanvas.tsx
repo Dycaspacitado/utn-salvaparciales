@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { StaticKineticFrictionThresholdSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Eye, EyeOff, Layers, Sliders, Play, Pause, Activity } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -11,6 +12,7 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
   config,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros físicos del problema 40
   const weightN = 40; // P = 40 N
@@ -102,13 +104,13 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -311,7 +313,7 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('CARRIL CINEMÁTICO DE ACELERACIÓN', 35, trackY - 12);
+      ctx.fillText('CARRIL CINEMÁTICO DE ACELERACIÓN', 35, trackY - 18);
 
       const trackBlockCenterX = currentBlockX + blockW / 2;
       if (accelMs2 > 0.05) {
@@ -324,7 +326,7 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
           trackY,
           '#10b981',
           `a = ${accelMs2.toFixed(2)} m/s²`,
-          { labelPosition: 'above', labelOffset: 12 }
+          { labelPosition: 'below', labelOffset: 12 }
         );
       } else {
         ctx.fillStyle = '#10b981';
@@ -372,7 +374,7 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
       ctx.font = 'bold 12px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL Canónico: Bloque Aislado (40 N)', dclCenterX, dclCenterY - 110);
+      ctx.fillText('DCL Canónico: Bloque Aislado (40 N)', dclCenterX, dclCenterY - 155);
 
       // Bloque aislado
       ctx.save();
@@ -462,7 +464,7 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('CARRIL EXTERIOR (CERO ACELERACIÓN EN EL DCL)', 35, dclTrackY - 10);
+      ctx.fillText('CARRIL EXTERIOR (CERO ACELERACIÓN EN EL DCL)', 35, dclTrackY - 18);
 
       if (accelMs2 > 0.05) {
         const dclALen = Math.min(90, Math.max(20, accelMs2 * 35));
@@ -474,7 +476,7 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
           dclTrackY,
           '#10b981',
           `a = ${accelMs2.toFixed(2)} m/s²`,
-          { labelPosition: 'above', labelOffset: 12 }
+          { labelPosition: 'below', labelOffset: 12 }
         );
       } else {
         ctx.fillStyle = '#10b981';
@@ -484,20 +486,7 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
       }
       ctx.restore();
     }
-  }, [
-    appliedForceN,
-    actualFrictionN,
-    regime,
-    accelMs2,
-    velocity,
-    posX,
-    normalN,
-    weightN,
-    massKg,
-    fBreakN,
-    fMruN,
-    viewMode,
-  ]);
+  }, [appliedForceN, actualFrictionN, regime, accelMs2, velocity, posX, normalN, weightN, massKg, fBreakN, fMruN, viewMode, isDark, resizeTick]);
 
   return (
     <div className="w-full flex flex-col gap-3">
@@ -609,36 +598,38 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
       </div>
 
       {/* Canvas con altura garantizada */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Telemetría HUD Flotante */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-slate-900/90 dark:bg-black/90 backdrop-blur-md border border-slate-700 text-white font-mono text-xs space-y-1.5 shadow-xl max-w-xs pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-700 pb-1">
-              <span className="font-bold text-sky-400 flex items-center gap-1.5">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1">
+              <span className="font-bold text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5" /> Análisis de Rozamiento
               </span>
-              <span className="text-[10px] text-slate-400 uppercase">Problema 40</span>
+              <span className="text-[10px] text-slate-600 dark:text-slate-400 uppercase">Problema 40</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Fuerza Aplicada F:</span>
-              <span className="font-bold text-sky-400">{appliedForceN.toFixed(1)} N</span>
+              <span className="text-slate-600 dark:text-slate-400">Fuerza Aplicada F:</span>
+              <span className="font-bold text-sky-700 dark:text-sky-400">{appliedForceN.toFixed(1)} N</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Rozamiento f_r:</span>
-              <span className="font-bold text-amber-300">{actualFrictionN.toFixed(1)} N</span>
+              <span className="text-slate-600 dark:text-slate-400">Rozamiento f_r:</span>
+              <span className="font-bold text-amber-700 dark:text-amber-300">{actualFrictionN.toFixed(1)} N</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Régimen:</span>
+              <span className="text-slate-600 dark:text-slate-400">Régimen:</span>
               <span
                 className={`font-bold ${
                   regime === 'static'
-                    ? 'text-sky-300'
+                    ? 'text-sky-700 dark:text-sky-300'
                     : regime === 'impending'
-                    ? 'text-amber-400'
+                    ? 'text-amber-600 dark:text-amber-400'
                     : regime === 'kinetic-mru'
-                    ? 'text-emerald-400'
+                    ? 'text-emerald-700 dark:text-emerald-400'
                     : 'text-orange-400'
                 }`}
               >
@@ -651,21 +642,20 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
                   : 'Cinético Acelerado'}
               </span>
             </div>
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-slate-400">Coef. Estático μ_e:</span>
-              <span className="font-bold text-emerald-400">{muE.toFixed(2)} (10N / 40N)</span>
+            <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
+              <span className="text-slate-600 dark:text-slate-400">Coef. Estático μ_e:</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-400">{muE.toFixed(2)} (10N / 40N)</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Coef. Cinético μ_c:</span>
-              <span className="font-bold text-emerald-400">{muC.toFixed(2)} (8N / 40N)</span>
+              <span className="text-slate-600 dark:text-slate-400">Coef. Cinético μ_c:</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-400">{muC.toFixed(2)} (8N / 40N)</span>
             </div>
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-emerald-300">Aceleración a:</span>
-              <span className="font-bold text-emerald-400">{accelMs2.toFixed(2)} m/s²</span>
+            <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
+              <span className="text-emerald-700 dark:text-emerald-300">Aceleración a:</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-400">{accelMs2.toFixed(2)} m/s²</span>
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 };

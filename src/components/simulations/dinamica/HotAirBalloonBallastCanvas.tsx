@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { HotAirBalloonBallastSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, ArrowUpCircle, Eye, EyeOff } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid } from './VectorUtils';
@@ -9,6 +10,7 @@ interface HotAirBalloonBallastCanvasProps {
 
 export const HotAirBalloonBallastCanvas: React.FC<HotAirBalloonBallastCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const totalWeightN = config?.totalWeightN ?? 1000; // 1000 N
   const targetAcc = config?.acceleration ?? 2.0; // 2 m/s^2
@@ -73,13 +75,13 @@ export const HotAirBalloonBallastCanvas: React.FC<HotAirBalloonBallastCanvasProp
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo cielo con nubes técnicas
     ctx.fillStyle = isDark ? '#0b1329' : '#f0f9ff';
@@ -300,7 +302,7 @@ export const HotAirBalloonBallastCanvas: React.FC<HotAirBalloonBallastCanvasProp
 
       ctx.restore();
     }
-  }, [posY, velY, hasDroppedBallast, fallingBagY, totalWeightN, reducedWeightN, E_buoyancy, q_ballast, targetAcc, showHud]);
+  }, [posY, velY, hasDroppedBallast, fallingBagY, totalWeightN, reducedWeightN, E_buoyancy, q_ballast, targetAcc, showHud, isDark, resizeTick]);
 
   const handleDropBallast = () => {
     if (!hasDroppedBallast) {
@@ -319,7 +321,7 @@ export const HotAirBalloonBallastCanvas: React.FC<HotAirBalloonBallastCanvasProp
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative w-full h-[480px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432]">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
         <button
           onClick={() => setShowHud(!showHud)}

@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { SpringCombinationSystemsSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Eye, EyeOff, Layers, Sliders, GitMerge, GitCommit, Split } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -11,6 +12,7 @@ type ConfigType = 'a' | 'b' | 'c';
 
 export const SpringCombinationSystemsCanvas: React.FC<SpringCombinationSystemsCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const [activeConfig, setActiveConfig] = useState<ConfigType>(config?.activeConfig ?? 'a');
   const [k1, setK1] = useState<number>(config?.k1 ?? 30); // 30 N/m
@@ -132,13 +134,13 @@ export const SpringCombinationSystemsCanvas: React.FC<SpringCombinationSystemsCa
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -584,12 +586,12 @@ export const SpringCombinationSystemsCanvas: React.FC<SpringCombinationSystemsCa
         ctx.restore();
       }
     }
-  }, [viewMode, activeConfig, k1, k2, ke, currentOscillation, weightP]);
+  }, [viewMode, activeConfig, k1, k2, ke, currentOscillation, weightP, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Toolbar Superior */}
@@ -629,8 +631,10 @@ export const SpringCombinationSystemsCanvas: React.FC<SpringCombinationSystemsCa
         </div>
 
         {/* HUD Telemetría Constante Equivalente */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-xs space-y-1.5 pointer-events-none">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
               <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">
                 {activeConfig === 'a'
@@ -646,15 +650,15 @@ export const SpringCombinationSystemsCanvas: React.FC<SpringCombinationSystemsCa
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               <div>
-                <span className="text-[10px] text-slate-400 block">Resorte k₁:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Resorte k₁:</span>
                 <span className="font-bold text-sky-600 dark:text-sky-400">{k1} N/m</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Resorte k₂:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Resorte k₂:</span>
                 <span className="font-bold text-amber-600 dark:text-amber-400">{k2} N/m</span>
               </div>
               <div className="col-span-2 pt-1 border-t border-slate-100 dark:border-[#2c2a27]">
-                <span className="text-[10px] text-slate-400 block">Constante Equivalente ke:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Constante Equivalente ke:</span>
                 <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">
                   {ke.toFixed(2)} N/m
                 </span>
@@ -668,7 +672,6 @@ export const SpringCombinationSystemsCanvas: React.FC<SpringCombinationSystemsCa
             </div>
           </div>
         )}
-      </div>
 
       {/* Selector de las 3 Figuras Oficiales y Controles */}
       <div className="flex flex-col gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">

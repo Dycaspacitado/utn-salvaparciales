@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { TrainEncounterSimulationConfig } from '@/types/exercise';
 import {
   Play,
@@ -16,6 +17,7 @@ interface TrainEncounterCanvasProps {
 
 export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros físicos
   const d = config.stationDistance; // 1200 m
@@ -76,15 +78,16 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
 
     // Fondo nocturno/laboratorio
-    ctx.fillStyle = '#060a14';
+    ctx.fillStyle = isDark ? '#060a14' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
 
     // Margen lateral para las estaciones
@@ -96,7 +99,7 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
     const metersToPx = (m: number) => marginX + (m / d) * trackWidth;
 
     // 1. Cielo estrellado y cuadrícula sutil de fondo
-    ctx.strokeStyle = 'rgba(30, 41, 59, 0.3)';
+    ctx.strokeStyle = isDark ? 'rgba(30, 41, 59, 0.3)' : 'rgba(148, 163, 184, 0.25)';
     ctx.lineWidth = 1;
     for (let x = 0; x < width; x += 40) {
       ctx.beginPath();
@@ -117,7 +120,7 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
     }
 
     // Riel superior e inferior de acero reluciente
-    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
     ctx.lineWidth = 2.5;
     ctx.shadowColor = '#38bdf8';
     ctx.shadowBlur = 4;
@@ -165,10 +168,10 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
     ctx.closePath();
     ctx.fill();
     // Cartel Estación A
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 10px monospace';
     ctx.fillText('ESTACIÓN A', stAX - 27, trackY - 45);
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
     ctx.font = '9px monospace';
     ctx.fillText('(x = 0 m)', stAX - 27, trackY - 32);
 
@@ -189,10 +192,10 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
     ctx.closePath();
     ctx.fill();
     // Cartel Estación B
-    ctx.fillStyle = '#34d399';
+    ctx.fillStyle = isDark ? '#34d399' : '#047857';
     ctx.font = 'bold 10px monospace';
     ctx.fillText('ESTACIÓN B', stBX + 27, trackY - 45);
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
     ctx.font = '9px monospace';
     ctx.fillText('(1200 m)', stBX + 27, trackY - 32);
 
@@ -257,13 +260,13 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
 
       // Vagón de carga / ténder
       ctx.fillStyle = '#0369a1';
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.lineWidth = 1.5;
       ctx.fillRect(x - 52, y - 14, 24, 16);
       ctx.strokeRect(x - 52, y - 14, 24, 16);
 
       // Conexión
-      ctx.strokeStyle = '#94a3b8';
+      ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(x - 28, y - 4);
@@ -304,7 +307,7 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
 
       // Ruedas giratorias
       ctx.fillStyle = '#334155';
-      ctx.strokeStyle = '#94a3b8';
+      ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
       ctx.lineWidth = 1.5;
       [-42, -32, -14, 0, 14].forEach((wx) => {
         ctx.beginPath();
@@ -316,7 +319,7 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
       // Vector Velocidad encima del tren
       if (v1 > 0.5) {
         const arrowLen = Math.min(v1 * 1.5, 60);
-        ctx.strokeStyle = '#34d399';
+        ctx.strokeStyle = isDark ? '#34d399' : '#047857';
         ctx.fillStyle = '#34d399';
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -335,7 +338,7 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
         ctx.fillText(`v₁ = ${v1.toFixed(1)} m/s`, x + arrowLen / 2, y - 31);
       }
 
-      ctx.fillStyle = '#38bdf8';
+      ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'center';
       ctx.fillText('TREN 1 (MRUV)', x - 10, y - 40);
@@ -363,7 +366,7 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
 
       // Vagón posterior
       ctx.fillStyle = '#047857';
-      ctx.strokeStyle = '#34d399';
+      ctx.strokeStyle = isDark ? '#34d399' : '#047857';
       ctx.lineWidth = 1.5;
       ctx.fillRect(x + 28, y - 16, 26, 18);
       ctx.strokeRect(x + 28, y - 16, 26, 18);
@@ -373,7 +376,7 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
       ctx.fillRect(x + 43, y - 12, 7, 6);
 
       // Conexión
-      ctx.strokeStyle = '#94a3b8';
+      ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(x + 22, y - 4);
@@ -412,7 +415,7 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
 
       // Ruedas
       ctx.fillStyle = '#334155';
-      ctx.strokeStyle = '#94a3b8';
+      ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
       ctx.lineWidth = 1.5;
       [-16, -4, 8, 34, 46].forEach((wx) => {
         ctx.beginPath();
@@ -423,7 +426,7 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
 
       // Vector Velocidad hacia la izquierda
       const arrowLen = 38;
-      ctx.strokeStyle = '#fbbf24';
+      ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
       ctx.fillStyle = '#fbbf24';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -442,28 +445,27 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
       ctx.textAlign = 'center';
       ctx.fillText(`v₂ = -25 m/s`, x - arrowLen / 2, y - 31);
 
-      ctx.fillStyle = '#34d399';
+      ctx.fillStyle = isDark ? '#34d399' : '#047857';
       ctx.font = 'bold 10px monospace';
       ctx.fillText('TREN 2 (MRU)', x + 10, y - 40);
       ctx.restore();
     };
 
     drawTrain2(t2Px, trackY - 6);
-  }, [currentTime, d, a1, v2, x1, v1, x2, isMet]);
-
+  }, [currentTime, d, a1, v2, x1, v1, x2, isMet, isDark, resizeTick]);
   return (
-    <div className="my-6 rounded-3xl bg-[#060a14] border border-slate-800 p-4 sm:p-5 shadow-2xl">
+    <div className="my-6 rounded-3xl bg-white dark:bg-[#060a14] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-2xl">
       {/* Header del simulador */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-200 dark:border-slate-800/80">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-sky-700 dark:text-cyan-400 shrink-0">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h4 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+            <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               Simulador Cinemático: Encuentro Ferroviario de Trenes
             </h4>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">
               Observa el movimiento de la locomotora (MRUV) y el tren de pasajeros (MRU) sobre las vías hasta el cruce exacto.
             </p>
           </div>
@@ -476,7 +478,7 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
               setCurrentTime(tEncounter);
               setIsPlaying(false);
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-300 text-xs font-semibold transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-sky-700 dark:text-cyan-300 text-xs font-semibold transition-colors"
             title="Saltar directamente al instante exacto del cruce"
           >
             <Flag className="w-3.5 h-3.5" />
@@ -488,7 +490,7 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
               setCurrentTime(0);
               setIsPlaying(true);
             }}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-colors"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors"
             title="Reiniciar desde t = 0"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -498,20 +500,20 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
       </div>
 
       {/* Canvas interactivo */}
-      <div className="relative w-full h-[240px] sm:h-[280px] rounded-2xl overflow-hidden border border-slate-800 bg-[#060a14] shadow-inner">
+      <div className="relative w-full h-[240px] sm:h-[280px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#060a14] shadow-inner">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Notificación flotante de Encuentro */}
         {isMet && (
           <div className="absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400/80 text-cyan-200 text-xs font-bold backdrop-blur-md shadow-lg shadow-cyan-500/30 animate-bounce flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-cyan-300" />
+            <Sparkles className="w-4 h-4 text-sky-700 dark:text-cyan-300" />
             <span>¡Cruce en te = {tEncounter.toFixed(2).replace('.', ',')} s a xe = {xEncounter.toFixed(2).replace('.', ',')} m de Estación A!</span>
           </div>
         )}
       </div>
 
       {/* Controles de reproducción interactiva */}
-      <div className="mt-4 pt-3 border-t border-slate-800/80 space-y-3">
+      <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800/80 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Botones Play/Pause y velocidad */}
           <div className="flex items-center gap-2">
@@ -524,15 +526,15 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
             </button>
 
             {/* Selector de velocidad */}
-            <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5 text-xs">
+            <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-0.5 text-xs">
               {[0.5, 1, 2].map((spd) => (
                 <button
                   key={spd}
                   onClick={() => setPlaybackSpeed(spd)}
                   className={`px-2 py-1 rounded-md font-mono text-[11px] font-bold transition-colors ${
                     playbackSpeed === spd
-                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
                   }`}
                 >
                   {spd}x
@@ -543,7 +545,7 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
 
           {/* Deslizador temporal */}
           <div className="flex-1 flex items-center gap-3 max-w-md">
-            <span className="text-xs font-mono text-slate-400">t:</span>
+            <span className="text-xs font-mono text-slate-600 dark:text-slate-400">t:</span>
             <input
               type="range"
               min="0"
@@ -554,9 +556,9 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
                 setCurrentTime(parseFloat(e.target.value));
                 setIsPlaying(false);
               }}
-              className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+              className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
             />
-            <span className="text-xs font-mono font-bold text-cyan-300 min-w-[50px]">
+            <span className="text-xs font-mono font-bold text-sky-700 dark:text-cyan-300 min-w-[50px]">
               {currentTime.toFixed(1)} s
             </span>
           </div>
@@ -564,26 +566,26 @@ export const TrainEncounterCanvas: React.FC<TrainEncounterCanvasProps> = ({ conf
 
         {/* Telemetría física en tiempo real */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 text-xs font-mono">
-          <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
-            <span className="text-slate-400 block text-[10px] uppercase">Posición Tren 1 (MRUV):</span>
-            <span className="font-bold text-sm text-cyan-400">{x1.toFixed(1)} m</span>
+          <div className="p-2.5 rounded-xl bg-white/95 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+            <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase">Posición Tren 1 (MRUV):</span>
+            <span className="font-bold text-sm text-sky-700 dark:text-cyan-400">{x1.toFixed(1)} m</span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
-            <span className="text-slate-400 block text-[10px] uppercase">Velocidad Tren 1:</span>
-            <span className="font-bold text-sm text-cyan-300">{v1.toFixed(1)} m/s</span>
+          <div className="p-2.5 rounded-xl bg-white/95 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+            <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase">Velocidad Tren 1:</span>
+            <span className="font-bold text-sm text-sky-700 dark:text-cyan-300">{v1.toFixed(1)} m/s</span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
-            <span className="text-slate-400 block text-[10px] uppercase">Posición Tren 2 (MRU):</span>
-            <span className="font-bold text-sm text-emerald-400">{x2.toFixed(1)} m</span>
+          <div className="p-2.5 rounded-xl bg-white/95 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+            <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase">Posición Tren 2 (MRU):</span>
+            <span className="font-bold text-sm text-emerald-700 dark:text-emerald-400">{x2.toFixed(1)} m</span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
-            <span className="text-slate-400 block text-[10px] uppercase">Distancia de Cruce:</span>
+          <div className="p-2.5 rounded-xl bg-white/95 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+            <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase">Distancia de Cruce:</span>
             <span
               className={`font-bold text-sm ${
-                distanceBetween < 15 ? 'text-cyan-300 animate-pulse' : 'text-slate-200'
+                distanceBetween < 15 ? 'text-sky-700 dark:text-cyan-300 animate-pulse' : 'text-slate-800 dark:text-slate-200'
               }`}
             >
               {distanceBetween < 1 ? '¡CRUCE 0 m!' : `${distanceBetween.toFixed(1)} m`}

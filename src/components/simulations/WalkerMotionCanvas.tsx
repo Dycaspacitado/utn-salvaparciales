@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { WalkerMotionSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, FastForward, LineChart } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
@@ -61,6 +62,7 @@ interface WalkerMotionCanvasProps {
 
 export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const [graph, setGraph] = useState<GraphId>('I');
   const [t, setT] = useState<number>(0);
@@ -139,17 +141,18 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
 
     // Fondo cielo de parque al atardecer
     const skyGrad = ctx.createLinearGradient(0, 0, 0, height * 0.55);
-    skyGrad.addColorStop(0, '#040817');
-    skyGrad.addColorStop(1, '#0c1a30');
+    skyGrad.addColorStop(0, isDark ? '#040817' : '#f8fafc');
+    skyGrad.addColorStop(1, isDark ? '#0c1a30' : '#f8fafc');
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, width, height * 0.55);
 
@@ -157,7 +160,7 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
     const groundY = height * 0.55;
     const pathGrad = ctx.createLinearGradient(0, groundY, 0, height);
     pathGrad.addColorStop(0, '#1e293b');
-    pathGrad.addColorStop(1, '#0f172a');
+    pathGrad.addColorStop(1, isDark ? '#0f172a' : '#f8fafc');
     ctx.fillStyle = pathGrad;
     ctx.fillRect(0, groundY, width, height * 0.45);
 
@@ -226,7 +229,7 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
     if (Math.abs(currentV) > 0) {
       const dir = currentV > 0 ? 1 : -1;
       const vLen = (Math.abs(currentV) / vMaxAbs) * 60 * dir;
-      ctx.strokeStyle = '#34d399';
+      ctx.strokeStyle = isDark ? '#34d399' : '#047857';
       ctx.fillStyle = '#34d399';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -245,7 +248,7 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
       ctx.textAlign = dir > 0 ? 'left' : 'right';
       ctx.fillText(`v = ${currentV > 0 ? '+' : ''}${fmt(currentV, 2)} m/s`, walkerPx + vLen + 6 * dir, walkerY - 47);
     }
-  }, [t, currentX, currentV, activeTab, graph]);
+  }, [t, currentX, currentV, activeTab, graph, isDark, resizeTick]);
 
   const drawParkBench = (ctx: CanvasRenderingContext2D, x: number, y: number, label: string) => {
     ctx.save();
@@ -264,7 +267,7 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
     ctx.stroke();
 
     ctx.font = '8px Inter, sans-serif';
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
     ctx.textAlign = 'center';
     ctx.fillText(label, x, y + 20);
     ctx.restore();
@@ -343,47 +346,46 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
 
     ctx.restore();
   };
-
   return (
-    <div className="w-full bg-[#080d1a] border border-slate-800 rounded-3xl p-5 shadow-2xl flex flex-col gap-4">
+    <div className="w-full bg-white dark:bg-[#080d1a] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-2xl flex flex-col gap-4">
       {/* Header con tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800/80">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
-            <h3 className="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               Movimiento de un Caminante por Tramos
             </h3>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Gráfico {graph}: MRU por tramos A, B, C y D | Distancia total L = {fmt(totalL, 0)} m vs Desplazamiento Δx = {fmt(totalDeltaX, 0)} m
           </p>
         </div>
 
         {/* Pestañas */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="p-1 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-1">
+          <div className="p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-1">
             {(['I', 'II'] as GraphId[]).map((id) => (
               <button
                 key={id}
                 onClick={() => selectGraph(id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   graph === id
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30 shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 Gráfico {id}
               </button>
             ))}
           </div>
-          <div className="p-1 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-1">
+          <div className="p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-1">
             <button
               onClick={() => setActiveTab('scenario')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'scenario'
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/30 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               🚶‍♂️ Escenario 1:1
@@ -392,8 +394,8 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
               onClick={() => setActiveTab('graphX')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'graphX'
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/30 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               📈 Gráfica x(t)
@@ -402,8 +404,8 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
               onClick={() => setActiveTab('graphV')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'graphV'
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/30 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               📉 Gráfica v(t)
@@ -415,9 +417,9 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
               setT(0);
               setIsPlaying(false);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors cursor-pointer"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-cyan-400" />
+            <RotateCcw className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400" />
             <span>Reiniciar</span>
           </button>
         </div>
@@ -427,45 +429,45 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
       {activeTab === 'scenario' && (
         <div className="space-y-4">
           {/* Canvas */}
-          <div className="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-slate-800 bg-[#050a14]">
+          <div className="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#050a14]">
             <canvas ref={canvasRef} className="w-full h-full block" />
 
             {/* Telemetría Flotante */}
-            <div className="absolute top-3 right-3 bg-slate-900/90 backdrop-blur-md border border-slate-800 p-3.5 rounded-xl shadow-lg text-xs space-y-1.5 font-mono pointer-events-none">
+            <div className="absolute top-3 right-3 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 p-3.5 rounded-xl shadow-lg text-xs space-y-1.5 font-mono pointer-events-none">
               <div className="flex items-center justify-between gap-4">
-                <span className="text-amber-400">Tiempo t:</span>
+                <span className="text-amber-700 dark:text-amber-400">Tiempo t:</span>
                 <span className="text-white font-extrabold text-sm">{t.toFixed(1)} s / {tEnd} s</span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-cyan-400">Posición actual x(t):</span>
-                <span className="text-cyan-300 font-bold">{fmt(currentX, 2)} m</span>
+                <span className="text-sky-700 dark:text-cyan-400">Posición actual x(t):</span>
+                <span className="text-sky-700 dark:text-cyan-300 font-bold">{fmt(currentX, 2)} m</span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-emerald-400">Velocidad instantánea v(t):</span>
-                <span className="text-emerald-300 font-bold">{currentV > 0 ? '+' : ''}{fmt(currentV, 2)} m/s</span>
+                <span className="text-emerald-700 dark:text-emerald-400">Velocidad instantánea v(t):</span>
+                <span className="text-emerald-700 dark:text-emerald-300 font-bold">{currentV > 0 ? '+' : ''}{fmt(currentV, 2)} m/s</span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-purple-400">Distancia recorrida L:</span>
-                <span className="text-purple-300 font-bold">{fmt(currentL, 2)} m</span>
+                <span className="text-purple-700 dark:text-purple-400">Distancia recorrida L:</span>
+                <span className="text-purple-700 dark:text-purple-300 font-bold">{fmt(currentL, 2)} m</span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-rose-400">Desplazamiento neto Δx:</span>
-                <span className="text-rose-300 font-bold">{fmt(currentDeltaX, 2)} m</span>
+                <span className="text-rose-700 dark:text-rose-400">Desplazamiento neto Δx:</span>
+                <span className="text-rose-700 dark:text-rose-300 font-bold">{fmt(currentDeltaX, 2)} m</span>
               </div>
-              <div className="pt-1.5 border-t border-slate-800 text-[11px] text-amber-300 font-semibold">
+              <div className="pt-1.5 border-t border-slate-200 dark:border-slate-800 text-[11px] text-amber-700 dark:text-amber-300 font-semibold">
                 {getTramo(t)}
               </div>
             </div>
           </div>
 
           {/* Controles de reproducción */}
-          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3">
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3">
             <div className="flex items-center justify-between gap-4">
               <button
                 onClick={() => setIsPlaying(!isPlaying)}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-md ${
                   isPlaying
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30'
+                    ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40 hover:bg-amber-500/30'
                     : 'bg-cyan-500 text-slate-950 hover:bg-cyan-400'
                 }`}
               >
@@ -484,17 +486,17 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
                     setIsPlaying(false);
                     setT(parseFloat(e.target.value));
                   }}
-                  className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+                  className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400"
                 />
-                <span className="font-mono text-xs text-cyan-400 font-bold w-12 text-right">
+                <span className="font-mono text-xs text-sky-700 dark:text-cyan-400 font-bold w-12 text-right">
                   {t.toFixed(1)}s
                 </span>
               </div>
             </div>
 
             {/* Presets de salto por tramo */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800/80">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Saltar a Tramos del Enunciado:
               </span>
               <div className="flex flex-wrap items-center gap-2">
@@ -503,7 +505,7 @@ export const WalkerMotionCanvas: React.FC<WalkerMotionCanvasProps> = () => {
                     setT(0);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium transition-colors"
                 >
                   t = 0s (Inicio)
                 </button>

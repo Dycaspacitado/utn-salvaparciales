@@ -1,7 +1,19 @@
 import React, { useRef, useEffect, useState, useMemo, useCallback } from 'react';
 import { StepGraphConfig } from '@/types/exercise';
-import { Play, Pause, RotateCcw, TrendingUp, Sparkles, Navigation } from 'lucide-react';
+import { Play, Pause, RotateCcw, TrendingUp, Sparkles } from 'lucide-react';
 import { KaTeXMath } from './KaTeXMath';
+import { useTheme } from '@/context/ThemeContext';
+
+const adaptCurveColorForTheme = (hex: string, isDark: boolean): string => {
+  if (isDark) return hex;
+  const low = hex.toLowerCase();
+  if (low === '#facc15' || low === '#fde047' || low === '#fbbf24' || low === '#fef08a') return '#b45309';
+  if (low === '#34d399' || low === '#4ade80') return '#047857';
+  if (low === '#38bdf8' || low === '#22d3ee' || low === '#60a5fa') return '#0369a1';
+  if (low === '#f87171' || low === '#fb7185') return '#be123c';
+  if (low === '#ffffff' || low === '#f8fafc' || low === '#e2e8f0') return '#0f172a';
+  return hex;
+};
 
 interface KinematicGraphPlotProps {
   config: StepGraphConfig;
@@ -30,6 +42,8 @@ function formatTick(val: number): string {
 }
 
 export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, className = '' }) => {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const {
@@ -48,6 +62,15 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [hoverTime, setHoverTime] = useState<number | null>(null);
+  const [resizeTick, setResizeTick] = useState<number>(0);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setResizeTick((t) => t + 1));
+    ro.observe(canvas);
+    return () => ro.disconnect();
+  }, []);
 
   // Mapea la posición X del cursor (mouse o touch) a tiempo físico t
   const getTimeFromClientX = useCallback(
@@ -144,13 +167,13 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
     const toPxX = (t: number) => padLeft + ((t - tMin) / Math.max(0.001, tMax - tMin)) * plotW;
     const toPxY = (y: number) => height - padBottom - ((y - yMin) / Math.max(0.001, yMax - yMin)) * plotH;
 
-    // Fondo oscuro técnico blueprint
-    ctx.fillStyle = '#060a14';
+    // Fondo adaptativo según modo claro/oscuro
+    ctx.fillStyle = isDark ? '#060a14' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
 
     // Cuadrícula sutil
     ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+    ctx.strokeStyle = isDark ? 'rgba(30, 41, 59, 0.45)' : 'rgba(203, 213, 225, 0.7)';
 
     // Líneas verticales t adaptativas
     const tSpan = Math.max(0.001, tMax - tMin);
@@ -164,7 +187,7 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
       ctx.stroke();
 
       // Etiqueta eje t
-      ctx.fillStyle = '#64748b';
+      ctx.fillStyle = isDark ? '#64748b' : '#475569';
       ctx.font = '10px monospace';
       ctx.textAlign = 'center';
       ctx.fillText(`${formatTick(t)}s`, px, height - padBottom + 16);
@@ -182,14 +205,14 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
       ctx.stroke();
 
       // Etiqueta eje y
-      ctx.fillStyle = '#64748b';
+      ctx.fillStyle = isDark ? '#64748b' : '#475569';
       ctx.font = '10px monospace';
       ctx.textAlign = 'right';
       ctx.fillText(formatTick(y), padLeft - 8, py + 3);
     }
 
     // Ejes Cartesiano Principales
-    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeStyle = isDark ? '#94a3b8' : '#334155';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(padLeft, padTop - 10);
@@ -201,7 +224,7 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
     if (yMin < 0 && yMax > 0) {
       const zeroY = toPxY(0);
       ctx.save();
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.7)';
+      ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.7)' : 'rgba(51, 65, 85, 0.55)';
       ctx.lineWidth = 1.5;
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
@@ -212,7 +235,7 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
     }
 
     // Flecha eje Y
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = isDark ? '#94a3b8' : '#334155';
     ctx.beginPath();
     ctx.moveTo(padLeft, padTop - 15);
     ctx.lineTo(padLeft - 4, padTop - 7);
@@ -229,7 +252,7 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
     ctx.fill();
 
     // Etiquetas de los ejes
-    ctx.fillStyle = '#cbd5e1';
+    ctx.fillStyle = isDark ? '#cbd5e1' : '#0f172a';
     ctx.font = 'bold 11px system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(xLabel, width - padRight - 30, height - padBottom + 32);
@@ -243,13 +266,14 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
 
     // Trazar Curvas de Movimiento
     curves.forEach((curve) => {
+      const drawColor = adaptCurveColorForTheme(curve.color, isDark);
       ctx.save();
-      ctx.strokeStyle = curve.color;
+      ctx.strokeStyle = drawColor;
       ctx.lineWidth = 2.5;
 
-      // Resplandor neón
-      ctx.shadowColor = curve.color;
-      ctx.shadowBlur = 6;
+      // Resplandor neón solo en modo oscuro
+      ctx.shadowColor = isDark ? drawColor : 'transparent';
+      ctx.shadowBlur = isDark ? 6 : 0;
 
       if (curve.dashed) {
         ctx.setLineDash([4, 4]);
@@ -282,17 +306,18 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
       ctx.restore();
     });
 
-    // Dibujar Puntos Clave Notables (tangencias, cruces, vértices)
+    // Dibujar Puntos Clave Notables (tangencias, cruces, vértices) con detección de colisión
+    const placedKeyBoxes: Array<{ x: number; y: number; w: number; h: number }> = [];
     keyPoints.forEach((kp) => {
       const px = toPxX(kp.t);
       const py = toPxY(kp.val);
 
       if (px >= padLeft && px <= width - padRight && py >= padTop && py <= height - padBottom) {
-        const ptColor = kp.color || '#34d399';
+        const ptColor = adaptCurveColorForTheme(kp.color || '#34d399', isDark);
 
         // Líneas punteadas a los ejes
         ctx.save();
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+        ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.4)' : 'rgba(71, 85, 105, 0.35)';
         ctx.lineWidth = 1;
         ctx.setLineDash([3, 3]);
         ctx.beginPath();
@@ -305,8 +330,8 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
         // Anillo de resplandor
         ctx.save();
         ctx.fillStyle = ptColor;
-        ctx.shadowColor = ptColor;
-        ctx.shadowBlur = 10;
+        ctx.shadowColor = isDark ? ptColor : 'transparent';
+        ctx.shadowBlur = isDark ? 10 : 0;
         ctx.beginPath();
         ctx.arc(px, py, 4.5, 0, Math.PI * 2);
         ctx.fill();
@@ -317,12 +342,93 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
         ctx.fill();
         ctx.restore();
 
-        // Etiqueta del punto
-        ctx.fillStyle = ptColor;
+        // Etiqueta del punto (anti-colisión respecto a otras etiquetas clave)
+        ctx.save();
         ctx.font = 'bold 10px monospace';
-        ctx.textAlign = px > width * 0.7 ? 'right' : 'left';
-        const labelX = px > width * 0.7 ? px - 8 : px + 8;
-        ctx.fillText(kp.label, labelX, py - 6);
+        const textW = ctx.measureText(kp.label).width;
+        const boxW = textW + 10;
+        const boxH = 16;
+        const preferRight = px <= width * 0.65;
+        const candOffsets: Array<[number, number]> = preferRight
+          ? [
+              [8, -boxH - 4],
+              [-boxW - 8, -boxH - 4],
+              [8, 6],
+              [-boxW - 8, 6],
+              [8, -boxH * 2 - 10],
+              [8, boxH + 12],
+              [-boxW - 8, -boxH * 2 - 10],
+              [-boxW - 8, boxH + 12],
+            ]
+          : [
+              [-boxW - 8, -boxH - 4],
+              [8, -boxH - 4],
+              [-boxW - 8, 6],
+              [8, 6],
+              [-boxW - 8, -boxH * 2 - 10],
+              [-boxW - 8, boxH + 12],
+              [8, -boxH * 2 - 10],
+              [8, boxH + 12],
+            ];
+
+        const minRx = padLeft + 4;
+        const maxRx = Math.max(minRx, width - padRight - boxW - 4);
+        const minRy = padTop + 4;
+        const maxRy = Math.max(minRy, height - padBottom - boxH - 4);
+
+        let chosen = {
+          x: Math.max(minRx, Math.min(maxRx, px + candOffsets[0][0])),
+          y: Math.max(minRy, Math.min(maxRy, py + candOffsets[0][1])),
+          w: boxW,
+          h: boxH,
+        };
+        for (const [dx, dy] of candOffsets) {
+          const rx = Math.max(minRx, Math.min(maxRx, px + dx));
+          const ry = Math.max(minRy, Math.min(maxRy, py + dy));
+          const cand = { x: rx, y: ry, w: boxW, h: boxH };
+          const overlaps = placedKeyBoxes.some(
+            (b) =>
+              !(
+                cand.x + cand.w + 4 <= b.x ||
+                b.x + b.w + 4 <= cand.x ||
+                cand.y + cand.h + 4 <= b.y ||
+                b.y + b.h + 4 <= cand.y
+              )
+          );
+          if (!overlaps) {
+            chosen = cand;
+            break;
+          }
+        }
+        placedKeyBoxes.push(chosen);
+
+        // Línea guía sutil si el rótulo fue desplazado
+        const nearX = Math.max(chosen.x, Math.min(chosen.x + chosen.w, px));
+        const nearY = Math.max(chosen.y, Math.min(chosen.y + chosen.h, py));
+        if (Math.hypot(nearX - px, nearY - py) > 10) {
+          ctx.strokeStyle = ptColor;
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 2]);
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(nearX, nearY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+        }
+
+        // Fondo compacto para legibilidad sobre curvas/grilla
+        ctx.fillStyle = isDark ? 'rgba(13, 17, 23, 0.86)' : 'rgba(255, 255, 255, 0.90)';
+        ctx.beginPath();
+        ctx.roundRect(chosen.x, chosen.y, chosen.w, chosen.h, 4);
+        ctx.fill();
+
+        ctx.fillStyle = ptColor;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(kp.label, chosen.x + 5, chosen.y + chosen.h / 2 + 0.5);
+        ctx.restore();
       }
     });
 
@@ -331,7 +437,7 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
       const hPxX = toPxX(hoverTime);
       if (hPxX >= padLeft && hPxX <= width - padRight) {
         ctx.save();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(15, 23, 42, 0.25)';
         ctx.lineWidth = 1;
         ctx.setLineDash([2, 2]);
         ctx.beginPath();
@@ -345,7 +451,7 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
     // Cursor Vertical Temporal Interactivo Principal
     const curPxX = toPxX(currentTime);
     ctx.save();
-    ctx.strokeStyle = '#facc15';
+    ctx.strokeStyle = isDark ? '#facc15' : '#d97706';
     ctx.lineWidth = 2;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
@@ -358,12 +464,13 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
     curves.forEach((curve) => {
       const yVal = curve.fn(currentTime);
       const py = toPxY(yVal);
+      const dotColor = adaptCurveColorForTheme(curve.color, isDark);
 
       if (py >= padTop && py <= height - padBottom) {
         ctx.save();
-        ctx.fillStyle = curve.color;
-        ctx.shadowColor = curve.color;
-        ctx.shadowBlur = 8;
+        ctx.fillStyle = dotColor;
+        ctx.shadowColor = isDark ? dotColor : 'transparent';
+        ctx.shadowBlur = isDark ? 8 : 0;
         ctx.beginPath();
         ctx.arc(curPxX, py, 5, 0, Math.PI * 2);
         ctx.fill();
@@ -375,7 +482,7 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
         ctx.restore();
       }
     });
-  }, [config, currentTime, hoverTime, tMin, tMax, yMin, yMax, curves, keyPoints, xLabel, yLabel]);
+  }, [config, currentTime, hoverTime, tMin, tMax, yMin, yMax, curves, keyPoints, xLabel, yLabel, isDark, resizeTick]);
 
   // Unidad dinámica extraída de yLabel (e.g. 'v (m/s)' -> ' m/s', 'x (m)' -> ' m')
   const yUnit = useMemo(() => {
@@ -393,21 +500,21 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
   }, [curves, currentTime]);
 
   return (
-    <div className={`rounded-2xl bg-[#030712] border border-slate-800 p-4 sm:p-5 shadow-xl my-4 ${className}`}>
+    <div className={`rounded-2xl bg-white dark:bg-[#030712] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-md dark:shadow-xl my-4 transition-colors ${className}`}>
       {/* Header del Gráfico */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 pb-2.5 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 pb-2.5 border-b border-slate-200 dark:border-slate-800/80">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+          <div className="w-7 h-7 rounded-lg bg-sky-50 dark:bg-cyan-500/10 border border-sky-200 dark:border-cyan-500/30 flex items-center justify-center text-sky-600 dark:text-cyan-400">
             <TrendingUp className="w-4 h-4" />
           </div>
           <div>
-            <h5 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+            <h5 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex flex-wrap items-center gap-2">
               {title || `Gráfico Cinemático ${yLabel.split(' ')[0]}(${xLabel.split(' ')[0]})`}
-              <span className="text-[10px] font-mono text-cyan-400 bg-cyan-950 px-2 py-0.5 rounded border border-cyan-800/60">
+              <span className="text-[10px] font-mono text-sky-700 dark:text-cyan-400 bg-sky-50 dark:bg-cyan-950 px-2 py-0.5 rounded border border-sky-200 dark:border-cyan-800/60">
                 Interactivo (Arrastra sobre la gráfica)
               </span>
             </h5>
-            <p className="text-[11px] text-slate-400 font-mono">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">
               Haz clic o arrastra horizontalmente directamente sobre la gráfica para mover el cursor temporal.
             </p>
           </div>
@@ -415,23 +522,26 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
 
         {/* Leyenda de Curvas */}
         <div className="flex flex-wrap items-center gap-3">
-          {curves.map((curve) => (
-            <div key={curve.id} className="flex items-center gap-1.5 text-xs font-mono">
-              <span className="w-3 h-1 rounded-full" style={{ backgroundColor: curve.color }} />
-              <span className="text-slate-300 font-semibold">{curve.name}</span>
-              {curve.katexFormula && (
-                <span className="text-slate-400 text-[11px]">
-                  (<KaTeXMath math={curve.katexFormula} />)
-                </span>
-              )}
-            </div>
-          ))}
+          {curves.map((curve) => {
+            const swatchColor = adaptCurveColorForTheme(curve.color, isDark);
+            return (
+              <div key={curve.id} className="flex items-center gap-1.5 text-xs font-mono">
+                <span className="w-3 h-1 rounded-full" style={{ backgroundColor: swatchColor }} />
+                <span className="text-slate-800 dark:text-slate-300 font-semibold">{curve.name}</span>
+                {curve.katexFormula && (
+                  <span className="text-slate-600 dark:text-slate-400 text-[11px]">
+                    (<KaTeXMath math={curve.katexFormula} />)
+                  </span>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
       {/* Canvas del Gráfico con Soporte para Arrastrar y Tocar */}
       <div
-        className="relative w-full h-64 sm:h-72 rounded-xl overflow-hidden border border-slate-900 bg-[#060a14] cursor-ew-resize select-none touch-none"
+        className="relative w-full h-72 sm:h-80 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-900 bg-slate-50 dark:bg-[#060a14] cursor-ew-resize select-none touch-none transition-colors duration-300"
         onMouseDown={(e) => handlePointerDown(e.clientX)}
         onMouseMove={(e) => handlePointerMove(e.clientX)}
         onMouseUp={handlePointerUp}
@@ -450,7 +560,7 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Hint de Arrastre en la esquina */}
-        <div className="absolute top-2.5 right-2.5 bg-slate-950/80 backdrop-blur-sm border border-slate-800/80 px-2 py-1 rounded text-[10px] font-mono text-slate-400 pointer-events-none">
+        <div className="absolute top-2.5 right-2.5 bg-white/85 dark:bg-slate-950/80 backdrop-blur-sm border border-slate-200 dark:border-slate-800/80 px-2 py-1 rounded text-[10px] font-mono text-slate-600 dark:text-slate-400 pointer-events-none">
           ↔ Clic / Arrastrar para explorar
         </div>
       </div>
@@ -458,8 +568,8 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
       {/* Accesos directos a Puntos Notables (si existen) */}
       {keyPoints.length > 0 && (
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-mono text-slate-400 flex items-center gap-1 mr-1">
-            <Sparkles className="w-3 h-3 text-cyan-400" /> Puntos clave:
+          <span className="text-[11px] font-mono text-slate-600 dark:text-slate-400 flex items-center gap-1 mr-1">
+            <Sparkles className="w-3 h-3 text-sky-600 dark:text-cyan-400" /> Puntos clave:
           </span>
           {keyPoints.map((kp, idx) => (
             <button
@@ -468,7 +578,7 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
                 setIsPlaying(false);
                 setCurrentTime(kp.t);
               }}
-              className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-cyan-300 transition-colors"
+              className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-sky-700 dark:hover:text-cyan-300 transition-colors"
             >
               {kp.label} ({kp.t}s)
             </button>
@@ -477,12 +587,12 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
       )}
 
       {/* Barra de Controles y Telemetría Temporal */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-slate-800/60">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-slate-200 dark:border-slate-800/60">
         {/* Controles Play / Pausa / Reset */}
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
-            className="p-1.5 px-3 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm"
+            className="p-1.5 px-3 rounded-lg bg-sky-50 dark:bg-cyan-500/20 hover:bg-sky-100 dark:hover:bg-cyan-500/30 border border-sky-300 dark:border-cyan-500/40 text-sky-700 dark:text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm"
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             <span>{isPlaying ? 'Pausar' : 'Animar Curvas'}</span>
@@ -493,7 +603,7 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
               setIsPlaying(false);
               setCurrentTime(tMin);
             }}
-            className="p-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+            className="p-1.5 px-3 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
             title="Reiniciar a valores iniciales (t = 0)"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -503,7 +613,7 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
 
         {/* Slider interactivo de tiempo */}
         <div className="flex-1 min-w-[180px] max-w-xs flex items-center gap-2">
-          <span className="text-[11px] font-mono text-slate-400">t:</span>
+          <span className="text-[11px] font-mono text-slate-600 dark:text-slate-400">t:</span>
           <input
             type="range"
             min={tMin}
@@ -514,9 +624,9 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
               setIsPlaying(false);
               setCurrentTime(parseFloat(e.target.value));
             }}
-            className="w-full accent-cyan-400 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
+            className="w-full accent-sky-600 dark:accent-cyan-400 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg cursor-pointer"
           />
-          <span className="text-xs font-mono font-bold text-amber-300 min-w-[48px] text-right">
+          <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-300 min-w-[48px] text-right">
             {currentTime.toFixed(2)}s
           </span>
         </div>
@@ -526,11 +636,11 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
           {currentReadouts.map((rd, i) => (
             <div
               key={i}
-              className="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 flex items-center gap-1.5"
+              className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-1.5"
             >
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: rd.color }} />
-              <span className="text-slate-400">{rd.name}:</span>
-              <span className="font-bold text-slate-200">
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: adaptCurveColorForTheme(rd.color, isDark) }} />
+              <span className="text-slate-600 dark:text-slate-400">{rd.name}:</span>
+              <span className="font-bold text-slate-900 dark:text-slate-200">
                 {isNaN(rd.val) ? '—' : `${rd.val.toFixed(1)}${yUnit}`}
               </span>
             </div>

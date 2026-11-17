@@ -152,13 +152,13 @@ export const NotificationsDrawer: React.FC<NotificationsDrawerProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
+      <div className="absolute inset-y-0 right-0 w-full max-w-full flex justify-end pl-0 sm:pl-10">
         <div
-          className="w-screen max-w-md md:max-w-lg bg-white dark:bg-[#141210] border-l border-slate-200 dark:border-[#2a241e] shadow-2xl flex flex-col justify-between"
+          className="w-full max-w-[100vw] sm:max-w-md md:max-w-lg min-w-0 overflow-x-hidden bg-white dark:bg-[#141210] border-l border-slate-200 dark:border-[#2a241e] shadow-2xl flex flex-col justify-between"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="p-6 border-b border-slate-200 dark:border-[#241e18] bg-slate-50/50 dark:bg-[#181512] space-y-3 shrink-0">
+          <div className="p-4 sm:p-6 min-w-0 border-b border-slate-200 dark:border-[#241e18] bg-slate-50/50 dark:bg-[#181512] space-y-3 shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-blue-100 dark:bg-amber-500/20 text-blue-700 dark:text-amber-400 flex items-center justify-center">

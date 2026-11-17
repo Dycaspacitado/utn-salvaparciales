@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { IntrinsicAccelerationVectorsSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Compass, Sparkles, HelpCircle, CheckCircle2 } from 'lucide-react';
 
@@ -8,6 +9,7 @@ interface IntrinsicAccelerationVectorsCanvasProps {
 
 export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationVectorsCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const [motionType, setMotionType] = useState<'accelerated' | 'retarded'>('retarded');
   const [selectedConcept, setSelectedConcept] = useState<'all' | 'v' | 'a' | 'an' | 'at'>('all');
@@ -48,9 +50,10 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
@@ -59,7 +62,7 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
 
     // Fondo técnico oscuro
     const grad = ctx.createLinearGradient(0, 0, 0, height);
-    grad.addColorStop(0, '#0c121e');
+    grad.addColorStop(0, isDark ? '#0c121e' : '#f8fafc');
     grad.addColorStop(1, '#070b13');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
@@ -220,7 +223,7 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
     ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('P (Punto de Estudio)', cx, cy - 16);
@@ -233,8 +236,7 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
     ctx.beginPath();
     ctx.arc(curX, curY, 4, 0, Math.PI * 2);
     ctx.fill();
-  }, [motionType, selectedConcept, t]);
-
+  }, [motionType, selectedConcept, t, isDark, resizeTick]);
   return (
     <div className="w-full space-y-4">
       {/* Selector de Inciso y Modo */}
@@ -296,17 +298,17 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
       </div>
 
       {/* Canvas */}
-      <div className="relative w-full aspect-[16/9] min-h-[340px] max-h-[460px] rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-inner">
+      <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Badges superiores */}
         <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-          <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-sky-300 text-[11px] font-mono border border-white/10 flex items-center gap-1">
-            <Compass className="w-3.5 h-3.5 text-sky-400" />
+          <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-sky-700 dark:text-sky-300 text-[11px] font-mono border border-white/10 flex items-center gap-1">
+            <Compass className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
             Base Intrínseca: (τ̂, n̂)
           </span>
-          <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-amber-300 text-[11px] font-mono border border-white/10 flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+          <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-amber-700 dark:text-amber-300 text-[11px] font-mono border border-white/10 flex items-center gap-1">
+            <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
             a⃗ = a_t · τ̂ + a_n · n̂
           </span>
         </div>
@@ -342,7 +344,7 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
             <HelpCircle className="w-3.5 h-3.5 text-[#0066cc]" />
             Selecciona el concepto para resaltar los vectores que lo representan:
           </span>
-          <span className="text-[11px] font-mono text-slate-400">
+          <span className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
             {motionType === 'retarded' ? 'Modo: Retardado' : 'Modo: General'}
           </span>
         </div>

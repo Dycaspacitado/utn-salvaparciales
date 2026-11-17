@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { BomberCliffTargetSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Plane, Anchor, Sparkles, ZoomIn, Eye } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
@@ -9,6 +10,7 @@ interface BomberCliffTargetCanvasProps {
 
 export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros físicos oficiales del Problema 20 de la cátedra UTN FRBA
   const H_plane = config?.planeAltitude ?? 2000; // 2000 m sobre el acantilado
@@ -89,9 +91,10 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
@@ -103,7 +106,7 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
       // MODO PANORÁMICO GLOBAL (0 a 3800 m, 0 a 2200 m)
       // ========================================================
       const sky = ctx.createLinearGradient(0, 0, 0, height);
-      sky.addColorStop(0, '#020617');
+      sky.addColorStop(0, isDark ? '#020617' : '#f8fafc');
       sky.addColorStop(0.6, '#091e3a');
       sky.addColorStop(1, '#0f2b48');
       ctx.fillStyle = sky;
@@ -162,7 +165,7 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
       ctx.stroke();
 
       // Grilla de coordenadas
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(148, 163, 184, 0.25)';
       ctx.fillStyle = 'rgba(148, 163, 184, 0.6)';
       ctx.font = '10px monospace';
       ctx.textAlign = 'center';
@@ -250,7 +253,7 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
       ctx.arc(pSX, pSY, 5, 0, Math.PI * 2);
       ctx.fill();
       // Silueta simplificada de alas
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(pSX - 12, pSY);
@@ -284,14 +287,14 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
 
       // Señal S en la costa
       const signalSX = toScreenX(xCliff - 40);
-      ctx.fillStyle = '#facc15';
+      ctx.fillStyle = isDark ? '#facc15' : '#b45309';
       ctx.beginPath();
       ctx.arc(signalSX, cliffPlatY - 4, 3, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillText('Señal (S)', signalSX, cliffPlatY - 8);
 
       // Etiqueta del acantilado B
-      ctx.fillStyle = '#f87171';
+      ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
       ctx.beginPath();
       ctx.arc(cliffEdgeSX, cliffPlatY, 4, 0, Math.PI * 2);
       ctx.fill();
@@ -301,7 +304,7 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
       // MODO ZOOM: ACANTILADO & BLANCO FLOTANTE (x: 3560 a 3670, y: -5 a 65)
       // ========================================================
       const sky = ctx.createLinearGradient(0, 0, 0, height);
-      sky.addColorStop(0, '#0f172a');
+      sky.addColorStop(0, isDark ? '#0f172a' : '#f8fafc');
       sky.addColorStop(1, '#1e293b');
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, width, height);
@@ -365,12 +368,12 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
 
       // Cota de distancia d = 36 m entre B y C
       const targetSX = toScreenX(xImpact);
-      ctx.strokeStyle = '#34d399';
+      ctx.strokeStyle = isDark ? '#34d399' : '#047857';
       ctx.beginPath();
       ctx.moveTo(cliffEdgeSX, seaY + 16);
       ctx.lineTo(targetSX, seaY + 16);
       ctx.stroke();
-      ctx.fillStyle = '#34d399';
+      ctx.fillStyle = isDark ? '#34d399' : '#047857';
       ctx.textAlign = 'center';
       ctx.fillText(`d = 36 m (AC)`, (cliffEdgeSX + targetSX) / 2, seaY + 30);
 
@@ -427,14 +430,13 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
         ctx.lineTo(bSX + vLen * Math.cos(rad), bSY - vLen * Math.sin(rad));
         ctx.stroke();
 
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
         ctx.font = 'bold 10px monospace';
         ctx.textAlign = 'left';
         ctx.fillText(`Bomba (t=${t.toFixed(2)}s)`, bSX + 10, bSY);
       }
     }
-  }, [t, viewMode, activeTab, activeT, planeX, bombX, bombY, bombAngle]);
-
+  }, [t, viewMode, activeTab, activeT, planeX, bombX, bombY, bombAngle, isDark, resizeTick]);
   return (
     <div className="w-full space-y-4">
       {/* Pestañas de la simulación */}
@@ -514,21 +516,21 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
       {activeTab === 'scenario' ? (
         <div className="space-y-3">
           {/* Canvas container */}
-          <div className="relative w-full aspect-[16/9] min-h-[340px] max-h-[460px] rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-inner">
+          <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-inner transition-colors duration-300">
             <canvas ref={canvasRef} className="w-full h-full block" />
 
             {/* Badges superiores */}
             <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
               <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-white text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
-                <Plane className="w-3.5 h-3.5 text-sky-400" />
+                <Plane className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
                 Vuelo: 648 km/h (180 m/s)
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-emerald-300 text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
-                <Anchor className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-emerald-700 dark:text-emerald-300 text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
+                <Anchor className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                 Blanco Marino: x = 3636 m
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-amber-300 text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-amber-700 dark:text-amber-300 text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                 Acantilado: h = 40,2 m
               </span>
             </div>
@@ -647,15 +649,15 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
               </span>
               <div className="space-y-1 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Posición X:</span>
+                  <span className="text-slate-600 dark:text-slate-400">Posición X:</span>
                   <span className="font-mono font-bold">{planeX.toFixed(1)} m</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Cota de Vuelo:</span>
+                  <span className="text-slate-600 dark:text-slate-400">Cota de Vuelo:</span>
                   <span className="font-mono font-bold">2040,2 m</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Distancia al Blanco:</span>
+                  <span className="text-slate-600 dark:text-slate-400">Distancia al Blanco:</span>
                   <span className="font-mono text-sky-600 dark:text-sky-400 font-bold">
                     {distPlaneToTarget.toFixed(1)} m
                   </span>
@@ -674,17 +676,17 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
               </span>
               <div className="space-y-1 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Posición X:</span>
+                  <span className="text-slate-600 dark:text-slate-400">Posición X:</span>
                   <span className="font-mono font-bold">{bombX.toFixed(1)} m</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Altura sobre el mar:</span>
+                  <span className="text-slate-600 dark:text-slate-400">Altura sobre el mar:</span>
                   <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
                     {bombY.toFixed(1)} m
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Rapidez |V|:</span>
+                  <span className="text-slate-600 dark:text-slate-400">Rapidez |V|:</span>
                   <span className="font-mono font-bold">{bombSpeed.toFixed(1)} m/s</span>
                 </div>
               </div>
@@ -701,15 +703,15 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
               </span>
               <div className="space-y-1 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Altura acantilado h:</span>
+                  <span className="text-slate-600 dark:text-slate-400">Altura acantilado h:</span>
                   <span className="font-mono font-bold text-emerald-600">40,2 m</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Distancia costa-blanco d:</span>
+                  <span className="text-slate-600 dark:text-slate-400">Distancia costa-blanco d:</span>
                   <span className="font-mono font-bold text-emerald-600">36 m</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Distancia Avión-Blanco H:</span>
+                  <span className="text-slate-600 dark:text-slate-400">Distancia Avión-Blanco H:</span>
                   <span className="font-mono font-bold text-emerald-600">2040,2 m</span>
                 </div>
               </div>

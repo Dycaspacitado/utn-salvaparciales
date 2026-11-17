@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { Eye, Layers, RotateCcw } from 'lucide-react';
-import { useTheme } from '@/context/ThemeContext';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
+import { fitLogicalViewport } from '@/utils/canvasTheme';
 import { drawTechnicalGrid, drawVectorArrow } from './VectorUtils';
 import { EarthGravitationalMassSimulationConfig } from '@/types/exercise';
 
@@ -9,12 +10,12 @@ interface Props {
 }
 
 export const EarthGravitationalMassCanvas: React.FC<Props> = ({ config }) => {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
+  const theme = isDark ? 'dark' : 'light';
 
   // States
-  const [gVal, setGVal] = useState<number>(9.8); // m/s^2 (or 10)
+  const [gVal, setGVal] = useState<number>(10); // Canon pág. 3: |g| = 10 m/s^2 (alternable a 9.8)
   const [showHud, setShowHud] = useState<boolean>(true);
   const [viewMode, setViewMode] = useState<'physical' | 'dcl'>('physical');
 
@@ -32,10 +33,9 @@ export const EarthGravitationalMassCanvas: React.FC<Props> = ({ config }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
-
-    ctx.clearRect(0, 0, width, height);
+    const width = 800;
+    const height = 520;
+    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
     const earthCenterX = width / 2 - (viewMode === 'physical' ? 30 : 0);
@@ -92,7 +92,7 @@ export const EarthGravitationalMassCanvas: React.FC<Props> = ({ config }) => {
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 2;
       ctx.stroke();
-      ctx.fillStyle = '#fbbf24';
+      ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
       ctx.font = 'bold 11px monospace';
       ctx.fillText('RT = 6.400 km', earthCenterX + 35, earthCenterY - 8);
 
@@ -108,7 +108,7 @@ export const EarthGravitationalMassCanvas: React.FC<Props> = ({ config }) => {
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
       ctx.font = 'bold 9px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('m', testMassX, testMassY - 12);
@@ -196,38 +196,37 @@ export const EarthGravitationalMassCanvas: React.FC<Props> = ({ config }) => {
       ctx.fillStyle = '#10b981';
       ctx.font = 'bold 11px monospace';
       ctx.fillText(`Canon Cátedra: mT ≈ 6·10²⁴ kg`, hudX + 12, hudY + 115);
-    }
-  }, [isDark, viewMode, showHud, gVal, M_T]);
+    }  }, [isDark, viewMode, showHud, gVal, M_T, resizeTick]);
 
   return (
-    <div className="w-full flex flex-col items-center bg-slate-900 border border-slate-800 rounded-xl p-4 text-white">
+    <div className="w-full flex flex-col items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-slate-900 dark:text-white transition-colors">
       {/* Controls Bar */}
       <div className="w-full flex flex-wrap items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-2">
           <button
+            onClick={() => setGVal(10)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+              gVal === 10 ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300'
+            }`}
+          >
+            g = 10 m/s² (6.14·10²⁴ ≈ 6·10²⁴ kg)
+          </button>
+          <button
             onClick={() => setGVal(9.8)}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              gVal === 9.8 ? 'bg-blue-600 text-white' : 'bg-slate-700 hover:bg-slate-600 text-slate-300'
+              gVal === 9.8 ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300'
             }`}
           >
             g = 9.8 m/s² (6.02·10²⁴ kg)
           </button>
-          <button
-            onClick={() => setGVal(10)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              gVal === 10 ? 'bg-blue-600 text-white' : 'bg-slate-700 hover:bg-slate-600 text-slate-300'
-            }`}
-          >
-            g = 10 m/s² (6.14·10²⁴ kg)
-          </button>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+          <div className="flex bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5 border border-slate-200 dark:border-slate-700">
             <button
               onClick={() => setViewMode('physical')}
               className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium transition ${
-                viewMode === 'physical' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                viewMode === 'physical' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Layers size={12} />
@@ -236,7 +235,7 @@ export const EarthGravitationalMassCanvas: React.FC<Props> = ({ config }) => {
             <button
               onClick={() => setViewMode('dcl')}
               className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium transition ${
-                viewMode === 'dcl' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                viewMode === 'dcl' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Deducción Analítica
@@ -248,7 +247,7 @@ export const EarthGravitationalMassCanvas: React.FC<Props> = ({ config }) => {
             className={`p-1.5 rounded-lg border text-xs font-medium transition ${
               showHud
                 ? 'bg-blue-500/20 border-blue-500/40 text-blue-400'
-                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+                : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
             title="Alternar Telemetría"
           >
@@ -258,11 +257,9 @@ export const EarthGravitationalMassCanvas: React.FC<Props> = ({ config }) => {
       </div>
 
       {/* Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] bg-slate-950 rounded-lg overflow-hidden border border-slate-800">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] bg-slate-50 dark:bg-slate-950 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 transition-colors">
         <canvas
           ref={canvasRef}
-          width={800}
-          height={520}
           className="w-full h-full object-contain"
         />
       </div>

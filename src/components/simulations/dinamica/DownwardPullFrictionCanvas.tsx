@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { DownwardPullFrictionSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Eye, EyeOff, Layers, Play, Pause, Activity, FastForward, Clock } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -11,6 +12,7 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
   config,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros canónicos del Problema 43
   const massKg = config?.massKg ?? 4;
@@ -21,8 +23,8 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
   const g = 10;
 
   const thetaRad = (angleDeg * Math.PI) / 180;
-  const cosTheta = Math.cos(thetaRad); // 0.8
-  const sinTheta = Math.sin(thetaRad); // 0.6
+  const cosTheta = angleDeg === 37 ? 0.8 : Math.cos(thetaRad); // Canon UTN: cos 37° = 0,8
+  const sinTheta = angleDeg === 37 ? 0.6 : Math.sin(thetaRad); // Canon UTN: sen 37° = 0,6
 
   // Componentes de la fuerza F (hacia abajo y hacia adelante)
   const fX = appliedForceN * cosTheta; // 40 N
@@ -91,13 +93,13 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo técnico
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -212,7 +214,7 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = '9px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('CARRIL CINEMÁTICO DEDICADO EXTERIOR', startX, trackY - 10);
+      ctx.fillText('CARRIL CINEMÁTICO DEDICADO EXTERIOR', startX, trackY - 16);
 
       // Aceleración a = 9.5 m/s²
       drawVectorArrow(
@@ -222,8 +224,8 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
         startX + 120,
         trackY,
         '#ef4444',
-        'a⃗ = 9,50 m/s²',
-        { labelPosition: 'above', labelOffset: 8 }
+        'a = 9,50 m/s²',
+        { labelPosition: 'below', labelOffset: 12 }
       );
 
       // Velocidad actual v(t)
@@ -307,7 +309,7 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
         { labelPosition: 'end', labelOffset: 16 }
       );
 
-      // 2. Peso P = 40 N hacia abajo (anclaje descentrado a la izquierda para evitar solape con Fy)
+      // 2. Peso P = 40 N hacia abajo (etiqueta izquierda)
       drawVectorArrow(
         ctx,
         dclCenterX - 14,
@@ -316,7 +318,7 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
         dclCenterY + 115,
         '#ef4444',
         'P = 40 N',
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: 'left', labelOffset: 10 }
       );
 
       // 3. Fuerza aplicada F = 50 N hacia abajo a 37°
@@ -346,7 +348,7 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
       ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
       ctx.fillText('F_x = 40 N', fEndX - 20, dclCenterY - 12);
 
-      // Vector componente Fy = 30 N hacia abajo (descentrado a la derecha)
+      // Vector componente Fy = 30 N hacia abajo (etiqueta derecha lejos de P)
       drawVectorArrow(
         ctx,
         dclCenterX + 14,
@@ -355,7 +357,7 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
         dclCenterY + 85,
         '#0284c7',
         'F_y = 30 N',
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: 'right', labelOffset: 10 }
       );
 
       // 4. Rozamiento fr = 2 N hacia la izquierda
@@ -379,13 +381,13 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText('CARRIL EXTERIOR', carrilX, carrilY);
-      drawVectorArrow(ctx, carrilX - 35, carrilY + 20, carrilX + 35, carrilY + 20, '#ef4444', 'a⃗ = 9,5 m/s²', {
+      drawVectorArrow(ctx, carrilX - 35, carrilY + 20, carrilX + 35, carrilY + 20, '#ef4444', 'a = 9,5 m/s²', {
         labelPosition: 'end',
         labelOffset: 16,
       });
       ctx.restore();
     }
-  }, [viewMode, currentTime, currentPosM, currentVelMs, isPlaying, thetaRad]);
+  }, [viewMode, currentTime, currentPosM, currentVelMs, isPlaying, thetaRad, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
@@ -463,55 +465,56 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
       </div>
 
       {/* Canvas con altura garantizada estricta */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Telemetría HUD Flotante */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-slate-900/90 dark:bg-black/90 backdrop-blur-md border border-slate-700 text-white font-mono text-xs space-y-1.5 shadow-xl max-w-xs pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-700 pb-1">
-              <span className="font-bold text-sky-400 flex items-center gap-1.5">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1">
+              <span className="font-bold text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5" /> Telemetría Problema 43
               </span>
-              <span className="text-[10px] text-amber-400 uppercase">Fuerza a 37°</span>
+              <span className="text-[10px] text-amber-600 dark:text-amber-400 uppercase">Fuerza a 37°</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Tiempo:</span>
-              <span className="font-bold text-sky-400">{currentTime.toFixed(2)} s</span>
+              <span className="text-slate-600 dark:text-slate-400">Tiempo:</span>
+              <span className="font-bold text-sky-700 dark:text-sky-400">{currentTime.toFixed(2)} s</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Distancia Recorrida:</span>
-              <span className="font-bold text-emerald-400">
+              <span className="text-slate-600 dark:text-slate-400">Distancia Recorrida:</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-400">
                 {currentPosM.toFixed(2)} m / {totalDistanceM} m
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Aceleración a:</span>
-              <span className="font-bold text-sky-300">9,50 m/s² (2d/t²)</span>
+              <span className="text-slate-600 dark:text-slate-400">Aceleración a:</span>
+              <span className="font-bold text-sky-700 dark:text-sky-300">9,50 m/s² (2d/t²)</span>
             </div>
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-slate-400">Componente F_x:</span>
-              <span className="font-bold text-slate-200">40,0 N (50·cos 37°)</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Componente F_y:</span>
-              <span className="font-bold text-slate-200">30,0 N (50·sen 37°)</span>
+            <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
+              <span className="text-slate-600 dark:text-slate-400">Componente F_x:</span>
+              <span className="font-bold text-slate-800 dark:text-slate-200">40,0 N (50·cos 37°)</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Normal N:</span>
-              <span className="font-bold text-purple-300">70,0 N (P + F_y)</span>
-            </div>
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-amber-300 font-bold">a) Rozamiento f_r:</span>
-              <span className="font-bold text-amber-300">2,0 N (40 - 38 N)</span>
+              <span className="text-slate-600 dark:text-slate-400">Componente F_y:</span>
+              <span className="font-bold text-slate-800 dark:text-slate-200">30,0 N (50·sen 37°)</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-amber-300 font-bold">b) Coeficiente μ_c:</span>
-              <span className="font-bold text-amber-300">0,028 (2N / 70N)</span>
+              <span className="text-slate-600 dark:text-slate-400">Normal N:</span>
+              <span className="font-bold text-purple-700 dark:text-purple-300">70,0 N (P + F_y)</span>
+            </div>
+            <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
+              <span className="text-amber-700 dark:text-amber-300 font-bold">a) Rozamiento f_r:</span>
+              <span className="font-bold text-amber-700 dark:text-amber-300">2,0 N (40 - 38 N)</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-amber-700 dark:text-amber-300 font-bold">b) Coeficiente μ_c:</span>
+              <span className="font-bold text-amber-700 dark:text-amber-300">0,028 (2N / 70N)</span>
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 };

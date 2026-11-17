@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { Play, Pause, RotateCcw, Compass, Eye, Sparkles, Navigation } from 'lucide-react';
 import { VectorKinematicsSimulationConfig } from '@/types/exercise';
 
@@ -8,6 +9,7 @@ interface VectorKinematicsCanvasProps {
 
 export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Initial parameters
   const ax = config?.pointAX ?? 2;
@@ -97,9 +99,10 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
@@ -122,7 +125,7 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
     const toPxY = (yM: number) => originPxY - yM * scale;
 
     // Background
-    ctx.fillStyle = '#090d16';
+    ctx.fillStyle = isDark ? '#090d16' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
 
     // Subtle Cartesian Grid
@@ -161,7 +164,7 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
 
     // Coordinate Axes (X and Y) with glowing arrows
     const drawAxis = (x1: number, y1: number, x2: number, y2: number, label: string) => {
-      ctx.strokeStyle = '#94a3b8';
+      ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
@@ -179,7 +182,7 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
       ctx.fill();
 
       ctx.font = 'bold 12px monospace';
-      ctx.fillStyle = '#cbd5e1';
+      ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
       ctx.textAlign = 'center';
       ctx.fillText(label, x2 + (angle === 0 ? 14 : 0), y2 - (angle === -Math.PI / 2 ? 10 : 0));
     };
@@ -237,7 +240,7 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
       ctx.textBaseline = 'middle';
       const textWidth = ctx.measureText(label).width;
 
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.85)' : 'rgba(255, 255, 255, 0.94)';
       ctx.fillRect(midX + offsetX - textWidth / 2 - 4, midY + offsetY - 8, textWidth + 8, 16);
       ctx.strokeStyle = color;
       ctx.lineWidth = 1;
@@ -250,8 +253,8 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
 
     // 1. Position vectors r_A and r_B from origin (if enabled)
     if (showPositionVectors) {
-      drawVector(originPxX, originPxY, toPxX(ax), toPxY(ay), '#38bdf8', 'r⃗A (2î + 4ĵ) m', [4, 4], 1.8);
-      drawVector(originPxX, originPxY, toPxX(bx), toPxY(by), '#818cf8', 'r⃗B (10î + 14ĵ) m', [4, 4], 1.8);
+      drawVector(originPxX, originPxY, toPxX(ax), toPxY(ay), '#38bdf8', 'r_A (2î + 4ĵ) m', [4, 4], 1.8);
+      drawVector(originPxX, originPxY, toPxX(bx), toPxY(by), '#818cf8', 'r_B (10î + 14ĵ) m', [4, 4], 1.8);
     }
 
     // 2. Trajectory curve (spline)
@@ -273,13 +276,13 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
       const lbl = getSplinePoint(totalTime * 0.3);
       ctx.save();
       ctx.font = 'italic 10px Inter, sans-serif';
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.9)';
+      ctx.fillStyle = isDark ? 'rgba(148, 163, 184, 0.9)' : '#475569';
       ctx.textAlign = 'right';
       ctx.fillText('Trayectoria ilustrativa (el enunciado no la define)', toPxX(lbl.x) - 10, toPxY(lbl.y));
       ctx.restore();
     }
 
-    // 3. Displacement Vector Δr⃗ = r⃗B - r⃗A = (8î + 10ĵ) m
+    // 3. Displacement Vector Δr = r_B - r_A = (8î + 10ĵ) m
     if (showDisplacement) {
       // Component triangle projections
       if (showComponents) {
@@ -296,7 +299,7 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
         ctx.setLineDash([]);
 
         // Component labels
-        ctx.fillStyle = '#34d399';
+        ctx.fillStyle = isDark ? '#34d399' : '#047857';
         ctx.font = '10px monospace';
         ctx.textAlign = 'center';
         ctx.fillText('Δx = +8 m', (toPxX(ax) + toPxX(bx)) / 2, toPxY(ay) + 14);
@@ -311,13 +314,13 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
         toPxX(bx),
         toPxY(by),
         '#34d399',
-        'Δr⃗ = (8î + 10ĵ) m  (|Δr| = 12,81 m)',
+        'Δr = (8î + 10ĵ) m  (|Δr| = 12,81 m)',
         [],
         3
       );
     }
 
-    // 4. Initial Velocity v⃗A = 3 m/s ĵ (at point A)
+    // 4. Initial Velocity v_A = 3 m/s j (at point A)
     if (showVelocityVectors) {
       // Scale: 1 m/s = 1.5 m on canvas
       const vScale = 1.2;
@@ -327,25 +330,25 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
         toPxX(ax + 0 * vScale),
         toPxY(ay + 3 * vScale),
         '#fbbf24',
-        'v⃗A = 3 m/s ĵ',
+        'v_A = 3 m/s ĵ',
         [],
         2.5
       );
 
-      // Final Velocity v⃗B = 3 m/s î (at point B)
+      // Final Velocity v_B = 3 m/s i (at point B)
       drawVector(
         toPxX(bx),
         toPxY(by),
         toPxX(bx + 3 * vScale),
         toPxY(by + 0 * vScale),
         '#fbbf24',
-        'v⃗B = 3 m/s î',
+        'v_B = 3 m/s î',
         [],
         2.5
       );
     }
 
-    // 5. Average acceleration a⃗m = (0.3î - 0.3ĵ) m/s²
+    // 5. Average acceleration a_m = (0.3î - 0.3ĵ) m/s²
     if (showAcceleration) {
       // Draw a dedicated acceleration representation starting from mid-curve
       const midPt = getSplinePoint(5);
@@ -356,7 +359,7 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
         toPxX(midPt.x + 0.3 * aScale),
         toPxY(midPt.y - 0.3 * aScale),
         '#f87171',
-        'a⃗m = (0,3î - 0,3ĵ) m/s²',
+        'a_m = (0,3î - 0,3ĵ) m/s²',
         [],
         2.5
       );
@@ -386,7 +389,7 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
       ctx.stroke();
 
       // Text Badge
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.94)';
       ctx.fillRect(px - 40, py - 36, 80, 24);
       ctx.strokeStyle = color;
       ctx.lineWidth = 1;
@@ -407,7 +410,7 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
     const curPy = toPxY(cur.y);
 
     // Particle Trail
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 3.5;
     ctx.beginPath();
     const trailSteps = 25;
@@ -421,7 +424,7 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
     }
     ctx.stroke();
 
-    // Instantaneous velocity vector v⃗(t)
+    // Instantaneous velocity vector v(t)
     if (showVelocityVectors) {
       const curVmag = Math.sqrt(cur.vx * cur.vx + cur.vy * cur.vy);
       if (curVmag > 0.05) {
@@ -432,7 +435,7 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
           toPxX(cur.x + (cur.vx / curVmag) * 2.5 * vScaleCur),
           toPxY(cur.y + (cur.vy / curVmag) * 2.5 * vScaleCur),
           '#facc15',
-          `v⃗(t) = (${cur.vx.toFixed(1)}î + ${cur.vy.toFixed(1)}ĵ) m/s`,
+          `v(t) = (${cur.vx.toFixed(1)}î + ${cur.vy.toFixed(1)}ĵ) m/s`,
           [],
           2.5
         );
@@ -458,49 +461,36 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
     ctx.stroke();
 
     // Target callout on probe
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
-    ctx.fillRect(curPx + 10, curPy + 10, 115, 26);
-    ctx.strokeStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? 'rgba(2, 6, 23, 0.9)' : 'rgba(255, 255, 255, 0.94)';
+    ctx.fillRect(curPx + 10, curPy + 10, 122, 30);
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 1;
-    ctx.strokeRect(curPx + 10, curPy + 10, 115, 26);
+    ctx.strokeRect(curPx + 10, curPy + 10, 122, 30);
 
-    ctx.fillStyle = '#e2e8f0';
+    ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
     ctx.font = '10px monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(`t = ${time.toFixed(1)}s`, curPx + 16, curPy + 23);
-    ctx.fillText(`r⃗ = (${cur.x.toFixed(1)}, ${cur.y.toFixed(1)})m`, curPx + 16, curPy + 33);
-  }, [
-    time,
-    ax,
-    ay,
-    bx,
-    by,
-    totalTime,
-    showPositionVectors,
-    showDisplacement,
-    showVelocityVectors,
-    showAcceleration,
-    showComponents,
-  ]);
+    ctx.fillText(`t = ${time.toFixed(1)}s`, curPx + 16, curPy + 22);
+    ctx.fillText(`r = (${cur.x.toFixed(1)}, ${cur.y.toFixed(1)})m`, curPx + 16, curPy + 35);
+  }, [time, ax, ay, bx, by, totalTime, showPositionVectors, showDisplacement, showVelocityVectors, showAcceleration, showComponents, isDark, resizeTick]);
 
   const currentPt = getSplinePoint(time);
-
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-2xl space-y-4">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-2xl space-y-4">
       {/* Simulation Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400">
+          <div className="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-sky-700 dark:text-cyan-400">
             <Compass className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               Plano Cartesiano X-Y: Desplazamiento, Velocidad y Aceleración Media
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-sky-700 dark:text-cyan-300 border border-cyan-500/30">
                 1:1 Vectorial
               </span>
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Evolución temporal continua entre A(2 m, 4 m) y B(10 m, 14 m) con vectores cinemáticos rigurosos.
             </p>
           </div>
@@ -512,8 +502,8 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
             onClick={() => setShowDisplacement(!showDisplacement)}
             className={`px-2.5 py-1 rounded-lg border transition-all ${
               showDisplacement
-                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-                : 'bg-slate-800 border-slate-700 text-slate-400'
+                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
             }`}
           >
             Δr⃗ Desplazamiento
@@ -522,8 +512,8 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
             onClick={() => setShowVelocityVectors(!showVelocityVectors)}
             className={`px-2.5 py-1 rounded-lg border transition-all ${
               showVelocityVectors
-                ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
-                : 'bg-slate-800 border-slate-700 text-slate-400'
+                ? 'bg-amber-500/15 border-amber-500/30 text-amber-700 dark:text-amber-300'
+                : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
             }`}
           >
             v⃗ Velocidades
@@ -532,8 +522,8 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
             onClick={() => setShowAcceleration(!showAcceleration)}
             className={`px-2.5 py-1 rounded-lg border transition-all ${
               showAcceleration
-                ? 'bg-rose-500/15 border-rose-500/30 text-rose-300'
-                : 'bg-slate-800 border-slate-700 text-slate-400'
+                ? 'bg-rose-500/15 border-rose-500/30 text-rose-700 dark:text-rose-300'
+                : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
             }`}
           >
             a⃗m Aceleración Media
@@ -542,8 +532,8 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
             onClick={() => setShowPositionVectors(!showPositionVectors)}
             className={`px-2.5 py-1 rounded-lg border transition-all ${
               showPositionVectors
-                ? 'bg-cyan-500/15 border-cyan-500/30 text-cyan-300'
-                : 'bg-slate-800 border-slate-700 text-slate-400'
+                ? 'bg-cyan-500/15 border-cyan-500/30 text-sky-700 dark:text-cyan-300'
+                : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
             }`}
           >
             r⃗A / r⃗B Posición
@@ -552,41 +542,41 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
       </div>
 
       {/* Main Canvas Viewport */}
-      <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[560px] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+      <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[560px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Real-time Telemetry HUD Overlay */}
-        <div className="absolute top-3 left-3 bg-slate-900/90 backdrop-blur-md border border-slate-800 p-3 rounded-2xl text-xs space-y-1.5 shadow-xl pointer-events-none">
-          <div className="font-mono text-[11px] text-cyan-400 font-bold flex items-center gap-1.5">
+        <div className="absolute top-3 left-3 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 p-3 rounded-2xl text-xs space-y-1.5 shadow-xl pointer-events-none">
+          <div className="font-mono text-[11px] text-sky-700 dark:text-cyan-400 font-bold flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" /> Telemetría Instantánea
           </div>
-          <div className="font-mono text-slate-300 space-y-0.5">
-            <div>Tiempo: <span className="text-cyan-300 font-semibold">{time.toFixed(2)} s</span> / {totalTime} s</div>
-            <div>Posición r⃗(t): <span className="text-emerald-300 font-semibold">({currentPt.x.toFixed(2)} î + {currentPt.y.toFixed(2)} ĵ) m</span></div>
-            <div>Velocidad v⃗(t): <span className="text-amber-300 font-semibold">({currentPt.vx.toFixed(2)} î + {currentPt.vy.toFixed(2)} ĵ) m/s</span></div>
+          <div className="font-mono text-slate-700 dark:text-slate-300 space-y-0.5">
+            <div>Tiempo: <span className="text-sky-700 dark:text-cyan-300 font-semibold">{time.toFixed(2)} s</span> / {totalTime} s</div>
+            <div>Posición r⃗(t): <span className="text-emerald-700 dark:text-emerald-300 font-semibold">({currentPt.x.toFixed(2)} î + {currentPt.y.toFixed(2)} ĵ) m</span></div>
+            <div>Velocidad v⃗(t): <span className="text-amber-700 dark:text-amber-300 font-semibold">({currentPt.vx.toFixed(2)} î + {currentPt.vy.toFixed(2)} ĵ) m/s</span></div>
             <div>Rapidez |v⃗|: <span className="text-amber-200 font-semibold">{Math.sqrt(currentPt.vx ** 2 + currentPt.vy ** 2).toFixed(2)} m/s</span></div>
           </div>
         </div>
 
         {/* Key Official Results HUD Overlay */}
-        <div className="absolute bottom-3 right-3 bg-slate-900/90 backdrop-blur-md border border-slate-800 p-3 rounded-2xl text-xs space-y-1 shadow-xl max-w-[280px]">
-          <div className="text-[11px] font-semibold text-slate-300 flex items-center gap-1">
-            <Navigation className="w-3.5 h-3.5 text-cyan-400" /> Resultados Oficiales
+        <div className="absolute bottom-3 right-3 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 p-3 rounded-2xl text-xs space-y-1 shadow-xl max-w-[280px]">
+          <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+            <Navigation className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400" /> Resultados Oficiales
           </div>
-          <div className="font-mono text-[11px] text-emerald-400">
+          <div className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
             Δr⃗ = 8 î + 10 ĵ (m)
           </div>
-          <div className="font-mono text-[11px] text-amber-400">
+          <div className="font-mono text-[11px] text-amber-700 dark:text-amber-400">
             v⃗m = 0,8 î + 1 ĵ (m/s)
           </div>
-          <div className="font-mono text-[11px] text-rose-400">
+          <div className="font-mono text-[11px] text-rose-700 dark:text-rose-400">
             a⃗m = 0,3 î - 0,3 ĵ (m/s²)
           </div>
         </div>
       </div>
 
       {/* Interactive Controls & Playback */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-950/70 p-3 rounded-2xl border border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-50/90 dark:bg-slate-950/70 p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
@@ -605,7 +595,7 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
               setIsPlaying(false);
               setTime(0);
             }}
-            className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1.5 transition-colors"
+            className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs flex items-center gap-1.5 transition-colors"
             title="Reiniciar a t = 0 s"
           >
             <RotateCcw className="w-4 h-4" />
@@ -615,7 +605,7 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
 
         {/* Time Slider */}
         <div className="flex-1 min-w-[200px] flex items-center gap-3">
-          <span className="text-xs font-mono text-slate-400 min-w-[45px]">
+          <span className="text-xs font-mono text-slate-600 dark:text-slate-400 min-w-[45px]">
             {time.toFixed(1)} s
           </span>
           <input
@@ -628,9 +618,9 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
               setIsPlaying(false);
               setTime(parseFloat(e.target.value));
             }}
-            className="w-full accent-cyan-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
+            className="w-full accent-cyan-500 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg cursor-pointer"
           />
-          <span className="text-xs font-mono text-slate-400">
+          <span className="text-xs font-mono text-slate-600 dark:text-slate-400">
             {totalTime} s
           </span>
         </div>
@@ -642,7 +632,7 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
               setIsPlaying(false);
               setTime(0);
             }}
-            className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-cyan-950 border border-cyan-800 text-cyan-300 hover:bg-cyan-900 transition-colors"
+            className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-cyan-950 border border-cyan-800 text-sky-700 dark:text-cyan-300 hover:bg-cyan-900 transition-colors"
           >
             Punto A (t=0)
           </button>
@@ -651,7 +641,7 @@ export const VectorKinematicsCanvas: React.FC<VectorKinematicsCanvasProps> = ({ 
               setIsPlaying(false);
               setTime(5);
             }}
-            className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 transition-colors"
+            className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
           >
             Medio (t=5s)
           </button>

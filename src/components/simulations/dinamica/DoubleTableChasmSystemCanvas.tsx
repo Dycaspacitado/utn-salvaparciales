@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { DoubleTableChasmSystemSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Sliders, Eye, EyeOff, Layers } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface DoubleTableChasmSystemCanvasProps {
 
 export const DoubleTableChasmSystemCanvas: React.FC<DoubleTableChasmSystemCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const m1Default = config?.m1Kg ?? 5; // 5 kg
   const m2Default = config?.m2Kg ?? 15; // 15 kg
@@ -81,13 +83,13 @@ export const DoubleTableChasmSystemCanvas: React.FC<DoubleTableChasmSystemCanvas
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo técnico
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -600,12 +602,12 @@ export const DoubleTableChasmSystemCanvas: React.FC<DoubleTableChasmSystemCanvas
       );
       ctx.restore();
     }
-  }, [viewMode, m1, m2, m3, g, accel, t1, t2, p1, p2, p3, currentDisp, simTime]);
+  }, [viewMode, m1, m2, m3, g, accel, t1, t2, p1, p2, p3, currentDisp, simTime, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Toolbar Superior */}
@@ -645,8 +647,10 @@ export const DoubleTableChasmSystemCanvas: React.FC<DoubleTableChasmSystemCanvas
         </div>
 
         {/* HUD Telemetría Dinámica */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-xs space-y-1.5 pointer-events-none">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
               <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">Sistema Doble Mesa y Abismo</span>
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">
@@ -656,27 +660,27 @@ export const DoubleTableChasmSystemCanvas: React.FC<DoubleTableChasmSystemCanvas
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               <div>
-                <span className="text-[10px] text-slate-400 block">Masa m₁:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Masa m₁:</span>
                 <span className="font-bold text-sky-600 dark:text-sky-400">{m1} kg</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Masa m₂:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Masa m₂:</span>
                 <span className="font-bold text-indigo-600 dark:text-indigo-400">{m2} kg</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Masa m₃:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Masa m₃:</span>
                 <span className="font-bold text-rose-600 dark:text-rose-400">{m3} kg</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Aceleración a:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Aceleración a:</span>
                 <span className="font-bold text-yellow-600 dark:text-yellow-400">{accel.toFixed(2)} m/s²</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Tensión T₁ = m₁·a:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Tensión T₁ = m₁·a:</span>
                 <span className="font-bold text-sky-600 dark:text-sky-400">{t1.toFixed(1)} N</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Tensión T₂ = m₂·a:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Tensión T₂ = m₂·a:</span>
                 <span className="font-bold text-indigo-600 dark:text-indigo-400">{t2.toFixed(1)} N</span>
               </div>
             </div>
@@ -686,7 +690,6 @@ export const DoubleTableChasmSystemCanvas: React.FC<DoubleTableChasmSystemCanvas
             </div>
           </div>
         )}
-      </div>
 
       {/* Controles de Simulación */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">

@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { CurvatureRadiusTrajectorySimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, CircleDot, Sparkles, Navigation } from 'lucide-react';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
@@ -13,6 +14,7 @@ const notableSin = (deg: number) => (deg === 37 ? 0.6 : deg === 53 ? 0.8 : Math.
 
 export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectoryCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const v0 = config?.v0 ?? 60; // 60 m/s
   const angleDeg = config?.angleDeg ?? 53; // 53°
@@ -89,9 +91,10 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
@@ -100,9 +103,9 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
 
     // Fondo técnico
     const grad = ctx.createLinearGradient(0, 0, 0, height);
-    grad.addColorStop(0, '#09111e');
+    grad.addColorStop(0, isDark ? '#09111e' : '#f8fafc');
     grad.addColorStop(0.7, '#0f1d33');
-    grad.addColorStop(1, '#08101d');
+    grad.addColorStop(1, isDark ? '#08101d' : '#f8fafc');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
@@ -138,7 +141,7 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
     ctx.stroke();
 
     // Grilla métrica horizontal cada 50 m
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(148, 163, 184, 0.25)';
     ctx.fillStyle = 'rgba(148, 163, 184, 0.6)';
     ctx.font = '10px monospace';
     ctx.textAlign = 'center';
@@ -217,7 +220,7 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
 
     // Estela recorrida
     if (curT > 0) {
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       const nSteps = 50;
@@ -240,7 +243,7 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
     ctx.beginPath();
     ctx.arc(vSX, vSY, 5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#fef08a';
+    ctx.fillStyle = isDark ? '#fef08a' : '#b45309';
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`Vértice (h = ${hMax.toFixed(1)}m)`, vSX, vSY - 10);
@@ -263,7 +266,7 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
     const vEndX = pSX + vLenPix * Math.cos(-thetaRad);
     const vEndY = pSY + vLenPix * Math.sin(-thetaRad);
 
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(pSX, pSY);
@@ -293,10 +296,9 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
     ctx.font = 'bold 9px monospace';
     ctx.fillText(`a_n = ${an.toFixed(1)} m/s²`, pSX + 14, pSY + 22);
 
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.fillText(`v = ${vMag.toFixed(1)} m/s`, vEndX + 4, vEndY - 4);
-  }, [t, showOsculatingCircle, activeTab, curT, x, y, vMag, thetaRad, an, at, R_cur]);
-
+  }, [t, showOsculatingCircle, activeTab, curT, x, y, vMag, thetaRad, an, at, R_cur, isDark, resizeTick]);
   return (
     <div className="w-full space-y-4">
       {/* Pestañas */}
@@ -354,12 +356,12 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
 
       {activeTab === 'scenario' ? (
         <div className="space-y-3">
-          <div className="relative w-full aspect-[16/9] min-h-[340px] max-h-[460px] rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-inner">
+          <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-inner transition-colors duration-300">
             <canvas ref={canvasRef} className="w-full h-full block" />
 
             <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
               <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-white text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
-                <Navigation className="w-3.5 h-3.5 text-sky-400" />
+                <Navigation className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
                 v₀ = 60 m/s (53°)
               </span>
               <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-pink-300 text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
@@ -440,7 +442,7 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
           {/* Telemetría Intrínseca */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             <div className="p-4 rounded-2xl bg-white dark:bg-[#12161f] border border-sky-200 dark:border-sky-900/40 shadow-sm space-y-1">
-              <span className="text-slate-400">Velocidad Instantánea:</span>
+              <span className="text-slate-600 dark:text-slate-400">Velocidad Instantánea:</span>
               <p className="font-mono font-bold text-slate-800 dark:text-slate-200 text-sm">
                 |v| = {vMag.toFixed(1)} m/s ({thetaDeg.toFixed(1)}°)
               </p>

@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { BesselLensPositionsSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Target, Sparkles, CheckCircle2 } from 'lucide-react';
 
@@ -8,6 +9,7 @@ interface BesselLensPositionsCanvasProps {
 
 export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const totalD = config?.screenDistCm || 18; // D = 18 cm
   const f = config?.focalLengthCm || 4; // F = 4 cm
@@ -45,15 +47,16 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
 
     // Fondo oscuro
-    ctx.fillStyle = '#060a14';
+    ctx.fillStyle = isDark ? '#060a14' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
 
     // Eje óptico horizontal
@@ -136,7 +139,7 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
     // 5. Trazado de Rayos de Luz
     if (s > f) {
       // Rayo 1: Paralelo que se refracta pasando por el foco F'
-      ctx.strokeStyle = '#fbbf24';
+      ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(objX, objTipY);
@@ -154,7 +157,7 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
       // Rayo 2: Pasa por el centro óptico sin desviarse
       const slope2 = (axisY - objTipY) / (currentLensX - objX);
       const ray2ScreenY = axisY + slope2 * (screenX - currentLensX);
-      ctx.strokeStyle = '#34d399';
+      ctx.strokeStyle = isDark ? '#34d399' : '#047857';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(objX, objTipY);
@@ -190,12 +193,12 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
         ctx.fill();
 
         ctx.font = '10px Inter, sans-serif';
-        ctx.fillStyle = '#f87171';
+        ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
         ctx.textAlign = 'left';
         ctx.fillText('Desenfocado', screenX + 12, blurY);
       }
     }
-  }, [lensPos, totalD, f, baseObjectH, isInFocus, isPos1, isPos2, s, focusError]);
+  }, [lensPos, totalD, f, baseObjectH, isInFocus, isPos1, isPos2, s, focusError, isDark, resizeTick]);
 
   const drawObjectArrow = (
     ctx: CanvasRenderingContext2D,
@@ -269,19 +272,18 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
     ctx.fillText(`Lente (F = 4 cm)`, x, y - h / 2 - 8);
     ctx.restore();
   };
-
   return (
-    <div className="w-full bg-[#080d1a] border border-slate-800 rounded-3xl p-5 shadow-2xl flex flex-col gap-4">
+    <div className="w-full bg-white dark:bg-[#080d1a] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-2xl flex flex-col gap-4">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800/80">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
-            <h3 className="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               Método de Bessel: Dos Posiciones Conjugadas de la Lente
             </h3>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Objeto a 18 cm de la pantalla con lente convergente de F = 4 cm
           </p>
         </div>
@@ -289,42 +291,42 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
         {/* Reinicio */}
         <button
           onClick={() => setLensPos(6.0)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-cyan-400" />
+          <RotateCcw className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400" />
           <span>Reiniciar (x = 6 cm)</span>
         </button>
       </div>
 
       {/* Canvas High-DPI */}
-      <div className="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-slate-800 bg-[#050a14]">
+      <div className="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#050a14]">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Telemetría Flotante Superior */}
-        <div className="absolute top-3 right-3 bg-slate-900/90 backdrop-blur-md border border-slate-800 p-3.5 rounded-xl shadow-lg text-xs space-y-1.5 font-mono pointer-events-none">
+        <div className="absolute top-3 right-3 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 p-3.5 rounded-xl shadow-lg text-xs space-y-1.5 font-mono pointer-events-none">
           <div className="flex items-center justify-between gap-4">
-            <span className="text-slate-400">Distancia Pantalla D:</span>
+            <span className="text-slate-600 dark:text-slate-400">Distancia Pantalla D:</span>
             <span className="text-white font-bold">{totalD} cm</span>
           </div>
           <div className="flex items-center justify-between gap-4">
-            <span className="text-cyan-400">Posición Lente x:</span>
-            <span className="text-cyan-300 font-bold">{lensPos.toFixed(1)} cm</span>
+            <span className="text-sky-700 dark:text-cyan-400">Posición Lente x:</span>
+            <span className="text-sky-700 dark:text-cyan-300 font-bold">{lensPos.toFixed(1)} cm</span>
           </div>
           <div className="flex items-center justify-between gap-4">
-            <span className="text-amber-400">Imagen en Pantalla x':</span>
-            <span className="text-amber-300 font-bold">{screenImagePos.toFixed(1)} cm</span>
+            <span className="text-amber-700 dark:text-amber-400">Imagen en Pantalla x':</span>
+            <span className="text-amber-700 dark:text-amber-300 font-bold">{screenImagePos.toFixed(1)} cm</span>
           </div>
-          <div className="pt-1.5 border-t border-slate-800 text-[11px]">
+          <div className="pt-1.5 border-t border-slate-200 dark:border-slate-800 text-[11px]">
             {isPos1 ? (
-              <span className="text-emerald-400 font-bold flex items-center gap-1">
+              <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Posición 1: Enfoque Mayor (A = -2, y' = -10 cm)
               </span>
             ) : isPos2 ? (
-              <span className="text-emerald-400 font-bold flex items-center gap-1">
+              <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Posición 2: Enfoque Menor (A = -0.5, y' = -2.5 cm)
               </span>
             ) : (
-              <span className="text-rose-400 font-bold">
+              <span className="text-rose-700 dark:text-rose-400 font-bold">
                 Lente fuera de foco (desplaza hacia 6 cm o 12 cm)
               </span>
             )}
@@ -335,10 +337,10 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
       {/* Controles interactivos */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
         {/* Slider de posición de lente */}
-        <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
+        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
             <span>Deslizar Lente sobre el Riel (x):</span>
-            <span className="font-mono text-cyan-400 font-bold">{lensPos.toFixed(1)} cm</span>
+            <span className="font-mono text-sky-700 dark:text-cyan-400 font-bold">{lensPos.toFixed(1)} cm</span>
           </div>
           <input
             type="range"
@@ -347,32 +349,32 @@ export const BesselLensPositionsCanvas: React.FC<BesselLensPositionsCanvasProps>
             step="0.1"
             value={lensPos}
             onChange={(e) => setLensPos(parseFloat(e.target.value))}
-            className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+            className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400"
           />
           <div className="flex justify-between text-[10px] font-mono text-slate-500">
             <span>3 cm</span>
-            <span className="text-emerald-400 font-bold">6 cm (Posición 1)</span>
+            <span className="text-emerald-700 dark:text-emerald-400 font-bold">6 cm (Posición 1)</span>
             <span>9 cm (Centro)</span>
-            <span className="text-emerald-400 font-bold">12 cm (Posición 2)</span>
+            <span className="text-emerald-700 dark:text-emerald-400 font-bold">12 cm (Posición 2)</span>
             <span>15 cm</span>
           </div>
         </div>
 
         {/* Presets de salto a las 2 posiciones conjugadas */}
-        <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col justify-between gap-2">
-          <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-2">
+          <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
             Saltar a las Posiciones de Bessel:
           </span>
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => setLensPos(6.0)}
-              className="px-3 py-2 rounded-xl bg-cyan-950/60 hover:bg-cyan-900/80 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition-all cursor-pointer text-center"
+              className="px-3 py-2 rounded-xl bg-cyan-950/60 hover:bg-cyan-900/80 border border-cyan-500/40 text-sky-700 dark:text-cyan-300 text-xs font-bold transition-all cursor-pointer text-center"
             >
               🎯 Posición 1: x = 6 cm (Mayor)
             </button>
             <button
               onClick={() => setLensPos(12.0)}
-              className="px-3 py-2 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/80 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-all cursor-pointer text-center"
+              className="px-3 py-2 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/80 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition-all cursor-pointer text-center"
             >
               🎯 Posición 2: x = 12 cm (Menor)
             </button>

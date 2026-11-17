@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { LinkedSystemsComparisonSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Eye, EyeOff, Trophy, Layers } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface LinkedSystemsComparisonCanvasProps {
 
 export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const p1 = config?.p1N ?? 20; // 20 N => m1 = 2 kg
   const p2 = config?.p2N ?? 1; // 1 N => m2 = 0.1 kg
@@ -85,13 +87,13 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -403,7 +405,7 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
       ctx.font = 'bold 11px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`DCL CUERPO 1 (${activeMode.toUpperCase()})`, dclBoxX, dclBoxY - 115);
+      ctx.fillText(`DCL CUERPO 1 (${activeMode.toUpperCase()})`, dclBoxX, dclBoxY - 150);
 
       // Partícula en DCL
       ctx.fillStyle = '#0284c7';
@@ -433,7 +435,7 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
       ctx.fillText(`a = ${currAccel.toFixed(2)} m/s²`, dclBoxX, dclBoxY + 98);
       ctx.restore();
     }
-  }, [activeMode, disp_a, disp_b, disp_c, a_a, a_b, a_c, t_a, t_b, t_c, simTime]);
+  }, [activeMode, disp_a, disp_b, disp_c, a_a, a_b, a_c, t_a, t_b, t_c, simTime, isDark, resizeTick]);
 
   return (
     <div className="w-full space-y-3">
@@ -508,13 +510,15 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
         </button>
       </div>
 
-      {/* Canvas Container: ALTURA FIJA GARANTIZADA w-full h-[480px] sm:h-[520px] */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner">
+      {/* Canvas Container: ALTURA FIJA GARANTIZADA w-full h-[540px] sm:h-[600px] lg:h-[640px] */}
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD Telemetría Comparativa */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-sm space-y-1.5 pointer-events-none">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
               <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">
                 {activeMode === 'race' ? 'Telemetría Carrera Comparativa' : `Telemetría Caso ${activeMode.toUpperCase()}`}
@@ -547,7 +551,6 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
             </div>
           </div>
         )}
-      </div>
 
       {/* Controles de Simulación */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">

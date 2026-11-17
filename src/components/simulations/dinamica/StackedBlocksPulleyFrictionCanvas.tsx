@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { StackedBlocksPulleyFrictionSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Play, Pause, Layers, Eye, EyeOff, Activity, ShieldCheck, Box } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid } from './VectorUtils';
@@ -13,6 +14,7 @@ export const StackedBlocksPulleyFrictionCanvas: React.FC<StackedBlocksPulleyFric
   config,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const [setupCase, setSetupCase] = useState<CaseType>(config?.setupCase ?? 'c');
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -120,13 +122,13 @@ export const StackedBlocksPulleyFrictionCanvas: React.FC<StackedBlocksPulleyFric
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const w = rect.width;
     const h = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, w, h);
@@ -299,61 +301,79 @@ export const StackedBlocksPulleyFrictionCanvas: React.FC<StackedBlocksPulleyFric
       ctx.restore();
     } else {
       // MODO 2: DCL DESACOPLADO CON DESGLOSE VERTICAL DE INTERFASE
+      const sc = Math.min(1, w / 460);
       // Bloque A arriba
       const dclAX = w * 0.5;
-      const dclAY = h * 0.28;
+      const dclAY = h * 0.27;
 
       // Bloque B abajo
       const dclBX = w * 0.5;
       const dclBY = h * 0.72;
 
-      const fSc = 2.4;
+      const fSc = 2.0 * sc;
 
       // --- DCL Bloque A ---
       ctx.save();
       ctx.translate(dclAX, dclAY);
 
+      const boxAW = Math.round(70 * sc);
+      const boxAH = Math.round(44 * sc);
+      const axisLenA = Math.round(115 * sc);
+
       ctx.strokeStyle = isDark ? '#475569' : '#cbd5e1';
       ctx.setLineDash([4, 4]);
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(-130, 0);
-      ctx.lineTo(130, 0);
-      ctx.moveTo(0, -70);
-      ctx.lineTo(0, 70);
+      ctx.moveTo(-axisLenA, 0);
+      ctx.lineTo(axisLenA, 0);
+      ctx.moveTo(0, -64);
+      ctx.lineTo(0, 64);
       ctx.stroke();
       ctx.setLineDash([]);
 
       ctx.fillStyle = isDark ? 'rgba(168, 85, 247, 0.2)' : 'rgba(147, 51, 234, 0.15)';
       ctx.strokeStyle = '#9333ea';
       ctx.lineWidth = 2.5;
-      ctx.fillRect(-35, -22, 70, 44);
-      ctx.strokeRect(-35, -22, 70, 44);
+      ctx.fillRect(-boxAW / 2, -boxAH / 2, boxAW, boxAH);
+      ctx.strokeRect(-boxAW / 2, -boxAH / 2, boxAW, boxAH);
 
       ctx.fillStyle = isDark ? '#c084fc' : '#7e22ce';
-      ctx.font = 'bold 12px ui-monospace, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(`Bloque A (${ma} kg)`, 0, -28);
+      ctx.font = `bold ${w < 380 ? 10.5 : 12}px ui-monospace, monospace`;
+      ctx.textAlign = 'right';
+      ctx.fillText(`Bloque A (${ma} kg)`, -boxAW / 2 - 6, -boxAH / 2 - 4);
 
       // Normal de apoyo NAB (hacia arriba) y Peso PA (hacia abajo)
-      drawVectorArrow(ctx, 0, 0, 0, -nab * 1.0, '#06b6d4', 'N_AB = 40 N', { labelPosition: 'end', labelOffset: 14 });
-      drawVectorArrow(ctx, 0, 0, 0, pa * 1.0, '#ef4444', 'P_A = 40 N', { labelPosition: 'end', labelOffset: 14 });
+      drawVectorArrow(ctx, 0, -boxAH / 2, 0, -boxAH / 2 - nab * 0.9, '#06b6d4', 'N_AB = 40 N', { labelPosition: 'end', labelOffset: 14 });
+      drawVectorArrow(ctx, 0, boxAH / 2, 0, boxAH / 2 + pa * 0.9, '#ef4444', 'P_A = 40 N', { labelPosition: 'end', labelOffset: 14 });
 
       if (setupCase === 'b') {
         // Tensión T tira a la derecha
-        drawVectorArrow(ctx, 0, 0, tension * fSc * 2.5, 0, '#10b981', 'T = 10 N (cuerda)', { labelPosition: 'end', labelOffset: 14 });
+        drawVectorArrow(ctx, boxAW / 2, 0, boxAW / 2 + tension * fSc * 2.1, 0, '#10b981', w < 380 ? 'T = 10 N' : 'T = 10 N (cuerda)', {
+          labelPosition: 'end',
+          labelOffset: 12,
+        });
         // Rozamiento fBA tira a la izquierda (debido al avance de B a la izq)
-        drawVectorArrow(ctx, 0, 0, -activeFrInter * fSc * 2.5, 0, '#f59e0b', 'f_BA = 10 N', { labelPosition: 'end', labelOffset: 14 });
+        drawVectorArrow(ctx, -boxAW / 2, 0, -boxAW / 2 - activeFrInter * fSc * 2.1, 0, '#f59e0b', 'f_BA = 10 N', {
+          labelPosition: 'end',
+          labelOffset: 12,
+        });
       } else if (setupCase === 'c') {
         // Tensión de la polea tira a la derecha (porque A va a la derecha)
-        drawVectorArrow(ctx, 0, 0, tension * fSc * 2.5, 0, '#10b981', 'T = 10 N', { labelPosition: 'end', labelOffset: 14 });
+        drawVectorArrow(ctx, boxAW / 2, 0, boxAW / 2 + tension * fSc * 2.1, 0, '#10b981', 'T = 10 N', {
+          labelPosition: 'end',
+          labelOffset: 12,
+        });
         // Rozamiento fBA tira a la izquierda (se opone al avance de A a la der)
-        drawVectorArrow(ctx, 0, 0, -activeFrInter * fSc * 2.5, 0, '#f59e0b', 'f_BA = 10 N', { labelPosition: 'end', labelOffset: 14 });
+        drawVectorArrow(ctx, -boxAW / 2, 0, -boxAW / 2 - activeFrInter * fSc * 2.1, 0, '#f59e0b', 'f_BA = 10 N', {
+          labelPosition: 'end',
+          labelOffset: 12,
+        });
       } else {
-        // En caso a, v = cte => fr = 0
+        // En caso a, v = cte => fr = 0 (fuera del eje vertical de P_A)
         ctx.fillStyle = '#10b981';
-        ctx.font = '11px ui-monospace, monospace';
-        ctx.fillText('f_AB = 0 (Sin aceleración relativa)', 0, 36);
+        ctx.font = `${w < 380 ? 9.5 : 11}px ui-monospace, monospace`;
+        ctx.textAlign = 'left';
+        ctx.fillText(w < 380 ? 'f_AB = 0' : 'f_AB = 0 (Sin aceleración relativa)', boxAW / 2 + 10, 4);
       }
       ctx.restore();
 
@@ -361,53 +381,83 @@ export const StackedBlocksPulleyFrictionCanvas: React.FC<StackedBlocksPulleyFric
       ctx.save();
       ctx.translate(dclBX, dclBY);
 
+      const boxBW = Math.round(96 * sc);
+      const boxBH = Math.round(48 * sc);
+      const axisLenB = Math.round(145 * sc);
+
       ctx.strokeStyle = isDark ? '#475569' : '#cbd5e1';
       ctx.setLineDash([4, 4]);
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(-160, 0);
-      ctx.lineTo(160, 0);
-      ctx.moveTo(0, -90);
-      ctx.lineTo(0, 90);
+      ctx.moveTo(-axisLenB, 0);
+      ctx.lineTo(axisLenB, 0);
+      ctx.moveTo(0, -85);
+      ctx.lineTo(0, 85);
       ctx.stroke();
       ctx.setLineDash([]);
 
       ctx.fillStyle = isDark ? 'rgba(56, 189, 248, 0.2)' : 'rgba(2, 132, 199, 0.15)';
       ctx.strokeStyle = '#0284c7';
       ctx.lineWidth = 2.5;
-      ctx.fillRect(-50, -24, 100, 48);
-      ctx.strokeRect(-50, -24, 100, 48);
+      ctx.fillRect(-boxBW / 2, -boxBH / 2, boxBW, boxBH);
+      ctx.strokeRect(-boxBW / 2, -boxBH / 2, boxBW, boxBH);
 
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 12px ui-monospace, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(`Bloque B (${mb} kg)`, 0, -32);
+      ctx.font = `bold ${w < 380 ? 10.5 : 12}px ui-monospace, monospace`;
+      ctx.textAlign = 'right';
+      ctx.fillText(`Bloque B (${mb} kg)`, -boxBW / 2 - 6, -boxBH / 2 - 4);
 
       // Normal de la mesa (hacia arriba) = 120 N
-      drawVectorArrow(ctx, 0, 0, 0, -nTable * 0.6, '#06b6d4', 'N_mesa = 120 N', { labelPosition: 'end', labelOffset: 14 });
-      // Peso PB (hacia abajo) = 80 N y Normal de contacto N'AB ejercida por A hacia abajo = 40 N
-      drawVectorArrow(ctx, -10, 0, -10, pb * 0.6, '#ef4444', 'P_B = 80 N', { labelPosition: 'end', labelOffset: 14 });
-      drawVectorArrow(ctx, 10, 0, 10, nab * 0.6, '#f87171', "N'_AB = 40 N", { labelPosition: 'end', labelOffset: 14 });
+      drawVectorArrow(ctx, 0, -boxBH / 2, 0, -boxBH / 2 - nTable * 0.5, '#06b6d4', 'N_mesa = 120 N', {
+        labelPosition: 'end',
+        labelOffset: 14,
+      });
+      // Peso PB (hacia abajo) = 80 N (etiqueta izquierda) y N'AB = 40 N (etiqueta derecha o abajo separada)
+      const pbX = -Math.round(22 * sc);
+      const nabX = Math.round(22 * sc);
+      drawVectorArrow(ctx, pbX, boxBH / 2, pbX, boxBH / 2 + pb * 0.55, '#ef4444', 'P_B = 80 N', {
+        labelPosition: 'left',
+        labelOffset: 8,
+      });
+      drawVectorArrow(ctx, nabX, boxBH / 2, nabX, boxBH / 2 + nab * 0.7, '#f87171', "N'_AB = 40 N", {
+        labelPosition: 'end',
+        labelOffset: 14,
+      });
 
       // Fuerza externa F hacia la izquierda
-      drawVectorArrow(ctx, 0, 0, -requiredForce * fSc, 0, '#38bdf8', `F = ${requiredForce} N`, { labelPosition: 'end', labelOffset: 14 });
+      drawVectorArrow(ctx, -boxBW / 2, 0, -boxBW / 2 - requiredForce * fSc * 0.9, 0, '#38bdf8', `F = ${requiredForce} N`, {
+        labelPosition: 'end',
+        labelOffset: 12,
+      });
 
-      // Rozamiento mesa hacia la derecha
-      drawVectorArrow(ctx, 0, 0, frTable * fSc, 0, '#f59e0b', 'f_mesa = 30 N', { labelPosition: 'end', labelOffset: 14 });
+      // Rozamiento mesa hacia la derecha (eje central)
+      drawVectorArrow(ctx, boxBW / 2, 0, boxBW / 2 + frTable * fSc * 0.95, 0, '#f59e0b', 'f_mesa = 30 N', {
+        labelPosition: setupCase === 'a' ? 'end' : w < 380 ? 'below' : 'end',
+        labelOffset: setupCase === 'a' ? 12 : w < 380 ? 20 : 12,
+      });
 
       if (setupCase === 'b') {
-        // Rozamiento de interfase sobre B hacia la derecha
-        drawVectorArrow(ctx, 0, -10, activeFrInter * fSc * 2.5, -10, '#ec4899', 'f_AB = 10 N', { labelPosition: 'end', labelOffset: 14 });
+        // Rozamiento de interfase sobre B hacia la derecha (arriba)
+        drawVectorArrow(ctx, boxBW / 2, -16, boxBW / 2 + activeFrInter * fSc * 2.1, -16, '#ec4899', 'f_AB = 10 N', {
+          labelPosition: 'above',
+          labelOffset: 14,
+        });
       } else if (setupCase === 'c') {
-        // Rozamiento interfase sobre B hacia la derecha
-        drawVectorArrow(ctx, 0, -10, activeFrInter * fSc * 2.5, -10, '#ec4899', 'f_AB = 10 N', { labelPosition: 'end', labelOffset: 14 });
-        // Tensión de cuerda tirando de B hacia la derecha
-        drawVectorArrow(ctx, 0, 10, tension * fSc * 2.5, 10, '#10b981', 'T = 10 N', { labelPosition: 'end', labelOffset: 14 });
+        // Rozamiento interfase sobre B hacia la derecha (arriba)
+        drawVectorArrow(ctx, boxBW / 2, -16, boxBW / 2 + activeFrInter * fSc * 2.1, -16, '#ec4899', 'f_AB = 10 N', {
+          labelPosition: 'above',
+          labelOffset: 14,
+        });
+        // Tensión de cuerda tirando de B hacia la derecha (abajo)
+        drawVectorArrow(ctx, boxBW / 2, 16, boxBW / 2 + tension * fSc * 2.1, 16, '#10b981', 'T = 10 N', {
+          labelPosition: 'below',
+          labelOffset: 14,
+        });
       }
 
       ctx.restore();
     }
-  }, [viewMode, setupCase, simTime, distA, distB, requiredForce, tension, activeFrInter, frTable, nTable, nab, pa, pb, ma, mb]);
+  }, [viewMode, setupCase, simTime, distA, distB, requiredForce, tension, activeFrInter, frTable, nTable, nab, pa, pb, ma, mb, isDark, resizeTick]);
 
   return (
     <div className="w-full flex flex-col gap-3 font-sans">
@@ -486,46 +536,47 @@ export const StackedBlocksPulleyFrictionCanvas: React.FC<StackedBlocksPulleyFric
       </div>
 
       {/* Canvas con altura garantizada */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD Flotante */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-slate-900/90 dark:bg-black/90 backdrop-blur-md border border-slate-700 text-white font-mono text-xs space-y-1.5 shadow-xl max-w-xs pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-700 pb-1">
-              <span className="font-bold text-sky-400 flex items-center gap-1.5">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1">
+              <span className="font-bold text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5" /> Telemetría (Problema 55)
               </span>
-              <span className="text-[10px] text-amber-400 font-bold uppercase">{`Fig. ${setupCase}`}</span>
+              <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold uppercase">{`Fig. ${setupCase}`}</span>
             </div>
 
             <div className="flex justify-between">
-              <span className="text-slate-400">Fuerza motriz F requerida:</span>
-              <span className="font-bold text-emerald-400 text-sm">{requiredForce} N</span>
+              <span className="text-slate-600 dark:text-slate-400">Fuerza motriz F requerida:</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-400 text-sm">{requiredForce} N</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Rozamiento mesa f_mesa:</span>
-              <span className="font-bold text-amber-300">{frTable} N</span>
+              <span className="text-slate-600 dark:text-slate-400">Rozamiento mesa f_mesa:</span>
+              <span className="font-bold text-amber-700 dark:text-amber-300">{frTable} N</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Rozamiento contacto f_AB:</span>
+              <span className="text-slate-600 dark:text-slate-400">Rozamiento contacto f_AB:</span>
               <span className="font-bold text-pink-400">{activeFrInter} N</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Tensión cuerda T:</span>
-              <span className="font-bold text-sky-300">{tension} N</span>
+              <span className="text-slate-600 dark:text-slate-400">Tensión cuerda T:</span>
+              <span className="font-bold text-sky-700 dark:text-sky-300">{tension} N</span>
             </div>
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-slate-400">Estado dinámico:</span>
-              <span className="font-bold text-purple-300">v = cte (a = 0)</span>
+            <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
+              <span className="text-slate-600 dark:text-slate-400">Estado dinámico:</span>
+              <span className="font-bold text-purple-700 dark:text-purple-300">v = cte (a = 0)</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Normal sobre la mesa:</span>
-              <span className="font-bold text-slate-300">{nTable} N (P_A + P_B)</span>
+              <span className="text-slate-600 dark:text-slate-400">Normal sobre la mesa:</span>
+              <span className="font-bold text-slate-700 dark:text-slate-300">{nTable} N (P_A + P_B)</span>
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { ClassicAtwoodMachineSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Sliders, Eye, EyeOff, Layers, CheckCircle2 } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface ClassicAtwoodMachineCanvasProps {
 
 export const ClassicAtwoodMachineCanvas: React.FC<ClassicAtwoodMachineCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const maDefault = config?.maKg ?? 4; // 4 kg
   const mbDefault = config?.mbKg ?? 12; // 12 kg
@@ -80,13 +82,13 @@ export const ClassicAtwoodMachineCanvas: React.FC<ClassicAtwoodMachineCanvasProp
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo técnico
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -564,12 +566,12 @@ export const ClassicAtwoodMachineCanvas: React.FC<ClassicAtwoodMachineCanvasProp
         { labelPosition: 'right', labelOffset: 10 }
       );
     }
-  }, [viewMode, ma, mb, g, accel, tension, tensionCeiling, pa, pb, currentDisp, simTime]);
+  }, [viewMode, ma, mb, g, accel, tension, tensionCeiling, pa, pb, currentDisp, simTime, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Toolbar Superior: Selector de Modo y Toggle HUD */}

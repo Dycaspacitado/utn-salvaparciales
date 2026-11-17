@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { SpringInitialAccelerationSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Eye, EyeOff, Layers, Sliders, Play, Pause, Activity } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface SpringInitialAccelerationCanvasProps {
 
 export const SpringInitialAccelerationCanvas: React.FC<SpringInitialAccelerationCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Parámetros interactivos
   const [massKg, setMassKg] = useState<number>(config?.massKg ?? 12); // 12 kg
@@ -71,13 +73,13 @@ export const SpringInitialAccelerationCanvas: React.FC<SpringInitialAcceleration
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -237,7 +239,7 @@ export const SpringInitialAccelerationCanvas: React.FC<SpringInitialAcceleration
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('CARRIL CINEMÁTICO SUPERIOR (DESACOPLADO)', wallX, trackY - 14);
+      ctx.fillText('CARRIL CINEMÁTICO SUPERIOR (DESACOPLADO)', wallX, trackY - 18);
 
       // Vector Aceleración Instantánea a en el carril superior
       if (Math.abs(currentAccelMs2) > 0.1) {
@@ -389,12 +391,12 @@ export const SpringInitialAccelerationCanvas: React.FC<SpringInitialAcceleration
       ctx.fillText('Δx = Fe / k = 96 N / 480 N/m = 0.20 m = 20 cm', newtonX, newtonY + 30);
       ctx.restore();
     }
-  }, [massKg, accelMs2, springKNm, isPlaying, animTime, viewMode, currentStretchM, currentStretchCm, currentAccelMs2, currentForceN, requiredForceN]);
+  }, [massKg, accelMs2, springKNm, isPlaying, animTime, viewMode, currentStretchM, currentStretchCm, currentAccelMs2, currentForceN, requiredForceN, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* Toolbar Superior */}
@@ -434,8 +436,10 @@ export const SpringInitialAccelerationCanvas: React.FC<SpringInitialAcceleration
         </div>
 
         {/* HUD Telemetría Problema 35 */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-xs space-y-1.5 pointer-events-none">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
               <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">Dinámica Inicial del Resorte</span>
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200">
@@ -445,23 +449,23 @@ export const SpringInitialAccelerationCanvas: React.FC<SpringInitialAcceleration
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               <div>
-                <span className="text-[10px] text-slate-400 block">Masa m:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Masa m:</span>
                 <span className="font-bold text-slate-700 dark:text-[#e7e1de]">{massKg} kg</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Rigidez k:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Rigidez k:</span>
                 <span className="font-bold text-sky-600 dark:text-sky-400">{springKNm} N/m</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Aceleración Inicial a:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Aceleración Inicial a:</span>
                 <span className="font-bold text-emerald-600 dark:text-emerald-400">{accelMs2} m/s²</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block">Fuerza Inicial Fe:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Fuerza Inicial Fe:</span>
                 <span className="font-bold text-blue-600 dark:text-blue-400">{requiredForceN} N</span>
               </div>
               <div className="col-span-2 pt-1 border-t border-slate-100 dark:border-[#2c2a27]">
-                <span className="text-[10px] text-slate-400 block">Alargamiento Inicial Requerido Δx:</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Alargamiento Inicial Requerido Δx:</span>
                 <span className="text-base font-extrabold text-rose-600 dark:text-rose-400">
                   {initialStretchCm.toFixed(2)} cm
                 </span>
@@ -474,7 +478,6 @@ export const SpringInitialAccelerationCanvas: React.FC<SpringInitialAcceleration
             </div>
           </div>
         )}
-      </div>
 
       {/* Controles y Sliders Dinámicos */}
       <div className="flex flex-col gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">

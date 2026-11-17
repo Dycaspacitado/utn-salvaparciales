@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { Play, Pause, RotateCcw, Eye, Layers } from 'lucide-react';
-import { useTheme } from '@/context/ThemeContext';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
+import { fitLogicalViewport } from '@/utils/canvasTheme';
 import { drawTechnicalGrid, drawVectorArrow } from './VectorUtils';
 import { RotatingRodCylinderThresholdSimulationConfig } from '@/types/exercise';
 
@@ -9,9 +10,9 @@ interface Props {
 }
 
 export const RotatingRodCylinderThresholdCanvas: React.FC<Props> = ({ config }) => {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
+  const theme = isDark ? 'dark' : 'light';
 
   // States
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
@@ -76,10 +77,9 @@ export const RotatingRodCylinderThresholdCanvas: React.FC<Props> = ({ config }) 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
-
-    ctx.clearRect(0, 0, width, height);
+    const width = 800;
+    const height = 520;
+    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
     const centerX = width / 2 - (viewMode === 'physical' ? 30 : 0);
@@ -163,13 +163,13 @@ export const RotatingRodCylinderThresholdCanvas: React.FC<Props> = ({ config }) 
       // DCL VIEW: Isolated Points A and B side by side
       const leftX = width / 2 - 160;
       const rightX = width / 2 + 160;
-      const cy = height / 2 - 20;
+      const cy = showHud ? Math.max(height * 0.61, 315) : height / 2 - 20;
 
       // Point A (Zenith, top)
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.font = 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Punto A (Cénit - Varilla Vertical Hacia Arriba)', leftX, cy - 120);
+      ctx.fillText('Punto A (Cénit - Varilla Vertical Hacia Arriba)', leftX, cy - 136);
 
       // Cylinder body
       ctx.fillStyle = isDark ? 'rgba(245, 158, 11, 0.3)' : 'rgba(245, 158, 11, 0.2)';
@@ -208,7 +208,7 @@ export const RotatingRodCylinderThresholdCanvas: React.FC<Props> = ({ config }) 
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.font = 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Punto B (Nadir - Varilla Vertical Hacia Abajo)', rightX, cy - 120);
+      ctx.fillText('Punto B (Nadir - Varilla Vertical Hacia Abajo)', rightX, cy - 136);
 
       ctx.fillStyle = isDark ? 'rgba(245, 158, 11, 0.3)' : 'rgba(245, 158, 11, 0.2)';
       ctx.strokeStyle = '#f59e0b';
@@ -243,7 +243,7 @@ export const RotatingRodCylinderThresholdCanvas: React.FC<Props> = ({ config }) 
       ctx.fillText('95 N - 22.5 N = 72.5 N', rightX, cy + 132);
 
       // Central deduction banner
-      ctx.fillStyle = '#fbbf24';
+      ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
       ctx.font = 'bold 11px monospace';
       ctx.fillText('TB - TA = 2·m·g  ⇒  45 N = 20·m  ⇒  m = 2.25 kg  |  R = 0.82 m', width / 2, cy + 160);
     }
@@ -275,11 +275,10 @@ export const RotatingRodCylinderThresholdCanvas: React.FC<Props> = ({ config }) 
       ctx.fillText(`Fuerza Tope A: 50 N | B: 95 N`, hudX + 12, hudY + 76);
       ctx.fillText(`Masa m: 2.25 kg`, hudX + 12, hudY + 94);
       ctx.fillText(`Longitud R: 0.82 m`, hudX + 12, hudY + 112);
-    }
-  }, [isDark, viewMode, showHud, angle]);
+    }  }, [isDark, viewMode, showHud, angle, resizeTick]);
 
   return (
-    <div className="w-full flex flex-col items-center bg-slate-900 border border-slate-800 rounded-xl p-4 text-white">
+    <div className="w-full flex flex-col items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-slate-900 dark:text-white transition-colors">
       {/* Controls Bar */}
       <div className="w-full flex flex-wrap items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-2">
@@ -292,7 +291,7 @@ export const RotatingRodCylinderThresholdCanvas: React.FC<Props> = ({ config }) 
           </button>
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-semibold transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-white rounded-lg text-xs font-semibold transition"
           >
             <RotateCcw size={14} />
             Reiniciar
@@ -312,11 +311,11 @@ export const RotatingRodCylinderThresholdCanvas: React.FC<Props> = ({ config }) 
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+          <div className="flex bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5 border border-slate-200 dark:border-slate-700">
             <button
               onClick={() => setViewMode('physical')}
               className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium transition ${
-                viewMode === 'physical' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                viewMode === 'physical' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Layers size={12} />
@@ -325,7 +324,7 @@ export const RotatingRodCylinderThresholdCanvas: React.FC<Props> = ({ config }) 
             <button
               onClick={() => setViewMode('dcl')}
               className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium transition ${
-                viewMode === 'dcl' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                viewMode === 'dcl' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               DCL Comparativo A vs B
@@ -337,7 +336,7 @@ export const RotatingRodCylinderThresholdCanvas: React.FC<Props> = ({ config }) 
             className={`p-1.5 rounded-lg border text-xs font-medium transition ${
               showHud
                 ? 'bg-blue-500/20 border-blue-500/40 text-blue-400'
-                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+                : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
             title="Alternar Telemetría"
           >
@@ -347,11 +346,9 @@ export const RotatingRodCylinderThresholdCanvas: React.FC<Props> = ({ config }) 
       </div>
 
       {/* Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] bg-slate-950 rounded-lg overflow-hidden border border-slate-800">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] bg-slate-50 dark:bg-slate-950 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 transition-colors">
         <canvas
           ref={canvasRef}
-          width={800}
-          height={520}
           className="w-full h-full object-contain"
         />
       </div>

@@ -16,7 +16,7 @@ interface FormattedMathTextProps {
 export const FormattedMathText: React.FC<FormattedMathTextProps> = ({
   text,
   className = '',
-  inlineMathClassName = 'text-cyan-300 font-semibold',
+  inlineMathClassName = 'text-[#0066cc] dark:text-amber-400 font-semibold',
 }) => {
   const renderedElements = useMemo(() => {
     if (!text) return null;

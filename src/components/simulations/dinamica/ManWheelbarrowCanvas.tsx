@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { ManWheelbarrowSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Layers, Footprints, Eye, EyeOff } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid, drawSurfaceWithHatching } from './VectorUtils';
@@ -9,6 +10,7 @@ interface ManWheelbarrowCanvasProps {
 
 export const ManWheelbarrowCanvas: React.FC<ManWheelbarrowCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const manMass = config?.manMass ?? 70; // 70 kg
   const cartMass = config?.cartMass ?? 30; // 30 kg
@@ -67,13 +69,13 @@ export const ManWheelbarrowCanvas: React.FC<ManWheelbarrowCanvasProps> = ({ conf
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     // Fondo
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -364,7 +366,7 @@ export const ManWheelbarrowCanvas: React.FC<ManWheelbarrowCanvasProps> = ({ conf
 
       ctx.restore();
     }
-  }, [systemMode, hasGroundFriction, animTime, manMass, cartMass, forcePush, accelCart, accelMan, showHud]);
+  }, [systemMode, hasGroundFriction, animTime, manMass, cartMass, forcePush, accelCart, accelMan, showHud, isDark, resizeTick]);
 
   const handleReset = () => {
     setIsPlaying(false);
@@ -373,7 +375,7 @@ export const ManWheelbarrowCanvas: React.FC<ManWheelbarrowCanvasProps> = ({ conf
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative w-full h-[480px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432]">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
         <button
           onClick={() => setShowHud(!showHud)}

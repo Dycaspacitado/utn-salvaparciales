@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { InclineContactBlocksAscentSimulationConfig } from '@/types/exercise';
 import { RotateCcw, Play, Pause, Layers, Eye, EyeOff, Activity, Clock, TrendingUp } from 'lucide-react';
 import { drawVectorArrow, drawTechnicalGrid } from './VectorUtils';
@@ -11,6 +12,7 @@ export const InclineContactBlocksAscentCanvas: React.FC<InclineContactBlocksAsce
   config,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [simTime, setSimTime] = useState<number>(0);
@@ -89,13 +91,13 @@ export const InclineContactBlocksAscentCanvas: React.FC<InclineContactBlocksAsce
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const w = rect.width;
     const h = rect.height;
-    const isDark = document.documentElement.classList.contains('dark');
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, w, h);
@@ -381,7 +383,7 @@ export const InclineContactBlocksAscentCanvas: React.FC<InclineContactBlocksAsce
       ctx.textAlign = 'center';
       ctx.fillText('PAR ACCIÓN Y REACCIÓN: F_AB = -F_BA = 27 N', w / 2, h * 0.88);
     }
-  }, [viewMode, simTime, currentDist, currentSpeed, accel, contactForce, pax, pay, na, fra, pbx, pby, nb, frb, force, thetaRad, showGraph]);
+  }, [viewMode, simTime, currentDist, currentSpeed, accel, contactForce, pax, pay, na, fra, pbx, pby, nb, frb, force, thetaRad, showGraph, isDark, resizeTick]);
 
   return (
     <div className="w-full flex flex-col gap-3 font-sans">
@@ -476,50 +478,51 @@ export const InclineContactBlocksAscentCanvas: React.FC<InclineContactBlocksAsce
       </div>
 
       {/* Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-900 shadow-inner">
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#30363d] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD Flotante */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-slate-900/90 dark:bg-black/90 backdrop-blur-md border border-slate-700 text-white font-mono text-xs space-y-1.5 shadow-xl max-w-xs pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-700 pb-1">
-              <span className="font-bold text-sky-400 flex items-center gap-1.5">
+      </div>
+
+      {showHud && (
+          <div className="w-full mt-1 p-3 rounded-xl bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] text-slate-900 dark:text-slate-100 font-mono text-xs space-y-1.5 shadow-sm transition-colors duration-300">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1">
+              <span className="font-bold text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5" /> Dinámica en Contacto
               </span>
-              <span className="text-[10px] text-amber-400 font-bold uppercase">Problema 54</span>
+              <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold uppercase">Problema 54</span>
             </div>
 
             <div className="flex justify-between">
-              <span className="text-slate-400">a) Ecuación horaria:</span>
-              <span className="font-bold text-sky-300">x(t) = 1,16 · t²</span>
+              <span className="text-slate-600 dark:text-slate-400">a) Ecuación horaria:</span>
+              <span className="font-bold text-sky-700 dark:text-sky-300">x(t) = 1,16 · t²</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Desplazamiento actual:</span>
-              <span className="font-bold text-emerald-400">{currentDist.toFixed(2)} m</span>
+              <span className="text-slate-600 dark:text-slate-400">Desplazamiento actual:</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-400">{currentDist.toFixed(2)} m</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Velocidad actual:</span>
-              <span className="font-bold text-sky-400">{currentSpeed.toFixed(2)} m/s</span>
+              <span className="text-slate-600 dark:text-slate-400">Velocidad actual:</span>
+              <span className="font-bold text-sky-700 dark:text-sky-400">{currentSpeed.toFixed(2)} m/s</span>
             </div>
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-slate-400">Aceleración común a:</span>
-              <span className="font-bold text-purple-400">{accel.toFixed(2)} m/s²</span>
+            <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
+              <span className="text-slate-600 dark:text-slate-400">Aceleración común a:</span>
+              <span className="font-bold text-purple-700 dark:text-purple-400">{accel.toFixed(2)} m/s²</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">b) Fuerza de contacto F_AB:</span>
+              <span className="text-slate-600 dark:text-slate-400">b) Fuerza de contacto F_AB:</span>
               <span className="font-bold text-pink-400">{contactForce.toFixed(1)} N</span>
             </div>
-            <div className="flex justify-between pt-1 border-t border-slate-800">
-              <span className="text-slate-400">Rozamientos f_rA / f_rB:</span>
-              <span className="font-bold text-amber-300">5,2 N / 5,2 N</span>
+            <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
+              <span className="text-slate-600 dark:text-slate-400">Rozamientos f_rA / f_rB:</span>
+              <span className="font-bold text-amber-700 dark:text-amber-300">5,2 N / 5,2 N</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Fuerza aplicada F:</span>
-              <span className="font-bold text-sky-400">47 N</span>
+              <span className="text-slate-600 dark:text-slate-400">Fuerza aplicada F:</span>
+              <span className="font-bold text-sky-700 dark:text-sky-400">47 N</span>
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 };

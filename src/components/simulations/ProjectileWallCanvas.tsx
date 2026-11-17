@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { ProjectileWallSimulationConfig } from '@/types/exercise';
 import { Play, Pause, RotateCcw, Target, Sparkles, Compass } from 'lucide-react';
 
@@ -8,6 +9,7 @@ interface ProjectileWallCanvasProps {
 
 export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ config }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
 
   // Datos físicos oficiales del Problema 17
   const vTop = config?.vTop || 30; // vx = 30 m/s
@@ -82,17 +84,18 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const width = rect.width;
     const height = rect.height;
 
     // Fondo cielo de atardecer / nocturno técnico
     const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-    bgGrad.addColorStop(0, '#040714');
-    bgGrad.addColorStop(0.6, '#091326');
+    bgGrad.addColorStop(0, isDark ? '#040714' : '#f8fafc');
+    bgGrad.addColorStop(0.6, isDark ? '#091326' : '#f8fafc');
     bgGrad.addColorStop(1, '#0e1e38');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
@@ -121,7 +124,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
     // 1. Suelo horizontal
     ctx.fillStyle = '#1e293b';
     ctx.fillRect(0, originPxY, width, height - originPxY);
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, originPxY);
@@ -130,7 +133,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
 
     // 2. Cuadrícula tenue
     ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(30, 41, 59, 0.4)';
+    ctx.strokeStyle = isDark ? 'rgba(30, 41, 59, 0.4)' : 'rgba(148, 163, 184, 0.25)';
     for (let x = 0; x <= xMaxPhys; x += 25) {
       const px = toPxX(x);
       ctx.beginPath();
@@ -200,7 +203,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#fca5a5';
+    ctx.fillStyle = isDark ? '#fca5a5' : '#dc2626';
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'center';
     ctx.fillText('PARED (x=150m)', wallPxX + wallWidthPx / 2, wallTopPxY - 12);
@@ -209,7 +212,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
     // 4. Marca de cota de Altura de Impacto (h = 75 m) en la pared
     const impactPxY = toPxY(hImpact);
     ctx.save();
-    ctx.strokeStyle = '#34d399';
+    ctx.strokeStyle = isDark ? '#34d399' : '#047857';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
@@ -218,7 +221,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
     ctx.stroke();
     ctx.restore();
 
-    ctx.fillStyle = '#34d399';
+    ctx.fillStyle = isDark ? '#34d399' : '#047857';
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'right';
     ctx.fillText(`h = 75 m`, wallPxX - 8, impactPxY - 6);
@@ -291,7 +294,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
     // Tubo del cañón apuntando a 53°
     ctx.fillStyle = '#475569';
     ctx.fillRect(0, -6, 26, 12);
-    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(0, -6, 26, 12);
     ctx.restore();
@@ -301,11 +304,11 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
     ctx.beginPath();
     ctx.arc(originPxX, originPxY, 9, Math.PI, 0);
     ctx.fill();
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'left';
     ctx.fillText('v₀=50 m/s (53°)', originPxX + 16, originPxY - 14);
@@ -329,7 +332,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
       ctx.fill();
 
       // Líneas de choque / chispas
-      ctx.strokeStyle = '#fbbf24';
+      ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
       ctx.lineWidth = 2;
       for (let angle = Math.PI * 0.7; angle <= Math.PI * 1.3; angle += 0.2) {
         ctx.beginPath();
@@ -348,7 +351,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
       ctx.arc(currPxX, currPxY, 6, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(currPxX, currPxY, 8.5, 0, Math.PI * 2);
@@ -363,7 +366,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
       const vDrawY = currPxY - currentVy * vScale; // vy es negativo (hacia abajo), en px resta (sube) -> -(-10) = +10 px abajo
 
       ctx.save();
-      ctx.strokeStyle = '#34d399';
+      ctx.strokeStyle = isDark ? '#34d399' : '#047857';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(currPxX, currPxY);
@@ -393,54 +396,53 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
       );
       ctx.restore();
     }
-  }, [currentTime, wallDist, v0x, v0y, g, tImpact, hImpact, showGhostTrajectory, isImpacted]);
-
+  }, [currentTime, wallDist, v0x, v0y, g, tImpact, hImpact, showGhostTrajectory, isImpacted, isDark, resizeTick]);
   return (
-    <div className="rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden">
+    <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden">
       {/* Header con título y badges */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
+          <div className="w-8 h-8 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-700 dark:text-rose-400">
             <Target className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               Tiro Oblicuo con Impacto en Pared Vertical
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">
                 Pared a 150m | h = 75m
               </span>
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Disparo a 53° con v_top = 30 m/s. El vuelo se interrumpe y colisiona en la pared vertical en t = 5 s.
             </p>
           </div>
         </div>
 
         {/* Toggle para ver la parábola libre fantasma */}
-        <label className="flex items-center gap-2 text-xs font-mono text-slate-300 cursor-pointer select-none">
+        <label className="flex items-center gap-2 text-xs font-mono text-slate-700 dark:text-slate-300 cursor-pointer select-none">
           <input
             type="checkbox"
             checked={showGhostTrajectory}
             onChange={(e) => setShowGhostTrajectory(e.target.checked)}
-            className="rounded bg-slate-800 border-slate-700 text-cyan-500 focus:ring-0"
+            className="rounded bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-cyan-500 focus:ring-0"
           />
           <span>Ver parábola sin pared</span>
         </label>
       </div>
 
       {/* Canvas */}
-      <div className="relative w-full h-[340px] sm:h-[400px] rounded-2xl overflow-hidden border border-slate-800/80 bg-[#040714]">
+      <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-[#040714] transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
 
         {isImpacted && (
-          <div className="absolute top-4 right-16 px-3.5 py-1.5 rounded-xl bg-rose-950/90 border border-rose-500/50 text-rose-300 text-xs font-mono font-bold shadow-xl animate-bounce">
+          <div className="absolute top-4 right-16 px-3.5 py-1.5 rounded-xl bg-rose-950/90 border border-rose-500/50 text-rose-700 dark:text-rose-300 text-xs font-mono font-bold shadow-xl animate-bounce">
             💥 ¡IMPACTO EN LA PARED! x = 150 m | h = 75 m
           </div>
         )}
       </div>
 
       {/* Controles interactivos */}
-      <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
@@ -455,7 +457,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
               setCurrentTime(0);
               setIsPlaying(true);
             }}
-            className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+            className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition-colors"
             title="Reiniciar disparo"
           >
             <RotateCcw className="w-4 h-4" />
@@ -466,7 +468,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
               setCurrentTime(tImpact);
               setIsPlaying(false);
             }}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-mono font-semibold transition-all"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 border border-rose-500/30 text-xs font-mono font-semibold transition-all"
             title="Saltar directo al momento del choque en la pared"
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -474,7 +476,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
           </button>
 
           {/* Velocidad */}
-          <div className="flex items-center rounded-lg bg-slate-800/80 border border-slate-700/60 p-0.5 text-xs font-mono">
+          <div className="flex items-center rounded-lg bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700/60 p-0.5 text-xs font-mono">
             {[0.5, 1, 1.5].map((spd) => (
               <button
                 key={spd}
@@ -482,7 +484,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
                 className={`px-2 py-0.5 rounded ${
                   playbackSpeed === spd
                     ? 'bg-cyan-600 text-white font-bold'
-                    : 'text-slate-400 hover:text-slate-200'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {spd}x
@@ -493,7 +495,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
 
         {/* Timeline Slider */}
         <div className="flex-1 min-w-[200px] flex items-center gap-3">
-          <span className="text-xs font-mono text-slate-400">t = 0s</span>
+          <span className="text-xs font-mono text-slate-600 dark:text-slate-400">t = 0s</span>
           <input
             type="range"
             min="0"
@@ -504,9 +506,9 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
               setCurrentTime(parseFloat(e.target.value));
               setIsPlaying(false);
             }}
-            className="flex-1 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rose-400"
+            className="flex-1 h-2 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rose-400"
           />
-          <span className="text-xs font-mono text-rose-300 font-bold w-14 text-right">
+          <span className="text-xs font-mono text-rose-700 dark:text-rose-300 font-bold w-14 text-right">
             {currentTime.toFixed(2)}s
           </span>
         </div>
@@ -514,25 +516,25 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
 
       {/* Telemetría física */}
       <div className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono text-xs">
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-400 uppercase tracking-wider">Tiempo t</span>
-          <span className="text-sm font-bold text-amber-300">{currentTime.toFixed(2)} s</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Tiempo t</span>
+          <span className="text-sm font-bold text-amber-700 dark:text-amber-300">{currentTime.toFixed(2)} s</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-cyan-400 uppercase tracking-wider">Distancia X</span>
-          <span className="text-sm font-bold text-cyan-300">{currentX.toFixed(1)} m</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-sky-700 dark:text-cyan-400 uppercase tracking-wider">Distancia X</span>
+          <span className="text-sm font-bold text-sky-700 dark:text-cyan-300">{currentX.toFixed(1)} m</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-sky-400 uppercase tracking-wider">Altura Y</span>
-          <span className="text-sm font-bold text-sky-300">{currentY.toFixed(1)} m</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-sky-700 dark:text-sky-400 uppercase tracking-wider">Altura Y</span>
+          <span className="text-sm font-bold text-sky-700 dark:text-sky-300">{currentY.toFixed(1)} m</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-emerald-400 uppercase tracking-wider">Velocidad |v⃗|</span>
-          <span className="text-sm font-bold text-emerald-400">{currentV.toFixed(1)} m/s</span>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Velocidad |v⃗|</span>
+          <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{currentV.toFixed(1)} m/s</span>
         </div>
-        <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-          <span className="block text-[10px] text-rose-400 uppercase tracking-wider">vy vertical</span>
-          <span className="text-sm font-bold text-rose-400">{currentVy.toFixed(1)} m/s</span>
+        <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+          <span className="block text-[10px] text-rose-700 dark:text-rose-400 uppercase tracking-wider">vy vertical</span>
+          <span className="text-sm font-bold text-rose-700 dark:text-rose-400">{currentVy.toFixed(1)} m/s</span>
         </div>
       </div>
     </div>

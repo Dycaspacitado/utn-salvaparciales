@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { Play, Pause, RotateCcw, Eye, Layers } from 'lucide-react';
-import { useTheme } from '@/context/ThemeContext';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
+import { fitLogicalViewport } from '@/utils/canvasTheme';
 import { drawTechnicalGrid, drawVectorArrow } from './VectorUtils';
 import { LowEarthOrbitVelocitySimulationConfig } from '@/types/exercise';
 
@@ -9,9 +10,9 @@ interface Props {
 }
 
 export const LowEarthOrbitVelocityCanvas: React.FC<Props> = ({ config }) => {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
+  const theme = isDark ? 'dark' : 'light';
 
   // States
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
@@ -70,10 +71,9 @@ export const LowEarthOrbitVelocityCanvas: React.FC<Props> = ({ config }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = canvas.width;
-    const height = canvas.height;
-
-    ctx.clearRect(0, 0, width, height);
+    const width = 800;
+    const height = 520;
+    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
     const centerX = width * 0.44;
@@ -274,13 +274,12 @@ export const LowEarthOrbitVelocityCanvas: React.FC<Props> = ({ config }) => {
       ctx.fillText('Respuesta canónica oficial: v = 7,5 km/s', hudX + 14, hudY + 136);
       ctx.fillText('Guía UTN FRBA: Pág. 17 y 42 (Problema 68)', hudX + 14, hudY + 152);
       ctx.restore();
-    }
-  }, [theme, isDark, altKm, timeMin, omega, v_kms, v_ms, r_km, r_m, T_min, showHud, viewMode]);
+    }  }, [theme, isDark, altKm, timeMin, omega, v_kms, v_ms, r_km, r_m, T_min, showHud, viewMode, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
-      <div className="relative w-full h-[480px] sm:h-[520px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12]">
-        <canvas ref={canvasRef} width={800} height={520} className="w-full h-full block" />
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
 
         <div className="absolute top-3 left-3 flex gap-2">
           <button
