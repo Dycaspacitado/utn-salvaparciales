@@ -517,7 +517,10 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
               </div>
 
               {/* Simulation Canvas Container */}
-              <div className="rounded-2xl border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#100e0c] p-2 overflow-hidden shadow-inner">
+              <div
+                data-sim-container="true"
+                className="rounded-2xl border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#100e0c] p-2 overflow-hidden shadow-inner"
+              >
                 <Suspense fallback={<SimulationLoading />}>
                   <Simulation config={exercise.simulation} />
                 </Suspense>

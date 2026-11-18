@@ -148,6 +148,24 @@ const KNOWN_FORCES: Record<string, Omit<ForceEntry, 'symbol'>> = {
       'Reacción hacia abajo que transmite la mesada al resorte (par de 3.ª Ley respecto de F_e que el resorte ejerce hacia arriba sobre la mesada).',
     category: 'reaccion',
   },
+  N_pA: {
+    latexOrLabel: 'N_pA',
+    title: 'Normal del piso sobre el cuerpo A',
+    meaning: 'Fuerza perpendicular de apoyo que ejerce el piso fijo hacia arriba sobre el cuerpo A.',
+    category: 'vinculo',
+  },
+  N_pB: {
+    latexOrLabel: 'N_pB',
+    title: 'Normal del piso sobre el cuerpo B',
+    meaning: 'Fuerza perpendicular de apoyo que ejerce el piso fijo hacia arriba sobre el cuerpo B.',
+    category: 'vinculo',
+  },
+  T_cA: {
+    latexOrLabel: 'T_cA',
+    title: 'Tensión de la cuerda sobre el cuerpo A',
+    meaning: 'Fuerza de tracción que ejerce la cuerda sosteniendo al cuerpo A.',
+    category: 'vinculo',
+  },
 };
 
 function normalizeSymbolKey(raw: string): string {
@@ -162,10 +180,35 @@ function normalizeSymbolKey(raw: string): string {
     .replace(/\s+/g, '');
 }
 
-function buildDynamicEntry(sym: string): ForceEntry | null {
+function buildDynamicEntry(sym: string, exercise?: Exercise): ForceEntry | null {
   const clean = normalizeSymbolKey(sym);
   if (KNOWN_FORCES[clean]) {
     return { symbol: clean, ...KNOWN_FORCES[clean] };
+  }
+
+  const arrowPair = /^([NFfTR])_([A-Za-z0-9áéíóúÁÉÍÓÚ]+)(?:→|->)([A-Za-z0-9áéíóúÁÉÍÓÚ]+)$/.exec(clean);
+  if (arrowPair) {
+    const [, letter, agent, receiver] = arrowPair;
+    const baseWord =
+      letter === 'N'
+        ? 'Normal'
+        : letter === 'f'
+        ? 'Rozamiento'
+        : letter === 'T'
+        ? 'Tensión'
+        : 'Fuerza';
+    const isSupport = /^(piso|mesa|suelo|tierra|base|techo|plano|pared)$/i.test(agent);
+    return {
+      symbol: clean,
+      latexOrLabel: clean,
+      title: `${baseWord} de ${agent} sobre ${receiver}`,
+      meaning: `${baseWord} que ejerce ${agent} sobre el cuerpo ${receiver}.${
+        isSupport
+          ? ' Fuerza de vínculo de la superficie externa fija.'
+          : ' Par de interacción directa entre cuerpos (su reacción opuesta actúa sobre ' + agent + ').'
+      }`,
+      category: isSupport ? 'vinculo' : 'contacto',
+    };
   }
 
   // Coincidencia flexible de pares con subíndice doble (ej. R_AB, T_A, N_12, f_12, F_e1)
@@ -216,6 +259,26 @@ function buildDynamicEntry(sym: string): ForceEntry | null {
   if (singleMatch) {
     const [, letter, body] = singleMatch;
     if (letter === 'P') {
+      const isPlanetary = /planeta|Marte|Luna|gravitatoria|superficie/i.test(
+        `${exercise?.title || ''} ${exercise?.statement || ''}`
+      );
+      if (isPlanetary && (body === 'T' || body === 'M' || body === 'L' || body === 'P')) {
+        const bodyNames: Record<'T' | 'M' | 'L' | 'P', { place: string; formula: string }> = {
+          T: { place: 'en la Tierra', formula: 'P_T = m · g_T' },
+          M: { place: 'en Marte', formula: 'P_M = m · g_M' },
+          L: { place: 'en la Luna', formula: 'P_L = m · g_L' },
+          P: { place: 'en el Planeta P', formula: 'P_P = m · g_P' },
+        };
+        const info = bodyNames[body];
+        return {
+          symbol: clean,
+          latexOrLabel: clean,
+          title: `Peso ${info.place} (${info.formula})`,
+          meaning:
+            'Fuerza de atracción gravitatoria local ejercida por el astro sobre la masa m (P = m · g_local).',
+          category: 'peso',
+        };
+      }
       return {
         symbol: clean,
         latexOrLabel: clean,
@@ -319,7 +382,7 @@ export const DclNomenclatureCard: React.FC<DclNomenclatureCardProps> = ({ exerci
     const rawKeys = [...canvasLabels, ...extractTextSymbols(exercise)];
     const map = new Map<string, ForceEntry>();
     for (const raw of rawKeys) {
-      const entry = buildDynamicEntry(raw);
+      const entry = buildDynamicEntry(raw, exercise);
       if (entry && !map.has(entry.symbol)) {
         map.set(entry.symbol, entry);
       }

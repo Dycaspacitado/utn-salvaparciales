@@ -14,110 +14,62 @@ export interface DrawArrowOptions {
   showBgPill?: boolean;
 }
 
-interface ScreenBox {
+interface CssBox {
   x: number;
   y: number;
   w: number;
   h: number;
-  kind: 'pill' | 'text';
 }
 
-interface ScreenSegment {
+interface PlacedTextCss extends CssBox {
+  text: string;
+}
+
+interface PendingArrow {
   x1: number;
   y1: number;
   x2: number;
   y2: number;
+  color: string;
+  label?: string;
+  subLabel?: string;
+  lineWidth: number;
+  arrowHeadSize: number;
+  labelPosition: 'above' | 'below' | 'left' | 'right' | 'end';
+  labelOffset: number;
+  customPos?: { x: number; y: number };
+  dashed: boolean;
+  showBgPill: boolean;
+  isDark: boolean;
 }
 
 type InstrumentedContext = CanvasRenderingContext2D & {
   __isDark?: boolean;
-  __placedBoxes?: ScreenBox[];
-  __placedRects?: Array<{ x: number; y: number; w: number; h: number }>;
-  __placedSegments?: ScreenSegment[];
+  __placedRects?: CssBox[];
+  __placedTextsCss?: PlacedTextCss[];
+  __placedBoxes?: Array<{ x: number; y: number; w: number; h: number; kind: 'pill' | 'text' }>;
+  __placedSegments?: Array<{ x1: number; y1: number; x2: number; y2: number }>;
   __placedSegmentsCss?: Array<{ x1: number; y1: number; x2: number; y2: number; pad?: number }>;
-  __origFillText?: CanvasRenderingContext2D['fillText'];
-  __inVectorArrow?: boolean;
+  __pendingArrows?: PendingArrow[];
+  __flushArrowsScheduled?: boolean;
+  __bypassLayoutGuard?: boolean;
 };
 
-function toScreenBox(
-  ctx: CanvasRenderingContext2D,
-  left: number,
-  top: number,
-  w: number,
-  h: number
-): { box: Omit<ScreenBox, 'kind'>; m: DOMMatrix; dprScale: number } {
-  const m =
-    typeof ctx.getTransform === 'function'
-      ? ctx.getTransform()
-      : new DOMMatrix([1, 0, 0, 1, 0, 0]);
-  const dprScale = Math.hypot(m.a, m.b) || 1;
-  const x1 = m.a * left + m.c * top + m.e;
-  const y1 = m.b * left + m.d * top + m.f;
-  const x2 = m.a * (left + w) + m.c * top + m.e;
-  const y2 = m.b * (left + w) + m.d * top + m.f;
-  const x3 = m.a * left + m.c * (top + h) + m.e;
-  const y3 = m.b * left + m.d * (top + h) + m.f;
-  const x4 = m.a * (left + w) + m.c * (top + h) + m.e;
-  const y4 = m.b * (left + w) + m.d * (top + h) + m.f;
-  const minX = Math.min(x1, x2, x3, x4);
-  const maxX = Math.max(x1, x2, x3, x4);
-  const minY = Math.min(y1, y2, y3, y4);
-  const maxY = Math.max(y1, y2, y3, y4);
-  return {
-    box: { x: minX, y: minY, w: maxX - minX, h: maxY - minY },
-    m,
-    dprScale,
-  };
+function boxesOverlapCss(a: CssBox, b: CssBox, pad = 0): boolean {
+  return (
+    a.x < b.x + b.w + pad &&
+    b.x < a.x + a.w + pad &&
+    a.y < b.y + b.h + pad &&
+    b.y < a.y + a.h + pad
+  );
 }
 
-function clampLocalBoxToCanvas(
-  ctx: CanvasRenderingContext2D,
-  pillLeft: number,
-  pillTop: number,
-  pillW: number,
-  pillH: number,
-  textX: number,
-  textY: number
-): { pillLeft: number; pillTop: number; textX: number; textY: number; screenBox: Omit<ScreenBox, 'kind'>; dprScale: number } {
-  const { box, m, dprScale } = toScreenBox(ctx, pillLeft, pillTop, pillW, pillH);
-  let outLeft = pillLeft;
-  let outTop = pillTop;
-  let outTextX = textX;
-  let outTextY = textY;
-
-  if (ctx.canvas && ctx.canvas.width > 0 && ctx.canvas.height > 0) {
-    const pad = 4 * dprScale;
-    let shiftPx = 0;
-    let shiftPy = 0;
-    if (ctx.canvas.width > box.w + 2 * pad) {
-      if (box.x < pad) shiftPx = pad - box.x;
-      else if (box.x + box.w > ctx.canvas.width - pad) shiftPx = ctx.canvas.width - pad - (box.x + box.w);
-    }
-    if (ctx.canvas.height > box.h + 2 * pad) {
-      if (box.y < pad) shiftPy = pad - box.y;
-      else if (box.y + box.h > ctx.canvas.height - pad) shiftPy = ctx.canvas.height - pad - (box.y + box.h);
-    }
-    const det = m.a * m.d - m.b * m.c;
-    if ((shiftPx !== 0 || shiftPy !== 0) && Math.abs(det) > 1e-6) {
-      const dxClamp = (m.d * shiftPx - m.c * shiftPy) / det;
-      const dyClamp = (-m.b * shiftPx + m.a * shiftPy) / det;
-      outLeft += dxClamp;
-      outTop += dyClamp;
-      outTextX += dxClamp;
-      outTextY += dyClamp;
-      const shifted = toScreenBox(ctx, outLeft, outTop, pillW, pillH);
-      return { pillLeft: outLeft, pillTop: outTop, textX: outTextX, textY: outTextY, screenBox: shifted.box, dprScale };
-    }
-  }
-  return { pillLeft: outLeft, pillTop: outTop, textX: outTextX, textY: outTextY, screenBox: box, dprScale };
-}
-
-function boxesOverlap(a: Omit<ScreenBox, 'kind'>, b: Omit<ScreenBox, 'kind'>, pad: number): boolean {
-  return !(
-    a.x + a.w + pad <= b.x ||
-    b.x + b.w + pad <= a.x ||
-    a.y + a.h + pad <= b.y ||
-    b.y + b.h + pad <= a.y
+function boxStrictlyInsideCss(inner: CssBox, outer: CssBox, margin = 2): boolean {
+  return (
+    inner.x >= outer.x + margin &&
+    inner.y >= outer.y + margin &&
+    inner.x + inner.w <= outer.x + outer.w - margin &&
+    inner.y + inner.h <= outer.y + outer.h - margin
   );
 }
 
@@ -131,6 +83,7 @@ function segmentIntersectsRect(
   rw: number,
   rh: number
 ): boolean {
+  if (rw <= 0 || rh <= 0) return false;
   let t0 = 0;
   let t1 = 1;
   const dx = x2 - x1;
@@ -158,76 +111,586 @@ function segmentIntersectsRect(
   return t0 <= t1;
 }
 
-function computeLocalTextBox(ctx: CanvasRenderingContext2D, text: string, x: number, y: number) {
-  const m = ctx.measureText(text);
-  const w = Math.max(2, m.width);
-  const fontMatch = /(\d+(?:\.\d+)?)px/.exec(ctx.font || '');
-  const fontPx = fontMatch ? parseFloat(fontMatch[1]) : 11;
-  const h = Math.max(7, fontPx * 0.9);
-
-  let left = x;
-  if (ctx.textAlign === 'center') left = x - w / 2;
-  else if (ctx.textAlign === 'right' || ctx.textAlign === 'end') left = x - w;
-
-  let top = y - h * 0.82;
-  if (ctx.textBaseline === 'top' || ctx.textBaseline === 'hanging') top = y;
-  else if (ctx.textBaseline === 'middle') top = y - h / 2;
-  else if (ctx.textBaseline === 'bottom' || ctx.textBaseline === 'ideographic') top = y - h;
-
-  return { left, top, w, h };
+function segmentsIntersectCss(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  cx: number,
+  cy: number,
+  dx: number,
+  dy: number
+): boolean {
+  const ccw = (p1x: number, p1y: number, p2x: number, p2y: number, p3x: number, p3y: number) =>
+    (p3y - p1y) * (p2x - p1x) - (p2y - p1y) * (p3x - p1x);
+  const d1 = ccw(cx, cy, dx, dy, ax, ay);
+  const d2 = ccw(cx, cy, dx, dy, bx, by);
+  const d3 = ccw(ax, ay, bx, by, cx, cy);
+  const d4 = ccw(ax, ay, bx, by, dx, dy);
+  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) {
+    return true;
+  }
+  const onSeg = (px: number, py: number, qx: number, qy: number, rx: number, ry: number) =>
+    rx <= Math.max(px, qx) + 1 &&
+    rx >= Math.min(px, qx) - 1 &&
+    ry <= Math.max(py, qy) + 1 &&
+    ry >= Math.min(py, qy) - 1;
+  if (Math.abs(d1) < 1e-6 && onSeg(cx, cy, dx, dy, ax, ay)) return true;
+  if (Math.abs(d2) < 1e-6 && onSeg(cx, cy, dx, dy, bx, by)) return true;
+  if (Math.abs(d3) < 1e-6 && onSeg(ax, ay, bx, by, cx, cy)) return true;
+  if (Math.abs(d4) < 1e-6 && onSeg(ax, ay, bx, by, dx, dy)) return true;
+  return false;
 }
 
-function ensureTextCollisionWrapper(ctx: InstrumentedContext) {
-  if ((ctx as unknown as { __layoutGuardInstalled?: boolean }).__layoutGuardInstalled) return;
-  if (ctx.__origFillText) return;
-  const orig = ctx.fillText.bind(ctx);
-  ctx.__origFillText = orig;
-  ctx.fillText = (text: string, x: number, y: number, maxWidth?: number) => {
-    if (ctx.__inVectorArrow || !ctx.__placedBoxes) {
-      if (maxWidth !== undefined) orig(text, x, y, maxWidth);
-      else orig(text, x, y);
-      return;
+function clipLineToBox(
+  px: number,
+  py: number,
+  ux: number,
+  uy: number,
+  rx: number,
+  ry: number,
+  rw: number,
+  rh: number
+): [number, number] | null {
+  let tMin = -Infinity;
+  let tMax = Infinity;
+  if (Math.abs(ux) < 1e-8) {
+    if (px < rx || px > rx + rw) return null;
+  } else {
+    const t1 = (rx - px) / ux;
+    const t2 = (rx + rw - px) / ux;
+    tMin = Math.max(tMin, Math.min(t1, t2));
+    tMax = Math.min(tMax, Math.max(t1, t2));
+  }
+  if (Math.abs(uy) < 1e-8) {
+    if (py < ry || py > ry + rh) return null;
+  } else {
+    const t1 = (ry - py) / uy;
+    const t2 = (ry + rh - py) / uy;
+    tMin = Math.max(tMin, Math.min(t1, t2));
+    tMax = Math.min(tMax, Math.max(t1, t2));
+  }
+  return tMin <= tMax ? [tMin, tMax] : null;
+}
+
+function subtractInterval(
+  intervals: Array<[number, number]>,
+  cutA: number,
+  cutB: number
+): Array<[number, number]> {
+  if (cutB <= cutA) return intervals;
+  const out: Array<[number, number]> = [];
+  for (const [a, b] of intervals) {
+    if (cutB <= a || cutA >= b) {
+      out.push([a, b]);
+    } else {
+      if (cutA > a) out.push([a, cutA]);
+      if (cutB < b) out.push([cutB, b]);
     }
+  }
+  return out;
+}
 
-    const str = String(text ?? '');
-    if (!str.trim()) {
-      if (maxWidth !== undefined) orig(text, x, y, maxWidth);
-      else orig(text, x, y);
-      return;
-    }
+const PERP_OFFSETS = [0, -4, 4, -8, 8, -12, 12, -16, 16, -20, 20, -26, 26, -32, 32, -40, 40, -50, 50, -62, 62, -76, 76, -92, 92];
+const AXIAL_STAGGERS = [0, 16, 32, 48, 66, 86];
+const RADIAL_BACKUPS = [20, 34, 50, 68, 88, 112, 140];
 
-    const { left, top, w, h } = computeLocalTextBox(ctx, str, x, y);
-    const { box, m, dprScale } = toScreenBox(ctx, left, top, w, h);
-    const det = m.a * m.d - m.b * m.c;
-    let drawX = x;
-    let drawY = y;
-    let finalScreenBox = box;
+function resolveArrowShaftCss(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  W: number,
+  H: number,
+  obstacles: CssBox[]
+): { ax1: number; ay1: number; ax2: number; ay2: number } {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 2) return { ax1: x1, ay1: y1, ax2: x2, ay2: y2 };
 
-    const hasCollision = (sb: Omit<ScreenBox, 'kind'>) =>
-      ctx.__placedBoxes!.some((existing) =>
-        boxesOverlap(sb, existing, (existing.kind === 'pill' ? 3 : 0.5) * dprScale)
-      );
+  const inBoundsOrig =
+    x1 >= 3 &&
+    x1 <= W - 3 &&
+    y1 >= 3 &&
+    y1 <= H - 3 &&
+    x2 >= 3 &&
+    x2 <= W - 3 &&
+    y2 >= 3 &&
+    y2 <= H - 3;
 
-    if (hasCollision(box) && Math.abs(det) > 1e-6 && ctx.canvas && ctx.canvas.height > 0) {
-      const step = Math.max(box.h + 6 * dprScale, 14 * dprScale);
-      const deltas = [-step, step, -2 * step, 2 * step];
-      for (const shiftPy of deltas) {
-        const dxLocal = (-m.c * shiftPy) / det;
-        const dyLocal = (m.a * shiftPy) / det;
-        const cand = toScreenBox(ctx, left + dxLocal, top + dyLocal, w, h).box;
-        if (cand.y >= 4 * dprScale && cand.y + cand.h <= ctx.canvas.height - 4 * dprScale && !hasCollision(cand)) {
-          drawX = x + dxLocal;
-          drawY = y + dyLocal;
-          finalScreenBox = cand;
-          break;
-        }
+  const hitsOrig =
+    !inBoundsOrig || obstacles.some((o) => segmentIntersectsRect(x1, y1, x2, y2, o.x, o.y, o.w, o.h));
+
+  if (!hitsOrig) {
+    return { ax1: x1, ay1: y1, ax2: x2, ay2: y2 };
+  }
+
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+  const minLen = Math.max(2, Math.min(len * 0.95, 16, Math.max(8, len * 0.5)));
+  const boxW = Math.max(20, W - 8);
+  const boxH = Math.max(20, H - 8);
+
+  let best: { ax1: number; ay1: number; ax2: number; ay2: number; cost: number } | null = null;
+
+  for (const dPerp of PERP_OFFSETS) {
+    const px = x1 + dPerp * nx;
+    const py = y1 + dPerp * ny;
+    const bounds = clipLineToBox(px, py, ux, uy, 4, 4, boxW, boxH);
+    if (!bounds) continue;
+
+    const sMin = Math.max(bounds[0], -len * 0.45);
+    const sMax = Math.min(bounds[1], len * 1.9);
+    if (sMax - sMin < minLen) continue;
+
+    let free: Array<[number, number]> = [[sMin, sMax]];
+    for (const o of obstacles) {
+      const hit = clipLineToBox(px, py, ux, uy, o.x, o.y, o.w, o.h);
+      if (hit) {
+        free = subtractInterval(free, hit[0] - 2, hit[1] + 2);
+        if (free.length === 0) break;
       }
     }
 
-    ctx.__placedBoxes.push({ ...finalScreenBox, kind: 'text' });
-    if (maxWidth !== undefined) orig(text, drawX, drawY, maxWidth);
-    else orig(text, drawX, drawY);
-  };
+    for (const [freeA, freeB] of free) {
+      if (freeB - freeA < minLen) continue;
+
+      const pairs: Array<[number, number]> = [];
+      // 1. Recorte directo de [0, len]
+      const c1s0 = Math.max(freeA, 0);
+      let c1s1 = Math.min(freeB, len);
+      if (c1s1 - c1s0 < Math.min(26, len) && freeB > c1s1) {
+        c1s1 = Math.min(freeB, c1s0 + Math.min(len, 34));
+      }
+      if (c1s1 - c1s0 >= minLen) {
+        pairs.push([c1s0, c1s1]);
+      }
+
+      // 2. Desplazamiento axial dentro del intervalo libre
+      const targetL = Math.min(len, Math.max(minLen, Math.min(freeB - freeA, 34)));
+      const c2s0 = Math.max(freeA, Math.min(0, freeB - targetL));
+      const c2s1 = c2s0 + targetL;
+      if (c2s1 <= freeB + 1e-5 && c2s1 - c2s0 >= minLen) {
+        pairs.push([c2s0, c2s1]);
+      }
+
+      for (const [s0, s1] of pairs) {
+        const candAx1 = px + s0 * ux;
+        const candAy1 = py + s0 * uy;
+        const candAx2 = px + s1 * ux;
+        const candAy2 = py + s1 * uy;
+        const cost = Math.abs(dPerp) * 3.5 + Math.abs(s0) * 0.5 + Math.abs(s1 - s0 - len) * 0.7;
+        if (!best || cost < best.cost) {
+          best = { ax1: candAx1, ay1: candAy1, ax2: candAx2, ay2: candAy2, cost };
+        }
+      }
+    }
+  }
+
+  return best ? { ax1: best.ax1, ay1: best.ay1, ax2: best.ax2, ay2: best.ay2 } : { ax1: x1, ay1: y1, ax2: x2, ay2: y2 };
+}
+
+function drawShaftAndHeadCss(
+  ctx: CanvasRenderingContext2D,
+  ax1: number,
+  ay1: number,
+  ax2: number,
+  ay2: number,
+  color: string,
+  lineWidth: number,
+  arrowHeadSize: number,
+  dashed: boolean
+) {
+  const angle = Math.atan2(ay2 - ay1, ax2 - ax1);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = lineWidth;
+
+  ctx.setLineDash(dashed ? [4, 4] : []);
+  ctx.beginPath();
+  ctx.moveTo(ax1, ay1);
+  ctx.lineTo(ax2, ay2);
+  ctx.stroke();
+
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(ax2, ay2);
+  ctx.lineTo(ax2 - arrowHeadSize * Math.cos(angle - Math.PI / 6), ay2 - arrowHeadSize * Math.sin(angle - Math.PI / 6));
+  ctx.lineTo(ax2 - arrowHeadSize * Math.cos(angle + Math.PI / 6), ay2 - arrowHeadSize * Math.sin(angle + Math.PI / 6));
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(ax1, ay1, Math.max(2, lineWidth + 0.8), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function flushPendingArrows(ictx: InstrumentedContext) {
+  ictx.__flushArrowsScheduled = false;
+  const queue = ictx.__pendingArrows;
+  if (!queue || queue.length === 0) return;
+  ictx.__pendingArrows = [];
+
+  const canvas = ictx.canvas;
+  if (!canvas) return;
+  const W = canvas.clientWidth || canvas.width || 800;
+  const H = canvas.clientHeight || canvas.height || 520;
+  const sx = canvas.clientWidth ? canvas.width / canvas.clientWidth : 1;
+  const sy = canvas.clientHeight ? canvas.height / canvas.clientHeight : 1;
+
+  if (!ictx.__placedRects) ictx.__placedRects = [];
+  if (!ictx.__placedTextsCss) ictx.__placedTextsCss = [];
+  if (!ictx.__placedSegmentsCss) ictx.__placedSegmentsCss = [];
+
+  const placedRects = ictx.__placedRects;
+  const placedTexts = ictx.__placedTextsCss;
+  const placedSegs = ictx.__placedSegmentsCss;
+
+  const addArrowCheck =
+    typeof window !== 'undefined'
+      ? (
+          window as unknown as {
+            __checkCanvasAddArrow?: (
+              c: CanvasRenderingContext2D,
+              x1: number,
+              y1: number,
+              x2: number,
+              y2: number,
+              ownPillCss: CssBox | null
+            ) => void;
+          }
+        ).__checkCanvasAddArrow
+      : undefined;
+
+  ictx.save();
+  ictx.__bypassLayoutGuard = true;
+  try {
+    ictx.setTransform(sx, 0, 0, sy, 0, 0);
+
+    // =========================================================================
+    // PASADA 1: Ajustar todos los vástagos con Liang-Barsky y trazarlos en CSS
+    // =========================================================================
+    const shaftObstacles: CssBox[] = [
+      ...placedTexts.map((t) => ({ x: t.x - 2, y: t.y - 2, w: t.w + 4, h: t.h + 4 })),
+      ...placedRects
+        .filter((r) => r.w <= 220 && r.h <= 36)
+        .map((r) => ({ x: r.x - 0.5, y: r.y - 0.5, w: r.w + 1, h: r.h + 1 })),
+    ];
+
+    const resolvedArrows: Array<{
+      item: PendingArrow;
+      ax1: number;
+      ay1: number;
+      ax2: number;
+      ay2: number;
+    }> = [];
+
+    for (const item of queue) {
+      const { ax1, ay1, ax2, ay2 } = resolveArrowShaftCss(item.x1, item.y1, item.x2, item.y2, W, H, shaftObstacles);
+      drawShaftAndHeadCss(ictx, ax1, ay1, ax2, ay2, item.color, item.lineWidth, item.arrowHeadSize, item.dashed);
+      placedSegs.push({ x1: ax1, y1: ay1, x2: ax2, y2: ay2, pad: 3 });
+      resolvedArrows.push({ item, ax1, ay1, ax2, ay2 });
+    }
+
+    // =========================================================================
+    // PASADA 2: Ubicar y dibujar pastillas con visibilidad total del frame
+    // =========================================================================
+    const fontPx = W < 360 ? 9 : 10.5;
+    const subFontPx = W < 360 ? 7.5 : 8.5;
+
+    for (const { item, ax1, ay1, ax2, ay2 } of resolvedArrows) {
+      if (!item.label) {
+        if (addArrowCheck) addArrowCheck(ictx, ax1, ay1, ax2, ay2, null);
+        continue;
+      }
+
+      const adx = ax2 - ax1;
+      const ady = ay2 - ay1;
+      const alen = Math.hypot(adx, ady) || 1;
+      const aAngle = Math.atan2(ady, adx);
+      const midX = (ax1 + ax2) / 2;
+      const midY = (ay1 + ay2) / 2;
+
+      ictx.font = `bold ${fontPx}px "JetBrains Mono", ui-monospace, monospace`;
+      const wLabel = ictx.measureText(item.label).width;
+      let wSub = 0;
+      if (item.subLabel) {
+        ictx.font = `${subFontPx}px "JetBrains Mono", ui-monospace, monospace`;
+        wSub = ictx.measureText(item.subLabel).width;
+      }
+
+      const pillW = Math.min(Math.max(28, W - 4), Math.ceil(Math.max(wLabel, wSub) + 10));
+      const pillH = item.subLabel ? (W < 360 ? 22 : 26) : W < 360 ? 14 : 16;
+      const offset = item.labelOffset;
+
+      const placeForCss = (
+        pos: 'above' | 'below' | 'left' | 'right' | 'end',
+        extraDist = 0
+      ): { tx: number; ty: number; align: CanvasTextAlign } => {
+        if (pos === 'end') {
+          const minEndDist =
+            (pillW / 2) * Math.abs(Math.cos(aAngle)) +
+            (pillH / 2) * Math.abs(Math.sin(aAngle)) +
+            8;
+          const endDist = Math.max(offset, minEndDist) + extraDist;
+          return {
+            tx: ax2 + Math.cos(aAngle) * endDist,
+            ty: ay2 + Math.sin(aAngle) * endDist,
+            align: 'center',
+          };
+        }
+        if (pos === 'above') {
+          return { tx: midX, ty: Math.min(ay1, ay2) - (offset + extraDist), align: 'center' };
+        }
+        if (pos === 'below') {
+          return { tx: midX, ty: Math.max(ay1, ay2) + (offset + extraDist), align: 'center' };
+        }
+        if (pos === 'right') {
+          return { tx: Math.max(ax1, ax2) + (Math.max(8, offset) + extraDist), ty: midY, align: 'left' };
+        }
+        return { tx: Math.min(ax1, ax2) - (Math.max(8, offset) + extraDist), ty: midY, align: 'right' };
+      };
+
+      const primaryCandidates: Array<{ tx: number; ty: number; align: CanvasTextAlign }> = [];
+      if (item.customPos) {
+        primaryCandidates.push({ tx: item.customPos.x, ty: item.customPos.y, align: 'center' });
+      } else {
+        primaryCandidates.push(placeForCss(item.labelPosition, 0));
+      }
+
+      if (item.labelPosition === 'end') {
+        for (const stag of AXIAL_STAGGERS) {
+          if (stag > 0) primaryCandidates.push(placeForCss('end', stag));
+        }
+      }
+
+      const ux = adx / alen;
+      const uy = ady / alen;
+      const nx = -uy;
+      const ny = ux;
+      for (const gap of [10, 22, 36]) {
+        const dxGap = pillW / 2 + gap;
+        const dyGap = pillH / 2 + gap;
+        if (Math.abs(adx) >= Math.abs(ady)) {
+          primaryCandidates.push(
+            placeForCss('above', gap - 10),
+            placeForCss('below', gap - 10),
+            { tx: ax2 + nx * dyGap, ty: ay2 + ny * dyGap, align: 'center' },
+            { tx: ax2 - nx * dyGap, ty: ay2 - ny * dyGap, align: 'center' }
+          );
+        } else {
+          primaryCandidates.push(
+            { tx: ax2 + dxGap, ty: ay2, align: 'center' },
+            { tx: ax2 - dxGap, ty: ay2, align: 'center' },
+            { tx: midX + dxGap, ty: midY, align: 'center' },
+            { tx: midX - dxGap, ty: midY, align: 'center' }
+          );
+        }
+      }
+      primaryCandidates.push(
+        placeForCss('above', 0),
+        placeForCss('below', 0),
+        placeForCss('right', 0),
+        placeForCss('left', 0),
+        { tx: ax1, ty: ay1 - pillH / 2 - 12, align: 'center' },
+        { tx: ax1, ty: ay1 + pillH / 2 + 12, align: 'center' },
+        { tx: ax1 + pillW / 2 + 14, ty: ay1, align: 'center' },
+        { tx: ax1 - pillW / 2 - 14, ty: ay1, align: 'center' }
+      );
+
+      const clampPillCandidate = (cand: { tx: number; ty: number; align: CanvasTextAlign }): CssBox => {
+        let left = cand.tx - pillW / 2;
+        if (cand.align === 'left') left = cand.tx - 4;
+        else if (cand.align === 'right') left = cand.tx - pillW + 4;
+        const top = cand.ty - pillH / 2;
+        const clampedX = Math.max(2, Math.min(Math.max(2, W - pillW - 2), left));
+        const clampedY = Math.max(2, Math.min(Math.max(2, H - pillH - 2), top));
+        return { x: clampedX, y: clampedY, w: pillW, h: pillH };
+      };
+
+      const evaluateCandidate = (box: CssBox): { hits: number; penalty: number } => {
+        let hits = 0;
+        for (const t of placedTexts) {
+          if (boxesOverlapCss(box, t, 1.5)) hits++;
+        }
+        for (const r of placedRects) {
+          if (boxesOverlapCss(box, r, 1.5)) {
+            const isLargeContainer = r.w > 220 || r.h > 36;
+            if (!(isLargeContainer && boxStrictlyInsideCss(box, r, 2))) {
+              hits++;
+            }
+          }
+        }
+        for (const seg of placedSegs) {
+          if (segmentIntersectsRect(seg.x1, seg.y1, seg.x2, seg.y2, box.x - 1.5, box.y - 1.5, box.w + 3, box.h + 3)) {
+            hits++;
+          }
+        }
+        const cx = box.x + box.w / 2;
+        const cy = box.y + box.h / 2;
+        const distPenalty = Math.hypot(cx - ax2, cy - ay2) * 0.02;
+        return { hits, penalty: hits * 100 + distPenalty };
+      };
+
+      let bestBox: CssBox | null = null;
+      let bestScore = Infinity;
+      let bestHits = Infinity;
+
+      for (const cand of primaryCandidates) {
+        const box = clampPillCandidate(cand);
+        const ev = evaluateCandidate(box);
+        if (ev.hits === 0 && bestHits > 0) {
+          bestBox = box;
+          bestScore = ev.penalty;
+          bestHits = 0;
+          break;
+        }
+        if (ev.penalty < bestScore) {
+          bestScore = ev.penalty;
+          bestBox = box;
+          bestHits = ev.hits;
+        }
+      }
+
+      // Grilla radial de respaldo si todos los candidatos primarios chocan
+      if (bestHits > 0) {
+        for (const radius of RADIAL_BACKUPS) {
+          for (const anchorPt of [
+            { x: ax2, y: ay2 },
+            { x: midX, y: midY },
+          ]) {
+            for (let k = 0; k < 12; k++) {
+              const theta = (k * Math.PI) / 6;
+              const box = clampPillCandidate({
+                tx: anchorPt.x + Math.cos(theta) * (radius + pillW * 0.25),
+                ty: anchorPt.y + Math.sin(theta) * (radius + pillH * 0.25),
+                align: 'center',
+              });
+              const ev = evaluateCandidate(box);
+              if (ev.penalty < bestScore) {
+                bestScore = ev.penalty;
+                bestBox = box;
+                bestHits = ev.hits;
+              }
+            }
+          }
+          if (bestHits === 0) break;
+        }
+      }
+
+      const chosenPill = bestBox || clampPillCandidate(primaryCandidates[0]);
+
+      // Guía punteada solo si queda lejos (> 22 px) y su segmento tiene 0 intersecciones
+      const pillCx = chosenPill.x + pillW / 2;
+      const pillCy = chosenPill.y + pillH / 2;
+      let anchorX = ax2;
+      let anchorY = ay2;
+      if (item.labelPosition !== 'end') {
+        const segLenSq = adx * adx + ady * ady;
+        const tProj = segLenSq > 0 ? Math.max(0, Math.min(1, ((pillCx - ax1) * adx + (pillCy - ay1) * ady) / segLenSq)) : 0.5;
+        anchorX = ax1 + tProj * adx;
+        anchorY = ay1 + tProj * ady;
+      }
+      const nearX = Math.max(chosenPill.x, Math.min(anchorX, chosenPill.x + pillW));
+      const nearY = Math.max(chosenPill.y, Math.min(anchorY, chosenPill.y + pillH));
+      const leaderDist = Math.hypot(nearX - anchorX, nearY - anchorY);
+
+      let drawnLeader: { lx1: number; ly1: number; lx2: number; ly2: number } | null = null;
+      if (leaderDist > 22) {
+        const ldx = (nearX - anchorX) / leaderDist;
+        const ldy = (nearY - anchorY) / leaderDist;
+        const lx1 = anchorX + ldx * 4.5;
+        const ly1 = anchorY + ldy * 4.5;
+        const lx2 = nearX - ldx * 1;
+        const ly2 = nearY - ldy * 1;
+
+        const leaderHitsText = placedTexts.some((t) =>
+          segmentIntersectsRect(lx1, ly1, lx2, ly2, t.x - 1, t.y - 1, t.w + 2, t.h + 2)
+        );
+        const leaderHitsRect = placedRects.some(
+          (r) => r.w <= 220 && r.h <= 36 && segmentIntersectsRect(lx1, ly1, lx2, ly2, r.x, r.y, r.w, r.h)
+        );
+        const leaderHitsSeg = placedSegs.some((seg) =>
+          segmentsIntersectCss(lx1, ly1, lx2, ly2, seg.x1, seg.y1, seg.x2, seg.y2)
+        );
+
+        if (!leaderHitsText && !leaderHitsRect && !leaderHitsSeg) {
+          ictx.save();
+          ictx.strokeStyle = item.color;
+          ictx.lineWidth = 1;
+          ictx.globalAlpha = 0.65;
+          ictx.setLineDash([2, 2]);
+          ictx.beginPath();
+          ictx.moveTo(lx1, ly1);
+          ictx.lineTo(lx2, ly2);
+          ictx.stroke();
+          ictx.restore();
+          placedSegs.push({ x1: lx1, y1: ly1, x2: lx2, y2: ly2, pad: 2 });
+          drawnLeader = { lx1, ly1, lx2, ly2 };
+        }
+      }
+
+      if (item.showBgPill) {
+        ictx.save();
+        ictx.fillStyle = item.isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)';
+        ictx.strokeStyle = item.color;
+        ictx.lineWidth = 1;
+        ictx.beginPath();
+        ictx.roundRect(chosenPill.x, chosenPill.y, pillW, pillH, 4);
+        ictx.fill();
+        ictx.stroke();
+        ictx.restore();
+        placedRects.push(chosenPill);
+      }
+
+      const textCx = chosenPill.x + pillW / 2;
+      const labelY = item.subLabel ? chosenPill.y + pillH * 0.32 : chosenPill.y + pillH * 0.5;
+      ictx.save();
+      ictx.textAlign = 'center';
+      ictx.textBaseline = 'middle';
+      ictx.fillStyle = item.color;
+      ictx.font = `bold ${fontPx}px "JetBrains Mono", ui-monospace, monospace`;
+      ictx.fillText(item.label, textCx, labelY);
+      const lm = ictx.measureText(item.label);
+      placedTexts.push({
+        x: textCx - lm.actualBoundingBoxLeft,
+        y: labelY - lm.actualBoundingBoxAscent,
+        w: lm.actualBoundingBoxLeft + lm.actualBoundingBoxRight,
+        h: lm.actualBoundingBoxAscent + lm.actualBoundingBoxDescent,
+        text: item.label,
+      });
+
+      if (item.subLabel) {
+        const subY = chosenPill.y + pillH * 0.74;
+        ictx.font = `${subFontPx}px "JetBrains Mono", ui-monospace, monospace`;
+        ictx.fillText(item.subLabel, textCx, subY);
+        const sm = ictx.measureText(item.subLabel);
+        placedTexts.push({
+          x: textCx - sm.actualBoundingBoxLeft,
+          y: subY - sm.actualBoundingBoxAscent,
+          w: sm.actualBoundingBoxLeft + sm.actualBoundingBoxRight,
+          h: sm.actualBoundingBoxAscent + sm.actualBoundingBoxDescent,
+          text: item.subLabel,
+        });
+      }
+      ictx.restore();
+
+      if (addArrowCheck) {
+        addArrowCheck(ictx, ax1, ay1, ax2, ay2, chosenPill);
+        if (drawnLeader) {
+          addArrowCheck(ictx, drawnLeader.lx1, drawnLeader.ly1, drawnLeader.lx2, drawnLeader.ly2, chosenPill);
+        }
+      }
+    }
+  } finally {
+    ictx.__bypassLayoutGuard = false;
+    ictx.restore();
+  }
 }
 
 export const drawVectorArrow = (
@@ -241,431 +704,76 @@ export const drawVectorArrow = (
   options: DrawArrowOptions = {}
 ) => {
   const ictx = ctx as InstrumentedContext;
-  if (!ictx.__placedBoxes) ictx.__placedBoxes = [];
-  if (!ictx.__placedSegments) ictx.__placedSegments = [];
+  if (!ictx.__placedRects) ictx.__placedRects = [];
+  if (!ictx.__placedTextsCss) ictx.__placedTextsCss = [];
   if (!ictx.__placedSegmentsCss) ictx.__placedSegmentsCss = [];
+  if (!ictx.__pendingArrows) ictx.__pendingArrows = [];
+
+  const dx = toX - fromX;
+  const dy = toY - fromY;
+  if (Math.hypot(dx, dy) < 2) return;
 
   const {
     lineWidth = 2.5,
     arrowHeadSize = 10,
     labelPosition = 'end',
-    labelOffset,
+    labelOffset = 14,
     customPos,
     subLabel,
     dashed = false,
     showBgPill = true,
   } = options;
 
-  const dx = toX - fromX;
-  const dy = toY - fromY;
-  const len = Math.sqrt(dx * dx + dy * dy);
+  const canvas = ctx.canvas;
+  if (label && canvas) {
+    const store = canvas as unknown as { __activeVectorLabels?: string[] };
+    if (!store.__activeVectorLabels) store.__activeVectorLabels = [];
+    if (!store.__activeVectorLabels.includes(label)) store.__activeVectorLabels.push(label);
+  }
 
-  if (len < 2) return;
-
-  const angle = Math.atan2(dy, dx);
-
-  // Coordenadas en pantalla del segmento de flecha para registro anti-colisión
-  const mSeg =
+  const m =
     typeof ctx.getTransform === 'function'
       ? ctx.getTransform()
       : new DOMMatrix([1, 0, 0, 1, 0, 0]);
-  const currentSeg: ScreenSegment = {
-    x1: mSeg.a * fromX + mSeg.c * fromY + mSeg.e,
-    y1: mSeg.b * fromX + mSeg.d * fromY + mSeg.f,
-    x2: mSeg.a * toX + mSeg.c * toY + mSeg.e,
-    y2: mSeg.b * toX + mSeg.d * toY + mSeg.f,
-  };
+  const sx = canvas && canvas.clientWidth ? canvas.width / canvas.clientWidth : 1;
+  const sy = canvas && canvas.clientHeight ? canvas.height / canvas.clientHeight : 1;
+  const toCssPt = (lx: number, ly: number) => ({
+    x: (m.a * lx + m.c * ly + m.e) / sx,
+    y: (m.b * lx + m.d * ly + m.f) / sy,
+  });
 
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.fillStyle = color;
-  ctx.lineWidth = lineWidth;
+  const p1 = toCssPt(fromX, fromY);
+  const p2 = toCssPt(toX, toY);
+  if (Math.hypot(p2.x - p1.x, p2.y - p1.y) < 2) return;
 
-  if (dashed) {
-    ctx.setLineDash([4, 4]);
-  } else {
-    ctx.setLineDash([]);
+  const visScale = Math.max(0.35, Math.min(1.5, Math.hypot(m.a, m.b) / (sx || 1)));
+  const isDarkNow =
+    typeof ictx.__isDark === 'boolean'
+      ? ictx.__isDark
+      : typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
+
+  ictx.__pendingArrows.push({
+    x1: p1.x,
+    y1: p1.y,
+    x2: p2.x,
+    y2: p2.y,
+    color,
+    label,
+    subLabel,
+    lineWidth: Math.max(1.5, lineWidth * visScale),
+    arrowHeadSize: Math.max(6, Math.min(12, arrowHeadSize * visScale)),
+    labelPosition,
+    labelOffset: Math.max(8, labelOffset * visScale),
+    customPos: customPos ? toCssPt(customPos.x, customPos.y) : undefined,
+    dashed,
+    showBgPill,
+    isDark: isDarkNow,
+  });
+
+  if (!ictx.__flushArrowsScheduled) {
+    ictx.__flushArrowsScheduled = true;
+    queueMicrotask(() => flushPendingArrows(ictx));
   }
-
-  // Línea del vector
-  ctx.beginPath();
-  ctx.moveTo(fromX, fromY);
-  ctx.lineTo(toX, toY);
-  ctx.stroke();
-
-  // Cabeza de la flecha
-  ctx.setLineDash([]);
-  ctx.beginPath();
-  ctx.moveTo(toX, toY);
-  ctx.lineTo(
-    toX - arrowHeadSize * Math.cos(angle - Math.PI / 6),
-    toY - arrowHeadSize * Math.sin(angle - Math.PI / 6)
-  );
-  ctx.lineTo(
-    toX - arrowHeadSize * Math.cos(angle + Math.PI / 6),
-    toY - arrowHeadSize * Math.sin(angle + Math.PI / 6)
-  );
-  ctx.closePath();
-  ctx.fill();
-
-  // Punto de origen (anclaje de fuerza)
-  ctx.beginPath();
-  ctx.arc(fromX, fromY, lineWidth + 1, 0, Math.PI * 2);
-  ctx.fill();
-
-  const cvCanvas = ctx.canvas;
-  const sxCss = cvCanvas && cvCanvas.clientWidth ? cvCanvas.width / cvCanvas.clientWidth : 1;
-  const syCss = cvCanvas && cvCanvas.clientHeight ? cvCanvas.height / cvCanvas.clientHeight : 1;
-  let chosenPillCss: { x: number; y: number; w: number; h: number } | null = null;
-  let leaderLocalSeg: { lx1: number; ly1: number; nearX: number; nearY: number } | null = null;
-
-  // Rótulo del vector con resolución automática de colisiones
-  if (label) {
-    if (cvCanvas) {
-      const store = cvCanvas as unknown as { __activeVectorLabels?: string[] };
-      if (!store.__activeVectorLabels) store.__activeVectorLabels = [];
-      if (!store.__activeVectorLabels.includes(label)) store.__activeVectorLabels.push(label);
-    }
-    ctx.font = 'bold 10.5px "JetBrains Mono", ui-monospace, monospace';
-    ctx.textBaseline = 'middle';
-    const textMetrics = ctx.measureText(label);
-    let subWidth = 0;
-    if (subLabel) {
-      ctx.font = '9px "JetBrains Mono", ui-monospace, monospace';
-      subWidth = ctx.measureText(subLabel).width;
-      ctx.font = 'bold 10.5px "JetBrains Mono", ui-monospace, monospace';
-    }
-    const contentW = Math.max(textMetrics.width, subWidth);
-    const pillW = contentW + 10;
-    const pillH = subLabel ? 24 : 16;
-    const offset = labelOffset ?? 14;
-
-    const placeFor = (pos: 'above' | 'below' | 'left' | 'right' | 'end', extraDist = 0): { tx: number; ty: number; al: CanvasTextAlign } => {
-      if (pos === 'end') {
-        const minEndDist =
-          (pillW / 2) * Math.abs(Math.cos(angle)) +
-          (pillH / 2) * Math.abs(Math.sin(angle)) +
-          8;
-        const endDist = Math.max(offset, minEndDist) + extraDist;
-        return {
-          tx: toX + Math.cos(angle) * endDist,
-          ty: toY + Math.sin(angle) * endDist,
-          al: 'center',
-        };
-      }
-      if (pos === 'above') {
-        return { tx: (fromX + toX) / 2, ty: Math.min(fromY, toY) - (offset + extraDist), al: 'center' };
-      }
-      if (pos === 'below') {
-        return { tx: (fromX + toX) / 2, ty: Math.max(fromY, toY) + (offset + extraDist), al: 'center' };
-      }
-      if (pos === 'right') {
-        return { tx: Math.max(fromX, toX) + ((labelOffset ?? 8) + extraDist), ty: (fromY + toY) / 2, al: 'left' };
-      }
-      return { tx: Math.min(fromX, toX) - ((labelOffset ?? 8) + extraDist), ty: (fromY + toY) / 2, al: 'right' };
-    };
-
-    const candidates: Array<{ tx: number; ty: number; al: CanvasTextAlign }> = [];
-    if (customPos) {
-      candidates.push({ tx: customPos.x, ty: customPos.y, al: 'center' });
-    } else {
-      candidates.push(placeFor(labelPosition, 0));
-    }
-
-    if (labelPosition === 'end' && !customPos) {
-      // Escalonamiento axial hacia afuera antes que desplazamientos laterales (evita invadir flechas vecinas)
-      const axialStep = Math.abs(dy) >= Math.abs(dx) * 0.6 ? pillH + 6 : pillW * 0.65 + 12;
-      candidates.push(
-        placeFor('end', axialStep),
-        placeFor('end', axialStep * 2),
-        placeFor('end', axialStep * 3)
-      );
-    }
-
-    if (Math.abs(dx) >= Math.abs(dy)) {
-      candidates.push(
-        placeFor('below', 0),
-        placeFor('above', 0),
-        placeFor('end', 0),
-        placeFor('above', pillH + 16),
-        placeFor('below', pillH + 16)
-      );
-    } else if (Math.abs(dy) > Math.abs(dx) * 1.35) {
-      const midY = (fromY + toY) / 2;
-      const tipSideY = toY + (dy >= 0 ? pillH / 2 + 2 : -pillH / 2 - 2);
-      candidates.push(
-        placeFor('end', pillH + 6),
-        placeFor('end', (pillH + 6) * 2),
-        { tx: toX + pillW / 2 + 12, ty: tipSideY, al: 'center' },
-        { tx: toX - pillW / 2 - 12, ty: tipSideY, al: 'center' },
-        { tx: Math.max(fromX, toX) + 12, ty: midY, al: 'left' },
-        { tx: Math.min(fromX, toX) - 12, ty: midY, al: 'right' }
-      );
-    } else {
-      const ux = dx / len;
-      const uy = dy / len;
-      const nx = -uy;
-      const ny = ux;
-      const midX = (fromX + toX) / 2;
-      const midY = (fromY + toY) / 2;
-      candidates.push(
-        placeFor('end', pillH + 10),
-        placeFor('end', (pillH + 10) * 2),
-        { tx: midX + nx * (offset + 14), ty: midY + ny * (offset + 14), al: 'center' },
-        { tx: midX - nx * (offset + 14), ty: midY - ny * (offset + 14), al: 'center' },
-        { tx: toX + (dx >= 0 ? pillW / 2 + 12 : -pillW / 2 - 12), ty: toY, al: 'center' }
-      );
-    }
-
-    let bestChoice: {
-      pillLeft: number;
-      pillTop: number;
-      textX: number;
-      textY: number;
-      align: CanvasTextAlign;
-      screenBox: Omit<ScreenBox, 'kind'>;
-      penalty: number;
-    } | null = null;
-
-    for (const cand of candidates) {
-      let cLeft = cand.tx - pillW / 2;
-      if (cand.al === 'left') cLeft = cand.tx - 4;
-      else if (cand.al === 'right') cLeft = cand.tx - pillW + 4;
-      const cTop = cand.ty - pillH / 2;
-
-      const clamped = clampLocalBoxToCanvas(ctx, cLeft, cTop, pillW, pillH, cand.tx, cand.ty);
-      const padBox = 4 * clamped.dprScale;
-      const padSeg = 2 * clamped.dprScale;
-
-      let boxHits = 0;
-      for (const existing of ictx.__placedBoxes) {
-        if (boxesOverlap(clamped.screenBox, existing, padBox)) boxHits++;
-      }
-
-      let rectHits = 0;
-      if (ictx.__placedRects && ictx.__placedRects.length > 0 && ctx.canvas) {
-        const sx = ctx.canvas.clientWidth ? ctx.canvas.width / ctx.canvas.clientWidth : 1;
-        const sy = ctx.canvas.clientHeight ? ctx.canvas.height / ctx.canvas.clientHeight : 1;
-        const cssPill = {
-          x: clamped.screenBox.x / sx,
-          y: clamped.screenBox.y / sy,
-          w: clamped.screenBox.w / sx,
-          h: clamped.screenBox.h / sy,
-        };
-        for (const r of ictx.__placedRects) {
-          const hitsR =
-            cssPill.x < r.x + r.w - 1 &&
-            r.x < cssPill.x + cssPill.w - 1 &&
-            cssPill.y < r.y + r.h - 1 &&
-            r.y < cssPill.y + cssPill.h - 1;
-          const insideR =
-            cssPill.x >= r.x + 1 &&
-            cssPill.y >= r.y + 1 &&
-            cssPill.x + cssPill.w <= r.x + r.w - 1 &&
-            cssPill.y + cssPill.h <= r.y + r.h - 1;
-          if (hitsR && !insideR) rectHits++;
-        }
-      }
-
-      let segHits = 0;
-      for (const seg of ictx.__placedSegments) {
-        if (
-          segmentIntersectsRect(
-            seg.x1,
-            seg.y1,
-            seg.x2,
-            seg.y2,
-            clamped.screenBox.x - padSeg,
-            clamped.screenBox.y - padSeg,
-            clamped.screenBox.w + 2 * padSeg,
-            clamped.screenBox.h + 2 * padSeg
-          )
-        ) {
-          segHits++;
-        }
-      }
-      // Evitar también invadir el propio vástago al hacer clamp en bordes del lienzo
-      if (
-        segmentIntersectsRect(
-          currentSeg.x1,
-          currentSeg.y1,
-          currentSeg.x2,
-          currentSeg.y2,
-          clamped.screenBox.x,
-          clamped.screenBox.y,
-          clamped.screenBox.w,
-          clamped.screenBox.h
-        )
-      ) {
-        segHits++;
-      }
-
-      let leaderHits = 0;
-      const candCenterX = clamped.pillLeft + pillW / 2;
-      const candCenterY = clamped.pillTop + pillH / 2;
-      let cAx = toX;
-      let cAy = toY;
-      if (labelPosition !== 'end') {
-        const segLenSq = dx * dx + dy * dy;
-        const tP = segLenSq > 0 ? Math.max(0, Math.min(1, ((candCenterX - fromX) * dx + (candCenterY - fromY) * dy) / segLenSq)) : 0.5;
-        cAx = fromX + tP * dx;
-        cAy = fromY + tP * dy;
-      }
-      const cNx = Math.max(clamped.pillLeft, Math.min(cAx, clamped.pillLeft + pillW));
-      const cNy = Math.max(clamped.pillTop, Math.min(cAy, clamped.pillTop + pillH));
-      const cLDist = Math.hypot(cNx - cAx, cNy - cAy);
-      if (cLDist > 18) {
-        const ldx = (cNx - cAx) / cLDist;
-        const ldy = (cNy - cAy) / cLDist;
-        const lsxLocal = cAx + ldx * 3;
-        const lsyLocal = cAy + ldy * 3;
-        const lexLocal = cNx - ldx * 1;
-        const leyLocal = cNy - ldy * 1;
-        const lsx = mSeg.a * lsxLocal + mSeg.c * lsyLocal + mSeg.e;
-        const lsy = mSeg.b * lsxLocal + mSeg.d * lsyLocal + mSeg.f;
-        const lex = mSeg.a * lexLocal + mSeg.c * leyLocal + mSeg.e;
-        const ley = mSeg.b * lexLocal + mSeg.d * leyLocal + mSeg.f;
-        for (const existing of ictx.__placedBoxes) {
-          if (segmentIntersectsRect(lsx, lsy, lex, ley, existing.x - 1, existing.y - 1, existing.w + 2, existing.h + 2)) {
-            leaderHits++;
-          }
-        }
-        if (ictx.__placedRects && ictx.__placedRects.length > 0 && ctx.canvas) {
-          const sxL = ctx.canvas.clientWidth ? ctx.canvas.width / ctx.canvas.clientWidth : 1;
-          const syL = ctx.canvas.clientHeight ? ctx.canvas.height / ctx.canvas.clientHeight : 1;
-          for (const r of ictx.__placedRects) {
-            if (segmentIntersectsRect(lsx / sxL, lsy / syL, lex / sxL, ley / syL, r.x, r.y, r.w, r.h)) {
-              leaderHits++;
-            }
-          }
-        }
-      }
-
-      const penalty = boxHits * 50 + rectHits * 15 + leaderHits * 60 + segHits;
-      if (!bestChoice || penalty < bestChoice.penalty) {
-        bestChoice = {
-          pillLeft: clamped.pillLeft,
-          pillTop: clamped.pillTop,
-          textX: clamped.textX,
-          textY: clamped.textY,
-          align: cand.al,
-          screenBox: clamped.screenBox,
-          penalty,
-        };
-      }
-      if (penalty === 0) break;
-    }
-
-    const chosen = bestChoice!;
-
-    // Guía punteada si la pastilla quedó escalonada lejos de su anclaje (> 22 px)
-    const pillCenterX = chosen.pillLeft + pillW / 2;
-    const pillCenterY = chosen.pillTop + pillH / 2;
-    let anchorX = toX;
-    let anchorY = toY;
-    if (labelPosition !== 'end') {
-      const segLenSq = dx * dx + dy * dy;
-      const tProj = segLenSq > 0 ? Math.max(0, Math.min(1, ((pillCenterX - fromX) * dx + (pillCenterY - fromY) * dy) / segLenSq)) : 0.5;
-      anchorX = fromX + tProj * dx;
-      anchorY = fromY + tProj * dy;
-    }
-    const nearX = Math.max(chosen.pillLeft, Math.min(anchorX, chosen.pillLeft + pillW));
-    const nearY = Math.max(chosen.pillTop, Math.min(anchorY, chosen.pillTop + pillH));
-    const leaderDist = Math.hypot(nearX - anchorX, nearY - anchorY);
-    if (leaderDist > 22) {
-      const ldx = (nearX - anchorX) / leaderDist;
-      const ldy = (nearY - anchorY) / leaderDist;
-      const lx1 = anchorX + ldx * 3;
-      const ly1 = anchorY + ldy * 3;
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1;
-      ctx.globalAlpha = 0.65;
-      ctx.setLineDash([2, 2]);
-      ctx.beginPath();
-      ctx.moveTo(lx1, ly1);
-      ctx.lineTo(nearX, nearY);
-      ctx.stroke();
-      ctx.restore();
-
-      const slx1 = (mSeg.a * lx1 + mSeg.c * ly1 + mSeg.e) / sxCss;
-      const sly1 = (mSeg.b * lx1 + mSeg.d * ly1 + mSeg.f) / syCss;
-      const slx2 = (mSeg.a * nearX + mSeg.c * nearY + mSeg.e) / sxCss;
-      const sly2 = (mSeg.b * nearX + mSeg.d * nearY + mSeg.f) / syCss;
-      ictx.__placedSegmentsCss!.push({ x1: slx1, y1: sly1, x2: slx2, y2: sly2, pad: 2 });
-      leaderLocalSeg = { lx1, ly1, nearX, nearY };
-    }
-
-    ctx.textAlign = chosen.align;
-
-    // Fondo pastilla adaptativo según el tema activo del canvas (nunca DOM stale)
-    if (showBgPill) {
-      ctx.save();
-      const darkNow =
-        typeof ictx.__isDark === 'boolean'
-          ? ictx.__isDark
-          : typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
-      ctx.fillStyle = darkNow ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)';
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(chosen.pillLeft, chosen.pillTop, pillW, pillH, 4);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    ctx.fillStyle = color;
-    ictx.__inVectorArrow = true;
-    try {
-      ctx.fillText(label, chosen.textX, subLabel ? chosen.textY - 5 : chosen.textY);
-
-      if (subLabel) {
-        ctx.font = '9px "JetBrains Mono", ui-monospace, monospace';
-        ctx.fillText(subLabel, chosen.textX, chosen.textY + 6);
-      }
-    } finally {
-      ictx.__inVectorArrow = false;
-    }
-
-    ictx.__placedBoxes.push({ ...chosen.screenBox, kind: 'pill' });
-    chosenPillCss = {
-      x: chosen.screenBox.x / sxCss,
-      y: chosen.screenBox.y / syCss,
-      w: chosen.screenBox.w / sxCss,
-      h: chosen.screenBox.h / syCss,
-    };
-  }
-
-  ictx.__placedSegments.push(currentSeg);
-  const segCss = {
-    x1: currentSeg.x1 / sxCss,
-    y1: currentSeg.y1 / syCss,
-    x2: currentSeg.x2 / sxCss,
-    y2: currentSeg.y2 / syCss,
-    pad: 3,
-  };
-  ictx.__placedSegmentsCss!.push(segCss);
-
-  if (typeof window !== 'undefined') {
-    const addArrow = (window as unknown as {
-      __checkCanvasAddArrow?: (
-        c: CanvasRenderingContext2D,
-        x1: number,
-        y1: number,
-        x2: number,
-        y2: number,
-        ownPillCss: { x: number; y: number; w: number; h: number } | null
-      ) => void;
-    }).__checkCanvasAddArrow;
-    if (addArrow) {
-      addArrow(ctx, fromX, fromY, toX, toY, chosenPillCss);
-      if (leaderLocalSeg) {
-        addArrow(ctx, leaderLocalSeg.lx1, leaderLocalSeg.ly1, leaderLocalSeg.nearX, leaderLocalSeg.nearY, chosenPillCss);
-      }
-    }
-  }
-  ctx.restore();
 };
 
 export const drawTechnicalGrid = (
@@ -679,7 +787,9 @@ export const drawTechnicalGrid = (
   ictx.__isDark = isDark;
   ictx.__placedBoxes = [];
   ictx.__placedSegments = [];
-  ensureTextCollisionWrapper(ictx);
+  ictx.__placedSegmentsCss = [];
+  ictx.__pendingArrows = [];
+  ictx.__flushArrowsScheduled = false;
 
   ctx.save();
   ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';

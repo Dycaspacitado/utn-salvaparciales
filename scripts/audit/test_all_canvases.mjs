@@ -184,7 +184,7 @@ async function auditOneRoute(cdp, routeHash, routeId) {
     await wait(110);
 
     const simCanvas = canvases[0];
-    const simRoot = simCanvas.closest('.flex.flex-col')?.parentElement || simCanvas.parentElement?.parentElement || simCanvas.parentElement;
+    const simRoot = simCanvas.closest('[data-sim-container]') || simCanvas.closest('.flex.flex-col')?.parentElement || simCanvas.parentElement;
 
     const isTransportOrHud = (btn) => {
       if (btn.disabled) return true;
@@ -192,7 +192,7 @@ async function auditOneRoute(cdp, routeHash, routeId) {
       const title = (btn.title || '').trim();
       if (!txt) return true;
       // NUNCA filtrar botones "Ver DCL..." / "Ver Montaje..." / "Ver Vista..." / "Ver Caída..." / "Ver Órbita..."
-      if (/^(Reproducir|Play|Pausar|Pausa|Reiniciar|Reset|Saltar|Lanzar|Disparar|Soltar|Aplicar|Animar|Detener|Ocultar|Mostrar|Subir|Descargar|Paso|Siguiente|Anterior)/i.test(txt)) return true;
+      if (/^(Iniciar|Simular|Reproducir|Play|Pausar|Pausa|Reiniciar|Reset|Saltar|Lanzar|Disparar|Soltar|Aplicar|Animar|Detener|Ocultar|Mostrar|Subir|Descargar|Paso|Siguiente|Anterior|Volver)/i.test(txt)) return true;
       if (/^(×|1x|2x|0\\.5x|\\+|\\-)$/i.test(txt)) return true;
       if (/Telemetría|HUD|tema|oscuro|claro/i.test(title)) return true;
       return false;
@@ -296,9 +296,12 @@ async function main() {
 
   const args = process.argv.slice(2);
   const routes = buildRoutes(args);
-  const responsiveRoutes = args.includes('--responsive')
-    ? routes.filter((r) => ['dinamica-31', 'dinamica-36', 'dinamica-55'].includes(r.id))
-    : ['dinamica-31', 'dinamica-36', 'dinamica-55'].filter((id) => routes.some((r) => r.id === id));
+  const wantResponsive =
+    args.includes('--responsive') ||
+    (Boolean(process.env.npm_config_responsive) && process.env.npm_config_responsive !== 'false');
+  const responsiveRoutes = wantResponsive
+    ? routes
+    : routes.filter((r) => ['dinamica-31', 'dinamica-36', 'dinamica-55'].includes(r.id));
 
   let ownVite = null;
   if (!(await isServerUp(BASE_URL))) {
@@ -380,8 +383,8 @@ async function main() {
 
     const responsiveResults = [];
     for (const item of responsiveRoutes) {
-      const id = typeof item === 'string' ? item : item.id;
-      const hash = `#/fisica1/dinamica-punto/${id}`;
+      const id = item.id;
+      const hash = item.hash;
       for (const vw of [375, 800, 1400]) {
         await setViewport(cdp, vw, 900);
         for (const dark of [false, true]) {

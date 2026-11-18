@@ -370,7 +370,7 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
       // =======================================================================
       const dclCenterY = height * 0.58;
       const sc = Math.min(1, width / 560);
-      const blockW = Math.round(68 * sc);
+      const blockW = Math.max(46, Math.round(68 * sc));
       const blockH = Math.round(50 * sc);
 
       // Carrito A aislado a la izquierda y Carrito B a la derecha
@@ -417,9 +417,9 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#f8fafc' : '#0369a1';
-      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      ctx.font = `bold ${width < 420 ? 10 : 12}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
-      ctx.fillText('Cuerpo A', dclAX, dclCenterY + 4);
+      ctx.fillText(width < 420 ? 'A' : 'Cuerpo A', dclAX, dclCenterY + 4);
       ctx.restore();
 
       // Fuerzas de A:
@@ -483,9 +483,9 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#f8fafc' : '#7e22ce';
-      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      ctx.font = `bold ${width < 420 ? 10 : 12}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
-      ctx.fillText('Cuerpo B', dclBX, dclCenterY + 4);
+      ctx.fillText(width < 420 ? 'B' : 'Cuerpo B', dclBX, dclCenterY + 4);
       ctx.restore();
 
       // Fuerzas de B:

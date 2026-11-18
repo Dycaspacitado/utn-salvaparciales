@@ -33,6 +33,8 @@ interface GuardedContext extends CanvasRenderingContext2D {
   __placedSegmentsCss?: Array<{ x1: number; y1: number; x2: number; y2: number; pad?: number }>;
   __inVectorArrow?: boolean;
   __bypassLayoutGuard?: boolean;
+  __pendingArrows?: unknown[];
+  __flushArrowsScheduled?: boolean;
 }
 
 const protoMethods = {
@@ -85,6 +87,8 @@ function resetFrameState(ctx: GuardedContext) {
   ctx.__placedBoxes = [];
   ctx.__placedSegments = [];
   ctx.__placedSegmentsCss = [];
+  ctx.__pendingArrows = [];
+  ctx.__flushArrowsScheduled = false;
   if (ctx.canvas) {
     (ctx.canvas as unknown as { __activeVectorLabels?: string[] }).__activeVectorLabels = [];
   }
@@ -288,7 +292,13 @@ export function installGuardOnContext(rawCtx: CanvasRenderingContext2D | null) {
       const overlapsAnyInvalid = (cand: CssBox) =>
         boxOutsideCanvas(cand, info.W, info.H, 0.25) ||
         rects.some((r) => boxesHit(cand, r, 0) && !boxInside(cand, r, 0.5) && !boxInside(r, cand, 0.5)) ||
-        texts.some((t) => boxesHit(t, cand, 0) && !boxInside(t, cand, 0.5));
+        texts.some((t) => boxesHit(t, cand, 0) && !boxInside(t, cand, 0.5)) ||
+        (cand.w <= 220 &&
+          cand.h <= 36 &&
+          (ctx.__placedSegmentsCss || []).some((seg) => {
+            const p = seg.pad ?? 2;
+            return segIntersectsBoxCss(seg.x1, seg.y1, seg.x2, seg.y2, cand.x - p, cand.y - p, cand.w + 2 * p, cand.h + 2 * p);
+          }));
 
       let finalBox = curBox;
       if (overlapsAnyInvalid(curBox)) {
@@ -576,13 +586,14 @@ export function installGuardOnContext(rawCtx: CanvasRenderingContext2D | null) {
         }
       }
 
-      texts.push({ ...finalBox, text: str });
+      const exactFinalBox = measureTextCss(ctx, str, drawX, drawY) || finalBox;
+      texts.push({ ...exactFinalBox, text: str });
       if (!ctx.__inVectorArrow && ctx.__placedBoxes) {
         ctx.__placedBoxes.push({
-          x: finalBox.x * info.sx,
-          y: finalBox.y * info.sy,
-          w: finalBox.w * info.sx,
-          h: finalBox.h * info.sy,
+          x: exactFinalBox.x * info.sx,
+          y: exactFinalBox.y * info.sy,
+          w: exactFinalBox.w * info.sx,
+          h: exactFinalBox.h * info.sy,
           kind: 'text',
         });
       }

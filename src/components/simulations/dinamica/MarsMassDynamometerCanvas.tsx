@@ -21,9 +21,9 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
 
   // Parámetros gravitacionales por planeta
   const planetData = {
-    earth: { name: 'Tierra', g: 10, color: '#3b82f6', ratio: 1.0, dynReadingKgf: 1.0, weightN: 10 },
-    mars: { name: 'Marte', g: 3.71, color: '#ef4444', ratio: 0.371, dynReadingKgf: 0.37, weightN: 3.71 },
-    moon: { name: 'Luna', g: 1.67, color: '#94a3b8', ratio: 1 / 6, dynReadingKgf: 0.17, weightN: 1.67 },
+    earth: { name: 'Tierra', symbolSub: 'T', g: 10, color: '#3b82f6', ratio: 1.0, dynReadingKgf: 1.0, weightN: 10 },
+    mars: { name: 'Marte', symbolSub: 'M', g: 3.71, color: '#ef4444', ratio: 0.371, dynReadingKgf: 0.37, weightN: 3.71 },
+    moon: { name: 'Luna', symbolSub: 'L', g: 1.67, color: '#94a3b8', ratio: 1 / 6, dynReadingKgf: 0.17, weightN: 1.67 },
   };
 
   const currentPlanet = planetData[selectedPlanet];
@@ -86,7 +86,7 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
     // BANCO 1 (Izquierda): DINAMÓMETRO DE RESORTE CALIBRADO EN TIERRA
     // =========================================================================
     const bench1X = width * 0.26;
-    const topBeamY = 45;
+    const topBeamY = showHud ? 76 : 45;
 
     // Viga superior soporte
     ctx.fillStyle = isDark ? '#334155' : '#94a3b8';
@@ -164,8 +164,8 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
     ctx.closePath();
     ctx.fill();
 
-    // Vástago y pesa patrón (1 kg)
-    const massBoxY = dynBodyTop + dynBodyH + (currentElongPx - maxElongation * 0.5);
+    // Vástago y pesa patrón (1 kg) siempre colgando debajo del cilindro del dinamómetro
+    const massBoxY = dynBodyTop + dynBodyH + 16 + currentElongPx * 0.35;
     ctx.strokeStyle = isDark ? '#cbd5e1' : '#334155';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -174,8 +174,8 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
     ctx.stroke();
 
     // Pesa cilíndrica de 1 kg patrón
-    const massW = 44;
-    const massH = 34;
+    const massW = 48;
+    const massH = 38;
     ctx.fillStyle = isDark ? '#3b82f6' : '#2563eb';
     ctx.strokeStyle = isDark ? '#93c5fd' : '#1d4ed8';
     ctx.lineWidth = 2;
@@ -187,34 +187,37 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 11px ui-monospace, monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('1 kg', bench1X, massBoxY + 16);
+    ctx.fillText('1 kg', bench1X, massBoxY + 17);
     ctx.font = '8px ui-monospace, monospace';
-    ctx.fillText('PATRÓN', bench1X, massBoxY + 27);
+    ctx.fillText('PATRÓN', bench1X, massBoxY + 29);
 
-    // Vector Peso Local
+    // Vector Peso Local (anclado en el borde inferior de la pesa)
+    const pVecLen = Math.max(24, currentPlanet.ratio * 60);
     drawVectorArrow(
       ctx,
       bench1X,
       massBoxY + massH,
       bench1X,
-      massBoxY + massH + currentPlanet.ratio * 55,
+      massBoxY + massH + pVecLen,
       '#dc2626',
-      `P_${selectedPlanet[0].toUpperCase()}`,
+      `P_${currentPlanet.symbolSub}`,
       {
         lineWidth: 2.5,
         subLabel: `${currentPlanet.weightN.toFixed(2)} N`,
-        labelPosition: 'below',
+        labelPosition: 'end',
+        labelOffset: 14,
       }
     );
 
-    // Rótulo del dinamómetro
+    // Rótulo del dinamómetro debajo del conjunto
+    const dynCaptionY = massBoxY + massH + pVecLen + 52;
     ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
     ctx.font = 'bold 11px ui-monospace, monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`Dinamómetro en ${currentPlanet.name}`, bench1X, dynBodyTop + dynBodyH + 75);
+    ctx.fillText(`Dinamómetro en ${currentPlanet.name}`, bench1X, dynCaptionY);
     ctx.font = 'bold 12px ui-monospace, monospace';
     ctx.fillStyle = currentPlanet.color;
-    ctx.fillText(`Marca: ${currentPlanet.dynReadingKgf} kgf`, bench1X, dynBodyTop + dynBodyH + 92);
+    ctx.fillText(`Marca: ${currentPlanet.dynReadingKgf} kgf`, bench1X, dynCaptionY + 17);
 
     // =========================================================================
     // BANCO 2 (Derecha): PRUEBA HORIZONTAL DE LA SEGUNDA LEY (F = m·a)
