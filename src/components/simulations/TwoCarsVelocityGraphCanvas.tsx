@@ -57,8 +57,9 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
   const rawDist = car2.x - car1.x;
   const distBetween = Math.abs(rawDist) < 0.05 ? 0 : rawDist; // evita mostrar -0.0
 
-  // Bucle de animación
+  // Bucle de animación (solo corre cuando está en Play)
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp: number | null = null;
 
@@ -67,16 +68,14 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
       const dt = (timestamp - lastStamp) / 1000;
       lastStamp = timestamp;
 
-      if (isPlaying) {
-        setT((prev) => {
-          const next = prev + dt * playbackSpeed;
-          if (next >= tMax) {
-            setIsPlaying(false);
-            return tMax;
-          }
-          return next;
-        });
-      }
+      setT((prev) => {
+        const next = prev + dt * playbackSpeed;
+        if (next >= tMax) {
+          setIsPlaying(false);
+          return tMax;
+        }
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -102,51 +101,56 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
     canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Fondo oscuro con atmósfera
+    const isCompact = w < 460;
+    const clampCenterX = (x: number, label: string) => {
+      const tw = ctx.measureText(label).width;
+      return Math.max(tw / 2 + 8, Math.min(w - tw / 2 - 8, x));
+    };
+
+    // Fondo
     ctx.fillStyle = isDark ? '#060a14' : '#f8fafc';
     ctx.fillRect(0, 0, w, h);
 
-    // Rango espacial visible en X: de -10m a 240m para ver todo el fenómeno
+    // Rango espacial visible en X: de -15m a 230m
     const xMinPhys = -15;
     const xMaxPhys = 230;
-    const padL = 40;
-    const padR = 40;
+    const padL = isCompact ? 16 : 36;
+    const padR = isCompact ? 16 : 36;
     const roadW = w - padL - padR;
 
     const toPx = (physX: number) => padL + ((physX - xMinPhys) / (xMaxPhys - xMinPhys)) * roadW;
 
-    // Asfalto y banquina
-    const roadY = h * 0.52;
-    const roadH = 110;
+    // Asfalto y banquina (dejando aire inferior para cotas escalonadas)
+    const roadY = Math.round(h * 0.44);
+    const roadH = isCompact ? 88 : 108;
 
-    // Fondo de campo / vegetación superior e inferior
     const grassGradTop = ctx.createLinearGradient(0, 0, 0, roadY - roadH / 2);
-    grassGradTop.addColorStop(0, '#0a1622');
-    grassGradTop.addColorStop(1, '#0e2233');
+    grassGradTop.addColorStop(0, isDark ? '#0a1622' : '#f8fafc');
+    grassGradTop.addColorStop(1, isDark ? '#0e2233' : '#e2e8f0');
     ctx.fillStyle = grassGradTop;
     ctx.fillRect(0, 0, w, roadY - roadH / 2);
 
     const grassGradBottom = ctx.createLinearGradient(0, roadY + roadH / 2, 0, h);
-    grassGradBottom.addColorStop(0, '#0e2233');
-    grassGradBottom.addColorStop(1, '#071018');
+    grassGradBottom.addColorStop(0, isDark ? '#0e2233' : '#e2e8f0');
+    grassGradBottom.addColorStop(1, isDark ? '#071018' : '#f1f5f9');
     ctx.fillStyle = grassGradBottom;
     ctx.fillRect(0, roadY + roadH / 2, w, h - (roadY + roadH / 2));
 
-    // Bordes de la ruta (cordón reflectivo)
-    ctx.fillStyle = '#334155';
+    // Bordes de la ruta
+    ctx.fillStyle = isDark ? '#334155' : '#64748b';
     ctx.fillRect(0, roadY - roadH / 2 - 3, w, 3);
     ctx.fillRect(0, roadY + roadH / 2, w, 3);
 
     // Asfalto
     const asphaltGrad = ctx.createLinearGradient(0, roadY - roadH / 2, 0, roadY + roadH / 2);
-    asphaltGrad.addColorStop(0, '#131b26');
-    asphaltGrad.addColorStop(0.5, '#1e293b');
-    asphaltGrad.addColorStop(1, '#131b26');
+    asphaltGrad.addColorStop(0, isDark ? '#131b26' : '#334155');
+    asphaltGrad.addColorStop(0.5, isDark ? '#1e293b' : '#475569');
+    asphaltGrad.addColorStop(1, isDark ? '#131b26' : '#334155');
     ctx.fillStyle = asphaltGrad;
     ctx.fillRect(0, roadY - roadH / 2, w, roadH);
 
-    // Líneas divisorias de carril (discontinuas blancas)
-    ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
+    // Líneas divisorias de carril
+    ctx.strokeStyle = isDark ? '#94a3b8' : '#cbd5e1';
     ctx.lineWidth = 2;
     ctx.setLineDash([16, 14]);
     ctx.beginPath();
@@ -156,7 +160,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
     ctx.setLineDash([]);
 
     // Líneas laterales de banquina
-    ctx.strokeStyle = 'rgba(234, 179, 8, 0.4)'; // amarilla continua
+    ctx.strokeStyle = 'rgba(234, 179, 8, 0.45)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(0, roadY - roadH / 2 + 8);
@@ -165,62 +169,101 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
     ctx.lineTo(w, roadY + roadH / 2 - 8);
     ctx.stroke();
 
-    // Hitos y mojones kilométricos
-    const milestones = [
-      { x: 0, label: 'x = 0 m (Origen Móvil 1)', color: '#38bdf8', key: true },
-      { x: 30, label: 'x = 30 m (Inicio Móvil 2)', color: '#f59e0b', key: true },
-      { x: 50, label: '50 m', color: '#64748b', key: false },
-      { x: 92.5, label: 'x₂ = 92,5 m (Máx separación Δx=67,5m)', color: '#a78bfa', key: true },
-      { x: 100, label: '100 m', color: '#64748b', key: false },
-      { x: xEncounter, label: 'xₑ = 137,1 m (Encuentro)', color: '#34d399', key: true },
-      { x: 142.5, label: 'x₂máx = 142,5 m (Detención 2)', color: '#f87171', key: true },
-      { x: 200, label: '200 m', color: '#64748b', key: false },
+    // Ticks numéricos superiores (sin solapamiento horizontal)
+    const numericTicks = isCompact ? [0, 100, 200] : [0, 50, 100, 150, 200];
+    let lastTickRight = -100;
+    ctx.font = isCompact ? '9px monospace' : '10px monospace';
+    ctx.textAlign = 'center';
+    for (const tx of numericTicks) {
+      const px = toPx(tx);
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px, roadY - roadH / 2 - 8);
+      ctx.lineTo(px, roadY + roadH / 2 + 8);
+      ctx.stroke();
+
+      const lbl = `${tx}m`;
+      const tw = ctx.measureText(lbl).width;
+      const cx = clampCenterX(px, lbl);
+      if (cx - tw / 2 >= lastTickRight + 8) {
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+        ctx.fillText(lbl, cx, roadY + roadH / 2 + 22);
+        lastTickRight = cx + tw / 2;
+      }
+    }
+
+    // Hitos clave escalonados en bandas inferiores (137,1 y 142,5 separados)
+    const keyMilestones = [
+      {
+        x: 0,
+        label: isCompact ? 'x₁=0' : 'x₁ = 0 m (Móvil 1)',
+        color: isDark ? '#38bdf8' : '#0284c7',
+        row: 1,
+      },
+      {
+        x: 30,
+        label: isCompact ? 'x₂=30m' : 'x₂ = 30 m (Móvil 2)',
+        color: isDark ? '#f59e0b' : '#b45309',
+        row: 2,
+      },
+      {
+        x: 92.5,
+        label: isCompact ? '92,5m' : 'x₂ = 92,5 m (t=5s)',
+        color: isDark ? '#a78bfa' : '#6d28d9',
+        row: 1,
+      },
+      {
+        x: xEncounter,
+        label: isCompact ? '137,1m Enc.' : 'xₑ = 137,1 m (Encuentro)',
+        color: isDark ? '#34d399' : '#047857',
+        row: 2,
+      },
+      {
+        x: 142.5,
+        label: isCompact ? '142,5m Stop' : 'x₂máx = 142,5 m (Detención 2)',
+        color: isDark ? '#f87171' : '#b91c1c',
+        row: 3,
+      },
     ];
 
-    milestones.forEach((m) => {
+    keyMilestones.forEach((m) => {
       const px = toPx(m.x);
       if (px < 0 || px > w) return;
-
-      // Línea punteada de guía vertical
-      ctx.strokeStyle = m.key ? m.color : 'rgba(100, 116, 139, 0.3)';
-      ctx.lineWidth = m.key ? 1.5 : 1;
-      if (m.key) ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = m.color;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 3]);
       ctx.beginPath();
-      ctx.moveTo(px, roadY - roadH / 2 - 12);
-      ctx.lineTo(px, roadY + roadH / 2 + 12);
+      ctx.moveTo(px, roadY - roadH / 2 - 8);
+      ctx.lineTo(px, roadY + roadH / 2 + 10);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Poste de mojón
       ctx.fillStyle = m.color;
       ctx.beginPath();
-      ctx.arc(px, roadY + roadH / 2 + 15, m.key ? 4 : 2.5, 0, Math.PI * 2);
+      ctx.arc(px, roadY + roadH / 2 + 12, 3.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // Texto de posición
-      ctx.font = m.key ? 'bold 10px monospace' : '9px monospace';
-      ctx.fillStyle = m.color;
+      ctx.font = isCompact ? 'bold 8.5px monospace' : 'bold 10px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(m.label, px, roadY + roadH / 2 + 30);
+      const yPos = roadY + roadH / 2 + (m.row === 1 ? 38 : m.row === 2 ? 54 : 70);
+      ctx.fillText(m.label, clampCenterX(px, m.label), yPos);
     });
 
     // Carriles: Móvil 1 en carril inferior, Móvil 2 en carril superior
-    const lane1Y = roadY + roadH * 0.25; // Carril Móvil 1
-    const lane2Y = roadY - roadH * 0.25; // Carril Móvil 2
+    const lane1Y = roadY + roadH * 0.25;
+    const lane2Y = roadY - roadH * 0.25;
 
-    // Dibujar Móvil 1 (Coche Deportivo Azul/Cyan - MRUV Acelerado)
-    drawCar1(ctx, toPx(car1.x), lane1Y, car1.v, t);
-
-    // Dibujar Móvil 2 (Coche Aerodinámico Naranja/Ámbar - MRUV Desacelerado)
-    drawCar2(ctx, toPx(car2.x), lane2Y, car2.v, t);
+    // Dibujar Móvil 1 y Móvil 2 (etiquetas en bordes opuestos para no cruzarse en el encuentro)
+    drawCar1(ctx, toPx(car1.x), lane1Y, car1.v, t, w);
+    drawCar2(ctx, toPx(car2.x), lane2Y, car2.v, t, w);
 
     // Resaltado de Encuentro si están a corta distancia
     if (Math.abs(car1.x - car2.x) < 3.5) {
       const pxEncounter = (toPx(car1.x) + toPx(car2.x)) / 2;
       ctx.save();
-      const pulse = Math.sin(Date.now() / 120) * 0.3 + 0.7;
       const glow = ctx.createRadialGradient(pxEncounter, roadY, 5, pxEncounter, roadY, 55);
-      glow.addColorStop(0, `rgba(52, 211, 153, ${0.45 * pulse})`);
+      glow.addColorStop(0, 'rgba(52, 211, 153, 0.45)');
       glow.addColorStop(1, 'transparent');
       ctx.fillStyle = glow;
       ctx.beginPath();
@@ -228,29 +271,32 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
       ctx.fill();
 
       ctx.fillStyle = isDark ? '#34d399' : '#047857';
-      ctx.font = 'bold 13px system-ui';
+      ctx.font = isCompact ? 'bold 10.5px system-ui' : 'bold 12px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText(`🚩 ¡ENCUENTRO! x = 137,1 m (t = 11,7 s)`, pxEncounter, roadY - roadH / 2 - 25);
+      const encTxt = isCompact
+        ? '¡ENCUENTRO! 137,1m (11,7s)'
+        : '🚩 ¡ENCUENTRO! x = 137,1 m (t = 11,7 s)';
+      ctx.fillText(encTxt, clampCenterX(pxEncounter, encTxt), Math.max(18, roadY - roadH / 2 - 42));
       ctx.restore();
     }
 
-    // Flecha de distancia entre móviles (si t < 11.7 s móvil 2 va adelante)
+    // Flecha de distancia entre móviles
     if (t < tEncounter && distBetween > 2) {
       const p1 = toPx(car1.x);
       const p2 = toPx(car2.x);
       ctx.save();
-      ctx.strokeStyle = '#a78bfa';
+      ctx.strokeStyle = isDark ? '#a78bfa' : '#7c3aed';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(p1, roadY);
       ctx.lineTo(p2, roadY);
       ctx.stroke();
 
-      // Cotas
-      ctx.fillStyle = '#c4b5fd';
-      ctx.font = '10px monospace';
+      const dxTxt = `Δx = ${distBetween.toFixed(1)} m`;
+      ctx.fillStyle = isDark ? '#c4b5fd' : '#e2e8f0';
+      ctx.font = 'bold 9.5px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`Δx = ${distBetween.toFixed(1)} m`, (p1 + p2) / 2, roadY - 5);
+      ctx.fillText(dxTxt, clampCenterX((p1 + p2) / 2, dxTxt), roadY - 5);
       ctx.restore();
     }
   }, [t, car1, car2, distBetween, activeTab, isDark, resizeTick]);
@@ -261,7 +307,8 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
     px: number,
     py: number,
     v: number,
-    time: number
+    time: number,
+    canvasW: number
   ) => {
     ctx.save();
     ctx.translate(px, py);
@@ -351,13 +398,16 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
       ctx.fill();
     }
 
-    // Etiqueta distintiva encima
-    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-    ctx.font = 'bold 10px system-ui';
+    // Etiqueta distintiva debajo de las ruedas de Móvil 1 (despejada del eje divisor y ticks inferiores)
+    ctx.restore();
+    ctx.save();
+    const m1Full = `Móvil (1) · v₁ = ${v.toFixed(1)} m/s`;
+    ctx.font = canvasW < 420 ? 'bold 8.5px monospace' : 'bold 9.5px monospace';
+    const m1Tw = ctx.measureText(m1Full).width;
+    const m1X = Math.max(m1Tw / 2 + 8, Math.min(canvasW - m1Tw / 2 - 8, px));
+    ctx.fillStyle = isDark ? '#7dd3fc' : '#e0f2fe';
     ctx.textAlign = 'center';
-    ctx.fillText('Móvil (1)', 0, -carH - 6);
-    ctx.font = '9px monospace';
-    ctx.fillText(`v₁ = ${v.toFixed(1)} m/s`, 0, -carH + 5);
+    ctx.fillText(m1Full, m1X, py + 19);
 
     ctx.restore();
   };
@@ -368,7 +418,8 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
     px: number,
     py: number,
     v: number,
-    time: number
+    time: number,
+    canvasW: number
   ) => {
     ctx.save();
     ctx.translate(px, py);
@@ -464,16 +515,19 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
     ctx.fillStyle = '#fef08a';
     ctx.fillRect(carL / 2 - 2, 0, 2.5, 3.5);
 
-    // Etiqueta identificatoria
+    // Etiqueta identificatoria encima de la ruta superior
     ctx.restore();
     ctx.save();
-    ctx.translate(px, py);
-    ctx.fillStyle = '#f59e0b';
+    ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
     ctx.font = 'bold 10px system-ui';
     ctx.textAlign = 'center';
-    ctx.fillText('Móvil (2)', 0, -carH - 6);
+    const m2Lbl = 'Móvil (2)';
+    const m2Tw = ctx.measureText(m2Lbl).width;
+    ctx.fillText(m2Lbl, Math.max(m2Tw / 2 + 8, Math.min(canvasW - m2Tw / 2 - 8, px)), py - carH - 22);
     ctx.font = '9px monospace';
-    ctx.fillText(`v₂ = ${v.toFixed(1)} m/s`, 0, -carH + 5);
+    const v2Lbl = `v₂ = ${v.toFixed(1)} m/s`;
+    const v2Tw = ctx.measureText(v2Lbl).width;
+    ctx.fillText(v2Lbl, Math.max(v2Tw / 2 + 8, Math.min(canvasW - v2Tw / 2 - 8, px)), py - carH - 11);
     ctx.restore();
   };
 
@@ -542,7 +596,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'scenario'
                   ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/30'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               🛣️ Escenario
@@ -552,7 +606,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'graph_x'
                   ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/30'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               📈 Gráfica x(t)
@@ -562,7 +616,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'graph_v'
                   ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/30'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               📊 Gráfica v(t) Enunciado
@@ -573,23 +627,26 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
 
       {/* Contenido según la pestaña activa */}
       {activeTab === 'scenario' ? (
-        <div className="flex flex-col gap-4">
-          {/* Canvas Escenario */}
-          <div className="relative w-full h-[260px] sm:h-[300px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#060a14]">
-            <canvas ref={canvasRef} className="w-full h-full block" />
+        <div className="flex flex-col gap-3">
+          {/* Insignia de estado encima del lienzo (cero superposición) */}
+          <div
+            data-audit-card="sim-status"
+            className="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/80 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-mono"
+          >
+            {t < tEncounter ? (
+              <span className="text-amber-700 dark:text-amber-300 font-semibold">
+                Móvil 2 al frente (Δx = +{distBetween.toFixed(1)} m)
+              </span>
+            ) : (
+              <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                🚩 Móvil 1 sobrepasó (Δx = {distBetween.toFixed(1)} m)
+              </span>
+            )}
+          </div>
 
-            {/* Insignia de estado */}
-            <div className="absolute top-3 left-3 bg-white/95 dark:bg-slate-900/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700/60 text-xs font-mono text-slate-700 dark:text-slate-300 shadow-md">
-              {t < tEncounter ? (
-                <span className="text-amber-700 dark:text-amber-300 font-semibold">
-                  Móvil 2 al frente (Δx = +{distBetween.toFixed(1)} m)
-                </span>
-              ) : (
-                <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                  🚩 Móvil 1 sobrepasó (Δx = {distBetween.toFixed(1)} m)
-                </span>
-              )}
-            </div>
+          {/* Canvas Escenario */}
+          <div className="relative w-full h-[320px] sm:h-[360px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#060a14] transition-colors duration-300">
+            <canvas ref={canvasRef} className="w-full h-full block" />
           </div>
 
           {/* Panel de Telemetría Numérica */}
@@ -636,7 +693,9 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
               </span>
               <div className="text-xs font-mono text-slate-700 dark:text-slate-300 space-y-0.5">
                 <div className="text-base font-bold text-emerald-700 dark:text-emerald-300">{t.toFixed(2)} s</div>
-                <div className="text-[10px] text-slate-600 dark:text-slate-400">t_max = 18 s</div>
+                <div className="text-[10px] text-slate-600 dark:text-slate-400">
+                  t<sub>máx</sub> = 18 s
+                </div>
               </div>
             </div>
           </div>
@@ -687,7 +746,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
                     setT(tVEqual);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-purple-950/60 hover:bg-purple-900 border border-purple-500/40 text-purple-700 dark:text-purple-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/60 dark:hover:bg-purple-900 border border-purple-300 dark:border-purple-500/40 text-purple-800 dark:text-purple-300 text-xs font-bold transition-colors cursor-pointer"
                 >
                   ⚖️ t = 5 s (v₁=v₂)
                 </button>
@@ -696,7 +755,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
                     setT(tEncounter);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900 border border-emerald-300 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300 text-xs font-bold transition-colors cursor-pointer"
                 >
                   🚩 t = 11,7 s (Encuentro)
                 </button>
@@ -705,7 +764,7 @@ export const TwoCarsVelocityGraphCanvas: React.FC<TwoCarsVelocityGraphCanvasProp
                     setT(tMax2);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900 border border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-300 text-xs font-bold transition-colors cursor-pointer"
                 >
                   🛑 t = 15 s (x₂máx)
                 </button>

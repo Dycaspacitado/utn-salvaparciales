@@ -41,6 +41,12 @@ function formatTick(val: number): string {
   return Number.isInteger(val) ? `${val}` : `${val.toFixed(1)}`;
 }
 
+function getPlotPads(canvasWidth: number): { padLeft: number; padRight: number } {
+  return canvasWidth < 360
+    ? { padLeft: 48, padRight: 18 }
+    : { padLeft: 60, padRight: 35 };
+}
+
 export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, className = '' }) => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
@@ -78,9 +84,8 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
       const canvas = canvasRef.current;
       if (!canvas) return tMin;
       const rect = canvas.getBoundingClientRect();
-      const padLeft = 60;
-      const padRight = 35;
-      const plotW = rect.width - padLeft - padRight;
+      const { padLeft, padRight } = getPlotPads(rect.width);
+      const plotW = Math.max(1, rect.width - padLeft - padRight);
       const relX = clientX - rect.left - padLeft;
       const fraction = Math.max(0, Math.min(1, relX / plotW));
       return tMin + fraction * (tMax - tMin);
@@ -109,6 +114,7 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
 
   // Animación del cursor temporal
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastTime: number | null = null;
 
@@ -117,16 +123,14 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
       const dt = (timestamp - lastTime) / 1000;
       lastTime = timestamp;
 
-      if (isPlaying) {
-        setCurrentTime((prev) => {
-          const next = prev + dt * ((tMax - tMin) / 12); // Recorrido completo en ~12 segundos
-          if (next >= tMax) {
-            setIsPlaying(false);
-            return tMax;
-          }
-          return next;
-        });
-      }
+      setCurrentTime((prev) => {
+        const next = prev + dt * ((tMax - tMin) / 12); // Recorrido completo en ~12 segundos
+        if (next >= tMax) {
+          setIsPlaying(false);
+          return tMax;
+        }
+        return next;
+      });
 
       animId = requestAnimationFrame(animate);
     };
@@ -155,8 +159,7 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
     const height = rect.height;
 
     // Márgenes para ejes y etiquetas
-    const padLeft = 60;
-    const padRight = 35;
+    const { padLeft, padRight } = getPlotPads(width);
     const padTop = 30;
     const padBottom = 45;
 
@@ -179,6 +182,7 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
     const tSpan = Math.max(0.001, tMax - tMin);
     const targetTTicks = Math.max(3, Math.min(8, Math.floor(plotW / 70)));
     const tStep = getNiceStep(tSpan, targetTTicks);
+    let lastTickRightX = -Infinity;
     for (let t = Math.ceil(tMin / tStep) * tStep; t <= tMax + 0.0001; t += tStep) {
       const px = toPxX(t);
       ctx.beginPath();
@@ -186,11 +190,16 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
       ctx.lineTo(px, height - padBottom);
       ctx.stroke();
 
-      // Etiqueta eje t
+      // Etiqueta eje t (sin solapes en anchos compactos)
       ctx.fillStyle = isDark ? '#64748b' : '#475569';
-      ctx.font = '10px monospace';
+      ctx.font = width < 360 ? '9px monospace' : '10px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`${formatTick(t)}s`, px, height - padBottom + 16);
+      const lbl = `${formatTick(t)}s`;
+      const tw = ctx.measureText(lbl).width;
+      if (px - tw / 2 >= lastTickRightX + 4 && px + tw / 2 <= width - 4) {
+        ctx.fillText(lbl, px, height - padBottom + 16);
+        lastTickRightX = px + tw / 2;
+      }
     }
 
     // Líneas horizontales y adaptativas
@@ -206,9 +215,9 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
 
       // Etiqueta eje y
       ctx.fillStyle = isDark ? '#64748b' : '#475569';
-      ctx.font = '10px monospace';
+      ctx.font = width < 360 ? '9px monospace' : '10px monospace';
       ctx.textAlign = 'right';
-      ctx.fillText(formatTick(y), padLeft - 8, py + 3);
+      ctx.fillText(formatTick(y), padLeft - 6, py + 3);
     }
 
     // Ejes Cartesiano Principales
@@ -253,12 +262,12 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
 
     // Etiquetas de los ejes
     ctx.fillStyle = isDark ? '#cbd5e1' : '#0f172a';
-    ctx.font = 'bold 11px system-ui, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(xLabel, width - padRight - 30, height - padBottom + 32);
+    ctx.font = width < 360 ? 'bold 10px system-ui, sans-serif' : 'bold 11px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(xLabel, Math.min(width - 6, width - padRight + 8), height - padBottom + 32);
 
     ctx.save();
-    ctx.translate(padLeft - 38, padTop + plotH / 2);
+    ctx.translate(width < 360 ? 11 : padLeft - 42, padTop + plotH / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.textAlign = 'center';
     ctx.fillText(yLabel, 0, 0);
@@ -306,8 +315,9 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
       ctx.restore();
     });
 
-    // Dibujar Puntos Clave Notables (tangencias, cruces, vértices) con detección de colisión
+    // Dibujar Puntos Clave Notables en 2 pasadas: 1) puntos + reserva de área, 2) etiquetas sin pisar puntos ni otras etiquetas
     const placedKeyBoxes: Array<{ x: number; y: number; w: number; h: number }> = [];
+    const visibleKps: Array<{ kp: (typeof keyPoints)[number]; px: number; py: number; ptColor: string }> = [];
     keyPoints.forEach((kp) => {
       const px = toPxX(kp.t);
       const py = toPxY(kp.val);
@@ -342,12 +352,23 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
         ctx.fill();
         ctx.restore();
 
-        // Etiqueta del punto (anti-colisión respecto a otras etiquetas clave)
+        // Zona de exclusión alrededor del punto para que ninguna etiqueta tape otro vértice/cruce
+        placedKeyBoxes.push({ x: px - 8, y: py - 8, w: 16, h: 16 });
+        visibleKps.push({ kp, px, py, ptColor });
+      }
+    });
+
+    visibleKps.forEach(({ kp, px, py, ptColor }) => {
+        // Etiqueta del punto (anti-colisión respecto a puntos clave y otras etiquetas)
         ctx.save();
-        ctx.font = 'bold 10px monospace';
-        const textW = ctx.measureText(kp.label).width;
-        const boxW = textW + 10;
-        const boxH = 16;
+        ctx.font = width < 420 ? 'bold 9px monospace' : 'bold 10px monospace';
+        let textW = ctx.measureText(kp.label).width;
+        if (textW + 10 > plotW - 8) {
+          ctx.font = 'bold 8px monospace';
+          textW = ctx.measureText(kp.label).width;
+        }
+        const boxW = Math.min(plotW - 8, textW + 10);
+        const boxH = width < 420 ? 15 : 16;
         const preferRight = px <= width * 0.65;
         const candOffsets: Array<[number, number]> = preferRight
           ? [
@@ -376,17 +397,8 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
         const minRy = padTop + 4;
         const maxRy = Math.max(minRy, height - padBottom - boxH - 4);
 
-        let chosen = {
-          x: Math.max(minRx, Math.min(maxRx, px + candOffsets[0][0])),
-          y: Math.max(minRy, Math.min(maxRy, py + candOffsets[0][1])),
-          w: boxW,
-          h: boxH,
-        };
-        for (const [dx, dy] of candOffsets) {
-          const rx = Math.max(minRx, Math.min(maxRx, px + dx));
-          const ry = Math.max(minRy, Math.min(maxRy, py + dy));
-          const cand = { x: rx, y: ry, w: boxW, h: boxH };
-          const overlaps = placedKeyBoxes.some(
+        const hitsPlaced = (cand: { x: number; y: number; w: number; h: number }) =>
+          placedKeyBoxes.some(
             (b) =>
               !(
                 cand.x + cand.w + 4 <= b.x ||
@@ -395,9 +407,45 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
                 b.y + b.h + 4 <= cand.y
               )
           );
-          if (!overlaps) {
+
+        let chosen = {
+          x: Math.max(minRx, Math.min(maxRx, px + candOffsets[0][0])),
+          y: Math.max(minRy, Math.min(maxRy, py + candOffsets[0][1])),
+          w: boxW,
+          h: boxH,
+        };
+        let foundFree = false;
+        for (const [dx, dy] of candOffsets) {
+          const rx = Math.max(minRx, Math.min(maxRx, px + dx));
+          const ry = Math.max(minRy, Math.min(maxRy, py + dy));
+          const cand = { x: rx, y: ry, w: boxW, h: boxH };
+          if (!hitsPlaced(cand)) {
             chosen = cand;
+            foundFree = true;
             break;
+          }
+        }
+        if (!foundFree) {
+          let bestDist = Infinity;
+          const xAnchors = [
+            Math.max(minRx, Math.min(maxRx, px - boxW / 2)),
+            Math.max(minRx, Math.min(maxRx, px + 8)),
+            Math.max(minRx, Math.min(maxRx, px - boxW - 8)),
+            minRx,
+            maxRx,
+          ];
+          for (let ry = minRy; ry <= maxRy; ry += boxH + 4) {
+            for (const rx of xAnchors) {
+              const cand = { x: rx, y: ry, w: boxW, h: boxH };
+              if (!hitsPlaced(cand)) {
+                const dist = Math.hypot(cand.x + boxW / 2 - px, cand.y + boxH / 2 - py);
+                if (dist < bestDist) {
+                  bestDist = dist;
+                  chosen = cand;
+                  foundFree = true;
+                }
+              }
+            }
           }
         }
         placedKeyBoxes.push(chosen);
@@ -429,7 +477,6 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
         ctx.textBaseline = 'middle';
         ctx.fillText(kp.label, chosen.x + 5, chosen.y + chosen.h / 2 + 0.5);
         ctx.restore();
-      }
     });
 
     // Línea de hover temporal si el usuario pasa el mouse
@@ -558,11 +605,6 @@ export const KinematicGraphPlot: React.FC<KinematicGraphPlotProps> = ({ config, 
         onTouchEnd={handlePointerUp}
       >
         <canvas ref={canvasRef} className="w-full h-full block" />
-
-        {/* Hint de Arrastre en la esquina */}
-        <div className="absolute top-2.5 right-2.5 bg-white/85 dark:bg-slate-950/80 backdrop-blur-sm border border-slate-200 dark:border-slate-800/80 px-2 py-1 rounded text-[10px] font-mono text-slate-600 dark:text-slate-400 pointer-events-none">
-          ↔ Clic / Arrastrar para explorar
-        </div>
       </div>
 
       {/* Accesos directos a Puntos Notables (si existen) */}

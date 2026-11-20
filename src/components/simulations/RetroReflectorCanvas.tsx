@@ -19,18 +19,6 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
   const [alphaDeg, setAlphaDeg] = useState<number>(config?.initialAngleDeg || 35);
   const [showNormals, setShowNormals] = useState<boolean>(true);
   const [showAngleLabels, setShowAngleLabels] = useState<boolean>(true);
-  const [pulsePhase, setPulsePhase] = useState<number>(0);
-
-  // Animación del pulso de luz a lo largo del rayo
-  useEffect(() => {
-    let animId: number;
-    const loop = () => {
-      setPulsePhase((prev) => (prev + 0.02) % 1);
-      animId = requestAnimationFrame(loop);
-    };
-    animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
-  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -47,18 +35,20 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
 
     const width = rect.width;
     const height = rect.height;
+    const isCompact = width < 400;
 
-    // Fondo oscuro técnico
+    // Fondo adaptativo Claro / Oscuro
     const bgGrad = ctx.createLinearGradient(0, 0, width, height);
     bgGrad.addColorStop(0, isDark ? '#040714' : '#f8fafc');
-    bgGrad.addColorStop(1, isDark ? '#091122' : '#f8fafc');
+    bgGrad.addColorStop(1, isDark ? '#091122' : '#f1f5f9');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // Vértice de los dos espejos a 90° (esquina inferior izquierda)
-    const cornerX = width * 0.28;
-    const cornerY = height * 0.78;
-    const mirrorLength = Math.min(width * 0.58, height * 0.65);
+    // Vértice de los dos espejos a 90° (margen amplio arriba y a la derecha para rayos y rótulos)
+    const cornerX = Math.round(width * (isCompact ? 0.22 : 0.28));
+    const cornerY = Math.round(height * 0.84);
+    const mirrorLength = Math.min(width * 0.62, height * 0.60);
+    const mirror2Length = Math.max(mirrorLength, Math.min(height * 0.72, cornerY - 36));
 
     // Espejo 1 (Horizontal sobre el suelo, hacia la derecha)
     const m1EndX = cornerX + mirrorLength;
@@ -66,7 +56,7 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
 
     // Espejo 2 (Vertical hacia arriba)
     const m2EndX = cornerX;
-    const m2EndY = cornerY - mirrorLength;
+    const m2EndY = cornerY - mirror2Length;
 
     // 1. Dibujar estructura de soporte de los espejos (reverso opaco rayado)
     const drawMirrorBacking = (x1: number, y1: number, x2: number, y2: number, isVertical = false) => {
@@ -129,30 +119,19 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
     ctx.fillText('Espejo E (Horizontal)', cornerX + mirrorLength * 0.55, cornerY + 24);
 
     ctx.save();
-    ctx.translate(cornerX - 22, cornerY - mirrorLength * 0.55);
+    ctx.translate(cornerX - 22, cornerY - mirror2Length * 0.52);
     ctx.rotate(-Math.PI / 2);
     ctx.fillText("Espejo E' (Vertical)", 0, 0);
     ctx.restore();
 
-    // 2. Geometría y Trazado de Rayos
-    // Ángulo alpha respecto a la normal del espejo 1:
+    // 2. Geometría y Trazado de Rayos (acotados dinámicamente al área visible)
     const alphaRad = (alphaDeg * Math.PI) / 180;
 
     // Punto de impacto en el Espejo 1: P1
-    // Lo ubicamos a un tercio a mitad del espejo
-    const p1X = cornerX + mirrorLength * 0.52;
+    const p1X = cornerX + mirrorLength * 0.44;
     const p1Y = cornerY;
 
-    // El rayo incidente incide desde arriba a la derecha formando un ángulo alpha con la normal vertical de E
-    const rayLength = mirrorLength * 0.75;
-    const incStartX = p1X + rayLength * Math.sin(alphaRad);
-    const incStartY = p1Y - rayLength * Math.cos(alphaRad);
-
-    // Tras el rebote en E: el rayo se refleja con el mismo ángulo alpha con la normal vertical
-    // Viaja hacia la izquierda y hacia arriba hasta impactar en el Espejo E' (x = cornerX)
-    // Coordenadas del punto de impacto P2 en E':
-    // dx = p1X - cornerX
-    // dy = dx / tan(alphaRad)
+    // Punto de impacto P2 en E':
     const dx = p1X - cornerX;
     const dy = dx / Math.tan(alphaRad);
     const p2X = cornerX;
@@ -161,11 +140,19 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
     // Verificar si P2 cae dentro del espejo E'
     const fallsOnMirror2 = p2Y >= m2EndY && p2Y <= cornerY;
 
-    // Tras el segundo rebote en E':
-    // El rayo emerge hacia la derecha y hacia arriba
-    // Vector dirección emergente: (+sin(alpha), -cos(alpha)) exactamente opuesto al vector incidente (-sin(alpha), cos(alpha))
-    const emEndX = p2X + rayLength * Math.sin(alphaRad);
-    const emEndY = p2Y - rayLength * Math.cos(alphaRad);
+    // Calcular longitudes máximas dentro del lienzo con margen seguro para etiquetas
+    const sinA = Math.max(0.25, Math.sin(alphaRad));
+    const cosA = Math.max(0.25, Math.cos(alphaRad));
+    const incMaxLen = Math.min((p1Y - 38) / cosA, (width - 24 - p1X) / sinA);
+    const incLen = Math.max(42, Math.min(mirrorLength * 0.72, incMaxLen));
+
+    const incStartX = p1X + incLen * Math.sin(alphaRad);
+    const incStartY = p1Y - incLen * Math.cos(alphaRad);
+
+    const emMaxLen = fallsOnMirror2 ? Math.min((p2Y - 38) / cosA, (width - 24 - p2X) / sinA) : mirrorLength * 0.65;
+    const emLen = Math.max(42, Math.min(mirrorLength * 0.72, emMaxLen));
+    const emEndX = p2X + emLen * Math.sin(alphaRad);
+    const emEndY = p2Y - emLen * Math.cos(alphaRad);
 
     // 3. Normales en P1 y P2
     if (showNormals) {
@@ -207,10 +194,15 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#facc15' : '#b45309';
-      ctx.font = 'bold 10px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(`α = ${alphaDeg}°`, p1X + 20, p1Y - 40);
-      ctx.fillText(`α = ${alphaDeg}°`, p1X - 20, p1Y - 40);
+      ctx.font = isCompact ? 'bold 9px monospace' : 'bold 10px monospace';
+      const arcLblR = 38;
+      const alphaRayXOff = Math.sin(alphaRad) * arcLblR;
+      const alphaRayY = Math.max(20, p1Y - Math.cos(alphaRad) * arcLblR + 2);
+      const alphaText = isCompact ? `α=${alphaDeg}°` : `α = ${alphaDeg}°`;
+      ctx.textAlign = 'left';
+      ctx.fillText(alphaText, p1X + alphaRayXOff + 10, alphaRayY);
+      ctx.textAlign = 'right';
+      ctx.fillText(alphaText, Math.max(cornerX + ctx.measureText(alphaText).width + 8, p1X - alphaRayXOff - 10), alphaRayY);
 
       // En el espejo 2: ángulo de incidencia = 90° - alpha
       const betaDeg = 90 - alphaDeg;
@@ -313,22 +305,34 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
       ctx.setLineDash([3, 4]);
       ctx.beginPath();
       ctx.moveTo(p1X, p1Y);
-      ctx.lineTo(p1X - rayLength * Math.sin(alphaRad), p1Y + rayLength * Math.cos(alphaRad));
+      ctx.lineTo(
+        p1X - Math.min(incLen, 45) * Math.sin(alphaRad),
+        p1Y + Math.min(incLen, 45) * Math.cos(alphaRad)
+      );
       ctx.stroke();
       ctx.restore();
     }
 
-    // Etiquetas de los rayos
-    ctx.font = 'bold 11px monospace';
-    ctx.fillStyle = isDark ? '#facc15' : '#b45309';
+    // Etiquetas de los rayos (medidas y clampeadas dentro del lienzo)
+    ctx.font = isCompact ? 'bold 9.5px monospace' : 'bold 11px monospace';
     ctx.textAlign = 'left';
-    ctx.fillText('Rayo Incidente', incStartX + 8, incStartY - 8);
+
+    const incLabel = 'Rayo Incidente';
+    const incTw = ctx.measureText(incLabel).width;
+    const incLabelX = Math.max(cornerX + 12, Math.min(width - incTw - 10, incStartX - incTw / 2));
+    const incLabelY = Math.max(44, Math.min(cornerY - 60, incStartY - 10));
+    ctx.fillStyle = isDark ? '#facc15' : '#b45309';
+    ctx.fillText(incLabel, incLabelX, incLabelY);
 
     if (fallsOnMirror2) {
+      const emLabel = isCompact ? 'Rayo Emergente' : 'Rayo Emergente (Paralelo)';
+      const emTw = ctx.measureText(emLabel).width;
+      const emLabelX = Math.max(cornerX + 12, Math.min(width - emTw - 10, emEndX + 8));
+      const emLabelY = Math.max(20, Math.min(p2Y - 34, emEndY - 8));
       ctx.fillStyle = isDark ? '#34d399' : '#047857';
-      ctx.fillText('Rayo Emergente (Paralelo)', emEndX + 8, emEndY - 8);
+      ctx.fillText(emLabel, emLabelX, emLabelY);
     }
-  }, [alphaDeg, showNormals, showAngleLabels, pulsePhase, isDark, resizeTick]);
+  }, [alphaDeg, showNormals, showAngleLabels, isDark, resizeTick]);
   return (
     <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden my-6">
       {/* Header */}
@@ -350,7 +354,7 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-mono font-bold">
+        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300 text-xs font-mono font-bold">
           <CheckCircle2 className="w-3.5 h-3.5" /> Rayo emergente ∥ incidente
         </div>
       </div>
@@ -432,9 +436,11 @@ export const RetroReflectorCanvas: React.FC<RetroReflectorCanvasProps> = ({ conf
           <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Desviación Total</span>
           <span className="text-sm font-bold text-sky-700 dark:text-sky-400">δ = 2α + 2β = 180°</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+        <div data-audit-card="sim-telemetry" className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
           <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Condición Vectorial</span>
-          <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">u_emergente = -u_incidente</span>
+          <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
+            u<sub>emergente</sub> = -u<sub>incidente</sub>
+          </span>
         </div>
       </div>
     </div>

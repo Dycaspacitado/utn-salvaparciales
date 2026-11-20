@@ -31,6 +31,8 @@ interface GuardedContext extends CanvasRenderingContext2D {
   __placedBoxes?: Array<{ x: number; y: number; w: number; h: number; kind: 'pill' | 'text' }>;
   __placedSegments?: Array<{ x1: number; y1: number; x2: number; y2: number }>;
   __placedSegmentsCss?: Array<{ x1: number; y1: number; x2: number; y2: number; pad?: number }>;
+  __guardTeleports?: Array<{ kind: 'text' | 'rect'; text?: string; dx: number; dy: number; dist: number }>;
+  __guardDrops?: Array<{ text: string; x: number; y: number }>;
   __inVectorArrow?: boolean;
   __bypassLayoutGuard?: boolean;
   __pendingArrows?: unknown[];
@@ -87,6 +89,8 @@ function resetFrameState(ctx: GuardedContext) {
   ctx.__placedBoxes = [];
   ctx.__placedSegments = [];
   ctx.__placedSegmentsCss = [];
+  ctx.__guardTeleports = [];
+  ctx.__guardDrops = [];
   ctx.__pendingArrows = [];
   ctx.__flushArrowsScheduled = false;
   if (ctx.canvas) {
@@ -176,12 +180,12 @@ function clampCssPointToBounds(b: CssBox, W: number, H: number, pad = 1.5): { dx
 
 const RECT_CANDIDATE_OFFSETS: Array<[number, number]> = (() => {
   const out: Array<[number, number]> = [[0, 0]];
-  const steps = [2, 4, 8, 14, 20, 28, 38, 50, 64, 80, 100, 124, 150];
+  const steps = [2, 4, 8, 14, 20, 28, 38, 50, 64];
   for (const s of steps) {
     out.push([0, -s], [0, s], [-s, 0], [s, 0]);
   }
-  for (const dx of [12, 24, 40, 60, 84, 110]) {
-    for (const dy of [12, 24, 40, 60, 84, 110]) {
+  for (const dx of [12, 24, 40, 56]) {
+    for (const dy of [12, 24, 40, 56]) {
       out.push([-dx, -dy], [dx, -dy], [-dx, dy], [dx, dy]);
     }
   }
@@ -190,16 +194,16 @@ const RECT_CANDIDATE_OFFSETS: Array<[number, number]> = (() => {
 
 const TEXT_CANDIDATE_OFFSETS: Array<[number, number]> = (() => {
   const out: Array<[number, number]> = [[0, 0]];
-  const vSteps = [2, 4, 7, 11, 16, 22, 29, 38, 48, 60, 74, 90, 108, 126, 140];
+  const vSteps = [2, 4, 7, 11, 16, 22, 30, 40];
   for (const d of vSteps) {
     out.push([0, -d], [0, d]);
   }
-  const hSteps = [6, 12, 20, 30, 44, 62, 84, 110, 140];
+  const hSteps = [6, 12, 20, 30, 42];
   for (const d of hSteps) {
     out.push([d, 0], [-d, 0]);
   }
-  for (const dx of [8, 16, 26, 40, 58, 80]) {
-    for (const dy of [6, 14, 24, 38, 56, 78]) {
+  for (const dx of [8, 16, 26, 38]) {
+    for (const dy of [6, 14, 24, 34]) {
       out.push([dx, -dy], [-dx, -dy], [dx, dy], [-dx, dy]);
     }
   }
@@ -209,6 +213,9 @@ const TEXT_CANDIDATE_OFFSETS: Array<[number, number]> = (() => {
 export function installGuardOnContext(rawCtx: CanvasRenderingContext2D | null) {
   if (!rawCtx) return;
   const ctx = rawCtx as GuardedContext;
+  if (rawCtx.canvas) {
+    (rawCtx.canvas as unknown as { __guardedCtx?: GuardedContext }).__guardedCtx = ctx;
+  }
   if (ctx.__layoutGuardInstalled) return;
   ctx.__layoutGuardInstalled = true;
   resetFrameState(ctx);
@@ -237,6 +244,11 @@ export function installGuardOnContext(rawCtx: CanvasRenderingContext2D | null) {
       }
 
       if (name === 'clearRect') {
+        return orig.call(ctx, x, y, w, h, ...rest);
+      }
+
+      // Ignorar bandas de fondo de ancho completo (cielo, suelo, ruta, agua)
+      if (name === 'fillRect' && box.w >= info.W - 4 && box.x <= 2) {
         return orig.call(ctx, x, y, w, h, ...rest);
       }
 
@@ -372,8 +384,8 @@ export function installGuardOnContext(rawCtx: CanvasRenderingContext2D | null) {
           }
         }
 
-        // Estrategia C: desplazamiento libre expandido (cards/HUDs posteriores a textos/figuras)
-        if (!found) {
+        // Estrategia C: desplazamiento libre expandido (solo tarjetas/HUDs compactas; nunca bloques físicos grandes)
+        if (!found && (name !== 'fillRect' || (curBox.w <= 220 && curBox.h <= 44))) {
           for (const [odx, ody] of RECT_CANDIDATE_OFFSETS) {
             const cand = { x: curBox.x + odx, y: curBox.y + ody, w: curBox.w, h: curBox.h };
             if (!overlapsAnyInvalid(cand)) {
@@ -397,6 +409,16 @@ export function installGuardOnContext(rawCtx: CanvasRenderingContext2D | null) {
 
       if (Math.abs(dxCss) > 0.3 || Math.abs(dyCss) > 0.3 || Math.abs(wRatio - 1) > 0.01 || Math.abs(hRatio - 1) > 0.01) {
         shifts.push({ orig: origBox, dx: dxCss, dy: dyCss, wRatio, hRatio });
+        const dist = Math.hypot(dxCss, dyCss);
+        if (dist > 28) {
+          ctx.__guardTeleports = ctx.__guardTeleports || [];
+          ctx.__guardTeleports.push({
+            kind: 'rect',
+            dx: Math.round(dxCss),
+            dy: Math.round(dyCss),
+            dist: Math.round(dist),
+          });
+        }
       }
 
       rects.push(finalBox);
@@ -425,6 +447,16 @@ export function installGuardOnContext(rawCtx: CanvasRenderingContext2D | null) {
       return maxWidth !== undefined ? origFillText.call(ctx, text, x, y, maxWidth) : origFillText.call(ctx, text, x, y);
     }
 
+    // No arrastrar al lienzo textos completamente fuera del viewport (p. ej. marcas de regla fuera de cámara)
+    if (
+      origBox.x + origBox.w < -40 ||
+      origBox.x > info.W + 40 ||
+      origBox.y + origBox.h < -40 ||
+      origBox.y > info.H + 40
+    ) {
+      return maxWidth !== undefined ? origFillText.call(ctx, text, x, y, maxWidth) : origFillText.call(ctx, text, x, y);
+    }
+
     if (!ctx.__placedRects) resetFrameState(ctx);
     const rects = ctx.__placedRects!;
     const texts = ctx.__placedTextsCss!;
@@ -434,6 +466,8 @@ export function installGuardOnContext(rawCtx: CanvasRenderingContext2D | null) {
 
     // 1. Evitar textos duplicados idénticos superpuestos (< 2px)
     if (texts.some((u) => u.text === str && Math.hypot(u.x - origBox.x, u.y - origBox.y) < 2 && Math.abs(u.w - origBox.w) < 2)) {
+      ctx.__guardDrops = ctx.__guardDrops || [];
+      ctx.__guardDrops.push({ text: str, x: Math.round(origBox.x), y: Math.round(origBox.y) });
       return;
     }
 
@@ -587,6 +621,19 @@ export function installGuardOnContext(rawCtx: CanvasRenderingContext2D | null) {
       }
 
       const exactFinalBox = measureTextCss(ctx, str, drawX, drawY) || finalBox;
+      const tdx = exactFinalBox.x - origBox.x;
+      const tdy = exactFinalBox.y - origBox.y;
+      const tdist = Math.hypot(tdx, tdy);
+      if (tdist > 28) {
+        ctx.__guardTeleports = ctx.__guardTeleports || [];
+        ctx.__guardTeleports.push({
+          kind: 'text',
+          text: str,
+          dx: Math.round(tdx),
+          dy: Math.round(tdy),
+          dist: Math.round(tdist),
+        });
+      }
       texts.push({ ...exactFinalBox, text: str });
       if (!ctx.__inVectorArrow && ctx.__placedBoxes) {
         ctx.__placedBoxes.push({
@@ -610,6 +657,26 @@ export function installCanvasLayoutGuard() {
   protoMethods.installed = true;
   const origGetContext = HTMLCanvasElement.prototype.getContext;
   protoMethods.getContext = origGetContext;
+
+  for (const prop of ['width', 'height'] as const) {
+    const desc = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, prop);
+    if (desc && desc.set && desc.get) {
+      const origSet = desc.set;
+      const origGet = desc.get;
+      Object.defineProperty(HTMLCanvasElement.prototype, prop, {
+        configurable: true,
+        enumerable: desc.enumerable ?? true,
+        get() {
+          return origGet.call(this);
+        },
+        set(val: number) {
+          origSet.call(this, val);
+          const gctx = (this as unknown as { __guardedCtx?: GuardedContext }).__guardedCtx;
+          if (gctx) resetFrameState(gctx);
+        },
+      });
+    }
+  }
 
   HTMLCanvasElement.prototype.getContext = function (
     this: HTMLCanvasElement,

@@ -40,6 +40,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
 
   // Loop de animación
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastTime: number | null = null;
 
@@ -48,17 +49,16 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
       const dt = (timestamp - lastTime) / 1000;
       lastTime = timestamp;
 
-      if (isPlaying) {
-        setCurrentTime((prev) => {
-          // Escala de tiempo acelerada para que 120s / 480s se vean didácticos
-          const multiplier = directionMode === 'opposite' ? 4 : 12;
-          const next = prev + dt * playbackSpeed * multiplier;
-          if (next >= tMax) {
-            return tMax;
-          }
-          return next;
-        });
-      }
+      setCurrentTime((prev) => {
+        // Escala de tiempo acelerada para que 120s / 480s se vean didácticos
+        const multiplier = directionMode === 'opposite' ? 4 : 12;
+        const next = prev + dt * playbackSpeed * multiplier;
+        if (next >= tMax) {
+          setIsPlaying(false);
+          return tMax;
+        }
+        return next;
+      });
       animId = requestAnimationFrame(loop);
     };
 
@@ -474,7 +474,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
             className={`px-3 py-1.5 rounded-lg transition-all ${
               directionMode === 'opposite'
                 ? 'bg-cyan-600 text-white shadow-md shadow-cyan-900/40'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             a) Sentido Contrario
@@ -484,7 +484,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
             className={`px-3 py-1.5 rounded-lg transition-all ${
               directionMode === 'same'
                 ? 'bg-amber-600 text-white shadow-md shadow-amber-900/40'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             b) Mismo Sentido
@@ -492,20 +492,23 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
         </div>
       </div>
 
+      {/* Banner de estado de encuentro fuera del canvas */}
+      {isEncountered && (
+        <div
+          data-audit-card="sim-status"
+          className="mb-3 px-4 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/90 border border-emerald-300 dark:border-emerald-500 text-emerald-800 dark:text-emerald-300 font-mono text-xs font-bold flex items-center justify-center gap-2"
+        >
+          <Flag className="w-3.5 h-3.5 shrink-0" />
+          <span>¡Punto de Encuentro! te = {formatMinSec(tEncounter)} | xe = {(xEncounter / 1000).toFixed(1)} km</span>
+        </div>
+      )}
+
       {/* Canvas principal */}
       <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#060a14] transition-colors duration-300">
         <canvas
           ref={canvasRef}
           className="w-full h-full block"
         />
-
-        {/* Banner de estado de encuentro */}
-        {isEncountered && (
-          <div className="absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-emerald-950/90 border border-emerald-500 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-bold shadow-xl flex items-center gap-2 animate-pulse">
-            <Flag className="w-3.5 h-3.5" />
-            ¡Punto de Encuentro! te = {formatMinSec(tEncounter)} | xe = {(xEncounter / 1000).toFixed(1)} km
-          </div>
-        )}
       </div>
 
       {/* Barra de controles interactivos */}
@@ -550,7 +553,7 @@ export const CarEncounterCanvas: React.FC<CarEncounterCanvasProps> = ({ config }
                 className={`px-2 py-0.5 rounded ${
                   playbackSpeed === spd
                     ? 'bg-cyan-600 text-white font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
                 {spd}x

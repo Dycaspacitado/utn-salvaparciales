@@ -85,8 +85,9 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
     ],
   };
 
-  // Loop de animación
+  // Loop de animación (solo corre cuando está en Play)
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastTime: number | null = null;
 
@@ -95,13 +96,14 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
       const dt = (timestamp - lastTime) / 1000;
       lastTime = timestamp;
 
-      if (isPlaying) {
-        setCurrentTime((prev) => {
-          const next = prev + dt * playbackSpeed * 1.5;
-          if (next >= tMax) return tMax;
-          return next;
-        });
-      }
+      setCurrentTime((prev) => {
+        const next = prev + dt * playbackSpeed * 1.5;
+        if (next >= tMax) {
+          setIsPlaying(false);
+          return tMax;
+        }
+        return next;
+      });
       animId = requestAnimationFrame(loop);
     };
 
@@ -642,7 +644,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
                 viewMode === 'highway'
                   ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               <Navigation className="w-3.5 h-3.5" />
@@ -653,7 +655,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
                 viewMode === 'graph'
                   ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               <TrendingUp className="w-3.5 h-3.5" />
@@ -662,7 +664,7 @@ export const PoliceChaseCanvas: React.FC<PoliceChaseCanvasProps> = ({ config }) 
           </div>
 
           {isEncountered && (
-            <div className="hidden sm:flex px-3.5 py-1 rounded-full bg-emerald-950 border border-emerald-500 text-emerald-700 dark:text-emerald-300 text-xs font-mono font-bold animate-pulse items-center gap-1.5">
+            <div className="hidden sm:flex px-3.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 border border-emerald-400 dark:border-emerald-500 text-emerald-800 dark:text-emerald-300 text-xs font-mono font-bold items-center gap-1.5">
               <Flag className="w-3.5 h-3.5" /> ¡Alcanzado en x = {fmt(xEncounter, 1)} m!
             </div>
           )}

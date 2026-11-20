@@ -31,6 +31,7 @@ export const BeltPulleyTransmissionCanvas: React.FC<BeltPulleyTransmissionCanvas
 
   // Loop de animación
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp = performance.now();
 
@@ -38,13 +39,11 @@ export const BeltPulleyTransmissionCanvas: React.FC<BeltPulleyTransmissionCanvas
       const dt = (now - lastStamp) / 1000;
       lastStamp = now;
 
-      if (isPlaying) {
-        setT((prev) => {
-          const next = prev + dt * playbackSpeed;
-          if (next >= 10) return 0; // loop cada 10 s
-          return next;
-        });
-      }
+      setT((prev) => {
+        const next = prev + dt * playbackSpeed;
+        if (next >= 10) return 0; // loop cada 10 s
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -79,16 +78,15 @@ export const BeltPulleyTransmissionCanvas: React.FC<BeltPulleyTransmissionCanvas
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // Centros y radios en pantalla
+    // Centros y radios en pantalla (adaptados al ancho)
+    const isCompact = width < 440;
     const cy = height / 2;
-    // Polea 1 (grande) a la izquierda, Polea 2 (pequeña) a la derecha
-    const cx1 = width * 0.32;
-    const cx2 = width * 0.75;
-    const distCenters = cx2 - cx1;
-
-    // Escala: radio r1=10 cm -> R1_px = 90 px, r2=2 cm -> R2_px = 18 px (exactamente 5:1)
-    const R1_px = 90;
-    const R2_px = 18;
+    const scaleFactor = Math.min(1, Math.max(0.58, width / 460));
+    const R1_px = Math.round(90 * scaleFactor);
+    const R2_px = Math.max(11, Math.round(18 * scaleFactor));
+    const cx1 = Math.max(R1_px + 14, width * (isCompact ? 0.28 : 0.32));
+    const cx2 = Math.min(width - R2_px - (isCompact ? 34 : 40), width * 0.75);
+    const distCenters = Math.max(R1_px + R2_px + 12, cx2 - cx1);
 
     // Tangentes externas a dos circunferencias de radios distintos
     // sin(gamma) = (R1 - R2) / distCenters
@@ -173,12 +171,24 @@ export const BeltPulleyTransmissionCanvas: React.FC<BeltPulleyTransmissionCanvas
 
     // Rótulo Polea 1
     ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-    ctx.font = 'bold 12px monospace';
+    ctx.font = isCompact ? 'bold 10.5px monospace' : 'bold 12px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('Polea 1 (Motriz)', cx1, cy - R1_px - 22);
-    ctx.font = '10px monospace';
+    const p1Title = 'Polea 1 (Motriz)';
+    const p1TitleTw = ctx.measureText(p1Title).width;
+    ctx.fillText(
+      p1Title,
+      Math.max(p1TitleTw / 2 + 8, Math.min(width - p1TitleTw / 2 - 8, cx1)),
+      Math.max(16, cy - R1_px - 24)
+    );
+    ctx.font = isCompact ? '9px monospace' : '10px monospace';
     ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-    ctx.fillText(`r1 = 10 cm • 60 rpm (1 rev/s)`, cx1, cy - R1_px - 8);
+    const p1Sub = isCompact ? 'r₁ = 10 cm • 60 rpm' : 'r₁ = 10 cm • 60 rpm (1 rev/s)';
+    const p1SubTw = ctx.measureText(p1Sub).width;
+    ctx.fillText(
+      p1Sub,
+      Math.max(p1SubTw / 2 + 8, Math.min(width - p1SubTw / 2 - 8, cx1)),
+      Math.max(28, cy - R1_px - 10)
+    );
 
     // 3. Polea 2 (Pequeña, r2 = 2 cm)
     const p2Grad = ctx.createRadialGradient(cx2, cy, 3, cx2, cy, R2_px);
@@ -212,13 +222,25 @@ export const BeltPulleyTransmissionCanvas: React.FC<BeltPulleyTransmissionCanvas
     ctx.fill();
 
     // Rótulo Polea 2
-    ctx.fillStyle = '#f59e0b';
-    ctx.font = 'bold 12px monospace';
+    ctx.fillStyle = isDark ? '#f59e0b' : '#b45309';
+    ctx.font = isCompact ? 'bold 10.5px monospace' : 'bold 12px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('Polea 2 (Conducida)', cx2, cy - R1_px - 22);
-    ctx.font = '10px monospace';
+    const p2Title = 'Polea 2 (Conducida)';
+    const p2TitleTw = ctx.measureText(p2Title).width;
+    ctx.fillText(
+      p2Title,
+      Math.max(p2TitleTw / 2 + 8, Math.min(width - p2TitleTw / 2 - 8, cx2)),
+      Math.max(16, cy - R1_px - 24)
+    );
+    ctx.font = isCompact ? '9px monospace' : '10px monospace';
     ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-    ctx.fillText(`r2 = 2 cm • 300 rpm (5 rev/s)`, cx2, cy - R1_px - 8);
+    const p2Sub = isCompact ? 'r₂ = 2 cm • 300 rpm' : 'r₂ = 2 cm • 300 rpm (5 rev/s)';
+    const p2SubTw = ctx.measureText(p2Sub).width;
+    ctx.fillText(
+      p2Sub,
+      Math.max(p2SubTw / 2 + 8, Math.min(width - p2SubTw / 2 - 8, cx2)),
+      Math.max(28, cy - R1_px - 10)
+    );
 
     // 4. Punto A sobre la correa (tramo recto inferior, que avanza hacia la polea 1 mientras el superior va hacia la 2)
     const pAx = p2BotX + 0.35 * (p1BotX - p2BotX);
@@ -260,20 +282,29 @@ export const BeltPulleyTransmissionCanvas: React.FC<BeltPulleyTransmissionCanvas
     ctx.fill();
 
     // Rótulo Punto A y vA
-    ctx.fillStyle = '#10b981';
-    ctx.font = 'bold 11px monospace';
-    ctx.textAlign = 'left';
+    ctx.fillStyle = isDark ? '#10b981' : '#047857';
+    ctx.font = isCompact ? 'bold 10px monospace' : 'bold 11px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('Punto A (correa)', pAx, pAy + 24);
-    ctx.fillText('vA = 62,8 cm/s', vHeadX, vHeadY + 38);
+    const pALbl = 'Punto A (correa)';
+    const pATw = ctx.measureText(pALbl).width;
+    ctx.fillText(pALbl, Math.max(pATw / 2 + 8, Math.min(width - pATw / 2 - 8, pAx)), Math.min(height - 26, pAy + 24));
+    const vALbl = 'vA = 62,8 cm/s';
+    const vATw = ctx.measureText(vALbl).width;
+    ctx.fillText(vALbl, Math.max(vATw / 2 + 8, Math.min(width - vATw / 2 - 8, vHeadX)), Math.min(height - 10, vHeadY + 38));
 
     // Flechas indicadoras en tramos rectos de la correa (para mostrar v constante en la correa)
     const midTopX = (p1TopX + p2TopX) / 2;
     const midTopY = (p1TopY + p2TopY) / 2;
     ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-    ctx.font = 'bold 10px monospace';
+    ctx.font = isCompact ? 'bold 9px monospace' : 'bold 10px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('→ v_correa = 62,8 cm/s (uniforme)', midTopX, midTopY - 12);
+    const beltLbl = isCompact ? '→ v correa = 62,8 cm/s' : '→ v correa = 62,8 cm/s (uniforme)';
+    const beltTw = ctx.measureText(beltLbl).width;
+    ctx.fillText(
+      beltLbl,
+      Math.max(beltTw / 2 + 8, Math.min(width - beltTw / 2 - 8, midTopX)),
+      midTopY - 20
+    );
   }, [t, omega1, omega2, vA_cm_s, activeTab, isDark, resizeTick]);
 
   const handleReset = () => {
@@ -305,7 +336,7 @@ export const BeltPulleyTransmissionCanvas: React.FC<BeltPulleyTransmissionCanvas
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'scenario'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             Mecanismo 1:1
@@ -315,7 +346,7 @@ export const BeltPulleyTransmissionCanvas: React.FC<BeltPulleyTransmissionCanvas
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'comparison-graph'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             Comparación ω y v
@@ -325,20 +356,25 @@ export const BeltPulleyTransmissionCanvas: React.FC<BeltPulleyTransmissionCanvas
 
       {/* Visualización */}
       {activeTab === 'scenario' ? (
-        <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
-          <canvas ref={canvasRef} className="w-full h-full block" />
+        <div className="space-y-3">
+          {/* Badges de telemetría fuera del lienzo */}
+          <div
+            data-audit-card="sim-status"
+            className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800"
+          >
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-sky-700 dark:text-sky-400">
+              f₁: {f1 * 60} rpm (1 rev/s)
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-amber-500/40 font-mono text-xs text-amber-700 dark:text-amber-400">
+              f₂: {f2 * 60} rpm (5 rev/s)
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-emerald-500/40 font-mono text-xs text-emerald-700 dark:text-emerald-400">
+              v<sub>A</sub>: {vA_cm_s.toFixed(1)} cm/s
+            </span>
+          </div>
 
-          {/* Badges Flotantes */}
-          <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-sky-700 dark:text-sky-400">
-              f1: {f1 * 60} rpm (1 rev/s)
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-amber-500/40 font-mono text-xs text-amber-700 dark:text-amber-400">
-              f2: {f2 * 60} rpm (5 rev/s)
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-emerald-500/40 font-mono text-xs text-emerald-700 dark:text-emerald-400">
-              vA: {vA_cm_s.toFixed(1)} cm/s
-            </span>
+          <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+            <canvas ref={canvasRef} className="w-full h-full block" />
           </div>
         </div>
       ) : (
@@ -380,7 +416,7 @@ export const BeltPulleyTransmissionCanvas: React.FC<BeltPulleyTransmissionCanvas
       {/* Controles y Scrubber */}
       <div className="space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setIsPlaying(!isPlaying)}
               className="p-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold transition-all shadow-md flex items-center gap-1.5 text-xs"
@@ -420,7 +456,7 @@ export const BeltPulleyTransmissionCanvas: React.FC<BeltPulleyTransmissionCanvas
                 className={`px-2 py-1 rounded-lg font-mono transition-all ${
                   playbackSpeed === spd
                     ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/40'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
                 {spd}x

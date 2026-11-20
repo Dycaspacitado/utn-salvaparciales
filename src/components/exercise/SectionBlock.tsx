@@ -6,9 +6,10 @@ import { FormattedMathText } from '@/components/common/FormattedMathText';
 interface SectionBlockProps {
   section: ResolutionSection;
   sectionIndex: number;
+  totalSteps?: number;
 }
 
-export const SectionBlock: React.FC<SectionBlockProps> = ({ section, sectionIndex }) => {
+export const SectionBlock: React.FC<SectionBlockProps> = ({ section, sectionIndex, totalSteps }) => {
   return (
     <div className="mb-10 rounded-3xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] p-5 sm:p-7 shadow-xs relative overflow-hidden transition-colors">
       {/* Background Accent Pill */}
@@ -47,7 +48,7 @@ export const SectionBlock: React.FC<SectionBlockProps> = ({ section, sectionInde
           <StepCard
             key={step.stepNumber || sIdx}
             step={step}
-            totalSteps={section.steps.length}
+            totalSteps={totalSteps ?? section.steps.length}
           />
         ))}
       </div>

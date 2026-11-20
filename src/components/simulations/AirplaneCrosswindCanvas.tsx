@@ -43,6 +43,7 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
 
   // Animación continua
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp = performance.now();
 
@@ -50,16 +51,14 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
       const dtSec = (now - lastStamp) / 1000;
       lastStamp = now;
 
-      if (isPlaying) {
-        setTHours((prev) => {
-          const next = prev + dtSec * speedMultiplier;
-          if (next >= targetTimeH) {
-            setIsPlaying(false);
-            return targetTimeH;
-          }
-          return next;
-        });
-      }
+      setTHours((prev) => {
+        const next = prev + dtSec * speedMultiplier;
+        if (next >= targetTimeH) {
+          setIsPlaying(false);
+          return targetTimeH;
+        }
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -95,9 +94,10 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
     ctx.fillRect(0, 0, width, height);
 
     // Mapeo métrico
-    const padLeft = 60;
-    const padRight = 60;
-    const padY = height / 2;
+    const isCompact = width < 440;
+    const padLeft = isCompact ? 34 : 60;
+    const padRight = isCompact ? 34 : 60;
+    const padY = Math.round(height * 0.42);
     const trackWidth = width - padLeft - padRight;
 
     const originScrX = padLeft;
@@ -137,12 +137,14 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
         ctx.stroke();
       }
     }
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.7)';
-    ctx.font = '10px monospace';
-    ctx.fillText('🌬️ Viento del NW (60 km/h hacia SE)', 30, 25);
+    ctx.fillStyle = isDark ? 'rgba(56, 189, 248, 0.85)' : '#0284c7';
+    ctx.font = isCompact ? 'bold 9.5px monospace' : '10px monospace';
+    ctx.textAlign = 'left';
+    const windCaption = isCompact ? '🌬️ Viento NW (60 km/h SE)' : '🌬️ Viento del NW (60 km/h hacia SE)';
+    ctx.fillText(windCaption, 14, 22);
 
     // Línea de Ruta Planificada hacia el Este (Eje horizontal X)
-    ctx.strokeStyle = '#334155';
+    ctx.strokeStyle = isDark ? '#334155' : '#94a3b8';
     ctx.lineWidth = 2;
     ctx.setLineDash([6, 6]);
     ctx.beginPath();
@@ -165,9 +167,11 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
     ctx.arc(originScrX, padY, 5, 0, 2 * Math.PI);
     ctx.fill();
     ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-    ctx.font = 'bold 11px monospace';
+    ctx.font = isCompact ? 'bold 10px monospace' : 'bold 11px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('Origen (0 km)', originScrX, padY + 20);
+    const origLbl = 'Origen (0 km)';
+    const origTw = ctx.measureText(origLbl).width;
+    ctx.fillText(origLbl, Math.max(origTw / 2 + 8, originScrX), padY + 30);
 
     // Punto Destino (780 km al Este)
     ctx.fillStyle = '#fbbf24';
@@ -175,7 +179,9 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
     ctx.arc(destScrX, padY, 5, 0, 2 * Math.PI);
     ctx.fill();
     ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-    ctx.fillText('Destino (780 km Este)', destScrX, padY + 20);
+    const destLbl = isCompact ? 'Destino (780 km)' : 'Destino (780 km Este)';
+    const destTw = ctx.measureText(destLbl).width;
+    ctx.fillText(destLbl, Math.min(width - destTw / 2 - 8, destScrX), padY + 20);
 
     // DIBUJAR AVIÓN
     ctx.save();
@@ -184,13 +190,13 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
     ctx.rotate(-headingRad);
 
     // Fuselaje
-    ctx.fillStyle = '#f8fafc';
+    ctx.fillStyle = isDark ? '#f8fafc' : '#1e293b';
     ctx.beginPath();
     ctx.ellipse(0, 0, 20, 6, 0, 0, 2 * Math.PI);
     ctx.fill();
 
     // Alas
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
     ctx.beginPath();
     ctx.moveTo(-4, -18);
     ctx.lineTo(6, 0);
@@ -207,17 +213,21 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
 
     ctx.restore();
 
-    // HUD VECTORIAL DE NAVEGACIÓN EN LA ESQUINA INFERIOR
-    const hudX = width * 0.72;
-    const hudY = height * 0.76;
-    const vScale = 0.45; // px por km/h
+    // HUD VECTORIAL DE NAVEGACIÓN EN LA ESQUINA INFERIOR (totalmente dentro del lienzo y sin pisar triángulo)
+    const hudW = Math.min(204, width - 20);
+    const hudH = 114;
+    const hudLeft = Math.max(10, width - hudW - 12);
+    const hudTop = Math.max(padY + 36, height - hudH - 12);
+    const hudX = hudLeft + 14;
+    const hudY = hudTop + hudH - 18;
+    const vScale = Math.min(0.45, (hudW - 28) / 260); // px por km/h
 
     // Fondo del HUD
-    ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.85)' : 'rgba(255, 255, 255, 0.94)';
-    ctx.strokeStyle = '#334155';
+    ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.95)';
+    ctx.strokeStyle = isDark ? '#334155' : '#94a3b8';
     ctx.lineWidth = 1;
-    ctx.fillRect(hudX - 60, hudY - 55, 175, 95);
-    ctx.strokeRect(hudX - 60, hudY - 55, 175, 95);
+    ctx.fillRect(hudLeft, hudTop, hudW, hudH);
+    ctx.strokeRect(hudLeft, hudTop, hudW, hudH);
 
     // Vector v_air (221.6 km/h a 11° NE)
     const vAirScrX = hudX + vAirX * vScale;
@@ -239,22 +249,22 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
     ctx.stroke();
 
     // Vector resultante v_ground (260 km/h al Este)
-    ctx.strokeStyle = '#10b981';
+    ctx.strokeStyle = isDark ? '#10b981' : '#047857';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(hudX, hudY);
     ctx.lineTo(vGroundScrX, hudY);
     ctx.stroke();
 
-    // Rótulos del HUD
-    ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+    // Rótulos del HUD arriba del triángulo (cero guiones bajos, dentro del cuadro)
     ctx.font = 'bold 9px monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(`v_aire: 221,6 km/h (11° NE)`, hudX - 52, hudY - 38);
+    ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+    ctx.fillText('v (aire): 221,6 km/h (11° NE)', hudLeft + 10, hudTop + 18);
     ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-    ctx.fillText(`v_viento: 60 km/h (SE)`, hudX - 52, hudY - 24);
-    ctx.fillStyle = '#10b981';
-    ctx.fillText(`v_suelo: 260 km/h (Este)`, hudX - 52, hudY - 10);
+    ctx.fillText('v (viento): 60 km/h (SE)', hudLeft + 10, hudTop + 32);
+    ctx.fillStyle = isDark ? '#10b981' : '#047857';
+    ctx.fillText('v (suelo): 260 km/h (Este)', hudLeft + 10, hudTop + 46);
   }, [curT, currentDistKm, headingRad, vAirX, vAirY, vGroundKmh, activeTab, distEastKm, isDark, resizeTick]);
 
   const handleReset = () => {
@@ -291,7 +301,7 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'navigation'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             Carta Aeronáutica 1:1
@@ -301,7 +311,7 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'vector-plot'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             Distancia vs Tiempo
@@ -311,20 +321,25 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
 
       {/* Visualización */}
       {activeTab === 'navigation' ? (
-        <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
-          <canvas ref={canvasRef} className="w-full h-full block" />
-
-          {/* Badges Flotantes */}
-          <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-sky-500/40 font-mono text-xs text-sky-700 dark:text-sky-400">
+        <div className="space-y-3">
+          {/* Telemetría arriba del canvas */}
+          <div
+            data-audit-card="sim-status"
+            className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800"
+          >
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-sky-500/40 font-mono text-xs text-sky-700 dark:text-sky-400">
               t: {curT.toFixed(2)} h / 3,00 h
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-emerald-500/40 font-mono text-xs text-emerald-700 dark:text-emerald-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-emerald-500/40 font-mono text-xs text-emerald-700 dark:text-emerald-400">
               Avance al Este: {currentDistKm.toFixed(0)} km / 780 km
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-amber-500/40 font-mono text-xs text-amber-700 dark:text-amber-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-amber-500/40 font-mono text-xs text-amber-700 dark:text-amber-400">
               Rumbo: 11,0° al NE
             </span>
+          </div>
+
+          <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+            <canvas ref={canvasRef} className="w-full h-full block" />
           </div>
         </div>
       ) : (
@@ -360,7 +375,7 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
       {/* Controles y Scrubber */}
       <div className="space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setIsPlaying(!isPlaying)}
               className="p-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold transition-all shadow-md flex items-center gap-1.5 text-xs"
@@ -396,7 +411,7 @@ export const AirplaneCrosswindCanvas: React.FC<AirplaneCrosswindCanvasProps> = (
                 className={`px-2 py-1 rounded-lg font-mono transition-all ${
                   speedMultiplier === spd
                     ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/40'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
                 {spd} h/s

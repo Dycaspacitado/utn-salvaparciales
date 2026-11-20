@@ -48,6 +48,7 @@ export const HunterTargetDropCanvas: React.FC<HunterTargetDropCanvasProps> = ({ 
 
   // Animación continua
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp = performance.now();
 
@@ -55,16 +56,14 @@ export const HunterTargetDropCanvas: React.FC<HunterTargetDropCanvasProps> = ({ 
       const dt = (now - lastStamp) / 1000;
       lastStamp = now;
 
-      if (isPlaying) {
-        setT((prev) => {
-          const next = prev + dt * 1.0;
-          if (next >= tImpact) {
-            setIsPlaying(false);
-            return tImpact;
-          }
-          return next;
-        });
-      }
+      setT((prev) => {
+        const next = prev + dt * 1.0;
+        if (next >= tImpact) {
+          setIsPlaying(false);
+          return tImpact;
+        }
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -107,10 +106,10 @@ export const HunterTargetDropCanvas: React.FC<HunterTargetDropCanvasProps> = ({ 
     const physXMax = 52;
     const physYMax = Math.max(70, currentH + 15);
 
-    const padLeft = 55;
-    const padRight = 45;
+    const padLeft = width < 420 ? 38 : 55;
+    const padRight = width < 420 ? 28 : 45;
     const padBottom = 48;
-    const padTop = 35;
+    const padTop = 30;
 
     const plotW = width - padLeft - padRight;
     const plotH = height - padBottom - padTop;
@@ -147,6 +146,7 @@ export const HunterTargetDropCanvas: React.FC<HunterTargetDropCanvasProps> = ({ 
       ctx.fillText(`${xm}m`, sx, groundY + 16);
     }
 
+    ctx.fillStyle = isDark ? 'rgba(148, 163, 184, 0.7)' : '#334155';
     ctx.textAlign = 'right';
     for (let ym = 10; ym <= currentH; ym += 10) {
       const sy = toScreenY(ym);
@@ -156,7 +156,7 @@ export const HunterTargetDropCanvas: React.FC<HunterTargetDropCanvasProps> = ({ 
       ctx.lineTo(width - padRight, sy);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillText(`${ym}m`, padLeft - 8, sy + 3);
+      ctx.fillText(`${ym}m`, padLeft - 6, Math.max(14, sy + 3));
     }
 
     // Dibujo del Árbol en x = d
@@ -227,10 +227,12 @@ export const HunterTargetDropCanvas: React.FC<HunterTargetDropCanvasProps> = ({ 
     ctx.lineTo(hSX + 18 * Math.cos(aimAngleRad), groundY - 6 - 18 * Math.sin(aimAngleRad));
     ctx.stroke();
 
-    ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
+    ctx.fillStyle = isDark ? '#e2e8f0' : '#f8fafc';
     ctx.font = 'bold 10px sans-serif';
+    const hunterLbl = `Cazador (α = ${aimAngleDeg.toFixed(1)}°)`;
+    const hunterTw = ctx.measureText(hunterLbl).width;
     ctx.textAlign = 'center';
-    ctx.fillText(`Cazador (α = ${aimAngleDeg.toFixed(1)}°)`, hSX, groundY + 28);
+    ctx.fillText(hunterLbl, Math.max(hunterTw / 2 + 8, Math.min(width - hunterTw / 2 - 8, hSX)), groundY + 28);
 
     // Blanco / Gato en caída libre
     const gSX = toScreenX(targetX);
@@ -241,8 +243,11 @@ export const HunterTargetDropCanvas: React.FC<HunterTargetDropCanvasProps> = ({ 
     ctx.fill();
     ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
     ctx.font = 'bold 10px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(hasImpacted ? '¡IMPACTO!' : 'Blanco (Gato)', gSX + 12, gSY + 4);
+    const targetLbl = hasImpacted ? '¡IMPACTO!' : 'Blanco (Gato)';
+    const targetTw = ctx.measureText(targetLbl).width;
+    const fitsRightTarget = gSX + 12 + targetTw <= width - 8;
+    ctx.textAlign = fitsRightTarget ? 'left' : 'right';
+    ctx.fillText(targetLbl, fitsRightTarget ? gSX + 12 : gSX - 12, Math.max(16, gSY + 4));
 
     // Proyectil / Bala
     const bSX = toScreenX(bulletX);
@@ -274,7 +279,7 @@ export const HunterTargetDropCanvas: React.FC<HunterTargetDropCanvasProps> = ({ 
     <div className="w-full space-y-4">
       {/* Pestañas */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-neutral-800 pb-2">
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <button
             onClick={() => setActiveTab('scenario')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
@@ -377,25 +382,29 @@ export const HunterTargetDropCanvas: React.FC<HunterTargetDropCanvasProps> = ({ 
 
       {activeTab === 'scenario' ? (
         <div className="space-y-3">
+          {/* Badges superiores fuera del canvas */}
+          <div
+            data-audit-card="sim-status"
+            className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800"
+          >
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-[11px] font-mono border border-slate-200 dark:border-white/10 flex items-center gap-1.5">
+              <Crosshair className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+              Puntería Directa: tan(α) = {branchMultiplier === 1 ? 'h/d' : '2h/d'} ({aimAngleDeg.toFixed(1)}°)
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-300 text-[11px] font-mono border border-slate-200 dark:border-white/10 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
+              <span>Impacto Garantizado (y<sub>bala</sub> = y<sub>gato</sub>)</span>
+            </span>
+          </div>
+
           <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-inner transition-colors duration-300">
             <canvas ref={canvasRef} className="w-full h-full block" />
-
-            <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-white text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
-                <Crosshair className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
-                Puntería Directa: tan(α) = {branchMultiplier === 1 ? 'h/d' : '2h/d'} ({aimAngleDeg.toFixed(1)}°)
-              </span>
-              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-amber-700 dark:text-amber-300 text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-                Impacto Garantizado (y_bala = y_gato)
-              </span>
-            </div>
           </div>
 
           {/* Barra de Controles */}
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0f1217] border border-slate-200 dark:border-neutral-800 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setIsPlaying(!isPlaying)}
                   className="px-4 py-2 rounded-xl bg-black hover:bg-neutral-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"
@@ -430,7 +439,7 @@ export const HunterTargetDropCanvas: React.FC<HunterTargetDropCanvasProps> = ({ 
 
             {/* Scrubber */}
             <div className="space-y-1">
-              <div className="flex justify-between text-[11px] font-mono text-slate-500 dark:text-neutral-400">
+              <div className="flex flex-wrap justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-neutral-400">
                 <span>Tiempo: t = {t.toFixed(3)} s</span>
                 <span>Impacto en: t = {tImpact.toFixed(3)} s</span>
               </div>
@@ -519,7 +528,7 @@ export const HunterTargetDropCanvas: React.FC<HunterTargetDropCanvasProps> = ({ 
       ) : (
         <div className="p-4 rounded-2xl bg-white dark:bg-[#12161f] border border-slate-200 dark:border-neutral-800 space-y-3">
           <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-            Alturas Sincronizadas: Y_bala(t) vs Y_gato(t)
+            Alturas Sincronizadas: Y<sub>bala</sub>(t) vs Y<sub>gato</sub>(t)
           </h4>
           <KinematicGraphPlot
             config={{
@@ -532,14 +541,14 @@ export const HunterTargetDropCanvas: React.FC<HunterTargetDropCanvasProps> = ({ 
               curves: [
                 {
                   id: 'bullet-y',
-                  name: 'Y_bala(t) = v₀y·t - ½g·t²',
+                  name: 'Y bala(t) = v₀y·t - ½g·t²',
                   color: '#38bdf8',
                   fn: (curTime) => (curTime <= tImpact ? Math.max(0, v0y * curTime - 0.5 * g * curTime * curTime) : 0),
                   katexFormula: 'Y_{\\text{bala}}(t)',
                 },
                 {
                   id: 'target-y',
-                  name: 'Y_gato(t) = h - ½g·t²',
+                  name: 'Y gato(t) = h - ½g·t²',
                   color: '#f59e0b',
                   fn: (curTime) => (curTime <= tImpact ? Math.max(0, currentH - 0.5 * g * curTime * curTime) : 0),
                   katexFormula: 'Y_{\\text{gato}}(t)',

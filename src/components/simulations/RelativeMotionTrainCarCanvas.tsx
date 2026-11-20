@@ -25,7 +25,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
   const vCarRelPersonKmh = vCarKmh - vPersonEarthKmh; // -90 - 45 = -135 km/h
 
   const [t, setT] = useState<number>(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [frame, setFrame] = useState<ReferenceFrame>('earth');
   const [activeTab, setActiveTab] = useState<'scenario' | 'position-graph'>('scenario');
 
@@ -61,6 +61,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
 
   // Loop de animación
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp = performance.now();
 
@@ -68,9 +69,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
       const dt = (now - lastStamp) / 1000;
       lastStamp = now;
 
-      if (isPlaying) {
-        setT((prev) => prev + dt);
-      }
+      setT((prev) => prev + dt);
 
       animId = requestAnimationFrame(loop);
     };
@@ -140,56 +139,68 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
     ctx.lineTo(width, trackY + 5);
     ctx.stroke();
 
-    // 2. VAGÓN DE TREN
-    const trainW = 160;
-    const trainH = 44;
+    // 2. VAGÓN DE TREN (adaptado a compact para evitar cortes laterales en t = 0)
+    const isCompact = width < 440;
+    const trainW = isCompact ? Math.min(116, Math.round(width * 0.44)) : 160;
+    const trainH = isCompact ? 38 : 44;
     // Posición X del tren en pantalla
-    const trainBaseX = width * 0.35;
-    const trainScreenX = ((trainBaseX + shiftTrain) % (width + trainW * 2) + width + trainW * 2) % (width + trainW * 2) - trainW;
+    const trainBaseX = Math.max(12, Math.min(width - trainW - 12, width * (isCompact ? 0.24 : 0.35)));
+    const trainScreenX =
+      t === 0
+        ? trainBaseX
+        : ((trainBaseX + shiftTrain) % (width + trainW * 2) + width + trainW * 2) % (width + trainW * 2) - trainW;
     const trainScreenY = trackY - 5 - trainH;
 
-    // Cuerpo del vagón
+    // Cuerpo del vagón (path explícito para que el desplazamiento en bordes no sea movido por el guard de HUD)
     ctx.fillStyle = '#1e3a8a'; // Azul institucional
-    ctx.fillRect(trainScreenX, trainScreenY, trainW, trainH);
+    ctx.beginPath();
+    ctx.rect(trainScreenX, trainScreenY, trainW, trainH);
+    ctx.fill();
     ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2;
-    ctx.strokeRect(trainScreenX, trainScreenY, trainW, trainH);
+    ctx.stroke();
 
-    // Ventanas del tren
+    // Ventanas del tren proporcionales
     ctx.fillStyle = '#93c5fd';
+    const winStep = (trainW - 24) / 4;
+    const winW = Math.max(12, winStep * 0.65);
     for (let i = 0; i < 4; i++) {
-      ctx.fillRect(trainScreenX + 16 + i * 36, trainScreenY + 12, 22, 16);
+      ctx.beginPath();
+      ctx.rect(trainScreenX + 12 + i * winStep, trainScreenY + 10, winW, 14);
+      ctx.fill();
     }
     // Ruedas del tren
     ctx.fillStyle = '#475569';
     ctx.beginPath();
-    ctx.arc(trainScreenX + 28, trackY - 5, 8, 0, 2 * Math.PI);
-    ctx.arc(trainScreenX + 54, trackY - 5, 8, 0, 2 * Math.PI);
-    ctx.arc(trainScreenX + trainW - 54, trackY - 5, 8, 0, 2 * Math.PI);
-    ctx.arc(trainScreenX + trainW - 28, trackY - 5, 8, 0, 2 * Math.PI);
+    ctx.arc(trainScreenX + Math.round(trainW * 0.18), trackY - 5, 7, 0, 2 * Math.PI);
+    ctx.arc(trainScreenX + Math.round(trainW * 0.34), trackY - 5, 7, 0, 2 * Math.PI);
+    ctx.arc(trainScreenX + trainW - Math.round(trainW * 0.34), trackY - 5, 7, 0, 2 * Math.PI);
+    ctx.arc(trainScreenX + trainW - Math.round(trainW * 0.18), trackY - 5, 7, 0, 2 * Math.PI);
     ctx.fill();
 
-    // Rótulo del tren y vector de velocidad
+    // Rótulo del tren debajo de las vías (separado de la persona arriba)
     const vTrainFrame = getVelocityInFrame('train');
     ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-    ctx.font = 'bold 11px monospace';
+    ctx.font = isCompact ? 'bold 10px monospace' : 'bold 11px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`Tren (${vTrainFrame >= 0 ? '+' : ''}${vTrainFrame.toFixed(0)} km/h)`, trainScreenX + trainW / 2, trainScreenY - 26);
+    const trainLbl = `Tren (${vTrainFrame >= 0 ? '+' : ''}${vTrainFrame.toFixed(0)} km/h)`;
+    const trainLblTw = ctx.measureText(trainLbl).width;
+    const trainLblX = Math.max(trainLblTw / 2 + 8, Math.min(width - trainLblTw / 2 - 8, trainScreenX + trainW / 2));
+    ctx.fillText(trainLbl, trainLblX, trackY + 24);
 
     // 3. PERSONA SOBRE EL VAGÓN
     // Camina sobre el techo del vagón a -5 km/h relativo al tren
-    const personBaseX = trainScreenX + trainW * 0.6;
-    // Si estamos en SR Persona, la persona queda fija en el centro de su campo
-    const personRelTrainVisual = ((vPersonRelTrainKmh * pxPerKmh * t) % (trainW - 40) + (trainW - 40)) % (trainW - 40);
-    const personX = trainScreenX + 25 + (trainW - 50) - personRelTrainVisual;
+    const walkSpan = Math.max(24, trainW - 40);
+    const personRelTrainVisual = ((vPersonRelTrainKmh * pxPerKmh * t) % walkSpan + walkSpan) % walkSpan;
+    const personX = trainScreenX + 20 + (trainW - 40) - personRelTrainVisual;
     const personY = trainScreenY - 14;
 
     // Cabeza y cuerpo de la persona
-    ctx.fillStyle = '#f59e0b';
+    ctx.fillStyle = isDark ? '#f59e0b' : '#d97706';
     ctx.beginPath();
     ctx.arc(personX, personY - 4, 4, 0, 2 * Math.PI); // Cabeza
     ctx.fill();
-    ctx.strokeStyle = '#f59e0b';
+    ctx.strokeStyle = isDark ? '#f59e0b' : '#d97706';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(personX, personY);
@@ -200,15 +211,18 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
     ctx.lineTo(personX + 3, personY + 14);
     ctx.stroke();
 
-    // Rótulo de la persona
+    // Rótulo de la persona (clampeado en X/Y arriba del techo)
     const vPersonFrame = getVelocityInFrame('person');
-    ctx.fillStyle = '#f59e0b';
-    ctx.font = 'bold 10px monospace';
-    ctx.fillText(`Persona (${vPersonFrame >= 0 ? '+' : ''}${vPersonFrame.toFixed(0)} km/h)`, personX, personY - 16);
+    ctx.fillStyle = isDark ? '#f59e0b' : '#b45309';
+    ctx.font = isCompact ? 'bold 9.5px monospace' : 'bold 10px monospace';
+    const persLbl = `Persona (${vPersonFrame >= 0 ? '+' : ''}${vPersonFrame.toFixed(0)} km/h)`;
+    const persTw = ctx.measureText(persLbl).width;
+    const persLblX = Math.max(persTw / 2 + 8, Math.min(width - persTw / 2 - 8, personX));
+    ctx.fillText(persLbl, persLblX, Math.max(16, personY - 16));
 
     // 4. ZONA CENTRAL: HITOS FIJOS DE LA TIERRA
     const earthY = height * 0.54;
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+    ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.2)' : 'rgba(100, 116, 139, 0.3)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, earthY);
@@ -221,28 +235,30 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
     for (let x = -treeSpacing + treeOffset; x < width + treeSpacing; x += treeSpacing) {
       // Poste kilométrico
       ctx.fillStyle = '#64748b';
-      ctx.fillRect(x - 2, earthY - 18, 4, 18);
+      ctx.beginPath();
+      ctx.rect(x - 2, earthY - 18, 4, 18);
+      ctx.fill();
       ctx.fillStyle = '#94a3b8';
       ctx.beginPath();
       ctx.arc(x, earthY - 20, 6, 0, 2 * Math.PI);
       ctx.fill();
     }
     const vEarthFrame = getVelocityInFrame('earth');
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
-    ctx.font = '10px monospace';
+    ctx.fillStyle = isDark ? 'rgba(203, 213, 225, 0.8)' : '#334155';
+    ctx.font = isCompact ? '9.5px monospace' : '10px monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(`🌍 Tierra / Suelo (${vEarthFrame >= 0 ? '+' : ''}${vEarthFrame.toFixed(0)} km/h)`, 20, earthY - 8);
+    ctx.fillText(`🌍 Tierra / Suelo (${vEarthFrame >= 0 ? '+' : ''}${vEarthFrame.toFixed(0)} km/h)`, 14, earthY - 8);
 
     // 5. ZONA INFERIOR: CARRETERA Y AUTOMÓVIL
     const roadY = height * 0.78;
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = isDark ? '#0f172a' : '#334155';
     ctx.fillRect(0, roadY - 18, width, 36);
-    ctx.strokeStyle = '#334155';
+    ctx.strokeStyle = isDark ? '#334155' : '#475569';
     ctx.lineWidth = 2;
     ctx.strokeRect(0, roadY - 18, width, 36);
 
     // Línea divisoria de asfalto
-    ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
+    ctx.strokeStyle = isDark ? '#fbbf24' : '#f59e0b';
     ctx.lineWidth = 2;
     ctx.setLineDash([12, 16]);
     ctx.lineDashOffset = -shiftEarth;
@@ -253,10 +269,13 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
     ctx.setLineDash([]);
 
     // Automóvil (avanza hacia la izquierda en SR Tierra a -90 km/h)
-    const carW = 75;
+    const carW = isCompact ? 56 : 75;
     const carH = 24;
-    const carBaseX = width * 0.70;
-    const carScreenX = ((carBaseX + shiftCar) % (width + carW * 2) + width + carW * 2) % (width + carW * 2) - carW;
+    const carBaseX = Math.max(12, Math.min(width - carW - 12, width * (isCompact ? 0.62 : 0.70)));
+    const carScreenX =
+      t === 0
+        ? carBaseX
+        : ((carBaseX + shiftCar) % (width + carW * 2) + width + carW * 2) % (width + carW * 2) - carW;
     const carScreenY = roadY - carH / 2;
 
     // Carrocería del auto (rojo deportivo)
@@ -264,29 +283,36 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
     ctx.beginPath();
     ctx.roundRect(carScreenX, carScreenY, carW, carH, 6);
     ctx.fill();
-    ctx.strokeStyle = isDark ? '#f87171' : '#dc2626';
+    ctx.strokeStyle = isDark ? '#f87171' : '#991b1b';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
     // Techo / cabina del auto
     ctx.fillStyle = '#1e293b';
-    ctx.fillRect(carScreenX + 16, carScreenY - 8, carW - 32, 9);
+    ctx.beginPath();
+    ctx.rect(carScreenX + Math.round(carW * 0.2), carScreenY - 8, carW - Math.round(carW * 0.4), 9);
+    ctx.fill();
     // Faros delanteros apuntando a la izquierda
     ctx.fillStyle = '#fef08a';
-    ctx.fillRect(carScreenX, carScreenY + 4, 3, 6);
+    ctx.beginPath();
+    ctx.rect(carScreenX, carScreenY + 4, 3, 6);
+    ctx.fill();
     // Ruedas
     ctx.fillStyle = '#020617';
     ctx.beginPath();
-    ctx.arc(carScreenX + 14, carScreenY + carH, 5, 0, 2 * Math.PI);
-    ctx.arc(carScreenX + carW - 14, carScreenY + carH, 5, 0, 2 * Math.PI);
+    ctx.arc(carScreenX + 12, carScreenY + carH, 5, 0, 2 * Math.PI);
+    ctx.arc(carScreenX + carW - 12, carScreenY + carH, 5, 0, 2 * Math.PI);
     ctx.fill();
 
-    // Rótulo del automóvil
+    // Rótulo del automóvil (clampeado en X para evitar cortes laterales)
     const vCarFrame = getVelocityInFrame('car');
     ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
-    ctx.font = 'bold 11px monospace';
+    ctx.font = isCompact ? 'bold 10px monospace' : 'bold 11px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`Automóvil (${vCarFrame >= 0 ? '+' : ''}${vCarFrame.toFixed(0)} km/h)`, carScreenX + carW / 2, carScreenY + carH + 18);
+    const carLbl = `Automóvil (${vCarFrame >= 0 ? '+' : ''}${vCarFrame.toFixed(0)} km/h)`;
+    const carTw = ctx.measureText(carLbl).width;
+    const carLblX = Math.max(carTw / 2 + 8, Math.min(width - carTw / 2 - 8, carScreenX + carW / 2));
+    ctx.fillText(carLbl, carLblX, Math.min(height - 10, carScreenY + carH + 20));
   }, [t, frame, activeTab, isDark, resizeTick]);
 
   const handleReset = () => {
@@ -318,7 +344,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'scenario'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             Escenario 1:1
@@ -328,7 +354,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'position-graph'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             Gráfico x(t) en Tierra
@@ -347,17 +373,17 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
           className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all ${
             frame === 'earth'
               ? 'bg-sky-500 text-slate-950 shadow-md'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-750'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
           }`}
         >
-          🌍 SR Tierra (v_tierra = 0)
+          <span>🌍 SR Tierra (v<sub>tierra</sub> = 0)</span>
         </button>
         <button
           onClick={() => setFrame('train')}
           className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all ${
             frame === 'train'
               ? 'bg-sky-500 text-slate-950 shadow-md'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-750'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
           }`}
         >
           🚆 SR Tren (Tren inmóvil)
@@ -367,7 +393,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
           className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all ${
             frame === 'car'
               ? 'bg-rose-500 text-slate-950 shadow-md'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-750'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
           }`}
         >
           🚗 SR Automóvil (Auto inmóvil)
@@ -377,7 +403,7 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
           className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all ${
             frame === 'person'
               ? 'bg-amber-500 text-slate-950 shadow-md'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-750'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
           }`}
         >
           🚶 SR Persona (Persona inmóvil)
@@ -386,20 +412,25 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
 
       {/* Visualización */}
       {activeTab === 'scenario' ? (
-        <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
-          <canvas ref={canvasRef} className="w-full h-full block" />
-
-          {/* Badges Flotantes con Velocidades en el SR Actual */}
-          <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-sky-500/40 font-mono text-xs text-sky-700 dark:text-sky-400">
+        <div className="space-y-3">
+          {/* Velocidades en el SR actual fuera del canvas */}
+          <div
+            data-audit-card="sim-status"
+            className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800"
+          >
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-sky-500/40 font-mono text-xs text-sky-700 dark:text-sky-400">
               Tren: {getVelocityInFrame('train') >= 0 ? '+' : ''}{getVelocityInFrame('train')} km/h
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-amber-500/40 font-mono text-xs text-amber-700 dark:text-amber-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-amber-500/40 font-mono text-xs text-amber-700 dark:text-amber-400">
               Persona: {getVelocityInFrame('person') >= 0 ? '+' : ''}{getVelocityInFrame('person')} km/h
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-rose-500/40 font-mono text-xs text-rose-700 dark:text-rose-400">
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-rose-500/40 font-mono text-xs text-rose-700 dark:text-rose-400">
               Auto: {getVelocityInFrame('car') >= 0 ? '+' : ''}{getVelocityInFrame('car')} km/h
             </span>
+          </div>
+
+          <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+            <canvas ref={canvasRef} className="w-full h-full block" />
           </div>
         </div>
       ) : (
@@ -449,13 +480,13 @@ export const RelativeMotionTrainCarCanvas: React.FC<RelativeMotionTrainCarCanvas
       {/* Controles de Reproducción */}
       <div className="space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setIsPlaying(!isPlaying)}
               className="p-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold transition-all shadow-md flex items-center gap-1.5 text-xs"
             >
               {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-              <span>{isPlaying ? 'Pausar' : 'Reanudar'}</span>
+              <span>{isPlaying ? 'Pausar' : 'Reproducir'}</span>
             </button>
 
             <button

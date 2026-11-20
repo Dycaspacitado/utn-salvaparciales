@@ -28,8 +28,12 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
   const currentX = getX(t);
   const currentV = getV(t);
 
-  // Animación continua
+  // Animación continua (dibuja el estado estático una vez si está en pausa)
   useEffect(() => {
+    if (!isPlaying) {
+      draw();
+      return;
+    }
     let animId: number;
     let lastStamp = performance.now();
 
@@ -37,16 +41,14 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
       const dt = (now - lastStamp) / 1000;
       lastStamp = now;
 
-      if (isPlaying) {
-        setT((prev) => {
-          const next = prev + dt * 1.5;
-          if (next >= 10) {
-            setIsPlaying(false);
-            return 10;
-          }
-          return next;
-        });
-      }
+      setT((prev) => {
+        const next = prev + dt * 1.5;
+        if (next >= 10) {
+          setIsPlaying(false);
+          return 10;
+        }
+        return next;
+      });
 
       draw();
       animId = requestAnimationFrame(loop);
@@ -179,7 +181,7 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
     ctx.font = 'bold 11px sans-serif';
     ctx.fillText('v = 0 (t = 3 s)', maxLeftX, centerY - 32);
     ctx.font = '10px sans-serif';
-    ctx.fillText('x_mín = -9,5 m', maxLeftX, centerY - 18);
+    ctx.fillText('x mín = -9,5 m', maxLeftX, centerY - 18);
 
     // 3. Pasaje por el origen t = 7,36 s
     ctx.fillStyle = isDark ? '#34d399' : '#047857';
@@ -331,7 +333,7 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'scenario'
                 ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             🔬 Escenario 1:1
@@ -341,7 +343,7 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'graphV'
                 ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <LineChart className="w-3.5 h-3.5" />
@@ -352,7 +354,7 @@ export const ParticleVelocityGraphCanvas: React.FC<ParticleVelocityGraphCanvasPr
             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'graphX'
                 ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <LineChart className="w-3.5 h-3.5" />

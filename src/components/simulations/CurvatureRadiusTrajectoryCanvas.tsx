@@ -57,6 +57,7 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
 
   // Bucle de animación continuo
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp = performance.now();
 
@@ -64,16 +65,14 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
       const dt = (now - lastStamp) / 1000;
       lastStamp = now;
 
-      if (isPlaying) {
-        setT((prev) => {
-          const next = prev + dt * 0.8;
-          if (next >= tImpact) {
-            setIsPlaying(false);
-            return tImpact;
-          }
-          return next;
-        });
-      }
+      setT((prev) => {
+        const next = prev + dt * 0.8;
+        if (next >= tImpact) {
+          setIsPlaying(false);
+          return tImpact;
+        }
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -104,7 +103,7 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
     // Fondo técnico
     const grad = ctx.createLinearGradient(0, 0, 0, height);
     grad.addColorStop(0, isDark ? '#09111e' : '#f8fafc');
-    grad.addColorStop(0.7, '#0f1d33');
+    grad.addColorStop(0.7, isDark ? '#0f1d33' : '#e2e8f0');
     grad.addColorStop(1, isDark ? '#08101d' : '#f8fafc');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
@@ -117,10 +116,10 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
     const physYMin = -30;
     const physYMax = 150;
 
-    const padLeft = 60;
-    const padRight = 45;
+    const padLeft = width < 420 ? 44 : 60;
+    const padRight = width < 420 ? 22 : 45;
     const padBottom = 45;
-    const padTop = 35;
+    const padTop = 30;
 
     const plotW = width - padLeft - padRight;
     const plotH = height - padBottom - padTop;
@@ -194,10 +193,16 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
       ctx.lineTo(toScreenX(xApogee), toScreenY(hMax));
       ctx.stroke();
 
-      ctx.fillStyle = '#f472b6';
+      ctx.fillStyle = isDark ? '#f472b6' : '#db2777';
       ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`R_vértice = ${R_apogee.toFixed(1)} m`, cApogeeX, toScreenY(hMax) + 20);
+      const rVertLbl = `R vértice = ${R_apogee.toFixed(1)} m`;
+      const rVertTw = ctx.measureText(rVertLbl).width;
+      ctx.fillText(
+        rVertLbl,
+        Math.max(rVertTw / 2 + 8, Math.min(width - rVertTw / 2 - 8, cApogeeX)),
+        toScreenY(hMax) + 20
+      );
     }
 
     // Trayectoria parabólica completa
@@ -246,7 +251,13 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
     ctx.fillStyle = isDark ? '#fef08a' : '#b45309';
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`Vértice (h = ${hMax.toFixed(1)}m)`, vSX, vSY - 10);
+    const vertLbl = `Vértice (h = ${hMax.toFixed(1)}m)`;
+    const vertTw = ctx.measureText(vertLbl).width;
+    ctx.fillText(
+      vertLbl,
+      Math.max(vertTw / 2 + 8, Math.min(width - vertTw / 2 - 8, vSX)),
+      Math.max(16, vSY - 10)
+    );
 
     // Partícula instantánea
     const pSX = toScreenX(x);
@@ -292,18 +303,27 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
     ctx.lineTo(pSX + anLenPix * Math.cos(normalAngle), pSY + anLenPix * Math.sin(normalAngle));
     ctx.stroke();
 
-    ctx.fillStyle = '#ec4899';
     ctx.font = 'bold 9px monospace';
-    ctx.fillText(`a_n = ${an.toFixed(1)} m/s²`, pSX + 14, pSY + 22);
+    const anLbl = `aₙ = ${an.toFixed(1)} m/s²`;
+    const anTw = ctx.measureText(anLbl).width;
+    const anRight = pSX + 16 + anTw <= width - 8;
+    ctx.textAlign = anRight ? 'left' : 'right';
+    ctx.fillStyle = isDark ? '#ec4899' : '#be185d';
+    const anLblY = y < 8 ? pSY - 4 : Math.min(height - 10, pSY + 22);
+    ctx.fillText(anLbl, anRight ? pSX + 18 : pSX - 16, anLblY);
 
+    const vLbl = `v = ${vMag.toFixed(1)} m/s`;
+    const vTw = ctx.measureText(vLbl).width;
+    const vRight = vEndX + 4 + vTw <= width - 8;
+    ctx.textAlign = vRight ? 'left' : 'right';
     ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-    ctx.fillText(`v = ${vMag.toFixed(1)} m/s`, vEndX + 4, vEndY - 4);
+    ctx.fillText(vLbl, vRight ? vEndX + 4 : vEndX - 6, Math.max(14, vEndY - 4));
   }, [t, showOsculatingCircle, activeTab, curT, x, y, vMag, thetaRad, an, at, R_cur, isDark, resizeTick]);
   return (
     <div className="w-full space-y-4">
       {/* Pestañas */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-neutral-800 pb-2">
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <button
             onClick={() => setActiveTab('scenario')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
@@ -356,25 +376,29 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
 
       {activeTab === 'scenario' ? (
         <div className="space-y-3">
+          {/* Badges superiores fuera del canvas */}
+          <div
+            data-audit-card="sim-status"
+            className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800"
+          >
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-[11px] font-mono border border-slate-200 dark:border-white/10 flex items-center gap-1.5">
+              <Navigation className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+              v₀ = 60 m/s (53°)
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-pink-700 dark:text-pink-300 text-[11px] font-mono border border-slate-200 dark:border-white/10 flex items-center gap-1.5">
+              <CircleDot className="w-3.5 h-3.5 text-pink-600 dark:text-pink-400" />
+              <span>R<sub>inicial</sub> = 600 m | R<sub>vértice</sub> = 129,6 m</span>
+            </span>
+          </div>
+
           <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-inner transition-colors duration-300">
             <canvas ref={canvasRef} className="w-full h-full block" />
-
-            <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-white text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
-                <Navigation className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
-                v₀ = 60 m/s (53°)
-              </span>
-              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-pink-300 text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
-                <CircleDot className="w-3.5 h-3.5 text-pink-400" />
-                R_inicial = 600 m | R_vértice = 129,6 m
-              </span>
-            </div>
           </div>
 
           {/* Barra de Controles y Eventos */}
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0f1217] border border-slate-200 dark:border-neutral-800 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setIsPlaying(!isPlaying)}
                   className="px-4 py-2 rounded-xl bg-black hover:bg-neutral-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"
@@ -504,9 +528,9 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
                 },
               ],
               keyPoints: [
-                { t: 0, val: 600, label: 'R_inicial (600 m)', color: '#38bdf8' },
-                { t: 4.8, val: 129.6, label: 'R_mínimo en Vértice (129,6 m)', color: '#ec4899' },
-                { t: 9.6, val: 600, label: 'R_final (600 m)', color: '#38bdf8' },
+                { t: 0, val: 600, label: 'R inicial (600 m)', color: '#38bdf8' },
+                { t: 4.8, val: 129.6, label: 'R mín en Vértice (129,6 m)', color: '#ec4899' },
+                { t: 9.6, val: 600, label: 'R final (600 m)', color: '#38bdf8' },
               ],
             }}
           />
@@ -538,9 +562,9 @@ export const CurvatureRadiusTrajectoryCanvas: React.FC<CurvatureRadiusTrajectory
                 },
               ],
               keyPoints: [
-                { t: 0, val: 6.0, label: 'an_inicial (6,0 m/s²)', color: '#38bdf8' },
-                { t: 4.8, val: 10.0, label: 'an_máx = g (10,0 m/s²)', color: '#fbbf24' },
-                { t: 9.6, val: 6.0, label: 'an_final (6,0 m/s²)', color: '#38bdf8' },
+                { t: 0, val: 6.0, label: 'aₙ inicial (6,0 m/s²)', color: '#38bdf8' },
+                { t: 4.8, val: 10.0, label: 'aₙ máx = g (10,0 m/s²)', color: '#fbbf24' },
+                { t: 9.6, val: 6.0, label: 'aₙ final (6,0 m/s²)', color: '#38bdf8' },
               ],
             }}
           />

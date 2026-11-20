@@ -7,11 +7,100 @@ interface FormattedMathTextProps {
   inlineMathClassName?: string;
 }
 
+const AUTO_MATH_REGEX =
+  /((?<![A-Za-z0-9_\\])(?:Δt|\\Delta t(?![A-Za-z])|[NPFfTmaEvxtrgRMμQq](?:'|\u2032)?_(?:\{[^{}]+\}|[A-Za-z0-9áéíóúÁÉÍÓÚ]+(?:(?:→|->)[A-Za-z0-9áéíóúÁÉÍÓÚ]+)?)))/g;
+
+export function tokenSubscriptToKatex(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed === 'Δt' || trimmed === '\\Delta t') return '\\Delta t';
+  const m =
+    /^([NPFfTmaEvxtrgRMμQq])('|\u2032)?_(?:\{([^{}]+)\}|([A-Za-z0-9áéíóúÁÉÍÓÚ]+(?:(?:→|->)[A-Za-z0-9áéíóúÁÉÍÓÚ]+)?))$/.exec(
+      trimmed
+    );
+  if (!m) return trimmed;
+  const [, base, prime, bracedSub, bareSub] = m;
+  const baseLatex = base === 'μ' ? '\\mu' : base;
+  const primeLatex = prime ? "'" : '';
+  const rawSub = (bracedSub || bareSub || '').replace(/→|->/g, ' \\to ').trim();
+  const subLatex = rawSub.includes('\\')
+    ? rawSub
+    : rawSub.replace(/[A-Za-zÁÉÍÓÚáéíóú]{3,}/g, (word) => `\\text{${word}}`);
+  return `${baseLatex}${primeLatex}_{${subLatex}}`;
+}
+
 /**
- * FormattedMathText procesa cadenas de texto que contienen fórmulas matemáticas KaTeX:
- * 1. Delimitadores explícitos $...$ (inline) y $$...$$ (display block).
- * 2. Segmentación estricta que previene la corrupción de fórmulas existentes.
- * 3. Renderizado seguro con KaTeXMath de alto rendimiento.
+ * Renderiza delimitadores $...$, $$...$$ y subíndices físicos (AUTO_MATH_REGEX) dentro de un fragmento.
+ */
+function renderMathTokens(
+  input: string,
+  inlineMathClassName: string,
+  keyPrefix: string
+): React.ReactNode {
+  if (!input) return null;
+
+  const rawTokens = input.split(/(\$\$[\s\S]+?\$\$|\$[^\$]+?\$)/g);
+
+  return rawTokens.map((token, idx) => {
+    if (!token) return null;
+
+    // Bloque matemático display $$...$$
+    if (token.startsWith('$$') && token.endsWith('$$') && token.length >= 4) {
+      const math = token.slice(2, -2).trim();
+      return (
+        <span key={`${keyPrefix}-b-${idx}`} className="block my-2 text-center max-w-full overflow-x-auto">
+          <KaTeXMath math={math} block />
+        </span>
+      );
+    }
+
+    // Inline math $...$
+    if (token.startsWith('$') && token.endsWith('$') && token.length >= 2) {
+      const math = token.slice(1, -1).trim();
+      return (
+        <span
+          key={`${keyPrefix}-m-${idx}`}
+          className={`inline-block mx-0.5 align-baseline ${inlineMathClassName}`}
+        >
+          <KaTeXMath math={math} />
+        </span>
+      );
+    }
+
+    // Texto plano: formatea Δt y variables físicas con subíndice en KaTeX limpio
+    const autoCheck = new RegExp(AUTO_MATH_REGEX.source);
+    if (autoCheck.test(token)) {
+      const subTokens = token.split(AUTO_MATH_REGEX);
+      return (
+        <React.Fragment key={`${keyPrefix}-a-${idx}`}>
+          {subTokens.map((sub, sIdx) => {
+            if (!sub) return null;
+            if (new RegExp(`^${AUTO_MATH_REGEX.source}$`).test(sub)) {
+              return (
+                <span
+                  key={`${keyPrefix}-a-${idx}-${sIdx}`}
+                  className={`inline-block mx-0.5 align-baseline ${inlineMathClassName}`}
+                >
+                  <KaTeXMath math={tokenSubscriptToKatex(sub)} />
+                </span>
+              );
+            }
+            return <React.Fragment key={`${keyPrefix}-t-${idx}-${sIdx}`}>{sub}</React.Fragment>;
+          })}
+        </React.Fragment>
+      );
+    }
+
+    // Texto plano normal
+    return <span key={`${keyPrefix}-p-${idx}`}>{token}</span>;
+  });
+}
+
+/**
+ * FormattedMathText procesa cadenas de texto que contienen fórmulas matemáticas KaTeX y negritas Markdown (**...**):
+ * 1. Negritas Markdown **...** (soportando $...$ y subíndices en su interior).
+ * 2. Delimitadores explícitos $...$ (inline) y $$...$$ (display block).
+ * 3. Conversión automática de símbolos con subíndice (P_A, N_AB, N'_AB, f_mesa) a KaTeX.
+ * 4. Renderizado seguro con KaTeXMath de alto rendimiento.
  */
 export const FormattedMathText: React.FC<FormattedMathTextProps> = ({
   text,
@@ -21,53 +110,25 @@ export const FormattedMathText: React.FC<FormattedMathTextProps> = ({
   const renderedElements = useMemo(() => {
     if (!text) return null;
 
-    // Divide el texto en tokens normales y tokens matemáticos ($...$ y $$...$$)
-    const rawTokens = text.split(/(\$\$[\s\S]+?\$\$|\$[^\$]+?\$)/g);
+    const boldSegments = text.split(/(\*\*[^*\n]+?\*\*)/g);
 
-    return rawTokens.map((token, idx) => {
-      if (!token) return null;
+    return boldSegments.map((segment, idx) => {
+      if (!segment) return null;
 
-      // Bloque matemático display $$...$$
-      if (token.startsWith('$$') && token.endsWith('$$') && token.length >= 4) {
-        const math = token.slice(2, -2).trim();
+      if (segment.startsWith('**') && segment.endsWith('**') && segment.length >= 4) {
+        const inner = segment.slice(2, -2);
         return (
-          <span key={idx} className="block my-2 text-center overflow-x-auto">
-            <KaTeXMath math={math} block />
-          </span>
+          <strong key={`bold-${idx}`} className="font-bold text-slate-900 dark:text-[#f8fafc]">
+            {renderMathTokens(inner, inlineMathClassName, `bold-${idx}`)}
+          </strong>
         );
       }
 
-      // Inline math $...$
-      if (token.startsWith('$') && token.endsWith('$') && token.length >= 2) {
-        const math = token.slice(1, -1).trim();
-        return (
-          <span key={idx} className={`inline-block mx-0.5 align-baseline ${inlineMathClassName}`}>
-            <KaTeXMath math={math} />
-          </span>
-        );
-      }
-
-      // Texto plano: si contiene Δt suelto, se le da formato KaTeX limpio
-      if (/\b(Δt|\\Delta t)\b/.test(token)) {
-        const subTokens = token.split(/\b(Δt|\\Delta t)\b/g);
-        return (
-          <React.Fragment key={idx}>
-            {subTokens.map((sub, sIdx) => {
-              if (sub === 'Δt' || sub === '\\Delta t') {
-                return (
-                  <span key={sIdx} className={`inline-block mx-0.5 align-baseline ${inlineMathClassName}`}>
-                    <KaTeXMath math="\Delta t" />
-                  </span>
-                );
-              }
-              return <span key={sIdx}>{sub}</span>;
-            })}
-          </React.Fragment>
-        );
-      }
-
-      // Texto plano normal
-      return <span key={idx}>{token}</span>;
+      return (
+        <React.Fragment key={`plain-${idx}`}>
+          {renderMathTokens(segment, inlineMathClassName, `plain-${idx}`)}
+        </React.Fragment>
+      );
     });
   }, [text, inlineMathClassName]);
 

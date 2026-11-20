@@ -43,6 +43,7 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
 
   // Loop de animación
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp = performance.now();
 
@@ -50,16 +51,14 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
       const dtSec = (now - lastStamp) / 1000;
       lastStamp = now;
 
-      if (isPlaying) {
-        setTMin((prev) => {
-          const next = prev + dtSec * speedMultiplier;
-          if (next >= maxTimeMin) {
-            setIsPlaying(false);
-            return maxTimeMin;
-          }
-          return next;
-        });
-      }
+      setTMin((prev) => {
+        const next = prev + dtSec * speedMultiplier;
+        if (next >= maxTimeMin) {
+          setIsPlaying(false);
+          return maxTimeMin;
+        }
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -111,9 +110,9 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
 
     // 1. Bisel exterior del reloj
     const bezelGrad = ctx.createRadialGradient(cx, cy, clockRadius * 0.85, cx, cy, clockRadius);
-    bezelGrad.addColorStop(0, '#1e293b');
+    bezelGrad.addColorStop(0, isDark ? '#1e293b' : '#e2e8f0');
     bezelGrad.addColorStop(0.9, isDark ? '#0f172a' : '#f8fafc');
-    bezelGrad.addColorStop(1, '#334155');
+    bezelGrad.addColorStop(1, isDark ? '#334155' : '#94a3b8');
     ctx.fillStyle = bezelGrad;
     ctx.beginPath();
     ctx.arc(cx, cy, clockRadius, 0, 2 * Math.PI);
@@ -125,8 +124,8 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
 
     // 2. Esfera interior
     const faceGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, clockRadius * 0.94);
-    faceGrad.addColorStop(0, isDark ? '#0f172a' : '#f8fafc');
-    faceGrad.addColorStop(1, isDark ? '#020617' : '#f8fafc');
+    faceGrad.addColorStop(0, isDark ? '#0f172a' : '#ffffff');
+    faceGrad.addColorStop(1, isDark ? '#020617' : '#f1f5f9');
     ctx.fillStyle = faceGrad;
     ctx.beginPath();
     ctx.arc(cx, cy, clockRadius * 0.94, 0, 2 * Math.PI);
@@ -145,7 +144,7 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
       const x2 = cx + rOuter * Math.cos(angle);
       const y2 = cy + rOuter * Math.sin(angle);
 
-      ctx.strokeStyle = isHourTick ? '#f8fafc' : '#475569';
+      ctx.strokeStyle = isHourTick ? (isDark ? '#f8fafc' : '#0f172a') : '#64748b';
       ctx.lineWidth = isHourTick ? 2.5 : 1;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
@@ -154,7 +153,7 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
     }
 
     // 4. Números del reloj (1 al 12)
-    ctx.fillStyle = '#cbd5e1';
+    ctx.fillStyle = isDark ? '#cbd5e1' : '#1e293b';
     ctx.font = `bold ${Math.round(clockRadius * 0.12)}px monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -258,7 +257,7 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'clock'
                 ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             Esfera Analógica 1:1
@@ -268,7 +267,7 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'angle-graph'
                 ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             θm(t) y θh(t) vs t
@@ -278,33 +277,39 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
 
       {/* Contenido Visual */}
       {activeTab === 'clock' ? (
-        <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
-          <canvas ref={canvasRef} className="w-full h-full block" />
+        <div className="space-y-3">
+          {/* Reloj Digital, Telemetría y Encuentro arriba del canvas */}
+          <div
+            data-audit-card="sim-status"
+            className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-3 py-1 rounded-xl bg-amber-500/15 dark:bg-slate-900 border border-amber-500/40 font-mono text-sm font-bold text-amber-800 dark:text-amber-400">
+                ⏰ {timeFormatted}
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-sky-700 dark:text-sky-400">
+                Minutero: {thetaMinDeg.toFixed(1)}°
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-amber-700 dark:text-amber-400">
+                Horario: {thetaHourDeg.toFixed(1)}°
+              </span>
+            </div>
 
-          {/* Reloj Digital y Telemetría Flotante */}
-          <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-            <span className="px-3 py-1.5 rounded-xl bg-slate-900/95 backdrop-blur border border-amber-500/40 font-mono text-sm font-bold text-amber-700 dark:text-amber-400 shadow-lg">
-              ⏰ {timeFormatted}
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-sky-700 dark:text-sky-400">
-              Minutero: {thetaMinDeg.toFixed(1)}°
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-amber-700 dark:text-amber-400">
-              Horario: {thetaHourDeg.toFixed(1)}°
-            </span>
+            <div>
+              {isEncounterNear ? (
+                <span className="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 text-xs font-bold font-mono">
+                  ✓ SUPERPUESTAS EN 13h 05m 27s
+                </span>
+              ) : (
+                <span className="px-3 py-1 rounded-xl bg-white dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700 text-xs font-mono">
+                  Δθ = {Math.abs(thetaMinDeg - thetaHourDeg).toFixed(1)}°
+                </span>
+              )}
+            </div>
           </div>
 
-          {/* Estado de Encuentro */}
-          <div className="absolute top-3 right-3">
-            {isEncounterNear ? (
-              <span className="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 text-xs font-bold font-mono animate-pulse">
-                ✓ SUPERPUESTAS EN 13h 05m 27s
-              </span>
-            ) : (
-              <span className="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700 text-xs font-mono">
-                Δθ = {Math.abs(thetaMinDeg - thetaHourDeg).toFixed(1)}°
-              </span>
-            )}
+          <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+            <canvas ref={canvasRef} className="w-full h-full block" />
           </div>
         </div>
       ) : (
@@ -351,7 +356,7 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
       {/* Controles y Scrubber */}
       <div className="space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setIsPlaying(!isPlaying)}
               className="p-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition-all shadow-md flex items-center gap-1.5 text-xs"
@@ -387,7 +392,7 @@ export const ClockHandsEncounterCanvas: React.FC<ClockHandsEncounterCanvasProps>
                 className={`px-2 py-1 rounded-lg font-mono transition-all ${
                   speedMultiplier === spd
                     ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
                 {spd} min/s

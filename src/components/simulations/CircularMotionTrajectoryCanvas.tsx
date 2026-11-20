@@ -39,6 +39,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
 
   // Animación continua
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp = performance.now();
 
@@ -46,16 +47,14 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
       const dt = (now - lastStamp) / 1000;
       lastStamp = now;
 
-      if (isPlaying) {
-        setT((prev) => {
-          const next = prev + dt * playbackSpeed;
-          // Permitir ciclo continuo o parar al cabo de 2 períodos (12 s)
-          if (next >= 2 * T) {
-            return 0; // loop
-          }
-          return next;
-        });
-      }
+      setT((prev) => {
+        const next = prev + dt * playbackSpeed;
+        // Permitir ciclo continuo o parar al cabo de 2 períodos (12 s)
+        if (next >= 2 * T) {
+          return 0; // loop
+        }
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -125,10 +124,12 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
     ctx.stroke();
 
     // Flechas de ejes
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.5)';
+    ctx.fillStyle = isDark ? 'rgba(148, 163, 184, 0.7)' : '#475569';
     ctx.font = '11px monospace';
-    ctx.fillText('X (m)', width - 25, cy - 8);
-    ctx.fillText('Y (m)', cx + 8, 25);
+    ctx.textAlign = 'right';
+    ctx.fillText('X (m)', width - 8, cy - 8);
+    ctx.textAlign = 'left';
+    ctx.fillText('Y (m)', cx + 8, 18);
 
     // Sector barrido en el enunciado: Delta theta = 30° = pi/6 desde t=0 a t=0.5 s
     const sweepRad = (sweepAngleDeg * Math.PI) / 180;
@@ -152,7 +153,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
     ctx.fillText('Δθ = 30° (0,5 s)', labelRx + 15, labelRy);
 
     // Circunferencia de la trayectoria (R = 3 m)
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.35)' : 'rgba(15, 23, 42, 0.35)';
     ctx.lineWidth = 2;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
@@ -161,14 +162,15 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
     ctx.setLineDash([]);
 
     // Marca del radio R = 3 m
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+    ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(71, 85, 105, 0.6)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(cx + rPx, cy);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(203, 213, 225, 0.8)';
+    ctx.fillStyle = isDark ? 'rgba(203, 213, 225, 0.8)' : '#334155';
     ctx.font = '10px monospace';
+    ctx.textAlign = 'center';
     ctx.fillText('R = 3 m', cx + rPx / 2, cy + 14);
 
     // Posición actual de la partícula (sentido antihorario trigonométrico)
@@ -186,11 +188,11 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
     ctx.stroke();
 
     // Centro O(0,0)
-    ctx.fillStyle = '#f8fafc';
+    ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
     ctx.beginPath();
     ctx.arc(cx, cy, 4, 0, 2 * Math.PI);
     ctx.fill();
-    ctx.fillStyle = 'rgba(203, 213, 225, 0.7)';
+    ctx.fillStyle = isDark ? 'rgba(203, 213, 225, 0.8)' : '#334155';
     ctx.font = '11px monospace';
     ctx.textAlign = 'right';
     ctx.fillText('O', cx - 8, cy - 8);
@@ -229,10 +231,17 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
       ctx.fill();
 
       // Etiqueta v
-      ctx.fillStyle = '#10b981';
+      ctx.fillStyle = isDark ? '#10b981' : '#047857';
       ctx.font = 'bold 11px monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText('v = π m/s', vEndX + 6, vEndY);
+      const vTxt = 'v = π m/s';
+      const vTw = ctx.measureText(vTxt).width;
+      const vFitsRight = vEndX + 6 + vTw <= width - 8;
+      ctx.textAlign = vFitsRight ? 'left' : 'right';
+      ctx.fillText(
+        vTxt,
+        vFitsRight ? Math.max(8, vEndX + 6) : Math.min(width - 8, vEndX - 6),
+        Math.max(16, Math.min(height - 10, vEndY))
+      );
 
       // 2. Vector aceleración centrípeta an: apunta directamente hacia el centro O
       const aArrowLen = 42; // px
@@ -264,10 +273,20 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
       ctx.closePath();
       ctx.fill();
 
-      // Etiqueta an
-      ctx.fillStyle = '#f59e0b';
+      // Etiqueta aₙ (despejada verticalmente de 'R = 3 m' cuando apunta sobre el eje X)
+      ctx.fillStyle = isDark ? '#f59e0b' : '#b45309';
       ctx.font = 'bold 11px monospace';
-      ctx.fillText('an = π²/3 m/s²', aEndX + (curAngleRad > Math.PI ? 6 : -80), aEndY + 12);
+      const anTxt = 'aₙ = π²/3 m/s²';
+      const anTw = ctx.measureText(anTxt).width;
+      const anTargetX = aEndX + (curAngleRad > Math.PI ? 6 : -6);
+      const nearHorizontalRadius = Math.abs(aEndY - cy) < 18 && curAngleRad < Math.PI / 2;
+      const anLabelY = nearHorizontalRadius ? cy + 28 : Math.max(16, Math.min(height - 10, aEndY + 12));
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        anTxt,
+        Math.max(anTw / 2 + 8, Math.min(width - anTw / 2 - 8, anTargetX)),
+        anLabelY
+      );
     }
 
     // Partícula en movimiento (cuerpo puntual con halo brillante)
@@ -284,11 +303,15 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
     ctx.arc(px, py, 5, 0, 2 * Math.PI);
     ctx.fill();
 
-    // Rótulo de la partícula
-    ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
+    // Rótulo de la partícula (siempre dentro de bordes y despejado del sector Δθ)
+    ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
     ctx.font = 'bold 11px monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('Punto Material', px + 10, py - 10);
+    const pmTxt = 'Punto Material';
+    const pmTw = ctx.measureText(pmTxt).width;
+    const pmRight = px + 10 + pmTw <= width - 8;
+    const pmY = !pmRight && curAngleDeg < 45 ? Math.min(height - 10, py + 24) : Math.max(18, py - 10);
+    ctx.textAlign = pmRight ? 'left' : 'right';
+    ctx.fillText(pmTxt, pmRight ? px + 10 : px - 10, pmY);
   }, [t, curAngleRad, showVectors, activeTab, R, sweepAngleDeg, isDark, resizeTick]);
 
   const handleReset = () => {
@@ -325,7 +348,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'scenario'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             Escenario 1:1
@@ -335,7 +358,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'angle-time'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             θ(t) vs t
@@ -345,7 +368,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'tangential-speed'
                 ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             v(t) & an(t)
@@ -355,33 +378,38 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
 
       {/* Contenido Visual */}
       {activeTab === 'scenario' ? (
-        <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
-          <canvas ref={canvasRef} className="w-full h-full block" />
+        <div className="space-y-3">
+          {/* Telemetría y toggle Vectores arriba del lienzo */}
+          <div
+            data-audit-card="sim-status"
+            className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800"
+          >
+            <div className="flex flex-wrap gap-2">
+              <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-sky-700 dark:text-sky-400">
+                t: {t.toFixed(2)} s
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-amber-700 dark:text-amber-400">
+                θ: {curAngleDeg.toFixed(1)}° ({(curAngleRad % (2 * Math.PI)).toFixed(2)} rad)
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-emerald-700 dark:text-emerald-400">
+                v: {vTangential.toFixed(2)} m/s (π)
+              </span>
+            </div>
 
-          {/* Badges Flotantes de Telemetría Rápida */}
-          <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-sky-700 dark:text-sky-400">
-              t: {t.toFixed(2)} s
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-amber-700 dark:text-amber-400">
-              θ: {curAngleDeg.toFixed(1)}° ({(curAngleRad % (2 * Math.PI)).toFixed(2)} rad)
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-emerald-700 dark:text-emerald-400">
-              v: {vTangential.toFixed(2)} m/s (π)
-            </span>
-          </div>
-
-          <div className="absolute top-3 right-3 flex items-center gap-2">
             <button
               onClick={() => setShowVectors(!showVectors)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold border backdrop-blur transition-all ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${
                 showVectors
                   ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
-                  : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
+                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
               }`}
             >
               {showVectors ? '✓ Vectores Visibles' : 'Ocultar Vectores'}
             </button>
+          </div>
+
+          <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+            <canvas ref={canvasRef} className="w-full h-full block" />
           </div>
         </div>
       ) : activeTab === 'angle-time' ? (
@@ -451,7 +479,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
       {/* Controles de Reproducción y Scrubber */}
       <div className="space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setIsPlaying(!isPlaying)}
               className="p-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold transition-all shadow-md flex items-center gap-1.5 text-xs"
@@ -487,7 +515,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
                 className={`px-2 py-1 rounded-lg font-mono transition-all ${
                   playbackSpeed === spd
                     ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/40'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
                 {spd}x
@@ -498,7 +526,7 @@ export const CircularMotionTrajectoryCanvas: React.FC<CircularMotionTrajectoryCa
 
         {/* Barra Deslizadora Temporal (Scrubber) */}
         <div className="space-y-1">
-          <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 font-mono">
+          <div className="flex flex-wrap justify-between gap-2 text-xs text-slate-600 dark:text-slate-400 font-mono">
             <span>t = 0,00 s (Origen)</span>
             <span className="text-sky-700 dark:text-sky-400 font-bold">t = {t.toFixed(2)} s</span>
             <span>T = 6,00 s (1 Vuelta Completa)</span>

@@ -36,8 +36,12 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
   const currentX = getX(t);
   const currentV = getV(t);
 
-  // Animación continua
+  // Animación continua (en pausa dibuja una sola vez y libera rAF)
   useEffect(() => {
+    if (!isPlaying) {
+      draw();
+      return;
+    }
     let animId: number;
     let lastStamp = performance.now();
 
@@ -45,16 +49,14 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
       const dt = (now - lastStamp) / 1000;
       lastStamp = now;
 
-      if (isPlaying) {
-        setT((prev) => {
-          const next = prev + dt * 1.2;
-          if (next >= 7.2) {
-            setIsPlaying(false);
-            return 7.2;
-          }
-          return next;
-        });
-      }
+      setT((prev) => {
+        const next = prev + dt * 1.2;
+        if (next >= 7.2) {
+          setIsPlaying(false);
+          return 7.2;
+        }
+        return next;
+      });
 
       draw();
       animId = requestAnimationFrame(loop);
@@ -225,7 +227,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
     ctx.setLineDash([]);
     ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
     ctx.font = 'bold 11px sans-serif';
-    ctx.fillText('x_máx = 16 cm', pMaxX, groundY + 28);
+    ctx.fillText('x máx = 16 cm', pMaxX, groundY + 28);
     ctx.font = '9px sans-serif';
     ctx.fillText('(v = 0 en t = 3s)', pMaxX, groundY + 40);
 
@@ -387,7 +389,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'scenario'
                 ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             📐 Plano Inclinado 1:1
@@ -397,7 +399,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'graphX'
                 ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <LineChart className="w-3.5 h-3.5" />
@@ -408,7 +410,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'graphV'
                 ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <LineChart className="w-3.5 h-3.5" />
@@ -450,7 +452,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
                 ],
                 keyPoints: [
                   { t: 0, val: 7, label: 'x(0) = 7 cm (Disparo)', color: '#fbbf24', katexCoords: '(0\\text{ s}, 7\\text{ cm})' },
-                  { t: 3, val: 16, label: 'Vértice x_máx = 16 cm', color: '#f87171', katexCoords: '(3\\text{ s}, 16\\text{ cm})' },
+                  { t: 3, val: 16, label: 'Vértice x máx = 16 cm', color: '#f87171', katexCoords: '(3\\text{ s}, 16\\text{ cm})' },
                   { t: 7, val: 0, label: 'Retorno a la Base x = 0', color: '#38bdf8', katexCoords: '(7\\text{ s}, 0\\text{ cm})' }
                 ]
               }}
@@ -533,7 +535,11 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
             {t < 2.9
               ? 'Ascendiendo (desacelerando)'
               : t <= 3.1
-              ? '🛑 Cúspide (x_máx = 16 cm)'
+              ? (
+                  <>
+                    🛑 Cúspide (x<sub>máx</sub> = 16 cm)
+                  </>
+                )
               : t < 7
               ? 'Descendiendo (acelerando)'
               : 'Base alcanzada (x = 0)'}
@@ -591,7 +597,7 @@ export const InclinedPlaneBallCanvas: React.FC<InclinedPlaneBallCanvasProps> = (
             onClick={() => jumpTo(3)}
             className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-rose-700 dark:text-rose-300 border border-rose-500/30 rounded-lg text-xs font-medium transition-all"
           >
-            🎯 x_máx (t = 3 s)
+            🎯 x<sub>máx</sub> (t = 3 s)
           </button>
           <button
             onClick={() => jumpTo(7)}

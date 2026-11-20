@@ -195,6 +195,107 @@ const PERP_OFFSETS = [0, -4, 4, -8, 8, -12, 12, -16, 16, -20, 20, -26, 26, -32, 
 const AXIAL_STAGGERS = [0, 16, 32, 48, 66, 86];
 const RADIAL_BACKUPS = [20, 34, 50, 68, 88, 112, 140];
 
+interface TextRun {
+  text: string;
+  isSub: boolean;
+}
+
+interface PositionedRun {
+  text: string;
+  font: string;
+  drawX: number;
+  drawYOffset: number;
+  inkLeft: number;
+  inkTopRel: number;
+  inkW: number;
+  inkH: number;
+}
+
+function splitSubscriptRuns(text: string): TextRun[] {
+  const regex = /_(?:\{([^{}]+)\}|([A-Za-z0-9áéíóúÁÉÍÓÚ'′]+(?:(?:→|->)[A-Za-z0-9áéíóúÁÉÍÓÚ]+)?))/g;
+  const runs: TextRun[] = [];
+  let lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = regex.exec(text)) !== null) {
+    if (m.index > lastIndex) {
+      runs.push({ text: text.slice(lastIndex, m.index), isSub: false });
+    }
+    const sub = m[1] || m[2] || '';
+    if (sub) {
+      runs.push({ text: sub, isSub: true });
+    }
+    lastIndex = regex.lastIndex;
+  }
+  if (lastIndex < text.length) {
+    runs.push({ text: text.slice(lastIndex), isSub: false });
+  }
+  return runs.length ? runs : [{ text, isSub: false }];
+}
+
+function measureAndLayoutRuns(
+  ctx: CanvasRenderingContext2D,
+  runs: TextRun[],
+  baseFontPx: number,
+  isBold = true
+): { totalW: number; centerOffset: number; items: PositionedRun[] } {
+  const subFontPx = Math.round(baseFontPx * 0.76 * 10) / 10;
+  const weight = isBold ? 'bold ' : '';
+  const baseFont = `${weight}${baseFontPx}px "JetBrains Mono", ui-monospace, monospace`;
+  const subFont = `${weight}${subFontPx}px "JetBrains Mono", ui-monospace, monospace`;
+  const gap = 1.2;
+
+  ctx.save();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+
+  const items: PositionedRun[] = [];
+  let prevAdvanceX = 0;
+  let prevInkRight = -Infinity;
+  let minInkLeft = Infinity;
+  let maxInkRight = -Infinity;
+
+  for (const run of runs) {
+    const font = run.isSub ? subFont : baseFont;
+    ctx.font = font;
+    const m = ctx.measureText(run.text);
+    const leftRel = m.actualBoundingBoxLeft;
+    const rightRel = m.actualBoundingBoxRight;
+    const asc = m.actualBoundingBoxAscent || baseFontPx * 0.65;
+    const desc = m.actualBoundingBoxDescent || baseFontPx * 0.25;
+    const drawX =
+      prevInkRight === -Infinity
+        ? Math.max(0, leftRel)
+        : Math.max(prevAdvanceX, prevInkRight + gap + Math.max(0, leftRel));
+    const inkLeft = drawX - leftRel;
+    const inkRight = drawX + rightRel;
+    const drawYOffset = run.isSub ? 2.2 : 0;
+
+    items.push({
+      text: run.text,
+      font,
+      drawX,
+      drawYOffset,
+      inkLeft,
+      inkTopRel: drawYOffset - asc,
+      inkW: Math.max(1, inkRight - inkLeft),
+      inkH: Math.max(1, asc + desc),
+    });
+
+    minInkLeft = Math.min(minInkLeft, inkLeft);
+    maxInkRight = Math.max(maxInkRight, inkRight);
+    prevInkRight = inkRight;
+    prevAdvanceX = drawX + Math.max(m.width, rightRel + 0.4);
+  }
+
+  ctx.restore();
+  if (!Number.isFinite(minInkLeft) || !Number.isFinite(maxInkRight)) {
+    return { totalW: 0, centerOffset: 0, items: [] };
+  }
+  const totalW = Math.max(0, maxInkRight - minInkLeft);
+  const centerOffset = (minInkLeft + maxInkRight) / 2;
+  return { totalW, centerOffset, items };
+}
+
 function resolveArrowShaftCss(
   x1: number,
   y1: number,
@@ -416,16 +517,16 @@ function flushPendingArrows(ictx: InstrumentedContext) {
       const midX = (ax1 + ax2) / 2;
       const midY = (ay1 + ay2) / 2;
 
-      ictx.font = `bold ${fontPx}px "JetBrains Mono", ui-monospace, monospace`;
-      const wLabel = ictx.measureText(item.label).width;
-      let wSub = 0;
-      if (item.subLabel) {
-        ictx.font = `${subFontPx}px "JetBrains Mono", ui-monospace, monospace`;
-        wSub = ictx.measureText(item.subLabel).width;
-      }
+      const mainLayout = measureAndLayoutRuns(ictx, splitSubscriptRuns(item.label), fontPx, true);
+      const subLayout = item.subLabel
+        ? measureAndLayoutRuns(ictx, splitSubscriptRuns(item.subLabel), subFontPx, false)
+        : null;
 
-      const pillW = Math.min(Math.max(28, W - 4), Math.ceil(Math.max(wLabel, wSub) + 10));
-      const pillH = item.subLabel ? (W < 360 ? 22 : 26) : W < 360 ? 14 : 16;
+      const pillW = Math.min(
+        Math.max(28, W - 4),
+        Math.ceil(Math.max(mainLayout.totalW, subLayout?.totalW ?? 0) + 12)
+      );
+      const pillH = item.subLabel ? (W < 360 ? 24 : 28) : W < 360 ? 16 : 18;
       const offset = item.labelOffset;
 
       const placeForCss = (
@@ -649,34 +750,43 @@ function flushPendingArrows(ictx: InstrumentedContext) {
       }
 
       const textCx = chosenPill.x + pillW / 2;
-      const labelY = item.subLabel ? chosenPill.y + pillH * 0.32 : chosenPill.y + pillH * 0.5;
+      const labelY = item.subLabel ? chosenPill.y + pillH * 0.29 : chosenPill.y + pillH * 0.44;
       ictx.save();
-      ictx.textAlign = 'center';
+      ictx.textAlign = 'left';
       ictx.textBaseline = 'middle';
       ictx.fillStyle = item.color;
-      ictx.font = `bold ${fontPx}px "JetBrains Mono", ui-monospace, monospace`;
-      ictx.fillText(item.label, textCx, labelY);
-      const lm = ictx.measureText(item.label);
-      placedTexts.push({
-        x: textCx - lm.actualBoundingBoxLeft,
-        y: labelY - lm.actualBoundingBoxAscent,
-        w: lm.actualBoundingBoxLeft + lm.actualBoundingBoxRight,
-        h: lm.actualBoundingBoxAscent + lm.actualBoundingBoxDescent,
-        text: item.label,
-      });
 
-      if (item.subLabel) {
-        const subY = chosenPill.y + pillH * 0.74;
-        ictx.font = `${subFontPx}px "JetBrains Mono", ui-monospace, monospace`;
-        ictx.fillText(item.subLabel, textCx, subY);
-        const sm = ictx.measureText(item.subLabel);
+      const mainStartX = textCx - mainLayout.centerOffset;
+      for (const run of mainLayout.items) {
+        const rx = mainStartX + run.drawX;
+        const ry = labelY + run.drawYOffset;
+        ictx.font = run.font;
+        ictx.fillText(run.text, rx, ry);
         placedTexts.push({
-          x: textCx - sm.actualBoundingBoxLeft,
-          y: subY - sm.actualBoundingBoxAscent,
-          w: sm.actualBoundingBoxLeft + sm.actualBoundingBoxRight,
-          h: sm.actualBoundingBoxAscent + sm.actualBoundingBoxDescent,
-          text: item.subLabel,
+          x: mainStartX + run.inkLeft,
+          y: labelY + run.inkTopRel,
+          w: run.inkW,
+          h: run.inkH,
+          text: run.text,
         });
+      }
+
+      if (subLayout) {
+        const subY = chosenPill.y + pillH * 0.72;
+        const subStartX = textCx - subLayout.centerOffset;
+        for (const run of subLayout.items) {
+          const rx = subStartX + run.drawX;
+          const ry = subY + run.drawYOffset;
+          ictx.font = run.font;
+          ictx.fillText(run.text, rx, ry);
+          placedTexts.push({
+            x: subStartX + run.inkLeft,
+            y: subY + run.inkTopRel,
+            w: run.inkW,
+            h: run.inkH,
+            text: run.text,
+          });
+        }
       }
       ictx.restore();
 

@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { ChevronDown, ChevronUp, Compass, Info } from 'lucide-react';
 import { Exercise } from '@/types/exercise';
+import { KaTeXMath } from '@/components/common/KaTeXMath';
+import { FormattedMathText, tokenSubscriptToKatex } from '@/components/common/FormattedMathText';
 
 interface DclNomenclatureCardProps {
   exercise: Exercise;
@@ -26,35 +28,35 @@ const KNOWN_FORCES: Record<string, Omit<ForceEntry, 'symbol'>> = {
     latexOrLabel: "N'_AB",
     title: 'Reacción Normal de contacto (3.ª Ley)',
     meaning:
-      'Par de acción y reacción respecto de N_AB: actúa sobre el otro cuerpo en contacto (generalmente el cuerpo inferior B) con igual módulo y dirección pero sentido opuesto. ¡No es el peso P_A sino el empuje real entre los cuerpos!',
+      'Par de acción y reacción respecto de $N_{AB}$: actúa sobre el otro cuerpo en contacto (generalmente el cuerpo inferior B) con igual módulo y dirección pero sentido opuesto ($|N\'_{AB}| = |N_{AB}|$). ¡No es el peso $P_A$ sino el empuje real entre los cuerpos!',
     category: 'reaccion',
   },
   N_BA: {
     latexOrLabel: 'N_BA',
     title: 'Reacción Normal de A sobre B',
     meaning:
-      'Fuerza normal que ejerce el cuerpo superior sobre el inferior (par de 3.ª Ley de N_AB: |N_BA| = |N_AB|).',
+      'Fuerza normal que ejerce el cuerpo superior sobre el inferior (par de 3.ª Ley de $N_{AB}$: $|N_{BA}| = |N_{AB}|$).',
     category: 'reaccion',
   },
   F_AB: {
     latexOrLabel: 'F_AB / F_BA',
     title: 'Fuerza de interacción directa entre A y B',
     meaning:
-      'Fuerza interna del sistema que un cuerpo ejerce sobre el otro por contacto directo (empuje entre bloques contiguos). Al aislar un cuerpo se grafica solo la fuerza que RECIBE; en el otro cuerpo aparece su reacción opuesta F_BA o F\'_AB.',
+      'Fuerza interna del sistema que un cuerpo ejerce sobre el otro por contacto directo (empuje entre bloques contiguos). Al aislar un cuerpo se grafica solo la fuerza que RECIBE; en el otro cuerpo aparece su reacción opuesta $F_{BA}$ o $F\'_{AB}$.',
     category: 'contacto',
   },
   "F'_AB": {
     latexOrLabel: "F'_AB",
     title: 'Reacción de interacción entre A y B (3.ª Ley)',
     meaning:
-      'Par opuesto a F_AB ejercido sobre el otro cuerpo involucrado en el contacto (|F\'_AB| = |F_AB|).',
+      'Par opuesto a $F_{AB}$ ejercido sobre el otro cuerpo involucrado en el contacto ($|F\'_{AB}| = |F_{AB}|$).',
     category: 'reaccion',
   },
   F_BA: {
     latexOrLabel: 'F_BA',
     title: 'Fuerza ejercida por B sobre A',
     meaning:
-      'Fuerza que el cuerpo B aplica sobre el cuerpo A (par de 3.ª Ley de F_AB).',
+      'Fuerza que el cuerpo B aplica sobre el cuerpo A (par de 3.ª Ley de $F_{AB}$).',
     category: 'reaccion',
   },
   f_AB: {
@@ -68,7 +70,7 @@ const KNOWN_FORCES: Record<string, Omit<ForceEntry, 'symbol'>> = {
     latexOrLabel: 'f_BA',
     title: 'Reacción de rozamiento entre B y A',
     meaning:
-      'Fuerza de rozamiento tangencial que B ejerce sobre A (mismo módulo y sentido contrario a f_AB sobre B).',
+      'Fuerza de rozamiento tangencial que B ejerce sobre A (mismo módulo y sentido contrario a $f_{AB}$ sobre B).',
     category: 'reaccion',
   },
   N_mesa: {
@@ -94,9 +96,9 @@ const KNOWN_FORCES: Record<string, Omit<ForceEntry, 'symbol'>> = {
   },
   f_r: {
     latexOrLabel: 'f_r',
-    title: 'Fuerza de rozamiento (f_re o f_rd)',
+    title: 'Fuerza de rozamiento ($f_{re}$ o $f_{rd}$)',
     meaning:
-      'Rozamiento estático (f_re ≤ μ_e·N) si no desliza, o dinámico (f_rd = μ_d·N) si hay movimiento relativo respecto de la superficie de apoyo.',
+      'Rozamiento estático ($f_{re} \\le \\mu_e \\cdot N$) si no desliza, o dinámico ($f_{rd} = \\mu_d \\cdot N$) si hay movimiento relativo respecto de la superficie de apoyo.',
     category: 'vinculo',
   },
   N_A: {
@@ -115,21 +117,21 @@ const KNOWN_FORCES: Record<string, Omit<ForceEntry, 'symbol'>> = {
   },
   P_A: {
     latexOrLabel: 'P_A',
-    title: 'Peso del cuerpo A (P_A = m_A · g)',
+    title: 'Peso del cuerpo A ($P_A = m_A \\cdot g$)',
     meaning:
-      'Fuerza gravitatoria que ejerce la Tierra verticalmente hacia abajo sobre el cuerpo A (en módulo m_A·g con g = 10 m/s² según canon UTN).',
+      'Fuerza gravitatoria que ejerce la Tierra verticalmente hacia abajo sobre el cuerpo A (en módulo $m_A \\cdot g$ con $g = 10\\text{ m/s}^2$ según canon UTN).',
     category: 'peso',
   },
   P_B: {
     latexOrLabel: 'P_B',
-    title: 'Peso del cuerpo B (P_B = m_B · g)',
+    title: 'Peso del cuerpo B ($P_B = m_B \\cdot g$)',
     meaning:
       'Fuerza gravitatoria que ejerce la Tierra verticalmente hacia abajo únicamente sobre el cuerpo B.',
     category: 'peso',
   },
   F_e: {
     latexOrLabel: 'F_e',
-    title: 'Fuerza elástica de resorte (F_e = k · |Δx|)',
+    title: 'Fuerza elástica de resorte ($F_e = k \\cdot |\\Delta x|$)',
     meaning:
       'Fuerza restauradora ejercida por un resorte ideal comprimido o estirado sobre cada cuerpo unido a sus extremos (3.ª Ley entre resorte y cuerpo).',
     category: 'contacto',
@@ -145,7 +147,7 @@ const KNOWN_FORCES: Record<string, Omit<ForceEntry, 'symbol'>> = {
     latexOrLabel: 'F_mesada',
     title: 'Empuje de la mesada sobre cada resorte',
     meaning:
-      'Reacción hacia abajo que transmite la mesada al resorte (par de 3.ª Ley respecto de F_e que el resorte ejerce hacia arriba sobre la mesada).',
+      'Reacción hacia abajo que transmite la mesada al resorte (par de 3.ª Ley respecto de $F_e$ que el resorte ejerce hacia arriba sobre la mesada).',
     category: 'reaccion',
   },
   N_pA: {
@@ -167,6 +169,13 @@ const KNOWN_FORCES: Record<string, Omit<ForceEntry, 'symbol'>> = {
     category: 'vinculo',
   },
 };
+
+function labelToKatex(label: string): string {
+  return label
+    .split('/')
+    .map((part) => tokenSubscriptToKatex(part.trim()))
+    .join(' \\;/\\; ');
+}
 
 function normalizeSymbolKey(raw: string): string {
   const head = raw.split('=')[0].trim();
@@ -221,7 +230,7 @@ function buildDynamicEntry(sym: string, exercise?: Exercise): ForceEntry | null 
       symbol: clean,
       latexOrLabel: clean,
       title: `Reacción ${baseWord} de interfase (${first} ↔ ${second})`,
-      meaning: `Par de acción y reacción (3.ª Ley de Newton) opuesto a ${letter}_${first}${second}. Actúa sobre el otro cuerpo en contacto con igual módulo y sentido contrario.`,
+      meaning: `Par de acción y reacción (3.ª Ley de Newton) opuesto a $${letter}_{${first}${second}}$. Actúa sobre el otro cuerpo en contacto con igual módulo y sentido contrario.`,
       category: 'reaccion',
     };
   }
@@ -250,7 +259,7 @@ function buildDynamicEntry(sym: string, exercise?: Exercise): ForceEntry | null 
       symbol: clean,
       latexOrLabel: clean,
       title: `Fuerza elástica del resorte ${springIndexed[1]}`,
-      meaning: `Fuerza restauradora ejercida por el resorte #${springIndexed[1]} (F_e = k · |Δx|) sobre el cuerpo conectado.`,
+      meaning: `Fuerza restauradora ejercida por el resorte #${springIndexed[1]} ($F_e = k \\cdot |\\Delta x|$) sobre el cuerpo conectado.`,
       category: 'contacto',
     };
   }
@@ -264,10 +273,10 @@ function buildDynamicEntry(sym: string, exercise?: Exercise): ForceEntry | null 
       );
       if (isPlanetary && (body === 'T' || body === 'M' || body === 'L' || body === 'P')) {
         const bodyNames: Record<'T' | 'M' | 'L' | 'P', { place: string; formula: string }> = {
-          T: { place: 'en la Tierra', formula: 'P_T = m · g_T' },
-          M: { place: 'en Marte', formula: 'P_M = m · g_M' },
-          L: { place: 'en la Luna', formula: 'P_L = m · g_L' },
-          P: { place: 'en el Planeta P', formula: 'P_P = m · g_P' },
+          T: { place: 'en la Tierra', formula: '$P_T = m \\cdot g_T$' },
+          M: { place: 'en Marte', formula: '$P_M = m \\cdot g_M$' },
+          L: { place: 'en la Luna', formula: '$P_L = m \\cdot g_L$' },
+          P: { place: 'en el Planeta P', formula: '$P_P = m \\cdot g_P$' },
         };
         const info = bodyNames[body];
         return {
@@ -275,7 +284,7 @@ function buildDynamicEntry(sym: string, exercise?: Exercise): ForceEntry | null 
           latexOrLabel: clean,
           title: `Peso ${info.place} (${info.formula})`,
           meaning:
-            'Fuerza de atracción gravitatoria local ejercida por el astro sobre la masa m (P = m · g_local).',
+            'Fuerza de atracción gravitatoria local ejercida por el astro sobre la masa $m$ ($P = m \\cdot g_{\\text{local}}$).',
           category: 'peso',
         };
       }
@@ -283,7 +292,7 @@ function buildDynamicEntry(sym: string, exercise?: Exercise): ForceEntry | null 
         symbol: clean,
         latexOrLabel: clean,
         title: `Peso del cuerpo ${body}`,
-        meaning: `Fuerza gravitatoria ejercida por la Tierra verticalmente hacia abajo sobre ${body} (m_${body}·g).`,
+        meaning: `Fuerza gravitatoria ejercida por la Tierra verticalmente hacia abajo sobre ${body} ($m_{${body}} \\cdot g$).`,
         category: 'peso',
       };
     }
@@ -405,10 +414,11 @@ export const DclNomenclatureCard: React.FC<DclNomenclatureCardProps> = ({ exerci
             <Compass className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#f8fafc] truncate">
-              Guía de Nomenclatura DCL: cómo leer F_AB, N_A, N_AB, N&apos;_AB y subíndices
+            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#f8fafc] leading-snug">
+              Guía de Nomenclatura DCL: cómo leer{' '}
+              <KaTeXMath math="F_{AB},\; N_A,\; N_{AB},\; N'_{AB}" /> y subíndices
             </h4>
-            <p className="text-[11px] text-slate-500 dark:text-[#a08e7a] truncate">
+            <p className="text-[11px] text-slate-500 dark:text-[#a08e7a] leading-snug">
               Qué indica cada subíndice en los diagramas de cuerpo libre y pares de 3.ª Ley
             </p>
           </div>
@@ -432,19 +442,20 @@ export const DclNomenclatureCard: React.FC<DclNomenclatureCardProps> = ({ exerci
                 {detectedForces.map((f) => (
                   <div
                     key={f.symbol}
-                    className="p-2.5 rounded-xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] flex items-start gap-2.5"
+                    data-audit-card="dcl-nomenclature"
+                    className="p-2.5 rounded-xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] flex items-start gap-2.5 overflow-hidden"
                   >
                     <span
-                      className={`px-2 py-0.5 rounded-md border font-mono font-bold text-[11px] shrink-0 ${BADGE_STYLES[f.category]}`}
+                      className={`px-2 py-0.5 rounded-md border font-semibold text-xs shrink-0 max-w-full overflow-x-auto ${BADGE_STYLES[f.category]}`}
                     >
-                      {f.latexOrLabel}
+                      <KaTeXMath math={labelToKatex(f.latexOrLabel)} />
                     </span>
                     <div className="min-w-0 space-y-0.5">
                       <div className="font-bold text-slate-900 dark:text-[#f8fafc] leading-snug">
-                        {f.title}
+                        <FormattedMathText text={f.title} />
                       </div>
                       <p className="text-[11px] text-slate-600 dark:text-[#a08e7a] leading-relaxed">
-                        {f.meaning}
+                        <FormattedMathText text={f.meaning} />
                       </p>
                     </div>
                   </div>
@@ -461,27 +472,27 @@ export const DclNomenclatureCard: React.FC<DclNomenclatureCardProps> = ({ exerci
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
               <div className="p-3 rounded-xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] space-y-1">
-                <div className="font-mono font-bold text-[11px] text-emerald-700 dark:text-emerald-400">
-                  1. Subíndice simple (P_A, N_A, N_mesa)
+                <div className="font-bold text-[11px] text-emerald-700 dark:text-emerald-400">
+                  <FormattedMathText text="1. Subíndice simple ($P_A$, $N_A$, $N_{\text{mesa}}$)" inlineMathClassName="font-semibold" />
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-[#a08e7a] leading-relaxed">
-                  Nombra al cuerpo que recibe la fuerza o a la superficie fija de apoyo. Ej.: <strong>P_A</strong> es el peso propio de A; <strong>N_A</strong> o <strong>N_mesa</strong> es la normal del plano sobre ese cuerpo.
+                  <FormattedMathText text="Nombra al cuerpo que recibe la fuerza o a la superficie fija de apoyo. Ej.: $P_A$ es el peso propio de A; $N_A$ o $N_{\text{mesa}}$ es la normal del plano sobre ese cuerpo." />
                 </p>
               </div>
               <div className="p-3 rounded-xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] space-y-1">
-                <div className="font-mono font-bold text-[11px] text-sky-700 dark:text-sky-400">
-                  2. Subíndice doble (F_AB, N_AB, f_AB)
+                <div className="font-bold text-[11px] text-sky-700 dark:text-sky-400">
+                  <FormattedMathText text="2. Subíndice doble ($F_{AB}$, $N_{AB}$, $f_{AB}$)" inlineMathClassName="font-semibold" />
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-[#a08e7a] leading-relaxed">
-                  Indica una interacción directa de contacto entre dos cuerpos <strong>A</strong> y <strong>B</strong>: <strong>N_AB</strong> (perpendicular a la cara) o <strong>f_AB</strong> (rozamiento paralelo que resiste el deslizamiento entre A y B).
+                  <FormattedMathText text="Indica una interacción directa de contacto entre dos cuerpos A y B: $N_{AB}$ (perpendicular a la cara) o $f_{AB}$ (rozamiento paralelo que resiste el deslizamiento entre A y B)." />
                 </p>
               </div>
               <div className="p-3 rounded-xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] space-y-1">
-                <div className="font-mono font-bold text-[11px] text-rose-700 dark:text-rose-400">
-                  3. Prima / Par 3.ª Ley (N&apos;_AB, F_BA)
+                <div className="font-bold text-[11px] text-rose-700 dark:text-rose-400">
+                  <FormattedMathText text="3. Prima / Par 3.ª Ley ($N'_{AB}$, $F_{BA}$)" inlineMathClassName="font-semibold" />
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-[#a08e7a] leading-relaxed">
-                  Es el par de acción y reacción en el <em>otro</em> cuerpo con igual módulo y sentido opuesto (|N&apos;_AB| = |N_AB|). Trampa clave: sobre el bloque inferior B actúa <strong>N&apos;_AB</strong> (no P_A directo).
+                  <FormattedMathText text="Es el par de acción y reacción en el otro cuerpo con igual módulo y sentido opuesto ($|N'_{AB}| = |N_{AB}|$). Trampa clave: sobre el bloque inferior B actúa $N'_{AB}$ (no $P_A$ directo)." />
                 </p>
               </div>
             </div>

@@ -18,7 +18,6 @@ import {
   CheckCircle2,
   Search,
   Box,
-  FileText,
   Sparkles,
   CheckCircle,
   Play,
@@ -67,7 +66,6 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
 
   const [copied, setCopied] = useState(false);
   const [downloadNotice, setDownloadNotice] = useState(false);
-  const [sidebarFilter, setSidebarFilter] = useState<'todos' | 'resueltos' | 'pendientes'>('todos');
   const [sidebarSearch, setSidebarSearch] = useState('');
 
   const unitExercises = useMemo(() => getExercisesByUnit(unitId), [unitId]);
@@ -82,11 +80,9 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
         ex.title.toLowerCase().includes(sidebarSearch.toLowerCase()) ||
         ex.officialExerciseRef.toLowerCase().includes(sidebarSearch.toLowerCase()) ||
         ex.number.toString().includes(sidebarSearch);
-      if (!matchSearch) return false;
-      if (sidebarFilter === 'pendientes') return false; // all current exercises are verified/resolved
-      return true;
+      return matchSearch;
     });
-  }, [unitExercises, sidebarSearch, sidebarFilter]);
+  }, [unitExercises, sidebarSearch]);
 
   const progressPercentage = Math.round(((currentIndex + 1) / (unitExercises.length || 1)) * 100);
 
@@ -159,6 +155,14 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
       explanation: 'Escribir la respuesta final como un escalar puro sin unidades (ej: escribir 25 en vez de $25\\text{ m}$ o $25\\text{ cm}$). La cátedra penaliza severamente la falta de unidades SI.',
     },
   ];
+
+  const totalExerciseSteps =
+    exercise.sections && exercise.sections.length > 0
+      ? exercise.sections.reduce((acc, sec) => acc + sec.steps.length, 0)
+      : exercise.steps?.length || 0;
+  const hasGlobalSectionStepNumbers = Boolean(
+    exercise.sections?.some((sec) => sec.steps.some((st) => st.stepNumber > sec.steps.length))
+  );
 
   return (
     <div className="space-y-6 w-full pb-16 transition-colors duration-200">
@@ -312,43 +316,6 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
               </div>
             </div>
 
-            {/* Filter Pills: TODOS | RESUELTOS | PENDIENTES */}
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setSidebarFilter('todos')}
-                className={`flex-1 py-1 rounded-lg text-[10px] font-mono font-bold uppercase transition-colors cursor-pointer text-center ${
-                  sidebarFilter === 'todos'
-                    ? 'bg-[#0051d5] text-white dark:bg-amber-500 dark:text-slate-950'
-                    : 'bg-slate-100 dark:bg-[#2c2a27] text-slate-600 dark:text-[#a08e7a] hover:bg-slate-200'
-                }`}
-              >
-                Todos ({unitExercises.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setSidebarFilter('resueltos')}
-                className={`flex-1 py-1 rounded-lg text-[10px] font-mono font-bold uppercase transition-colors cursor-pointer text-center ${
-                  sidebarFilter === 'resueltos'
-                    ? 'bg-[#0051d5] text-white dark:bg-amber-500 dark:text-slate-950'
-                    : 'bg-slate-100 dark:bg-[#2c2a27] text-slate-600 dark:text-[#a08e7a] hover:bg-slate-200'
-                }`}
-              >
-                Resueltos ({unitExercises.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setSidebarFilter('pendientes')}
-                className={`flex-1 py-1 rounded-lg text-[10px] font-mono font-bold uppercase transition-colors cursor-pointer text-center ${
-                  sidebarFilter === 'pendientes'
-                    ? 'bg-[#0051d5] text-white dark:bg-amber-500 dark:text-slate-950'
-                    : 'bg-slate-100 dark:bg-[#2c2a27] text-slate-600 dark:text-[#a08e7a] hover:bg-slate-200'
-                }`}
-              >
-                Pend (0)
-              </button>
-            </div>
-
             {/* Quick search input inside index */}
             <div className="relative">
               <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#a08e7a]" />
@@ -381,9 +348,7 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
                       ) : (
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                       )}
-                      <span className="truncate">
-                        <strong className="font-mono">{ex.officialExerciseRef.replace(/ .*/, '')}:</strong> {ex.title}
-                      </span>
+                      <span className="truncate font-mono font-semibold">Problema {ex.number}</span>
                     </div>
 
                     <span
@@ -402,16 +367,16 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
           </div>
 
           {/* "Consejo de Cátedra" (Teaching Note, Figma 9:5336 & 1:7579) */}
-          <CatedraAdviceCard advice={activeAdvice} />
+          <CatedraAdviceCard key={`advice-${exercise.id}`} advice={activeAdvice} />
 
           {/* "Fórmula de Referencia" (Formula Reference, Figma 9:5342 & 1:7598) */}
-          <ReferenceFormulaCard referenceFormula={activeFormula} />
+          <ReferenceFormulaCard key={`formula-${exercise.id}`} referenceFormula={activeFormula} />
         </aside>
 
         {/* -----------------------------------------------------------------------
             B) WORKSPACE PRINCIPAL DERECHO (Right Main Workspace, Figma 9:5346 & 1:7610)
            ----------------------------------------------------------------------- */}
-        <main className="space-y-8 min-w-0">
+        <main key={exercise.id} className="space-y-8 min-w-0">
           
           {/* =====================================================================
               STATEMENT CARD (Enunciado Oficial, Figma 9:5347 & 1:7611)
@@ -428,10 +393,6 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
                     #{exercise.tags[0].toUpperCase()}
                   </span>
                 )}
-                <span className="text-xs font-mono text-slate-400 dark:text-[#a08e7a] flex items-center gap-1 ml-auto">
-                  <FileText className="w-3.5 h-3.5" />
-                  {exercise.sourcePdf}
-                </span>
               </div>
 
               {/* Title */}
@@ -476,8 +437,8 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
 
           {/* Mobile Catedra Advice & Formula Cards */}
           <div className="lg:hidden space-y-4">
-            <ReferenceFormulaCard referenceFormula={activeFormula} />
-            <CatedraAdviceCard advice={activeAdvice} />
+            <ReferenceFormulaCard key={`m-formula-${exercise.id}`} referenceFormula={activeFormula} />
+            <CatedraAdviceCard key={`m-advice-${exercise.id}`} advice={activeAdvice} />
           </div>
 
           {/* =====================================================================
@@ -562,7 +523,7 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
                 </h2>
               </div>
               <span className="text-xs font-mono font-semibold px-3 py-1 rounded-full bg-[#eff6ff] dark:bg-[#2c2a27] text-[#0066cc] dark:text-amber-400 border border-[#bfdbfe] dark:border-[#373432]">
-                {exercise.steps?.length || 5} Pasos Rigurosos
+                {totalExerciseSteps || 5} Pasos Rigurosos
               </span>
             </div>
 
@@ -574,6 +535,7 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
                     key={idx}
                     section={section}
                     sectionIndex={idx}
+                    totalSteps={hasGlobalSectionStepNumbers ? totalExerciseSteps : section.steps.length}
                   />
                 ))}
               </div>
@@ -628,7 +590,7 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
           {/* =====================================================================
               ACADEMIC DISCUSSION (Foro de Discusión de Cátedra, Figma 9:5503 & 1:7995)
              ===================================================================== */}
-          <QADiscussionSection qaList={exercise.qaDiscussion} />
+          <QADiscussionSection key={`qa-${exercise.id}`} qaList={exercise.qaDiscussion} />
 
           {/* =====================================================================
               EXERCISE NAVIGATION BOTTOM BAR (Figma 9:5527 & 1:8090)

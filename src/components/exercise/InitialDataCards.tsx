@@ -20,19 +20,20 @@ export const InitialDataCards: React.FC<InitialDataCardsProps> = ({ data }) => {
           return (
             <div
               key={index}
-              className="p-3 rounded-xl bg-white dark:bg-[#211f1d] border border-slate-200 dark:border-[#373432] hover:border-slate-300 dark:hover:border-amber-500/40 transition-all shadow-xs flex flex-col justify-between"
+              data-audit-card="initial-data"
+              className="p-3 rounded-xl bg-white dark:bg-[#211f1d] border border-slate-200 dark:border-[#373432] hover:border-slate-300 dark:hover:border-amber-500/40 transition-all shadow-xs flex flex-col justify-between overflow-hidden"
             >
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-medium text-slate-500 dark:text-[#a08e7a] truncate pr-1">
+              <div className="flex items-start justify-between gap-1.5 mb-1.5">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-[#a08e7a] leading-snug break-words min-w-0">
                   {item.label}
                 </span>
                 <span
-                  className="w-2 h-2 rounded-full"
+                  className="w-2 h-2 rounded-full shrink-0 mt-1"
                   style={{ backgroundColor: colorMeta.hex }}
                   title={colorMeta.label}
                 />
               </div>
-              <div className="flex items-baseline gap-1.5 font-mono">
+              <div className="flex flex-wrap items-baseline gap-1.5 font-mono min-w-0">
                 <span
                   className="font-bold text-sm"
                   style={{ color: colorMeta.hex }}

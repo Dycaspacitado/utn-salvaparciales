@@ -55,16 +55,16 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
     ctx.stroke();
 
     // Posición X de la pared con el orificio (apertura)
-    // Dejamos 65% para el exterior y 35% para el cuarto oscuro
-    const wallX = width * 0.62;
+    const isCompact = width < 420;
+    const wallX = isCompact ? width * 0.54 : width * 0.62;
     const holeY = groundY - 60; // Altura del orificio respecto al suelo
-    const chamberBackX = wallX + Math.min(width * 0.3, 160);
+    const chamberBackX = wallX + (isCompact ? width * 0.24 : Math.min(width * 0.3, 160));
 
     // Escala vertical visual (píxeles por metro)
     const scaleY = (height * 0.5) / 2.5;
 
     // Posición X del arbolito de Navidad
-    const treeX = Math.max(45, wallX - (distanceToWall / 14) * (wallX - 60));
+    const treeX = Math.max(isCompact ? 34 : 45, wallX - (distanceToWall / 14) * (wallX - (isCompact ? 42 : 60)));
     const treePxHeight = treeHeight * scaleY;
     const treeTopY = groundY - treePxHeight;
 
@@ -101,10 +101,14 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
 
     // Etiqueta del cuarto oscuro
     ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-    ctx.font = 'bold 10px monospace';
+    ctx.font = isCompact ? 'bold 9px monospace' : 'bold 10px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('CUARTO OSCURO', (wallX + chamberBackX) / 2, groundY - 148);
+    const cuLabel = isCompact ? 'CUARTO' : 'CUARTO OSCURO';
+    const cuTw = ctx.measureText(cuLabel).width;
+    const cuCx = Math.max(cuTw / 2 + 6, Math.min(width - cuTw / 2 - 6, (wallX + chamberBackX) / 2));
+    ctx.fillText(cuLabel, cuCx, groundY - 148);
     ctx.font = '9px monospace';
+    ctx.fillStyle = '#cbd5e1';
     ctx.fillText(`(d' = ${chamberDepth}m)`, (wallX + chamberBackX) / 2, groundY - 10);
 
     // 2. Trazado de Rayos Rectilíneos pasando por el orificio
@@ -348,9 +352,12 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
 
     // Etiqueta del árbol exterior
     ctx.fillStyle = isDark ? '#34d399' : '#047857';
-    ctx.font = 'bold 11px monospace';
+    ctx.font = isCompact ? 'bold 10px monospace' : 'bold 11px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`Árbol de Navidad (h = ${treeHeight.toFixed(2)} m)`, treeX, treeTopY - 14);
+    const treeLabel = isCompact ? `Árbol (${treeHeight.toFixed(2)} m)` : `Árbol de Navidad (h = ${treeHeight.toFixed(2)} m)`;
+    const treeTw = ctx.measureText(treeLabel).width;
+    const treeLabelX = Math.max(treeTw / 2 + 8, Math.min(wallX - treeTw / 2 - 6, treeX));
+    ctx.fillText(treeLabel, treeLabelX, Math.max(20, treeTopY - 14));
 
     // Cota de distancia d = 12 m
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
@@ -361,26 +368,39 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
     ctx.stroke();
     ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
     ctx.font = '10px monospace';
-    ctx.fillText(`d = ${distanceToWall.toFixed(1)} m`, (treeX + wallX) / 2, groundY + 28);
+    const dLabel = `d = ${distanceToWall.toFixed(1)} m`;
+    const dTw = ctx.measureText(dLabel).width;
+    const dCenterX = Math.max(dTw / 2 + 8, Math.min(wallX - dTw / 2 - 4, (treeX + wallX) / 2));
+    ctx.fillText(dLabel, dCenterX, groundY + 28);
 
     // 4. Dibujar Imagen Proyectada Invertida en la pared opuesta del cuarto oscuro
     const imgPxHeight = Math.abs(imgBottomY - imgTopY);
     drawChristmasTree(chamberBackX - 1, imgTopY, imgPxHeight, true);
 
     // Cota de altura de la imagen proyectada
-    ctx.strokeStyle = '#f43f5e';
+    ctx.strokeStyle = isDark ? '#f43f5e' : '#e11d48';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(chamberBackX + 6, imgTopY);
     ctx.lineTo(chamberBackX + 6, imgBottomY);
     ctx.stroke();
 
-    ctx.fillStyle = '#f43f5e';
+    ctx.fillStyle = isDark ? '#f43f5e' : '#be123c';
     ctx.font = 'bold 10px monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText(`h' = ${(hPrime * 100).toFixed(1)} cm`, chamberBackX + 12, (imgTopY + imgBottomY) / 2);
-    ctx.font = '9px monospace';
-    ctx.fillText(`(Invertida)`, chamberBackX + 12, (imgTopY + imgBottomY) / 2 + 12);
+    const hPrimeLabel = `h' = ${(hPrime * 100).toFixed(1)} cm`;
+    const hPrimeTw = Math.max(ctx.measureText(hPrimeLabel).width, ctx.measureText('(Invertida)').width);
+    if (chamberBackX + 12 + hPrimeTw <= width - 6) {
+      ctx.textAlign = 'left';
+      ctx.fillText(hPrimeLabel, chamberBackX + 12, (imgTopY + imgBottomY) / 2);
+      ctx.font = '9px monospace';
+      ctx.fillText('(Invertida)', chamberBackX + 12, (imgTopY + imgBottomY) / 2 + 12);
+    } else {
+      const belowX = Math.min(width - hPrimeTw / 2 - 8, (wallX + chamberBackX) / 2);
+      ctx.textAlign = 'center';
+      ctx.fillText(hPrimeLabel, belowX, groundY + 18);
+      ctx.font = '9px monospace';
+      ctx.fillText('(Invertida)', belowX, groundY + 30);
+    }
   }, [treeHeight, distanceToWall, chamberDepth, hPrime, isDark, resizeTick]);
   return (
     <div className="my-6 rounded-3xl bg-white dark:bg-[#060a14] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-2xl">
@@ -423,16 +443,16 @@ export const DarkChamberCanvas: React.FC<DarkChamberCanvasProps> = ({ config }) 
       {/* Canvas */}
       <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#060a14] shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
+      </div>
 
-        {/* Tip explicativo */}
-        <div className="absolute bottom-2.5 left-3 px-3 py-1.5 rounded-xl bg-slate-900/85 backdrop-blur-md border border-slate-300 dark:border-slate-700/60 text-[11px] text-slate-700 dark:text-slate-300 flex items-center gap-1.5 pointer-events-none">
-          <Info className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-          <span>Propagación rectilínea: el rayo de la estrella termina abajo y el de la base arriba</span>
-        </div>
+      {/* Tip explicativo debajo del lienzo (cero superposición) */}
+      <div className="mt-3 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-2">
+        <Info className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
+        <span>Propagación rectilínea: el rayo de la estrella termina abajo y el de la base arriba</span>
       </div>
 
       {/* Controles deslizantes y telemetría */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-3 border-t border-slate-800/70">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-3 border-t border-slate-200 dark:border-slate-800/70">
         <div className="space-y-3">
           <div>
             <div className="flex justify-between text-xs font-mono mb-1">

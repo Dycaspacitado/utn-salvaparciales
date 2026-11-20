@@ -42,25 +42,22 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
 
     const width = rect.width;
     const height = rect.height;
+    const isCompact = width < 420;
 
-    // Fondo oscuro
+    // Fondo adaptativo Claro / Oscuro
     ctx.fillStyle = isDark ? '#060a14' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
 
-    // Mapeo vertical:
-    // El fondo del vaso estará en bottomY.
-    // El espejo plano estará en mirrorY.
-    // La imagen virtual estará por encima del espejo en imageY = mirrorY - distApparentToMirror.
-    const centerY = height * 0.52;
-    const mirrorY = height * 0.42;
-    const bottomY = height * 0.88;
+    // Mapeo vertical
+    const mirrorY = Math.round(height * 0.44);
+    const bottomY = Math.round(height * 0.88);
     const beakerHeightPx = bottomY - mirrorY;
     const pxPerCm = beakerHeightPx / totalHeightH;
 
-    const beakerWidth = width * 0.38;
-    const beakerLeft = (width - beakerWidth) / 2;
+    const beakerWidth = Math.round(isCompact ? Math.min(92, width * 0.36) : width * 0.34);
+    const beakerLeft = Math.round((width - beakerWidth) / 2);
     const beakerRight = beakerLeft + beakerWidth;
-    const centerX = width * 0.5;
+    const centerX = Math.round(width * 0.5);
 
     // Altura del agua en píxeles
     const waterHeightPx = waterLevelP * pxPerCm;
@@ -69,8 +66,8 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
     // 1. Dibujar Agua en el Vaso
     if (waterLevelP > 0) {
       const waterGrad = ctx.createLinearGradient(0, waterSurfaceY, 0, bottomY);
-      waterGrad.addColorStop(0, 'rgba(14, 165, 233, 0.4)');
-      waterGrad.addColorStop(1, 'rgba(3, 105, 161, 0.65)');
+      waterGrad.addColorStop(0, isDark ? 'rgba(14, 165, 233, 0.4)' : 'rgba(56, 189, 248, 0.36)');
+      waterGrad.addColorStop(1, isDark ? 'rgba(3, 105, 161, 0.65)' : 'rgba(2, 132, 199, 0.52)');
       ctx.fillStyle = waterGrad;
       ctx.fillRect(beakerLeft, waterSurfaceY, beakerWidth, waterHeightPx);
 
@@ -82,10 +79,14 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
       ctx.lineTo(beakerRight, waterSurfaceY);
       ctx.stroke();
 
-      // Etiqueta de agua
-      ctx.font = '10px Inter, sans-serif';
+      // Etiqueta de agua (en margen derecho, separada de cota p)
+      ctx.font = isCompact ? '9.5px Inter, sans-serif' : '10px Inter, sans-serif';
       ctx.fillStyle = isDark ? '#7dd3fc' : '#0369a1';
-      ctx.fillText(`Agua (n = ${nWater.toFixed(2)})`, beakerRight + 8, waterSurfaceY + 14);
+      ctx.textAlign = 'left';
+      const wLbl = isCompact ? `Agua (n=${nWater.toFixed(2)})` : `Agua (n = ${nWater.toFixed(2)})`;
+      const wTw = ctx.measureText(wLbl).width;
+      const wX = Math.max(beakerRight + 8, Math.min(width - wTw - 6, beakerRight + 10));
+      ctx.fillText(wLbl, wX, Math.min(bottomY - 28, waterSurfaceY + 14));
     }
 
     // 2. Dibujar Vaso de Vidrio
@@ -102,35 +103,50 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
     ctx.fillStyle = '#334155';
     ctx.fillRect(beakerLeft - 6, bottomY, beakerWidth + 12, 6);
 
-    // 3. Moneda Real en el fondo del vaso (x = centerX, y = bottomY - 3)
+    // 3. Moneda Real en el fondo del vaso (etiqueta debajo de la base)
     const coinY = bottomY - 3;
-    drawCoin(ctx, centerX, coinY, '#fbbf24', 'Moneda Real');
+    drawCoin(ctx, centerX, coinY, isDark ? '#fbbf24' : '#b45309', 'Moneda Real', bottomY + 18, width);
 
-    // 4. Moneda Aparente (si hay agua)
+    // 4. Moneda Aparente (centrada dentro del agua para no cortar bordes del vaso)
     const apparentCoinY = bottomY - apparentLift * pxPerCm;
     if (waterLevelP > 0.5) {
-      drawGhostCoin(ctx, centerX, apparentCoinY, 'rgba(251, 191, 36, 0.5)', 'Moneda Aparente');
-      // Flecha de desplazamiento aparente
+      drawGhostCoin(
+        ctx,
+        centerX,
+        apparentCoinY,
+        isDark ? 'rgba(251, 191, 36, 0.85)' : '#92400e',
+        isCompact ? 'Aparente' : 'Moneda Aparente',
+        Math.max(waterSurfaceY + 12, apparentCoinY - 12),
+        width
+      );
+      // Flecha de desplazamiento aparente (cota interna o izquierda sin chocar con h)
+      const dyLineX = beakerLeft - (isCompact ? 8 : 16);
       ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
       ctx.lineWidth = 1.5;
       ctx.setLineDash([2, 2]);
       ctx.beginPath();
-      ctx.moveTo(centerX - 35, coinY);
-      ctx.lineTo(centerX - 35, apparentCoinY);
+      ctx.moveTo(dyLineX, coinY);
+      ctx.lineTo(dyLineX, apparentCoinY);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.font = '9px monospace';
-      ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-      ctx.fillText(`Δy = ${apparentLift.toFixed(2)} cm`, centerX - 95, (coinY + apparentCoinY) / 2);
+      if (showDimensions && apparentLift >= 1) {
+        const dyLeftX = (isCompact ? beakerLeft - 18 : beakerLeft - 36);
+        ctx.font = 'bold 9px monospace';
+        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+        const dyLbl = isCompact ? `Δy=${apparentLift.toFixed(1)}cm` : `Δy = ${apparentLift.toFixed(2)} cm`;
+        const dyTw = ctx.measureText(dyLbl).width;
+        ctx.textAlign = 'right';
+        ctx.fillText(dyLbl, Math.max(dyTw + 6, dyLeftX), Math.min(bottomY - 6, Math.max(mirrorY + 42, (coinY + apparentCoinY) / 2)));
+      }
     }
 
     // 5. Espejo Plano Superior E en mirrorY
-    const mirrorWidth = beakerWidth + 60;
+    const mirrorWidth = beakerWidth + (isCompact ? 28 : 56);
     const mirrorLeft = centerX - mirrorWidth / 2;
     const mirrorRight = centerX + mirrorWidth / 2;
 
     // Rayado posterior del espejo
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
     ctx.lineWidth = 1.5;
     for (let x = mirrorLeft; x < mirrorRight; x += 8) {
       ctx.beginPath();
@@ -147,24 +163,38 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
     ctx.lineTo(mirrorRight, mirrorY);
     ctx.stroke();
 
-    ctx.font = 'bold 11px Inter, sans-serif';
+    ctx.font = isCompact ? 'bold 10px Inter, sans-serif' : 'bold 11px Inter, sans-serif';
     ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-    ctx.fillText('Espejo Plano (E)', mirrorRight + 10, mirrorY + 4);
+    const mLbl = isCompact ? 'Espejo E' : 'Espejo Plano (E)';
+    const mTw = ctx.measureText(mLbl).width;
+    if (mirrorRight + 10 + mTw <= width - 6) {
+      ctx.textAlign = 'left';
+      ctx.fillText(mLbl, mirrorRight + 10, mirrorY + 4);
+    } else {
+      ctx.textAlign = 'right';
+      ctx.fillText(mLbl, width - 8, mirrorY - 12);
+    }
 
-    // 6. Imagen Virtual Final formada por el espejo
-    // Está a distancia distApparentToMirror por encima del espejo
+    // 6. Imagen Virtual Final formada por el espejo (centrada arriba para no chocar con espejo)
     const finalImageY = mirrorY - distApparentToMirror * pxPerCm;
-    drawGhostCoin(ctx, centerX, finalImageY, '#34d399', 'Imagen Final');
+    drawGhostCoin(
+      ctx,
+      centerX,
+      finalImageY,
+      isDark ? '#34d399' : '#047857',
+      'Imagen Final',
+      Math.max(16, finalImageY - 13),
+      width
+    );
 
     // 7. Rayos de Luz Trazados
     if (showRays) {
-      const raySeparation = 16;
+      const raySeparation = isCompact ? 12 : 16;
       [-1, 1].forEach((dir) => {
         const startX = centerX + dir * 4;
         const startY = coinY;
 
         if (waterLevelP > 0) {
-          // Rayo en agua hacia la superficie
           const surfX = centerX + dir * raySeparation;
           ctx.strokeStyle = '#f59e0b';
           ctx.lineWidth = 2;
@@ -173,8 +203,6 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
           ctx.lineTo(surfX, waterSurfaceY);
           ctx.stroke();
 
-          // Refracción en la superficie del agua hacia el espejo
-          // Ángulo más abierto
           const mirrorHitX = centerX + dir * (raySeparation * 1.5);
           ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
           ctx.lineWidth = 2;
@@ -183,8 +211,7 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
           ctx.lineTo(mirrorHitX, mirrorY);
           ctx.stroke();
 
-          // Prolongación virtual hacia la moneda aparente
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
           ctx.lineWidth = 1.5;
           ctx.setLineDash([3, 3]);
           ctx.beginPath();
@@ -193,8 +220,7 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
           ctx.stroke();
           ctx.setLineDash([]);
 
-          // Reflexión en el espejo hacia un observador superior
-          const obsX = mirrorHitX + dir * 30;
+          const obsX = mirrorHitX + dir * (isCompact ? 20 : 30);
           const obsY = mirrorY - 45;
           ctx.strokeStyle = isDark ? '#34d399' : '#047857';
           ctx.lineWidth = 2;
@@ -203,7 +229,6 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
           ctx.lineTo(obsX, obsY);
           ctx.stroke();
 
-          // Prolongación virtual detrás del espejo hasta la imagen final
           ctx.strokeStyle = 'rgba(52, 211, 153, 0.6)';
           ctx.lineWidth = 1.5;
           ctx.setLineDash([3, 3]);
@@ -213,8 +238,7 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
           ctx.stroke();
           ctx.setLineDash([]);
         } else {
-          // Vaso vacío: rayos rectos hacia el espejo
-          const mirrorHitX = centerX + dir * 25;
+          const mirrorHitX = centerX + dir * 20;
           ctx.strokeStyle = '#f59e0b';
           ctx.lineWidth = 2;
           ctx.beginPath();
@@ -222,7 +246,6 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
           ctx.lineTo(mirrorHitX, mirrorY);
           ctx.stroke();
 
-          // Prolongación hacia la imagen virtual a distancia h
           ctx.strokeStyle = 'rgba(52, 211, 153, 0.6)';
           ctx.lineWidth = 1.5;
           ctx.setLineDash([3, 3]);
@@ -235,44 +258,52 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
       });
     }
 
-    // 8. Cotas de Dimensiones (h, p, D)
+    // 8. Cotas de Dimensiones (h y p estrictamente en los márgenes laterales sin cortes)
     if (showDimensions) {
-      const dimX = beakerLeft - 30;
-      // Cota total h
+      const dimX = beakerLeft - (isCompact ? 14 : 30);
       ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(dimX, mirrorY);
       ctx.lineTo(dimX, bottomY);
-      ctx.moveTo(dimX - 5, mirrorY);
-      ctx.lineTo(dimX + 5, mirrorY);
-      ctx.moveTo(dimX - 5, bottomY);
-      ctx.lineTo(dimX + 5, bottomY);
+      ctx.moveTo(dimX - 4, mirrorY);
+      ctx.lineTo(dimX + 4, mirrorY);
+      ctx.moveTo(dimX - 4, bottomY);
+      ctx.lineTo(dimX + 4, bottomY);
       ctx.stroke();
 
-      ctx.font = 'bold 11px monospace';
+      ctx.font = isCompact ? 'bold 9.5px monospace' : 'bold 11px monospace';
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-      ctx.fillText(`h = ${totalHeightH} cm`, dimX - 70, (mirrorY + bottomY) / 2);
+      const hLbl = isCompact ? `h=${totalHeightH}cm` : `h = ${totalHeightH} cm`;
+      const hTw = ctx.measureText(hLbl).width;
+      ctx.textAlign = 'right';
+      ctx.fillText(hLbl, Math.max(hTw + 6, dimX - 5), mirrorY + 22);
 
       // Cota de agua p
       if (waterLevelP > 1) {
-        const dimWaterX = beakerRight + 30;
+        const dimWaterX = beakerRight + (isCompact ? 12 : 28);
         ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(dimWaterX, waterSurfaceY);
         ctx.lineTo(dimWaterX, bottomY);
-        ctx.moveTo(dimWaterX - 5, waterSurfaceY);
-        ctx.lineTo(dimWaterX + 5, waterSurfaceY);
-        ctx.moveTo(dimWaterX - 5, bottomY);
-        ctx.lineTo(dimWaterX + 5, bottomY);
+        ctx.moveTo(dimWaterX - 4, waterSurfaceY);
+        ctx.lineTo(dimWaterX + 4, waterSurfaceY);
+        ctx.moveTo(dimWaterX - 4, bottomY);
+        ctx.lineTo(dimWaterX + 4, bottomY);
         ctx.stroke();
 
-        ctx.font = 'bold 11px monospace';
+        ctx.font = isCompact ? 'bold 9.5px monospace' : 'bold 11px monospace';
         ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-        ctx.fillText(`p = ${waterLevelP} cm`, dimWaterX + 10, (waterSurfaceY + bottomY) / 2);
+        const pLbl = isCompact ? `p=${waterLevelP}cm` : `p = ${waterLevelP} cm`;
+        const pTw = ctx.measureText(pLbl).width;
+        ctx.textAlign = 'left';
+        const pX = Math.max(dimWaterX + 4, Math.min(width - pTw - 6, dimWaterX + 6));
+        const pY = Math.min(bottomY - 6, Math.max(waterSurfaceY + 32, (waterSurfaceY + bottomY) / 2));
+        ctx.fillText(pLbl, pX, pY);
       }
     }
+    ctx.textAlign = 'left';
   }, [waterLevelP, totalHeightH, nWater, showRays, showDimensions, apparentLift, distApparentToMirror, isDark, resizeTick]);
 
   const drawCoin = (
@@ -280,20 +311,24 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
     x: number,
     y: number,
     color: string,
-    label: string
+    label: string,
+    labelY: number,
+    canvasW: number
   ) => {
     ctx.save();
     ctx.fillStyle = color;
-    ctx.strokeStyle = isDark ? '#fef08a' : '#b45309';
+    ctx.strokeStyle = isDark ? '#fef08a' : '#78350f';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(x, y, 22, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y, 20, 6, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.font = 'bold 10px Inter, sans-serif';
     ctx.fillStyle = color;
-    ctx.fillText(label, x + 30, y + 3);
+    const tw = ctx.measureText(label).width;
+    ctx.textAlign = 'center';
+    ctx.fillText(label, Math.max(tw / 2 + 6, Math.min(canvasW - tw / 2 - 6, x)), labelY);
     ctx.restore();
   };
 
@@ -302,22 +337,26 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
     x: number,
     y: number,
     color: string,
-    label: string
+    label: string,
+    labelY: number,
+    canvasW: number
   ) => {
     ctx.save();
-    ctx.fillStyle = color;
+    ctx.fillStyle = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.35)';
     ctx.strokeStyle = color;
     ctx.lineWidth = 1.5;
     ctx.setLineDash([3, 2]);
     ctx.beginPath();
-    ctx.ellipse(x, y, 20, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y, 18, 5.5, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.setLineDash([]);
 
     ctx.font = 'bold 10px Inter, sans-serif';
     ctx.fillStyle = color;
-    ctx.fillText(label, x + 30, y + 3);
+    const tw = ctx.measureText(label).width;
+    ctx.textAlign = 'center';
+    ctx.fillText(label, Math.max(tw / 2 + 6, Math.min(canvasW - tw / 2 - 6, x)), labelY);
     ctx.restore();
   };
   return (
@@ -347,27 +386,30 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
       </div>
 
       {/* Canvas High-DPI */}
-      <div className="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#050a14]">
+      <div className="relative w-full h-[360px] sm:h-[420px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#050a14]">
         <canvas ref={canvasRef} className="w-full h-full block" />
+      </div>
 
-        {/* Telemetría Flotante Superior */}
-        <div className="absolute top-3 right-3 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 p-3.5 rounded-xl shadow-lg text-xs space-y-1.5 font-mono pointer-events-none">
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-slate-600 dark:text-slate-400">Altura espejo h:</span>
-            <span className="text-white font-bold">{totalHeightH} cm</span>
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-sky-700 dark:text-cyan-400">Altura agua p:</span>
-            <span className="text-sky-700 dark:text-cyan-300 font-bold">{waterLevelP} cm</span>
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-amber-700 dark:text-amber-400">Ascenso aparente Δy:</span>
-            <span className="text-amber-700 dark:text-amber-300 font-bold">{apparentLift.toFixed(2)} cm</span>
-          </div>
-          <div className="pt-1.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
-            <span className="text-emerald-700 dark:text-emerald-400 font-bold">Distancia Moneda-Imagen:</span>
-            <span className="text-emerald-700 dark:text-emerald-300 font-extrabold text-sm">{totalDistance.toFixed(2)} cm</span>
-          </div>
+      {/* Telemetría debajo del lienzo (cero superposición y contraste en Claro/Oscuro) */}
+      <div
+        data-audit-card="sim-telemetry"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800 text-xs font-mono"
+      >
+        <div className="rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-3 py-2">
+          <div className="text-[11px] text-slate-600 dark:text-slate-400">Altura espejo h</div>
+          <div className="text-slate-900 dark:text-white font-bold text-sm">{totalHeightH} cm</div>
+        </div>
+        <div className="rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-3 py-2">
+          <div className="text-[11px] text-sky-700 dark:text-cyan-400">Altura agua p</div>
+          <div className="text-sky-800 dark:text-cyan-300 font-bold text-sm">{waterLevelP} cm</div>
+        </div>
+        <div className="rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-3 py-2">
+          <div className="text-[11px] text-amber-700 dark:text-amber-400">Ascenso aparente Δy</div>
+          <div className="text-amber-800 dark:text-amber-300 font-bold text-sm">{apparentLift.toFixed(2)} cm</div>
+        </div>
+        <div className="rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-3 py-2">
+          <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">Dist. Moneda-Imagen</div>
+          <div className="text-emerald-800 dark:text-emerald-300 font-extrabold text-sm">{totalDistance.toFixed(2)} cm</div>
         </div>
       </div>
 
@@ -376,7 +418,7 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
         {/* Slider de nivel de agua */}
         <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
-            <span>Nivel de Agua en el Vaso $p$:</span>
+            <span>Nivel de Agua en el Vaso (p):</span>
             <span className="font-mono text-sky-700 dark:text-cyan-400 font-bold">{waterLevelP} cm</span>
           </div>
           <input
@@ -388,7 +430,7 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
             onChange={(e) => setWaterLevelP(parseInt(e.target.value))}
             className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400"
           />
-          <div className="flex justify-between text-[10px] font-mono text-slate-500">
+          <div className="flex justify-between text-[10px] font-mono text-slate-600 dark:text-slate-400">
             <span>0 cm (Vacío)</span>
             <span>10 cm (Mitad)</span>
             <span>20 cm (Lleno hasta el espejo)</span>
@@ -400,24 +442,24 @@ export const SubmergedCoinMirrorCanvas: React.FC<SubmergedCoinMirrorCanvasProps>
           <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
             Escenarios de Estudio del Enunciado:
           </span>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button
               onClick={() => setWaterLevelP(0)}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-all cursor-pointer text-center"
+              className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-300 text-xs font-semibold transition-all cursor-pointer text-center"
               title="Saltar a escenario Inciso a (Vaso Vacío, D = 2h)"
             >
               Saltar a Inciso a) Vacío (D = 2h)
             </button>
             <button
               onClick={() => setWaterLevelP(10)}
-              className="px-2.5 py-1.5 rounded-xl bg-cyan-950/60 hover:bg-cyan-900/80 border border-cyan-500/40 text-sky-700 dark:text-cyan-300 text-xs font-semibold transition-all cursor-pointer text-center"
+              className="px-2.5 py-1.5 rounded-xl bg-sky-50 dark:bg-cyan-950/60 hover:bg-sky-100 dark:hover:bg-cyan-900/80 border border-sky-300 dark:border-cyan-500/40 text-sky-800 dark:text-cyan-300 text-xs font-semibold transition-all cursor-pointer text-center"
               title="Nivel intermedio p = 10 cm"
             >
               Medio Lleno (p = 10 cm)
             </button>
             <button
               onClick={() => setWaterLevelP(20)}
-              className="px-2.5 py-1.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/80 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition-all cursor-pointer text-center"
+              className="px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/80 border border-emerald-300 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300 text-xs font-bold transition-all cursor-pointer text-center"
               title="Saltar a escenario Inciso b (Vaso Lleno, p = 20 cm)"
             >
               Saltar a Inciso b) Lleno Total

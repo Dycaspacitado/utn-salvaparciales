@@ -45,8 +45,8 @@ El proyecto implementa fielmente los mockups de Figma ubicados en `IdeasFigma/` 
 ## 📑 REGLA DE ORO #3: ESTRUCTURA DEL VISOR DE EJERCICIO RESUELTO (FIGMA)
 Todo ejercicio presentado en la plataforma debe respetar los módulos del diseño de Figma:
 1. **Header & Breadcrumbs:** `Facultad / Materia / Guía / Ejercicio`, badges de *Frecuencia en Exámenes* (ej: `85% Alta`), *Dificultad*, *Validado por Cátedra* y botón *Descargar PDF*.
-2. **Sidebar Izquierdo (Índice y Cátedra):** Lista de ejercicios con estado (resuelto, activo, dificultad), widget *"Consejo de Cátedra"* y tarjeta *"Fórmula de Referencia"*.
-3. **Bloque Central - Enunciado Oficial:** Texto idéntico a las guías oficiales con variables de borde destacadas en pastillas interactivas.
+2. **Selector de Unidad (`UnitView.tsx`) y Sidebar Izquierdo (Índice y Cátedra):** El selector de ejercicios por unidad debe disponerse en grilla compacta horizontal de izquierda a derecha (**5 cards por fila en escritorio** `lg:grid-cols-5`, adaptable en tablet/móvil, con buscador rápido y `data-audit-card="unit-exercise-card"`). Cada ejercicio debe definir tanto `shortTitle` ($\le 40$ caracteres, título breve) como `shortSummary` (síntesis descriptiva de ~105–145 caracteres fiel al enunciado para ocupar la tarjeta sin vacío vertical) y que entre completo en la card sin truncamiento `...` (`line-clamp-*` prohibido en cards de unidad). Dentro del visor, el índice lateral muestra la lista de ejercicios (`Problema {ex.number}`), widget *"Consejo de Cátedra"* y tarjeta *"Fórmula de Referencia"*.
+3. **Bloque Central - Enunciado Oficial:** Texto idéntico a las guías oficiales con variables de borde destacadas en pastillas interactivas (sin exponer nombres de archivos `.pdf`).
 4. **Bloque Central - Simulación Interactiva 1:1:** Canvas dinámico con controles.
 5. **Desarrollo Metodológico Paso a Paso (01 a 05):**
    - Pasos numerados con títulos técnicos (ej: *01 Verificación de Hipótesis*, *02 Cálculo Analítico*, *03 Técnica de Examen*, *04 Sustitución y Resultado*, *05 Comprobación Cruzada*).
@@ -75,3 +75,16 @@ Todo ejercicio presentado en la plataforma debe respetar los módulos del diseñ
 4. **Asignación Angular por Cuadrantes Libres:** Cada vector de fuerza debe tener un cuadrante de 90° reservado para su etiqueta (ej: $\vec{P}$ abajo, $\vec{N}$ normal hacia arriba-izquierda, $\vec{F}$ hacia arriba-derecha).
 5. **Altura Mínima Obligatoria de Canvas:** Los lienzos interactivos deben tener altura vertical garantizada (`h-[480px] sm:h-[520px]`). Queda prohibido `aspect-[2/1]`.
 6. **DCL Desacoplado o Selector Multi-Vista:** En problemas con $\ge 3$ fuerzas concurrentes u oblicuas, el simulador debe ofrecer conmutador de vista (`Montaje Físico 1:1` vs `DCL Canónico Ejes X'-Y'`) para garantizar claridad pedagógica total.
+
+---
+
+## 📐 REGLA DE ORO #6: TIPOGRAFÍA MATEMÁTICA DE SUBÍNDICES, TARJETAS DOM SIN DESBORDE Y AUDITORÍA AUTOMÁTICA MULTICAPA
+1. **Subíndices tipográficos obligatorios en DOM y Canvas:**
+   - Ningún variable física debe mostrarse con guion bajo literal (`P_A`, `N_AB`, `f_mesa`, `μ_e`). Todo texto académico (enunciados, títulos, pasos, notas, trampas, consejos, fórmulas de referencia, discusiones y `DclNomenclatureCard`) se renderiza mediante `FormattedMathText` / `KaTeXMath`.
+   - En Canvas, toda etiqueta con subíndices o subetiquetas se dibuja mediante `drawVectorArrow` / `VectorUtils.ts` (`splitSubscriptRuns` + `measureAndLayoutRuns` con escala `0.76×`) e instalada la guardia automática en `useCanvasThemeResize` (`installCanvasLayoutGuard`), evitando anchos fijos de paneles laterales cuando el lienzo es compacto (`width < 620 px`).
+2. **Tarjetas DOM `[data-audit-card]` sin truncamientos ni desbordes:**
+   - Prohibido truncar títulos importantes con `line-clamp-1` o `truncate` junto a insignias sin apilar/envolver (`flex-wrap`, `break-words`, `overflow-hidden`, `max-w-full overflow-x-auto` en fórmulas bloque con `shrink-0` en íconos y grilla dinámica en `ExamTrapsCard`). Toda tarjeta debe portar `data-audit-card` para que `collectDomCardIssues()` detecte cualquier exceso horizontal.
+3. **Aislamiento de estado, cero nombres `.pdf` y verificación obligatoria (`npm run test:canvas`):**
+   - Prohibido renderizar nombres de archivos `.pdf` (`pdfFilename`, `sourcePdf`, `canonDoc` terminado en `.pdf`) en cualquier vista o tarjeta visible al estudiante; quedan solo como metadatos internos.
+   - Cada bloque dependiente del ejercicio en `ExerciseDetailView.tsx` lleva `key` ligada a `exercise.id` (y `useEffect` en subcomponentes con estado interno), preservando el scroll del índice lateral (`Problema {ex.number}` único sin filtros redundantes).
+   - Al ejecutar `npm run test:canvas -- <ruta>`, la suite corre automáticamente sobre `375 / 800 / 1400 px` Claro/Oscuro verificando Canvas (`check_canvas.js`), tarjetas DOM (`collectDomCardIssues()`, `**` literal y nombres `.pdf` visibles) y transiciones en caliente entre ejercicios (`collectStaleRouteIssues()`).

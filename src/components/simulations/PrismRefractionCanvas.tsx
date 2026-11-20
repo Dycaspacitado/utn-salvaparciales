@@ -48,8 +48,9 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
 
     const width = rect.width;
     const height = rect.height;
+    const isCompact = width < 430;
 
-    // Fondo técnico oscuro
+    // Fondo técnico adaptativo
     ctx.fillStyle = isDark ? '#060a12' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
 
@@ -71,15 +72,10 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
     }
 
     // Geometría del Prisma Óptico
-    // Prisma recto con cara izquierda vertical: Vértice superior en (apexX, apexY)
-    // Cara vertical izquierda desde (apexX, apexY) hasta (apexX, baseY)
-    // Base horizontal desde (apexX, baseY) hasta (apexX + baseWidth, baseY)
-    // Cara inclinada hipoténusa entre (apexX, apexY) y (apexX + baseWidth, baseY)
-    const apexX = width * 0.32;
-    const apexY = height * 0.18;
-    const prismHeight = height * 0.62;
+    const apexX = Math.round(width * (isCompact ? 0.18 : 0.30));
+    const apexY = Math.round(height * 0.15);
+    const prismHeight = Math.round(height * 0.56);
     const baseY = apexY + prismHeight;
-    // Ángulo en el vértice superior es alphaRad
     const baseWidth = prismHeight * Math.tan(alphaRad);
     const cornerX = apexX + baseWidth;
 
@@ -102,19 +98,14 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
     ctx.stroke();
 
     // Rótulo del prisma
-    ctx.font = 'bold 12px Inter, sans-serif';
+    ctx.font = isCompact ? 'bold 10.5px Inter, sans-serif' : 'bold 12px Inter, sans-serif';
     ctx.fillStyle = isDark ? '#67e8f9' : '#0369a1';
-    ctx.fillText(`Prisma n = ${nPrism.toFixed(2)}`, apexX + 16, baseY - 20);
+    ctx.fillText(`Prisma n = ${nPrism.toFixed(2)}`, apexX + 8, baseY - 14);
 
     // 2. Trazado del Rayo Luminoso
-    // Rayo entra horizontalmente por la cara izquierda en y = rayY
     const rayY = apexY + prismHeight * 0.52;
-    const rayStartX = width * 0.08;
+    const rayStartX = Math.max(8, apexX - (isCompact ? 30 : width * 0.20));
 
-    // Punto de impacto en la cara izquierda: (apexX, rayY)
-    // El rayo viaja horizontalmente dentro del prisma hasta la cara inclinada.
-    // Ecuación de la cara inclinada:
-    // x(y) = apexX + (y - apexY) * tan(alphaRad)
     const hitX = apexX + (rayY - apexY) * Math.tan(alphaRad);
     const hitY = rayY;
 
@@ -153,16 +144,14 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
     ctx.fill();
 
     // 3. Normal en la cara inclinada en (hitX, hitY)
-    // El vector tangente a la cara inclinada va hacia abajo-derecha con ángulo alpha respecto a la vertical.
-    // La normal apunta hacia arriba-derecha, inclinada un ángulo alpha respecto a la horizontal.
-    const normLen = 85;
-    const normAngle = -alphaRad; // respecto al eje horizontal hacia la derecha (+X)
+    const normLen = isCompact ? 46 : 85;
+    const normAngle = -alphaRad;
     const nStartX = hitX - Math.cos(normAngle) * (normLen * 0.45);
     const nStartY = hitY - Math.sin(normAngle) * (normLen * 0.45);
     const nEndX = hitX + Math.cos(normAngle) * normLen;
     const nEndY = hitY + Math.sin(normAngle) * normLen;
 
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(51, 65, 85, 0.55)';
     ctx.lineWidth = 1.2;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
@@ -171,25 +160,25 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.font = '10px monospace';
+    ctx.font = isCompact ? '9.5px monospace' : '10px monospace';
     ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-    ctx.fillText('Normal (N)', nEndX + 6, nEndY + 2);
+    const normLbl = isCompact ? 'Normal' : 'Normal (N)';
+    const normTw = ctx.measureText(normLbl).width;
+    ctx.textAlign = 'left';
+    ctx.fillText(normLbl, Math.max(hitX + 8, Math.min(width - normTw - 8, nEndX + 4)), Math.max(18, nEndY - 6));
 
     // 4. Rayo Emergente y Desviación
+    const barY = height - 48;
     if (!isTotalInternalReflection) {
-      // El rayo emergente está desviado respecto a la normal en ángulo betaRad
-      // Ángulo de la normal respecto a la horizontal = -alphaRad
-      // El rayo emergente se refracta alejándose de la normal hacia abajo:
-      // Ángulo absoluto del rayo emergente = betaRad - alphaRad = deltaRad
       const deltaRad = (deltaDeg * Math.PI) / 180;
-      const emergLen = width * 0.36;
+      const emergLen = Math.max(48, Math.min(width - hitX - 18, width * 0.36));
       const emergEndX = hitX + Math.cos(deltaRad) * emergLen;
-      const emergEndY = hitY + Math.sin(deltaRad) * emergLen;
+      const emergEndY = Math.min(barY - 10, hitY + Math.sin(deltaRad) * emergLen);
 
       // Extensión rectilínea sin desvío del rayo incidente original (línea punteada)
       if (showExtension) {
-        const extEndX = Math.min(width - 14, hitX + emergLen * 0.94);
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+        const extEndX = Math.min(width - 12, hitX + emergLen * 0.94);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
         ctx.lineWidth = 1.5;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
@@ -197,15 +186,15 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
         ctx.lineTo(extEndX, hitY);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.font = '10px monospace';
+        ctx.font = isCompact ? '9px monospace' : '10px monospace';
         ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
         ctx.textAlign = 'right';
-        ctx.fillText(width < 360 ? 'Dir. original' : 'Dirección original incidente', extEndX, hitY - 12);
+        ctx.fillText(isCompact ? 'Dir. orig.' : 'Dirección original incidente', Math.min(width - 8, extEndX), hitY - 8);
         ctx.textAlign = 'left';
       }
 
-      // Rayo emergente real refractado (verde cian brillante)
-      ctx.strokeStyle = '#10b981';
+      // Rayo emergente real refractado
+      ctx.strokeStyle = isDark ? '#10b981' : '#047857';
       ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.moveTo(hitX, hitY);
@@ -218,7 +207,7 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
       ctx.save();
       ctx.translate(midEmX, midEmY);
       ctx.rotate(deltaRad);
-      ctx.fillStyle = '#10b981';
+      ctx.fillStyle = isDark ? '#10b981' : '#047857';
       ctx.beginPath();
       ctx.moveTo(6, 0);
       ctx.lineTo(-4, -4);
@@ -228,44 +217,53 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
 
       // Arcos de Ángulos Canónicos (alpha, beta, delta)
       if (showAngles) {
-        // Arco en el vértice superior del prisma (alpha)
         ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.arc(apexX, apexY, 32, Math.PI / 2 - alphaRad, Math.PI / 2);
+        ctx.arc(apexX, apexY, isCompact ? 24 : 32, Math.PI / 2 - alphaRad, Math.PI / 2);
         ctx.stroke();
         ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-        ctx.font = 'bold 12px Inter, sans-serif';
-        ctx.fillText(`α = ${alphaDeg}°`, apexX + 10, apexY + 48);
+        ctx.font = isCompact ? 'bold 10.5px Inter, sans-serif' : 'bold 12px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`α = ${alphaDeg}°`, apexX + 8, apexY + (isCompact ? 38 : 48));
 
-        // Arco de emergencia beta (ubicado encima de la horizontal punteada para no cruzarse con Dirección original / δ)
+        // Arco de emergencia beta (por encima de Dir. original)
         ctx.strokeStyle = '#a855f7';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
-        // de normAngle a deltaRad
-        ctx.arc(hitX, hitY, 44, normAngle, deltaRad);
+        ctx.arc(hitX, hitY, isCompact ? 28 : 44, normAngle, deltaRad);
         ctx.stroke();
-        ctx.fillStyle = isDark ? '#c084fc' : '#7e22ce';
-        ctx.fillText(`β = ${formatDegMin(betaDeg)}`, hitX + 40, hitY - 22);
+        ctx.fillStyle = isDark ? '#c084fc' : '#6b21a8';
+        const bLbl = `β = ${formatDegMin(betaDeg)}`;
+        const bTw = ctx.measureText(bLbl).width;
+        ctx.fillText(bLbl, Math.max(hitX + 12, Math.min(width - bTw - 8, hitX + (isCompact ? 22 : 40))), hitY - (isCompact ? 24 : 26));
 
         // Arco de desviación delta (debajo de la prolongación horizontal)
         ctx.strokeStyle = '#f59e0b';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(hitX, hitY, 72, 0, deltaRad);
+        ctx.arc(hitX, hitY, isCompact ? 42 : 72, 0, deltaRad);
         ctx.stroke();
         ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-        ctx.fillText(`δ = ${formatDegMin(deltaDeg)}`, hitX + 66, hitY + 26);
+        const dLbl = `δ = ${formatDegMin(deltaDeg)}`;
+        const dTw = ctx.measureText(dLbl).width;
+        ctx.fillText(
+          dLbl,
+          Math.max(hitX + 12, Math.min(width - dTw - 8, hitX + (isCompact ? 30 : 66))),
+          Math.min(barY - 10, hitY + (isCompact ? 24 : 28))
+        );
       }
     } else {
       // Reflexión Total Interna
-      ctx.fillStyle = '#ef4444';
-      ctx.font = 'bold 12px Inter, sans-serif';
-      ctx.fillText('¡REFLEXIÓN TOTAL INTERNA! (sin > 1)', hitX + 10, hitY - 15);
+      ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
+      ctx.font = isCompact ? 'bold 10px Inter, sans-serif' : 'bold 12px Inter, sans-serif';
+      const tirLbl = isCompact ? 'TIR (n·sen α > 1)' : '¡REFLEXIÓN TOTAL INTERNA! (n·sen α > 1)';
+      const tirTw = ctx.measureText(tirLbl).width;
+      ctx.textAlign = 'left';
+      ctx.fillText(tirLbl, Math.max(8, Math.min(width - tirTw - 8, hitX + 8)), Math.max(22, hitY - 18));
     }
 
     // Telemetría canónica inferior (adaptativa Modo Claro/Oscuro y móvil)
-    const barY = height - 48;
     ctx.fillStyle = isDark ? 'rgba(3, 7, 18, 0.88)' : 'rgba(248, 250, 252, 0.95)';
     ctx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.3)' : 'rgba(148, 163, 184, 0.45)';
     ctx.lineWidth = 1;
@@ -333,7 +331,7 @@ export const PrismRefractionCanvas: React.FC<PrismRefractionCanvasProps> = ({ co
       </div>
 
       {/* Canvas */}
-      <div className="relative w-full h-84 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#060a12]">
+      <div className="relative w-full h-[360px] sm:h-[420px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#060a12]">
         <canvas ref={canvasRef} className="w-full h-full block" />
       </div>
 

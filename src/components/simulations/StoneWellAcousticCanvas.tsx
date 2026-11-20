@@ -38,8 +38,9 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
 
   const tMax = 6.5;
 
-  // Animación continua
+  // Animación continua solo mientras está en Play
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp: number | null = null;
 
@@ -48,16 +49,14 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
       const dt = (timestamp - lastStamp) / 1000;
       lastStamp = timestamp;
 
-      if (isPlaying) {
-        setT((prev) => {
-          const next = prev + dt * playbackSpeed;
-          if (next >= tMax) {
-            setIsPlaying(false);
-            return tMax;
-          }
-          return next;
-        });
-      }
+      setT((prev) => {
+        const next = prev + dt * playbackSpeed;
+        if (next >= tMax) {
+          setIsPlaying(false);
+          return tMax;
+        }
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -109,21 +108,18 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
     ctx.fillStyle = isDark ? '#060a14' : '#f8fafc';
     ctx.fillRect(0, 0, w, h);
 
-    // Parámetros de proyección del pozo:
-    // La superficie (y = 0) estará en Y = 80px
-    // El fondo con agua (y = 153.9m) estará en Y = h - 60px
-    const topY = 75;
-    const bottomY = h - 55;
+    const isCompact = w < 460;
+    const topY = 78;
+    const bottomY = h - 42;
     const wellShaftH = bottomY - topY;
 
     // Función para convertir metros de profundidad (0 a 153.9) a píxeles Y
     const toPxY = (yMeters: number) => topY + (Math.min(yMeters, wellDepth) / wellDepth) * wellShaftH;
 
-    // 1. Dibujar Terreno Superior (Tierra / Pasto)
+    // 1. Dibujar Terreno Superior (Cielo)
     const surfaceGrad = ctx.createLinearGradient(0, 0, 0, topY);
-    surfaceGrad.addColorStop(0, isDark ? '#0a192f' : '#f8fafc');
-    surfaceGrad.addColorStop(0.8, '#1e293b');
-    surfaceGrad.addColorStop(1, isDark ? '#0f172a' : '#f8fafc');
+    surfaceGrad.addColorStop(0, isDark ? '#0a192f' : '#eff6ff');
+    surfaceGrad.addColorStop(1, isDark ? '#0f172a' : '#dbeafe');
     ctx.fillStyle = surfaceGrad;
     ctx.fillRect(0, 0, w, topY);
 
@@ -131,28 +127,27 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
     ctx.fillStyle = '#10b981';
     ctx.fillRect(0, topY - 5, w, 5);
 
-    // 2. Geometría del Pozo Vertical
-    // Ancho del pozo centrado en el medio
-    const wellW = Math.min(180, w * 0.38);
-    const wellLeft = (w - wellW) / 2;
+    // 2. Geometría del Pozo Vertical (con espacio suficiente para cotas izquierda/derecha)
+    const wellW = isCompact ? Math.min(76, Math.round(w * 0.28)) : Math.min(150, Math.round(w * 0.24));
+    const wellLeft = isCompact ? Math.round(w * 0.41) : Math.round(w * 0.39);
     const wellRight = wellLeft + wellW;
     const wellCenterX = (wellLeft + wellRight) / 2;
 
     // Subsuelo rocoso a los lados del pozo
     const rockGradL = ctx.createLinearGradient(0, topY, wellLeft, topY);
-    rockGradL.addColorStop(0, isDark ? '#090e17' : '#f8fafc');
-    rockGradL.addColorStop(1, '#131e2c');
+    rockGradL.addColorStop(0, isDark ? '#090e17' : '#e2e8f0');
+    rockGradL.addColorStop(1, isDark ? '#131e2c' : '#cbd5e1');
     ctx.fillStyle = rockGradL;
     ctx.fillRect(0, topY, wellLeft, h - topY);
 
     const rockGradR = ctx.createLinearGradient(wellRight, topY, w, topY);
-    rockGradR.addColorStop(0, '#131e2c');
-    rockGradR.addColorStop(1, isDark ? '#090e17' : '#f8fafc');
+    rockGradR.addColorStop(0, isDark ? '#131e2c' : '#cbd5e1');
+    rockGradR.addColorStop(1, isDark ? '#090e17' : '#e2e8f0');
     ctx.fillStyle = rockGradR;
     ctx.fillRect(wellRight, topY, w - wellRight, h - topY);
 
     // Textura de estratos rocosos laterales
-    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(148, 163, 184, 0.25)';
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(100, 116, 139, 0.22)';
     ctx.lineWidth = 1;
     for (let py = topY + 25; py < h; py += 30) {
       ctx.beginPath();
@@ -163,17 +158,17 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
       ctx.stroke();
     }
 
-    // Interior del Pozo (Eje oscuro con gradiente de profundidad)
+    // Interior del Pozo
     const shaftGrad = ctx.createLinearGradient(wellLeft, topY, wellRight, topY);
-    shaftGrad.addColorStop(0, isDark ? '#0b111a' : '#f8fafc');
+    shaftGrad.addColorStop(0, isDark ? '#0b111a' : '#f1f5f9');
     shaftGrad.addColorStop(0.2, isDark ? '#04070d' : '#f8fafc');
     shaftGrad.addColorStop(0.8, isDark ? '#04070d' : '#f8fafc');
-    shaftGrad.addColorStop(1, isDark ? '#0b111a' : '#f8fafc');
+    shaftGrad.addColorStop(1, isDark ? '#0b111a' : '#f1f5f9');
     ctx.fillStyle = shaftGrad;
     ctx.fillRect(wellLeft, topY, wellW, wellShaftH);
 
-    // Paredes de mampostería del pozo (ladrillos/piedras)
-    ctx.strokeStyle = '#334155';
+    // Paredes de mampostería del pozo
+    ctx.strokeStyle = isDark ? '#334155' : '#64748b';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(wellLeft, topY);
@@ -206,57 +201,75 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
     ctx.fillStyle = '#67e8f9';
     ctx.fillRect(wellLeft, bottomY - 1.5, wellW, 3);
 
-    // 4. Marcadores de Profundidad (Cotas métricas)
-    const depthMarks = [
-      { yM: 0, label: '0 m (Boca del pozo)', key: true },
-      { yM: 25, label: '25 m', key: false },
-      { yM: 50, label: '50 m', key: false },
-      { yM: 75, label: '75 m', key: false },
-      { yM: 100, label: '100 m', key: false },
-      { yM: 125, label: '125 m', key: false },
-      { yM: 150, label: '150 m', key: false },
-      { yM: 153.9, label: 'h = 153,9 m (Superficie del agua)', key: true },
-    ];
+    // 4. Marcadores de Profundidad (contenidos íntegramente dentro del margen izquierdo para no cortar el borde)
+    const depthMarks = isCompact
+      ? [
+          { yM: 0, label: '0 m (Boca)', key: true },
+          { yM: 50, label: '50 m', key: false },
+          { yM: 100, label: '100 m', key: false },
+          { yM: 153.9, label: 'h=153,9m', key: true },
+        ]
+      : [
+          { yM: 0, label: '0 m (Boca pozo)', key: true },
+          { yM: 25, label: '25 m', key: false },
+          { yM: 50, label: '50 m', key: false },
+          { yM: 75, label: '75 m', key: false },
+          { yM: 100, label: '100 m', key: false },
+          { yM: 125, label: '125 m', key: false },
+          { yM: 153.9, label: 'h = 153,9 m (Agua)', key: true },
+        ];
 
+    const maxLeftTextW = Math.max(36, wellLeft - 26);
     depthMarks.forEach((m) => {
       const py = toPxY(m.yM);
-      ctx.strokeStyle = m.key ? '#38bdf8' : 'rgba(148, 163, 184, 0.25)';
+      ctx.strokeStyle = m.key ? (isDark ? '#38bdf8' : '#0284c7') : 'rgba(148, 163, 184, 0.35)';
       ctx.lineWidth = m.key ? 1.5 : 1;
       if (m.key) ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.moveTo(wellLeft - 18, py);
-      ctx.lineTo(wellRight + 18, py);
+      ctx.moveTo(wellLeft - 14, py);
+      ctx.lineTo(wellRight + 14, py);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Etiqueta al costado
-      ctx.fillStyle = m.key ? (m.yM === 0 ? '#38bdf8' : '#34d399') : '#64748b';
-      ctx.font = m.key ? 'bold 10px monospace' : '9px monospace';
+      ctx.fillStyle = m.key
+        ? m.yM === 0
+          ? isDark
+            ? '#38bdf8'
+            : '#0369a1'
+          : isDark
+          ? '#34d399'
+          : '#047857'
+        : isDark
+        ? '#94a3b8'
+        : '#475569';
+      ctx.font = m.key ? (isCompact ? 'bold 8.5px monospace' : 'bold 10px monospace') : '9px monospace';
+      let txt = m.label;
+      if (ctx.measureText(txt).width > maxLeftTextW) {
+        txt = m.yM === 0 ? '0 m' : m.yM > 150 ? '153,9m' : `${m.yM}m`;
+      }
+      const labelY = m.yM === 0 ? py + 13 : m.yM > 150 ? py - 6 : py + 3;
       ctx.textAlign = 'right';
-      ctx.fillText(m.label, wellLeft - 22, py + 3);
+      ctx.fillText(txt, wellLeft - 18, labelY);
     });
 
     // 5. Brocal del Pozo y Estructura en la Superficie
-    // Estructura de mampostería superior sobre el pasto
     ctx.fillStyle = '#475569';
-    ctx.fillRect(wellLeft - 14, topY - 18, 14, 18);
-    ctx.fillRect(wellRight, topY - 18, 14, 18);
+    ctx.fillRect(wellLeft - 12, topY - 16, 12, 16);
+    ctx.fillRect(wellRight, topY - 16, 12, 16);
 
-    // Viga de madera transversal
     ctx.fillStyle = '#78350f';
-    ctx.fillRect(wellLeft - 10, topY - 50, wellW + 20, 6);
-    // Postes verticales de soporte
-    ctx.fillRect(wellLeft - 8, topY - 50, 6, 32);
-    ctx.fillRect(wellRight + 2, topY - 50, 6, 32);
+    ctx.fillRect(wellLeft - 8, topY - 46, wellW + 16, 6);
+    ctx.fillRect(wellLeft - 6, topY - 46, 5, 30);
+    ctx.fillRect(wellRight + 1, topY - 46, 5, 30);
 
-    // Polea central
     ctx.fillStyle = '#94a3b8';
     ctx.beginPath();
-    ctx.arc(wellCenterX, topY - 44, 5, 0, Math.PI * 2);
+    ctx.arc(wellCenterX, topY - 40, 4.5, 0, Math.PI * 2);
     ctx.fill();
 
     // 6. Observador con Oreja Atenta al Pozo
-    drawObserver(ctx, wellRight + 28, topY - 5, soundWaveState.reachedTop);
+    const observerX = Math.min(w - (isCompact ? 26 : 36), wellRight + (isCompact ? 20 : 28));
+    drawObserver(ctx, observerX, topY - 5, soundWaveState.reachedTop, w);
 
     // 7. Fenómeno Físico: Caída de la Piedra
     if (t < tFall) {
@@ -330,16 +343,26 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
         }
       }
 
-      // Etiqueta del frente de onda sonora
-      if (waveFrontPy > topY + 10) {
-        ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-        ctx.font = 'bold 10px system-ui';
+      // Etiqueta del frente de onda sonora (contenida estrictamente dentro de subsuelo derecho)
+      if (waveFrontPy > topY + 14) {
+        ctx.fillStyle = isDark ? '#38bdf8' : '#0369a1';
+        ctx.font = isCompact ? 'bold 8.5px system-ui' : 'bold 10px system-ui';
         ctx.textAlign = 'left';
-        ctx.fillText(
-          `🔊 Frente acústico: v_s = 340 m/s (y = ${(wellDepth - (t - tFall) * vSound).toFixed(1)} m)`,
-          wellRight + 12,
-          waveFrontPy + 3
-        );
+        const availRight = w - wellRight - 14;
+        const yWave = Math.max(0, wellDepth - (t - tFall) * vSound).toFixed(1);
+        const fullWaveTxt = `Frente acústico: vₛ = 340 m/s (y = ${yWave} m)`;
+        const midWaveTxt = `vₛ = 340 m/s (${yWave} m)`;
+        const safeWavePy = Math.max(topY + 18, Math.min(h - 24, waveFrontPy));
+
+        if (!isCompact && ctx.measureText(fullWaveTxt).width <= availRight) {
+          ctx.fillText(fullWaveTxt, wellRight + 8, safeWavePy);
+        } else if (ctx.measureText(midWaveTxt).width <= availRight) {
+          ctx.fillText(midWaveTxt, wellRight + 8, safeWavePy);
+        } else {
+          const line1 = ctx.measureText('vₛ = 340 m/s').width <= availRight ? 'vₛ = 340 m/s' : '340 m/s';
+          ctx.fillText(line1, wellRight + 8, safeWavePy - 4);
+          ctx.fillText(`y = ${yWave} m`, wellRight + 8, safeWavePy + 8);
+        }
       }
       ctx.restore();
     }
@@ -347,20 +370,25 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
     // 10. Detección en la Boca del Pozo (t >= 6.0 s)
     if (soundWaveState.reachedTop) {
       ctx.save();
-      const pulse = Math.sin(Date.now() / 100) * 0.3 + 0.7;
       const glow = ctx.createRadialGradient(wellCenterX, topY, 5, wellCenterX, topY, 60);
-      glow.addColorStop(0, `rgba(52, 211, 153, ${0.6 * pulse})`);
+      glow.addColorStop(0, 'rgba(52, 211, 153, 0.45)');
       glow.addColorStop(1, 'transparent');
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(wellCenterX, topY, 60, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cartel luminoso
+      // Cartel luminoso (en banda superior izquierda libre del poste y observador)
       ctx.fillStyle = isDark ? '#34d399' : '#047857';
-      ctx.font = 'bold 13px system-ui';
+      ctx.font = isCompact ? 'bold 10.5px system-ui' : 'bold 12px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText('👂 ¡SONIDO ESCUCHADO! (t = 6,000 s)', wellCenterX, topY - 35);
+      const heardTxt = isCompact ? '👂 ¡SONIDO! (t = 6,0 s)' : '👂 ¡SONIDO ESCUCHADO! (t = 6,000 s)';
+      const heardTw = ctx.measureText(heardTxt).width;
+      ctx.fillText(
+        heardTxt,
+        Math.max(heardTw / 2 + 8, Math.min(w - heardTw / 2 - 8, wellCenterX)),
+        Math.max(16, topY - 54)
+      );
       ctx.restore();
     }
   }, [t, tFall, wellDepth, stoneState, soundWaveState, activeTab, vSound, isDark, resizeTick]);
@@ -411,13 +439,14 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
     ctx: CanvasRenderingContext2D,
     x: number,
     y: number,
-    hearingSound: boolean
+    hearingSound: boolean,
+    canvasW: number
   ) => {
     ctx.save();
     ctx.translate(x, y);
 
     // Color según si escucha el sonido
-    const bodyColor = hearingSound ? '#34d399' : '#94a3b8';
+    const bodyColor = hearingSound ? (isDark ? '#34d399' : '#047857') : isDark ? '#94a3b8' : '#334155';
 
     // Cabeza
     ctx.fillStyle = bodyColor;
@@ -461,11 +490,13 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
       }
     }
 
-    // Etiqueta
-    ctx.fillStyle = hearingSound ? '#34d399' : '#94a3b8';
+    // Etiqueta (en banda derecha sin pisar al hombre ni desbordar)
+    ctx.fillStyle = hearingSound ? (isDark ? '#34d399' : '#047857') : isDark ? '#94a3b8' : '#334155';
     ctx.font = 'bold 9px system-ui';
+    const obsTw = ctx.measureText('Observador').width;
+    const obsLocalX = Math.max(-x + obsTw / 2 + 8, Math.min(canvasW - x - obsTw / 2 - 8, 0));
     ctx.textAlign = 'center';
-    ctx.fillText('Observador', 0, -42);
+    ctx.fillText('Observador', obsLocalX, -42);
 
     ctx.restore();
   };
@@ -481,7 +512,7 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
             </h3>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400">
-            Tiempo total: T = 6,00 s | v_sonido = 340 m/s | g = 10 m/s²
+            Tiempo total: T = 6,00 s | v<sub>sonido</sub> = 340 m/s | g = 10 m/s²
           </p>
         </div>
 
@@ -493,7 +524,7 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'scenario'
                   ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/30'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               🕳️ Escenario del Pozo
@@ -503,7 +534,7 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'graph_y'
                   ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/30'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               📈 Gráfica y(t)
@@ -513,35 +544,38 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
       </div>
 
       {activeTab === 'scenario' ? (
-        <div className="flex flex-col gap-4">
-          {/* Canvas */}
-          <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#060a14] transition-colors duration-300">
-            <canvas ref={canvasRef} className="w-full h-full block" />
+        <div className="flex flex-col gap-3">
+          {/* Insignia de fase del fenómeno encima del lienzo (cero superposición) */}
+          <div
+            data-audit-card="sim-status"
+            className="bg-slate-50 dark:bg-slate-900/85 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-700 dark:text-slate-300"
+          >
+            {t === 0 ? (
+              <span className="text-slate-700 dark:text-slate-300 font-semibold flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-slate-400 shrink-0" />
+                Piedra en la boca del pozo (lista para soltar)
+              </span>
+            ) : t < tFall ? (
+              <span className="text-amber-700 dark:text-amber-300 font-semibold flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0" />
+                Fase 1: Caída libre gravitatoria (MRUV)
+              </span>
+            ) : t < totalTime ? (
+              <span className="text-sky-700 dark:text-cyan-300 font-semibold flex items-center gap-1.5">
+                <Waves className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400 animate-pulse shrink-0" />
+                Fase 2: Ascenso de la onda sonora a 340 m/s (MRU)
+              </span>
+            ) : (
+              <span className="text-emerald-700 dark:text-emerald-300 font-bold flex items-center gap-1.5">
+                <Volume2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                Fase 3: ¡Sonido recibido a los 6,00 s!
+              </span>
+            )}
+          </div>
 
-            {/* Insignia de fase del fenómeno */}
-            <div className="absolute top-3 left-3 bg-slate-900/85 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700/60 text-xs font-mono text-slate-700 dark:text-slate-300 shadow-lg">
-              {t === 0 ? (
-                <span className="text-slate-700 dark:text-slate-300 font-semibold flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-slate-400" />
-                  Piedra en la boca del pozo (lista para soltar)
-                </span>
-              ) : t < tFall ? (
-                <span className="text-amber-700 dark:text-amber-300 font-semibold flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-                  Fase 1: Caída libre gravitatoria (MRUV)
-                </span>
-              ) : t < totalTime ? (
-                <span className="text-sky-700 dark:text-cyan-300 font-semibold flex items-center gap-1.5">
-                  <Waves className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400 animate-pulse" />
-                  Fase 2: Ascenso de la onda sonora a 340 m/s (MRU)
-                </span>
-              ) : (
-                <span className="text-emerald-700 dark:text-emerald-300 font-bold flex items-center gap-1.5">
-                  <Volume2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                  Fase 3: ¡Sonido recibido a los 6,00 s!
-                </span>
-              )}
-            </div>
+          {/* Canvas */}
+          <div className="relative w-full h-[420px] sm:h-[480px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#060a14] transition-colors duration-300">
+            <canvas ref={canvasRef} className="w-full h-full block" />
           </div>
 
           {/* Telemetría */}
@@ -562,7 +596,7 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
               </span>
               <div className="text-xs font-mono text-slate-700 dark:text-slate-300 space-y-0.5">
                 <div>y: <span className="font-bold text-sky-700 dark:text-cyan-300">{soundWaveState.y.toFixed(1)} m</span></div>
-                <div>v_s: <span className="font-bold text-sky-700 dark:text-cyan-300">{vSound} m/s</span></div>
+                <div>v<sub>s</sub>: <span className="font-bold text-sky-700 dark:text-cyan-300">{vSound} m/s</span></div>
               </div>
             </div>
 
@@ -582,7 +616,7 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
               </span>
               <div className="text-xs font-mono text-slate-700 dark:text-slate-300 space-y-0.5">
                 <div className="text-base font-bold text-emerald-700 dark:text-emerald-300">{t.toFixed(3)} s</div>
-                <div className="text-[10px] text-slate-600 dark:text-slate-400">T_total = 6,000 s</div>
+                <div className="text-[10px] text-slate-600 dark:text-slate-400">T<sub>total</sub> = 6,000 s</div>
               </div>
             </div>
           </div>
@@ -633,7 +667,7 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
                     setT(2.5);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900 border border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300 text-xs font-bold transition-colors cursor-pointer"
                 >
                   t = 2,5 s (Caída)
                 </button>
@@ -642,7 +676,7 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
                     setT(tFall);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900 border border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-300 text-xs font-bold transition-colors cursor-pointer"
                 >
                   💥 t = 5,548 s (Impacto agua)
                 </button>
@@ -651,7 +685,7 @@ export const StoneWellAcousticCanvas: React.FC<StoneWellAcousticCanvasProps> = (
                     setT(totalTime);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900 border border-emerald-300 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300 text-xs font-bold transition-colors cursor-pointer"
                 >
                   👂 t = 6,000 s (Llegada sonido)
                 </button>

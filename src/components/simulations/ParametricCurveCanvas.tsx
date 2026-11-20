@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { ParametricCurveSimulationConfig } from '@/types/exercise';
+import { KaTeXMath } from '@/components/common/KaTeXMath';
 import { Play, Pause, RotateCcw, Activity, Sparkles, Compass } from 'lucide-react';
 
 interface ParametricCurveCanvasProps {
@@ -401,7 +402,7 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
               </span>
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Visualización a escala completa de la ley horaria r⃗(t) = 2t² î - 2t ĵ y su parábola x = ½ y².
+              Visualización a escala completa de la ley horaria <KaTeXMath math="\vec{r}(t) = 2t^2\check{i} - 2t\check{j}" /> y su parábola <KaTeXMath math="x = \tfrac{1}{2}y^2" />.
             </p>
           </div>
         </div>
@@ -409,13 +410,13 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
         {/* Leyenda de vectores */}
         <div className="flex items-center gap-3 text-xs font-mono">
           <span className="flex items-center gap-1 text-indigo-400">
-            <span className="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> r⃗(t) Posición
+            <span className="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> <KaTeXMath math="\vec{r}(t)" /> Posición
           </span>
           <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> v⃗(t) Velocidad
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> <KaTeXMath math="\vec{v}(t)" /> Velocidad
           </span>
           <span className="flex items-center gap-1 text-rose-700 dark:text-rose-400">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span> a⃗ Aceleración
+            <span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span> <KaTeXMath math="\vec{a}" /> Aceleración
           </span>
         </div>
       </div>
@@ -516,11 +517,11 @@ export const ParametricCurveCanvas: React.FC<ParametricCurveCanvasProps> = ({ co
           <span className="text-sm font-bold text-sky-700 dark:text-sky-400">{currentY.toFixed(2)} m</span>
         </div>
         <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Rapidez |v⃗|</span>
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Rapidez <KaTeXMath math="|\vec{v}|" /></span>
           <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{currentV.toFixed(2)} m/s</span>
         </div>
         <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
-          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Aceleración a⃗</span>
+          <span className="block text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider">Aceleración <KaTeXMath math="\vec{a}" /></span>
           <span className="text-sm font-bold text-rose-700 dark:text-rose-400">4.00 î m/s²</span>
         </div>
       </div>

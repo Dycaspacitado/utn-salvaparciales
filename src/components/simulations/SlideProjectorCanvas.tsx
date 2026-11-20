@@ -45,6 +45,7 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
   };
 
   useEffect(() => {
+    if (activeTab !== 'bench') return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -59,38 +60,56 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
 
     const width = rect.width;
     const height = rect.height;
+    const isCompact = width < 480;
 
-    // Fondo oscuro de laboratorio de óptica / sala de proyección
+    // Fondo de laboratorio de óptica / sala de proyección
     const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
     bgGrad.addColorStop(0, isDark ? '#040711' : '#f8fafc');
     bgGrad.addColorStop(1, isDark ? '#090f1e' : '#f8fafc');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // Eje óptico principal
-    const axisY = height * 0.52;
-    const lampX = 40;
-    const slideX = 140; // Posición de la diapositiva fija en el banco óptico
+    const clampCenterX = (x: number, label: string) => {
+      const tw = ctx.measureText(label).width;
+      return Math.max(tw / 2 + 8, Math.min(width - tw / 2 - 8, x));
+    };
 
-    // Mapeo no lineal / comprimido para visualizar 250 cm en el ancho del canvas:
-    // Zona cercana (0 a 20 cm) expandida para ver con claridad la lente y diapositiva
-    // Zona lejana (20 a 260 cm) comprimida para abarcar la pantalla
-    const lensX = slideX + Math.min(160, Math.max(40, (s / 10.0) * 80));
-    const screenX = Math.min(width - 50, lensX + 80 + ((sPrime - 180) / 120) * (width - lensX - 140));
+    // Geometría horizontal y vertical adaptativa
+    const axisY = Math.round(height * 0.54);
+    const dimY1 = height - 38;
+    const dimY2 = height - 14;
+    const supportBottomY = dimY1 - 14;
+
+    const chassisLeft = isCompact ? 10 : 18;
+    const chassisW = isCompact ? 56 : 94;
+    const chassisHalfH = isCompact ? 36 : 46;
+    const chassisRight = chassisLeft + chassisW;
+    const lampX = chassisLeft + (isCompact ? 18 : 24);
+
+    const slideX = isCompact ? 102 : Math.max(178, Math.round(width * 0.24));
+    const tS = Math.max(0, Math.min(1, (s - 9.0) / 3.0));
+    const lensGapMin = isCompact ? 58 : 96;
+    const lensGapMax = isCompact ? 80 : 164;
+    const lensX = slideX + lensGapMin + tS * (lensGapMax - lensGapMin);
+
+    const rightPad = isCompact ? 34 : 54;
+    const minScreenGap = isCompact ? 74 : 120;
+    const availScreen = Math.max(16, (width - rightPad) - (lensX + minScreenGap));
+    const screenX = Math.min(width - rightPad, lensX + minScreenGap + ((sPrime - 180) / 120) * availScreen);
 
     // 1. Eje óptico con línea guía graduada
-    ctx.strokeStyle = '#1e293b';
+    ctx.strokeStyle = isDark ? '#1e293b' : '#cbd5e1';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([6, 4]);
     ctx.beginPath();
-    ctx.moveTo(20, axisY);
-    ctx.lineTo(width - 20, axisY);
+    ctx.moveTo(chassisLeft, axisY);
+    ctx.lineTo(width - 12, axisY);
     ctx.stroke();
     ctx.setLineDash([]);
 
     // 2. Cono volumétrico de proyección desde la lente hasta la pantalla
-    const lensRadiusY = 55;
-    const screenRadiusY = 85;
+    const lensRadiusY = isCompact ? 42 : 55;
+    const screenRadiusY = isCompact ? 62 : 84;
 
     const beamGrad = ctx.createLinearGradient(lensX, axisY, screenX, axisY);
     beamGrad.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
@@ -109,70 +128,77 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     ctx.restore();
 
     // 3. Proyector: Lámpara halógena + Espejo cóncavo reflector + Condensador
-    // Carcasa del proyector (chasis metálico negro y plateado)
-    ctx.fillStyle = '#0f172a';
-    ctx.strokeStyle = '#334155';
+    ctx.fillStyle = isDark ? '#0f172a' : '#1e293b';
+    ctx.strokeStyle = isDark ? '#334155' : '#475569';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(lampX - 20, axisY - 50, 105, 100, 8);
+    ctx.roundRect(chassisLeft, axisY - chassisHalfH, chassisW, chassisHalfH * 2, 8);
     ctx.fill();
     ctx.stroke();
 
-    // Espejo reflector esférico detrás de la lámpara
-    ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
-    ctx.lineWidth = 3;
+    // Espejo reflector esférico detrás de la lámpara (contenido dentro del chasis)
+    ctx.strokeStyle = isDark ? '#94a3b8' : '#cbd5e1';
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(lampX - 5, axisY, 26, -Math.PI / 3, Math.PI / 3, true);
+    ctx.arc(lampX + (isCompact ? 3 : 5), axisY, isCompact ? 15 : 22, -Math.PI / 3, Math.PI / 3, true);
     ctx.stroke();
 
     // Lámpara con filamento incandescente
-    const lampGlow = ctx.createRadialGradient(lampX + 12, axisY, 2, lampX + 12, axisY, 24);
+    const bulbX = lampX + (isCompact ? 4 : 8);
+    const glowR = isCompact ? 16 : 22;
+    const lampGlow = ctx.createRadialGradient(bulbX, axisY, 2, bulbX, axisY, glowR);
     lampGlow.addColorStop(0, '#ffffff');
     lampGlow.addColorStop(0.3, '#fde047');
     lampGlow.addColorStop(0.7, 'rgba(245, 158, 11, 0.4)');
     lampGlow.addColorStop(1, 'transparent');
     ctx.fillStyle = lampGlow;
     ctx.beginPath();
-    ctx.arc(lampX + 12, axisY, 24, 0, Math.PI * 2);
+    ctx.arc(bulbX, axisY, glowR, 0, Math.PI * 2);
     ctx.fill();
 
     // Bombilla de cuarzo
     ctx.fillStyle = '#fef08a';
     ctx.beginPath();
-    ctx.arc(lampX + 12, axisY, 7, 0, Math.PI * 2);
+    ctx.arc(bulbX, axisY, isCompact ? 5 : 7, 0, Math.PI * 2);
     ctx.fill();
 
-    // Lentes condensadoras (doble lente plano-convexa)
+    // Lentes condensadoras (doble lente plano-convexa dentro del chasis)
+    const condH = isCompact ? 24 : 32;
+    const condRx = isCompact ? 4 : 6.5;
+    const cond1X = chassisLeft + chassisW * 0.66;
+    const cond2X = chassisLeft + chassisW * 0.84;
     ctx.fillStyle = 'rgba(125, 211, 252, 0.35)';
-    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
+    ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.ellipse(lampX + 50, axisY, 7, 34, 0, 0, Math.PI * 2);
+    ctx.ellipse(cond1X, axisY, condRx, condH, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.ellipse(lampX + 66, axisY, 7, 34, 0, 0, Math.PI * 2);
+    ctx.ellipse(cond2X, axisY, condRx, condH, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     // Etiqueta Proyector
     ctx.font = 'bold 9px system-ui';
-    ctx.fillStyle = '#64748b';
+    ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
     ctx.textAlign = 'center';
-    ctx.fillText('LÁMPARA & CONDENSADOR', lampX + 32, axisY + 62);
+    const projLabel = isCompact ? 'Proyector' : 'LÁMPARA & CONDENSADOR';
+    const projLabelX = clampCenterX(chassisLeft + chassisW / 2, projLabel);
+    ctx.fillText(projLabel, projLabelX, axisY + chassisHalfH + 14);
 
     // 4. Porta-diapositivas y Diapositiva (Transparencia) en x = slideX
-    ctx.strokeStyle = '#475569';
+    const slideH = isCompact ? 28 : 36;
+    ctx.strokeStyle = isDark ? '#475569' : '#64748b';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(slideX, axisY - 45);
-    ctx.lineTo(slideX, axisY + 45);
+    ctx.moveTo(slideX, axisY - slideH - 8);
+    ctx.lineTo(slideX, axisY + slideH + 8);
     ctx.stroke();
 
     // Marco plástico/cartón de diapositiva (35 mm)
-    const slideH = 36;
-    ctx.fillStyle = '#e2e8f0';
+    ctx.fillStyle = isDark ? '#e2e8f0' : '#cbd5e1';
     ctx.fillRect(slideX - 2, axisY - slideH, 4, slideH);
 
     // Miniatura de diapositiva (Flecha/Objeto vertical orientado hacia arriba)
@@ -191,17 +217,20 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     ctx.lineTo(slideX, axisY - slideH + 8);
     ctx.stroke();
 
-    // Marcador y etiqueta de la Diapositiva
-    ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
+    // Marcador y etiqueta de la Diapositiva (separada del chasis y de Lente)
+    const slideTitle = isCompact ? 'Diap. (x)' : 'Diapositiva (x)';
     ctx.font = 'bold 11px system-ui';
+    const slideLabelTw = ctx.measureText(slideTitle).width;
+    const slideLabelX = Math.max(chassisRight + slideLabelTw / 2 + 8, Math.min(width - slideLabelTw / 2 - 8, slideX));
+    ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
     ctx.textAlign = 'center';
-    ctx.fillText('Diapositiva (x)', slideX, axisY - 50);
+    ctx.fillText(slideTitle, slideLabelX, axisY - slideH - 24);
     ctx.font = '9px monospace';
     ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-    ctx.fillText(`h = 24 mm`, slideX, axisY - 38);
+    ctx.fillText('h = 24 mm', slideLabelX, axisY - slideH - 12);
 
     // 5. Lente del Proyector (Convergente biconvexa, F = 9.6 cm) en x = lensX
-    const lensR = 60;
+    const lensR = isCompact ? 46 : 58;
     const lensGrad = ctx.createLinearGradient(lensX - 10, 0, lensX + 10, 0);
     lensGrad.addColorStop(0, 'rgba(56, 189, 248, 0.25)');
     lensGrad.addColorStop(0.5, 'rgba(186, 230, 253, 0.7)');
@@ -212,7 +241,7 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(lensX, axisY, 9, lensR, 0, 0, Math.PI * 2);
+    ctx.ellipse(lensX, axisY, 8, lensR, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
@@ -220,46 +249,53 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.arc(lensX - 3, axisY - 20, 16, -0.4, 0.8);
+    ctx.arc(lensX - 3, axisY - 16, 14, -0.4, 0.8);
     ctx.stroke();
 
-    // Soporte de la lente
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(lensX - 4, axisY + lensR, 8, height - (axisY + lensR) - 15);
+    // Soporte de la lente (detenido antes de las cotas)
+    ctx.fillStyle = isDark ? '#334155' : '#64748b';
+    const lensStandH = Math.max(8, supportBottomY - (axisY + lensR));
+    ctx.fillRect(lensX - 4, axisY + lensR, 8, lensStandH);
     ctx.restore();
 
-    // Focos F y F' de la lente (a +- F = 9.6 cm)
-    // En escala visual: fScale = (80 / 10.0) * 9.6 = 76.8 px
-    const fVisPx = (80 / 10.0) * 9.6;
+    // Focos F y F' de la lente (proporcional a la distancia slide-lente)
+    const fVisPx = (lensX - slideX) * (f / s);
     const fLeftX = lensX - fVisPx;
     const fRightX = lensX + fVisPx;
 
     // Foco izquierdo F
-    ctx.fillStyle = '#c084fc';
+    ctx.fillStyle = isDark ? '#c084fc' : '#7e22ce';
     ctx.beginPath();
     ctx.arc(fLeftX, axisY, 3.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.font = 'bold 9px monospace';
-    ctx.fillText('F', fLeftX, axisY + 14);
+    ctx.textAlign = 'left';
+    ctx.fillText('F', fLeftX + 5, axisY + 13);
 
     // Foco derecho F'
-    ctx.beginPath();
-    ctx.arc(fRightX, axisY, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillText("F'", fRightX, axisY + 14);
+    if (fRightX < screenX - 10) {
+      ctx.beginPath();
+      ctx.arc(fRightX, axisY, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillText("F'", fRightX, axisY + 13);
+    }
 
     // Etiqueta Lente
-    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+    const lensTitle = isCompact ? 'Lente' : 'Lente Objetivo';
     ctx.font = 'bold 11px system-ui';
-    ctx.fillText('Lente Objetivo', lensX, axisY - lensR - 10);
+    const lensTitleX = clampCenterX(lensX, lensTitle);
+    const lensTitleY = axisY - lensR - 20;
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+    ctx.textAlign = 'center';
+    ctx.fillText(lensTitle, lensTitleX, lensTitleY);
     ctx.font = '9px monospace';
     ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-    ctx.fillText(`F = +${f.toFixed(1)} cm`, lensX, axisY - lensR + 2);
+    ctx.fillText(`F = +${f.toFixed(1)} cm`, clampCenterX(lensX, `F = +${f.toFixed(1)} cm`), axisY - lensR - 8);
 
     // 6. Trazado de Rayos Didácticos 1:1
-    // Rayo 1: Paralelo al eje óptico, pasa por el foco derecho F' y llega a la pantalla
     const objTopY = axisY - slideH;
-    const imgRealH = slideH * (sPrime / s) * 0.08; // Proporción visual para el canvas
+    const imgRealH = Math.min(screenRadiusY - 10, slideH * (sPrime / s) * 0.08);
     const imgTopY = axisY + imgRealH;
 
     // Rayo 1 (Cian): Paralelo -> Refracta pasando por F'
@@ -303,16 +339,15 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     const screenH = screenRadiusY * 2;
     const screenTopY = axisY - screenRadiusY;
 
-    // Trípode y soporte de la pantalla
-    ctx.strokeStyle = '#475569';
+    // Trípode y soporte de la pantalla (detenido por encima de las cotas)
+    ctx.strokeStyle = isDark ? '#475569' : '#64748b';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(screenX, axisY + screenRadiusY);
-    ctx.lineTo(screenX, height - 15);
-    // Patas de trípode
-    ctx.lineTo(screenX - 25, height - 5);
-    ctx.moveTo(screenX, height - 15);
-    ctx.lineTo(screenX + 25, height - 5);
+    ctx.lineTo(screenX, supportBottomY - 6);
+    ctx.lineTo(screenX - 18, supportBottomY);
+    ctx.moveTo(screenX, supportBottomY - 6);
+    ctx.lineTo(screenX + 18, supportBottomY);
     ctx.stroke();
 
     // Lienzo de la pantalla (Blanco mate)
@@ -333,14 +368,15 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     }
 
     // Flecha de imagen invertida en la pantalla
-    ctx.strokeStyle = '#22c55e';
+    const screenImgColor = isDark ? '#22c55e' : '#15803d';
+    ctx.strokeStyle = screenImgColor;
     ctx.lineWidth = 3.5;
     ctx.beginPath();
     ctx.moveTo(screenX + 6, axisY);
     ctx.lineTo(screenX + 6, imgTopY);
     ctx.stroke();
 
-    ctx.fillStyle = '#22c55e';
+    ctx.fillStyle = screenImgColor;
     ctx.beginPath();
     ctx.moveTo(screenX + 6, imgTopY);
     ctx.lineTo(screenX + 2, imgTopY - 9);
@@ -350,17 +386,17 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     ctx.restore();
 
     // Etiqueta de la Pantalla
-    ctx.fillStyle = '#22c55e';
+    ctx.fillStyle = screenImgColor;
     ctx.font = 'bold 11px system-ui';
-    ctx.fillText('Pantalla (x\')', screenX, screenTopY - 24);
+    ctx.textAlign = 'center';
+    const screenLabel = isCompact ? "Pantalla (x')" : "Pantalla (x')";
+    ctx.fillText(screenLabel, clampCenterX(screenX, screenLabel), screenTopY - 22);
     ctx.font = '9px monospace';
     ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-    ctx.fillText(`h' = ${Math.round(baseSlideHeightMm * targetMagnification)} mm`, screenX, screenTopY - 12);
+    const magLabel = `h' = ${Math.round(baseSlideHeightMm * targetMagnification)} mm`;
+    ctx.fillText(magLabel, clampCenterX(screenX, magLabel), screenTopY - 9);
 
     // 8. Cotas métricas inferiores (Distancias x, x' y d total)
-    const dimY1 = height - 32;
-    const dimY2 = height - 12;
-
     // Cota 1: x (Diapositiva a Lente)
     ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 1.2;
@@ -372,7 +408,8 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`x = ${s.toFixed(1)} cm`, (slideX + lensX) / 2, dimY1 - 4);
+    const xLabel = isCompact ? `x=${s.toFixed(1)}` : `x = ${s.toFixed(1)} cm`;
+    ctx.fillText(xLabel, clampCenterX((slideX + lensX) / 2, xLabel), dimY1 - 4);
 
     // Cota 2: x' (Lente a Pantalla; imagen real => x' < 0)
     ctx.strokeStyle = isDark ? '#34d399' : '#047857';
@@ -383,7 +420,8 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     ctx.stroke();
 
     ctx.fillStyle = isDark ? '#34d399' : '#047857';
-    ctx.fillText(`x' = -${sPrime.toFixed(0)} cm`, (lensX + screenX) / 2, dimY1 - 4);
+    const xpLabel = isCompact ? `x'=-${sPrime.toFixed(0)}` : `x' = -${sPrime.toFixed(0)} cm`;
+    ctx.fillText(xpLabel, clampCenterX((lensX + screenX) / 2, xpLabel), dimY1 - 4);
 
     // Cota 3: d total (Diapositiva a Pantalla)
     ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
@@ -394,44 +432,56 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
     ctx.stroke();
 
     ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-    ctx.fillText(`d = x + |x'| = ${(s + sPrime).toFixed(1)} cm (${((s + sPrime) / 100).toFixed(2)} m)`, (slideX + screenX) / 2, dimY2 - 3);
+    const dLabel = isCompact
+      ? `d = ${(s + sPrime).toFixed(0)} cm (${((s + sPrime) / 100).toFixed(2)} m)`
+      : `d = x + |x'| = ${(s + sPrime).toFixed(1)} cm (${((s + sPrime) / 100).toFixed(2)} m)`;
+    ctx.fillText(dLabel, clampCenterX((slideX + screenX) / 2, dLabel), dimY2 - 3);
 
-    // Banderola de estado de foco en la esquina superior
+    // Banderola de estado de foco en la zona superior (sin pisar objetos)
     ctx.save();
     ctx.textAlign = 'left';
-    ctx.fillStyle = isPerfectFocus ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)';
-    ctx.strokeStyle = isPerfectFocus ? '#22c55e' : '#ef4444';
+    const bannerW = isCompact ? Math.min(248, width - 20) : 232;
+    const bannerH = 38;
+    const bannerX = isCompact ? (width - bannerW) / 2 : width - bannerW - 14;
+    const bannerY = 12;
+
+    ctx.fillStyle = isPerfectFocus
+      ? isDark ? 'rgba(34, 197, 94, 0.15)' : 'rgba(220, 252, 231, 0.92)'
+      : isDark ? 'rgba(239, 68, 68, 0.15)' : 'rgba(254, 226, 226, 0.92)';
+    ctx.strokeStyle = isPerfectFocus ? (isDark ? '#22c55e' : '#16a34a') : (isDark ? '#ef4444' : '#dc2626');
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(width - 240, 16, 224, 38, 8);
+    ctx.roundRect(bannerX, bannerY, bannerW, bannerH, 8);
     ctx.fill();
     ctx.stroke();
 
     ctx.font = 'bold 11px system-ui';
-    ctx.fillStyle = isPerfectFocus ? '#4ade80' : '#f87171';
-    ctx.fillText(isPerfectFocus ? '✓ ENFOQUE PERFECTO (100%)' : '⚠ IMAGEN FUERA DE FOCO', width - 228, 32);
+    ctx.fillStyle = isPerfectFocus
+      ? isDark ? '#4ade80' : '#15803d'
+      : isDark ? '#f87171' : '#b91c1c';
+    ctx.fillText(isPerfectFocus ? '✓ ENFOQUE PERFECTO (100%)' : '⚠ IMAGEN FUERA DE FOCO', bannerX + 10, bannerY + 16);
     ctx.font = '10px monospace';
     ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
     ctx.fillText(
       isPerfectFocus
         ? `A = -${targetMagnification}× | x=10cm | x'=-240cm`
         : `Nitidez: ${sharpness}% (Δ = ${defocusCm.toFixed(1)} cm)`,
-      width - 228,
-      46
+      bannerX + 10,
+      bannerY + 30
     );
     ctx.restore();
 
-  }, [s, sPrime, f, targetMagnification, baseSlideHeightMm, sharpness, isPerfectFocus, defocusCm, isDark, resizeTick]);
+  }, [s, sPrime, f, targetMagnification, baseSlideHeightMm, sharpness, isPerfectFocus, defocusCm, activeTab, isDark, resizeTick]);
   return (
     <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#070b16] overflow-hidden shadow-2xl transition-colors duration-300">
       {/* Cabecera interactiva con pestañas de visualización */}
       <div className="flex flex-wrap items-center justify-between border-b border-slate-200 dark:border-slate-800/80 px-4 py-3 bg-slate-50/90 dark:bg-[#0a0f20]/90 backdrop-blur-sm gap-2 transition-colors duration-300">
-        <div className="flex items-center gap-2">
-          <Film className="w-5 h-5 text-sky-700 dark:text-cyan-400" />
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <Film className="w-5 h-5 text-sky-700 dark:text-cyan-400 shrink-0" />
           <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 tracking-wide">
             Simulador 1:1 - Proyector de Diapositivas (Óptica Geométrica)
           </span>
-          <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-cyan-50 dark:bg-cyan-950/80 text-sky-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/60">
+          <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-cyan-50 dark:bg-cyan-950/80 text-sky-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/60 whitespace-nowrap shrink-0">
             F = +{f} cm | A = -24×
           </span>
         </div>
@@ -467,17 +517,22 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
         </div>
       ) : (
         /* Vista de la Pantalla de Proyección */
-        <div className="p-6 bg-slate-100 dark:bg-[#04060d] flex flex-col items-center justify-center min-h-[440px] transition-colors duration-300">
-          <div className="relative w-full max-w-xl aspect-[16/10] bg-white/95 dark:bg-slate-900/90 rounded-xl border-4 border-slate-300 dark:border-slate-700/80 shadow-2xl overflow-hidden flex flex-col items-center justify-center p-4">
-            {/* Marco de pantalla */}
-            <div className="absolute top-2 left-3 flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400 font-mono">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              Pantalla de Proyección a x' = -{sPrime.toFixed(0)} cm | A = {currentMagnification.toFixed(1)}×
+        <div className="p-4 sm:p-6 bg-slate-100 dark:bg-[#04060d] flex flex-col items-center justify-center min-h-[380px] sm:min-h-[440px] transition-colors duration-300">
+          <div
+            data-audit-card="sim-projection-screen"
+            className="w-full max-w-xl min-h-[300px] bg-white/95 dark:bg-slate-900/90 rounded-xl border-4 border-slate-300 dark:border-slate-700/80 shadow-2xl overflow-hidden flex flex-col items-center justify-between gap-4 p-4"
+          >
+            {/* Marco superior de pantalla */}
+            <div className="w-full flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400 font-mono break-words">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+              <span>
+                Pantalla de Proyección a x' = -{sPrime.toFixed(0)} cm | A = {currentMagnification.toFixed(1)}×
+              </span>
             </div>
 
             {/* Imagen proyectada con filtro de desenfoque dinámico */}
             <div
-              className="flex flex-col items-center justify-center transition-all duration-300"
+              className="flex flex-col items-center justify-center py-2 transition-all duration-300"
               style={{
                 filter: isPerfectFocus ? 'none' : `blur(${Math.min(12, defocusCm * 0.5).toFixed(1)}px)`,
                 opacity: isPerfectFocus ? 1 : Math.max(0.4, 1 - defocusCm * 0.04),
@@ -494,13 +549,13 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
             </div>
 
             {/* Notificación de enfoque */}
-            <div className="absolute bottom-3 inset-x-4 flex items-center justify-between text-xs font-mono">
-              <span className={isPerfectFocus ? 'text-emerald-700 dark:text-emerald-400 font-bold' : 'text-amber-700 dark:text-amber-400'}>
+            <div className="w-full flex flex-wrap items-center justify-between gap-2 text-xs font-mono border-t border-slate-200 dark:border-slate-800 pt-2">
+              <span className={isPerfectFocus ? 'text-emerald-700 dark:text-emerald-400 font-bold break-words' : 'text-amber-700 dark:text-amber-400 break-words'}>
                 {isPerfectFocus
                   ? '✓ FOCO ÓPTIMO: Imagen real, invertida y nítida ampliada 24 veces'
                   : `⚠ DESENFOCADO: Mueva la lente para enfocar (Nitidez ${sharpness}%)`}
               </span>
-              <span className="text-slate-600 dark:text-slate-400">
+              <span className="text-slate-600 dark:text-slate-400 shrink-0">
                 Tamaño proyectado: {(baseSlideHeightMm * Math.abs(currentMagnification)).toFixed(0)} mm
               </span>
             </div>
@@ -512,13 +567,15 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
       <div className="p-4 bg-slate-50 dark:bg-[#090e1d] border-t border-slate-200 dark:border-slate-800 space-y-4 transition-colors duration-300">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Slider 1: Distancia objeto x (Diapositiva a Lente) */}
-          <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
-            <div className="flex justify-between items-center mb-1.5">
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                <Sliders className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400" />
-                Distancia Diapositiva - Lente (<span className="text-sky-700 dark:text-cyan-400 font-mono font-bold">x</span>)
+          <div data-audit-card="sim-controls" className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div className="flex flex-wrap justify-between items-center mb-1.5 gap-2">
+              <span className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5 min-w-0">
+                <Sliders className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400 shrink-0" />
+                <span>
+                  Distancia Diapositiva - Lente (<span className="text-sky-700 dark:text-cyan-400 font-mono font-bold">x</span>)
+                </span>
               </span>
-              <span className="text-xs font-mono font-bold text-sky-700 dark:text-cyan-300 px-2 py-0.5 rounded bg-cyan-950/80 border border-cyan-800/60">
+              <span className="text-xs font-mono font-bold text-sky-700 dark:text-cyan-300 px-2 py-0.5 rounded bg-sky-50 dark:bg-cyan-950/80 border border-sky-200 dark:border-cyan-800/60 whitespace-nowrap shrink-0">
                 {s.toFixed(2)} cm
               </span>
             </div>
@@ -539,13 +596,15 @@ export const SlideProjectorCanvas: React.FC<SlideProjectorCanvasProps> = ({ conf
           </div>
 
           {/* Slider 2: Distancia imagen |x'| (Lente a Pantalla) */}
-          <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
-            <div className="flex justify-between items-center mb-1.5">
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                Distancia Lente - Pantalla (<span className="text-emerald-700 dark:text-emerald-400 font-mono font-bold">|x'|</span>)
+          <div data-audit-card="sim-controls" className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div className="flex flex-wrap justify-between items-center mb-1.5 gap-2">
+              <span className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5 min-w-0">
+                <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <span>
+                  Distancia Lente - Pantalla (<span className="text-emerald-700 dark:text-emerald-400 font-mono font-bold">|x'|</span>)
+                </span>
               </span>
-              <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-800/60">
+              <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800/60 whitespace-nowrap shrink-0">
                 {sPrime.toFixed(0)} cm ({(sPrime / 100).toFixed(2)} m)
               </span>
             </div>

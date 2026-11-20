@@ -91,8 +91,9 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
     return { y, v, a, phase };
   }, [t, tBurn, aBurn, g, vBurnout, yBurnout, tApex, hMax, tTotal]);
 
-  // Bucle de animación
+  // Bucle de animación (solo corre mientras está en Play)
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp: number | null = null;
 
@@ -101,16 +102,14 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
       const dt = (timestamp - lastStamp) / 1000;
       lastStamp = timestamp;
 
-      if (isPlaying) {
-        setT((prev) => {
-          const next = prev + dt * playbackSpeed;
-          if (next >= tSimMax) {
-            setIsPlaying(false);
-            return tSimMax;
-          }
-          return next;
-        });
-      }
+      setT((prev) => {
+        const next = prev + dt * playbackSpeed;
+        if (next >= tSimMax) {
+          setIsPlaying(false);
+          return tSimMax;
+        }
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -135,105 +134,117 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
     canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Bounding Box vertical:
-    // Suelo y = 0 en Y = h - 65px
-    // Apogeo y = 103545m en Y = 70px
-    const groundPy = h - 60;
-    const topPy = 65;
+    const isCompact = w < 460;
+    const groundPy = h - 48;
+    const topPy = 44;
     const flightH = groundPy - topPy;
 
-    // Convertidor de altitud en metros a píxeles Y
     const toPy = (altMeters: number) => groundPy - (Math.min(altMeters, hMax) / hMax) * flightH;
 
-    // 1. Fondo de la atmósfera según la altitud del cohete
-    // Gradiente dinámico vertical que simula las capas de la Tierra
+    // 1. Fondo atmosférico dual Claro/Oscuro
     const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
-    skyGrad.addColorStop(0, isDark ? '#020308' : '#f8fafc'); // Espacio exterior (negro estrellado)
-    skyGrad.addColorStop(0.2, isDark ? '#070b19' : '#f8fafc'); // Termosfera
-    skyGrad.addColorStop(0.45, isDark ? '#131b38' : '#f1f5f9'); // Mesosfera
-    skyGrad.addColorStop(0.7, '#1e3a8a'); // Estratosfera
-    skyGrad.addColorStop(0.9, '#38bdf8'); // Troposfera
-    skyGrad.addColorStop(1, '#bae6fd'); // Aire cerca del suelo
+    if (isDark) {
+      skyGrad.addColorStop(0, '#020308');
+      skyGrad.addColorStop(0.22, '#070b19');
+      skyGrad.addColorStop(0.45, '#131b38');
+      skyGrad.addColorStop(0.72, '#1e3a8a');
+      skyGrad.addColorStop(0.92, '#0369a1');
+      skyGrad.addColorStop(1, '#0c4a6e');
+    } else {
+      skyGrad.addColorStop(0, '#e2e8f0');
+      skyGrad.addColorStop(0.25, '#e0f2fe');
+      skyGrad.addColorStop(0.65, '#bae6fd');
+      skyGrad.addColorStop(1, '#7dd3fc');
+    }
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // Estrellas en el espacio superior (Y < flightH * 0.45)
-    ctx.fillStyle = '#ffffff';
-    for (let i = 0; i < 60; i++) {
-      const starX = (Math.sin(i * 193) * 0.5 + 0.5) * w;
-      const starY = (Math.cos(i * 73) * 0.5 + 0.5) * (groundPy * 0.48);
-      const starR = (i % 3 === 0 ? 1.5 : 0.8) * (Math.sin(Date.now() / 400 + i) * 0.3 + 0.7);
-      ctx.beginPath();
-      ctx.arc(starX, starY, Math.max(0.5, starR), 0, Math.PI * 2);
-      ctx.fill();
+    if (isDark) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      for (let i = 0; i < 55; i++) {
+        const starX = (Math.sin(i * 193) * 0.5 + 0.5) * w;
+        const starY = (Math.cos(i * 73) * 0.5 + 0.5) * (groundPy * 0.45);
+        const starR = i % 3 === 0 ? 1.4 : 0.8;
+        ctx.beginPath();
+        ctx.arc(starX, starY, starR, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
-    // Curvatura terrestre visible en la estratosfera y espacio
+    // Curvatura terrestre
     ctx.save();
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+    ctx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.25)' : 'rgba(2, 132, 199, 0.22)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(w / 2, h * 3.5, h * 3, Math.PI * 1.35, Math.PI * 1.65);
     ctx.stroke();
     ctx.restore();
 
-    // Capas Atmosféricas marcadas con líneas horizontales punteadas
-    const layers = [
-      { altKm: 0, label: '0 km (Suelo / Plataforma)', color: '#10b981' },
-      { altKm: 12, label: '12 km (Límite Troposfera)', color: '#38bdf8' },
-      { altKm: 35.1, label: '35,1 km (Fin Combustible: v = 1170 m/s)', color: '#f59e0b', key: true },
-      { altKm: 50, label: '50 km (Límite Estratosfera)', color: '#818cf8' },
-      { altKm: 85, label: '85 km (Límite Mesosfera)', color: '#c084fc' },
-      { altKm: 100, label: '100 km (Línea de Kármán - Límite del Espacio)', color: '#ec4899', key: true },
-      { altKm: 103.545, label: 'h_máx = 103,55 km (Apogeo t = 177 s)', color: '#f43f5e', key: true },
-    ];
+    // Capas Atmosféricas (separadas; 103.545 km encima de su línea, 100 km debajo de la suya)
+    const layers = isCompact
+      ? [
+          { altKm: 0, label: '0 km', color: isDark ? '#10b981' : '#047857', key: true, below: false },
+          { altKm: 35.1, label: '35,1 km (Fin comb.)', color: isDark ? '#f59e0b' : '#b45309', key: true, below: false },
+          { altKm: 85, label: '85 km (Mesosfera)', color: isDark ? '#c084fc' : '#6d28d9', key: false, below: false },
+          { altKm: 100, label: '100 km (Kármán)', color: isDark ? '#f472b6' : '#be185d', key: true, below: true },
+          { altKm: 103.545, label: 'h máx = 103,55 km', color: isDark ? '#fb7185' : '#be123c', key: true, below: false },
+        ]
+      : [
+          { altKm: 0, label: '0 km (Suelo / Plataforma)', color: isDark ? '#10b981' : '#047857', key: true, below: false },
+          { altKm: 12, label: '12 km (Límite Troposfera)', color: isDark ? '#7dd3fc' : '#0369a1', key: false, below: false },
+          { altKm: 35.1, label: '35,1 km (Fin comb.: v = 1170 m/s)', color: isDark ? '#f59e0b' : '#b45309', key: true, below: false },
+          { altKm: 50, label: '50 km (Límite Estratosfera)', color: isDark ? '#a5b4fc' : '#4338ca', key: false, below: false },
+          { altKm: 85, label: '85 km (Límite Mesosfera)', color: isDark ? '#c084fc' : '#6d28d9', key: false, below: false },
+          { altKm: 100, label: '100 km (Línea de Kármán - Espacio)', color: isDark ? '#f472b6' : '#be185d', key: true, below: true },
+          { altKm: 103.545, label: 'h máx = 103,55 km (Apogeo t = 177 s)', color: isDark ? '#fb7185' : '#be123c', key: true, below: false },
+        ];
+
+    const lineLeft = isCompact ? 10 : 20;
+    const lineRight = w - (isCompact ? 10 : 20);
 
     layers.forEach((l) => {
       const py = toPy(l.altKm * 1000);
-      ctx.strokeStyle = l.key ? l.color : 'rgba(255, 255, 255, 0.2)';
+      ctx.strokeStyle = l.key ? l.color : isDark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(51, 65, 85, 0.25)';
       ctx.lineWidth = l.key ? 1.5 : 1;
       if (l.key) ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.moveTo(35, py);
-      ctx.lineTo(w - 35, py);
+      ctx.moveTo(lineLeft, py);
+      ctx.lineTo(lineRight, py);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Etiqueta lateral
-      ctx.fillStyle = l.key ? l.color : 'rgba(226, 232, 240, 0.7)';
-      ctx.font = l.key ? 'bold 10px monospace' : '9px monospace';
+      ctx.fillStyle = l.color;
+      ctx.font = l.key ? (isCompact ? 'bold 9px monospace' : 'bold 10px monospace') : '9px monospace';
       ctx.textAlign = 'left';
-      ctx.fillText(l.label, 45, py - 4);
+      const ly = l.below ? Math.min(groundPy - 12, py + 12) : Math.max(16, py - 5);
+      ctx.fillText(l.label, lineLeft + 4, ly);
     });
 
     // 2. Plataforma de Lanzamiento en Tierra (y = 0)
-    ctx.fillStyle = '#1e293b';
+    ctx.fillStyle = isDark ? '#1e293b' : '#334155';
     ctx.fillRect(0, groundPy, w, h - groundPy);
-    // Superficie de césped / base
     ctx.fillStyle = '#059669';
     ctx.fillRect(0, groundPy - 3, w, 4);
 
-    // Torre de servicio / Gantry
-    const padX = w * 0.48;
+    // Torre de servicio a la derecha para no cruzar textos izquierdos
+    const padX = isCompact ? Math.round(w * 0.58) : Math.round(w * 0.68);
     ctx.strokeStyle = '#64748b';
     ctx.lineWidth = 1.5;
-    // Estructura reticulada
-    ctx.strokeRect(padX - 35, groundPy - 45, 16, 45);
-    for (let diag = groundPy - 45; diag < groundPy; diag += 10) {
+    ctx.strokeRect(padX - 30, groundPy - 42, 14, 42);
+    for (let diag = groundPy - 42; diag < groundPy; diag += 10) {
       ctx.beginPath();
-      ctx.moveTo(padX - 35, diag);
-      ctx.lineTo(padX - 19, diag + 10);
+      ctx.moveTo(padX - 30, diag);
+      ctx.lineTo(padX - 16, diag + 10);
       ctx.stroke();
     }
-    // Deflector de llamas
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(padX - 18, groundPy - 8, 36, 8);
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(padX - 16, groundPy - 8, 32, 8);
 
     // 3. Posición vertical del cohete
-    const rocketPy = toPy(rocketState.y);
+    const rocketPy = Math.max(topPy + 6, toPy(rocketState.y));
     const rocketPx = padX;
 
-    // Estela de humo y fuego (Trail vertical)
+    // Estela de humo y fuego
     if (t > 0 && rocketState.phase !== 'ground') {
       const trailGrad = ctx.createLinearGradient(rocketPx, rocketPy, rocketPx, groundPy);
       if (rocketState.phase === 'burn') {
@@ -242,7 +253,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
         trailGrad.addColorStop(0.8, 'rgba(255, 255, 255, 0.3)');
         trailGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
       } else {
-        trailGrad.addColorStop(0, 'rgba(148, 163, 184, 0.4)');
+        trailGrad.addColorStop(0, 'rgba(148, 163, 184, 0.45)');
         trailGrad.addColorStop(1, 'rgba(148, 163, 184, 0)');
       }
       ctx.strokeStyle = trailGrad;
@@ -253,26 +264,39 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
       ctx.stroke();
     }
 
-    // Dibujar Cohete Vectorial Realista
-    drawRealisticRocket(
-      ctx,
-      rocketPx,
-      rocketPy,
-      rocketState.v,
-      rocketState.phase,
-      t
-    );
+    drawRealisticRocket(ctx, rocketPx, rocketPy, rocketState.v, rocketState.phase, t, w, groundPy);
 
     // Pulso / Halo en eventos clave
     if (Math.abs(t - tBurn) < 1.5) {
-      // Evento: Fin de combustión
-      drawEventGlow(ctx, rocketPx, rocketPy, '#f59e0b', '¡Fin de combustible! (t = 60s, y = 35,1 km)');
+      drawEventGlow(
+        ctx,
+        rocketPx,
+        rocketPy,
+        isDark ? '#f59e0b' : '#b45309',
+        isCompact ? 'Fin comb. (60s)' : '¡Fin de combustible! (60s, 35,1 km)',
+        w,
+        groundPy
+      );
     } else if (Math.abs(t - tApex) < 2.0) {
-      // Evento: Apogeo
-      drawEventGlow(ctx, rocketPx, rocketPy, '#f43f5e', '¡APOGEO MÁXIMO! h = 103545 m (t = 177s)');
+      drawEventGlow(
+        ctx,
+        rocketPx,
+        rocketPy,
+        isDark ? '#fb7185' : '#be123c',
+        isCompact ? 'Apogeo 103,5km' : '¡APOGEO! h = 103 545 m (177s)',
+        w,
+        groundPy
+      );
     } else if (Math.abs(t - tTotal) < 2.0) {
-      // Evento: Impacto en tierra
-      drawEventGlow(ctx, rocketPx, groundPy, '#34d399', '¡Impacto en el suelo! (t = 320,9 s)');
+      drawEventGlow(
+        ctx,
+        rocketPx,
+        groundPy,
+        isDark ? '#34d399' : '#047857',
+        isCompact ? 'Impacto (320,9s)' : '¡Impacto en suelo! (320,9 s)',
+        w,
+        groundPy
+      );
     }
   }, [t, rocketState, tBurn, tApex, tTotal, hMax, activeTab, isDark, resizeTick]);
 
@@ -282,22 +306,26 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
     x: number,
     y: number,
     color: string,
-    text: string
+    text: string,
+    canvasW: number,
+    groundPy: number
   ) => {
     ctx.save();
-    const pulse = Math.sin(Date.now() / 120) * 0.3 + 0.7;
-    const glow = ctx.createRadialGradient(x, y, 5, x, y, 55);
-    glow.addColorStop(0, `${color}99`);
+    const glow = ctx.createRadialGradient(x, y, 5, x, y, 50);
+    glow.addColorStop(0, `${color}66`);
     glow.addColorStop(1, 'transparent');
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(x, y, 55, 0, Math.PI * 2);
+    ctx.arc(x, y, 50, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = color;
-    ctx.font = 'bold 12px system-ui';
+    ctx.font = canvasW < 440 ? 'bold 10px system-ui' : 'bold 11.5px system-ui';
     ctx.textAlign = 'center';
-    ctx.fillText(text, x, y - 28);
+    const tw = ctx.measureText(text).width;
+    const cx = Math.max(tw / 2 + 8, Math.min(canvasW - tw / 2 - 8, x));
+    const cy = Math.max(20, Math.min(groundPy - 16, y - 30));
+    ctx.fillText(text, cx, cy);
     ctx.restore();
   };
 
@@ -308,7 +336,9 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
     py: number,
     v: number,
     phase: 'ready' | 'burn' | 'coasting' | 'falling' | 'ground',
-    time: number
+    time: number,
+    canvasW: number,
+    groundPy: number
   ) => {
     ctx.save();
     ctx.translate(px, py);
@@ -408,14 +438,25 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
     ctx.save();
     ctx.translate(px, py);
 
-    // Etiqueta lateral con altitud y velocidad
-    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+    // Etiqueta lateral con altitud y velocidad (en lado derecho si entra, sino izquierdo para no salirse)
+    ctx.restore();
+    ctx.save();
+    const altTxt = `y = ${(rocketState.y / 1000).toFixed(2)} km`;
+    const velTxt = `v = ${v.toFixed(0)} m/s`;
     ctx.font = 'bold 10px monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText(`y = ${(rocketState.y / 1000).toFixed(2)} km`, 18, -4);
-    ctx.fillStyle = v >= 0 ? '#34d399' : '#f87171';
-    ctx.font = '9px monospace';
-    ctx.fillText(`v = ${v.toFixed(0)} m/s`, 18, 9);
+    const maxW = Math.max(ctx.measureText(altTxt).width, ctx.measureText(velTxt).width);
+    const fitsRight = px + 18 + maxW <= canvasW - 8;
+    const nearTowerLeft = !fitsRight && py >= groundPy - 56;
+    const lblX = fitsRight ? px + 18 : nearTowerLeft ? px - 36 : px - 18;
+    const lblAlign = fitsRight ? 'left' : 'right';
+    const safeY = Math.max(28, Math.min(groundPy - 18, py));
+
+    ctx.textAlign = lblAlign;
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0369a1';
+    ctx.fillText(altTxt, lblX, safeY - 4);
+    ctx.fillStyle = v >= 0 ? (isDark ? '#34d399' : '#047857') : isDark ? '#f87171' : '#b91c1c';
+    ctx.font = 'bold 9.5px monospace';
+    ctx.fillText(velTxt, lblX, safeY + 9);
 
     ctx.restore();
   };
@@ -431,7 +472,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
             </h3>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400">
-            Fase 1: a = 19,5 m/s² (1 min) | Fase 2: Partícula libre con g = 10 m/s² | h_máx = 103545 m
+            Fase 1: a = 19,5 m/s² (1 min) | Fase 2: Partícula libre con g = 10 m/s² | h<sub>máx</sub> = 103 545 m
           </p>
         </div>
 
@@ -443,7 +484,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'scenario'
                   ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/30'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               🚀 Escenario de Vuelo
@@ -453,7 +494,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'graph_y'
                   ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/30'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               📈 Gráfica Altura y(t)
@@ -463,31 +504,31 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
       </div>
 
       {activeTab === 'scenario' ? (
-        <div className="flex flex-col gap-4">
-          {/* Canvas */}
-          <div className="relative w-full h-[380px] sm:h-[440px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#060a14] transition-colors duration-300">
-            <canvas ref={canvasRef} className="w-full h-full block" />
-
-            {/* Insignia de fase del vuelo */}
-            <div className="absolute top-3 left-3 bg-slate-900/85 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700/60 text-xs font-mono text-slate-700 dark:text-slate-300 shadow-lg">
+        <div className="flex flex-col gap-3">
+          {/* Insignias de fase y capa atmosférica fuera del canvas */}
+          <div
+            data-audit-card="sim-status"
+            className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/85 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-mono"
+          >
+            <div>
               {rocketState.phase === 'ready' ? (
                 <span className="text-slate-700 dark:text-slate-300 font-semibold flex items-center gap-1.5">
-                  <Rocket className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400" />
+                  <Rocket className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400 shrink-0" />
                   Listo para despegue (Plataforma de lanzamiento)
                 </span>
               ) : rocketState.phase === 'burn' ? (
                 <span className="text-amber-700 dark:text-amber-300 font-semibold flex items-center gap-1.5">
-                  <Flame className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 animate-bounce" />
+                  <Flame className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 animate-bounce shrink-0" />
                   Fase 1: Propulsión activa (a = +19,5 m/s²)
                 </span>
               ) : rocketState.phase === 'coasting' ? (
                 <span className="text-sky-700 dark:text-cyan-300 font-semibold flex items-center gap-1.5">
-                  <Rocket className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400" />
+                  <Rocket className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400 shrink-0" />
                   Fase 2: Ascenso inercial libre (a = -10 m/s²)
                 </span>
               ) : rocketState.phase === 'falling' ? (
                 <span className="text-rose-700 dark:text-rose-300 font-semibold flex items-center gap-1.5">
-                  <Compass className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400" />
+                  <Compass className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400 shrink-0" />
                   Fase 3: Caída libre balística (a = -10 m/s²)
                 </span>
               ) : (
@@ -497,19 +538,25 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
               )}
             </div>
 
-            {/* Insignia de capa atmosférica */}
-            <div className="absolute top-3 right-3 bg-slate-900/85 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700/60 text-xs font-mono text-sky-700 dark:text-cyan-300 shadow-lg">
-              <Globe className="w-3.5 h-3.5 inline mr-1 text-sky-700 dark:text-cyan-400" />
-              {rocketState.y < 12000
-                ? 'Troposfera'
-                : rocketState.y < 50000
-                ? 'Estratosfera'
-                : rocketState.y < 85000
-                ? 'Mesosfera'
-                : rocketState.y < 100000
-                ? 'Termosfera'
-                : '🚀 Espacio Exterior (Línea de Kármán superada)'}
+            <div className="flex items-center gap-1 text-sky-700 dark:text-cyan-300 font-semibold">
+              <Globe className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400 shrink-0" />
+              <span>
+                {rocketState.y < 12000
+                  ? 'Troposfera'
+                  : rocketState.y < 50000
+                  ? 'Estratosfera'
+                  : rocketState.y < 85000
+                  ? 'Mesosfera'
+                  : rocketState.y < 100000
+                  ? 'Termosfera'
+                  : 'Espacio Exterior (Kármán)'}
+              </span>
             </div>
+          </div>
+
+          {/* Canvas */}
+          <div className="relative w-full h-[380px] sm:h-[440px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#060a14] transition-colors duration-300">
+            <canvas ref={canvasRef} className="w-full h-full block" />
           </div>
 
           {/* Telemetría */}
@@ -621,7 +668,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
                     setT(tBurn);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900 border border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300 text-xs font-bold transition-colors cursor-pointer"
                 >
                   🔥 t = 60 s (Fin combustible)
                 </button>
@@ -630,7 +677,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
                     setT(tApex);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900 border border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-300 text-xs font-bold transition-colors cursor-pointer"
                 >
                   🚀 t = 177 s (Apogeo máx)
                 </button>
@@ -639,7 +686,7 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
                     setT(tTotal);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900 border border-emerald-300 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300 text-xs font-bold transition-colors cursor-pointer"
                 >
                   💥 t = 320,9 s (Impacto)
                 </button>
@@ -707,13 +754,13 @@ export const RocketAscentCanvas: React.FC<RocketAscentCanvasProps> = ({ config }
                 {
                   t: 60,
                   val: 35100,
-                  label: '🔥 Agotamiento de combustible (60s, 35100m, v = 1170 m/s)',
+                  label: '🔥 Fin comb. (60s, 35,1 km)',
                   color: '#f59e0b',
                 },
                 {
                   t: 177,
                   val: 103545,
-                  label: '🚀 Apogeo y Altura Máxima (177s, 103545m)',
+                  label: '🚀 Apogeo (177s, 103,5 km)',
                   color: '#f43f5e',
                 },
                 {

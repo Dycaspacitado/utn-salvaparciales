@@ -1168,6 +1168,8 @@ export interface Exercise {
   unitId: string; // "optica"
   number: number; // 1
   title: string;
+  shortTitle?: string;
+  shortSummary?: string;
   sourcePdf: string; // "0-OPTICA_GEOMETRICA.pdf"
   officialExerciseRef: string; // "Problema 1 (Guía 0)"
   difficulty: 'Básico' | 'Intermedio' | 'Avanzado' | 'Típico de Parcial';

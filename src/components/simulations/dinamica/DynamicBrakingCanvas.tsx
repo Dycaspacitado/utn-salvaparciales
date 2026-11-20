@@ -84,10 +84,11 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
     // 1. HUD FIJO EN POSICIÓN ESTÁTICA (Esquina Superior Izquierda)
     //    Para que los valores de velocidad y fuerza NUNCA se muevan en el aire
     // =========================================================================
-    const hudX = 20;
-    const hudY = 18;
-    const hudW = 210;
-    const hudH = 105;
+    const isCompact = width < 620;
+    const hudX = isCompact ? 12 : 20;
+    const hudY = isCompact ? 10 : 18;
+    const hudW = isCompact ? Math.min(200, width - 24) : 210;
+    const hudH = isCompact ? 84 : 105;
 
     ctx.save();
     ctx.fillStyle = isDark ? 'rgba(22, 27, 34, 0.92)' : 'rgba(255, 255, 255, 0.95)';
@@ -102,51 +103,74 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
     ctx.font = 'bold 10px ui-monospace, monospace';
     ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
     ctx.textAlign = 'left';
-    ctx.fillText('TELEMETRÍA INSTANTÁNEA (SI)', hudX + 12, hudY + 18);
+    ctx.fillText(hudW >= 195 ? 'TELEMETRÍA INSTANTÁNEA (SI)' : 'TELEMETRÍA SI', hudX + 12, hudY + (isCompact ? 16 : 18));
 
     // Línea separadora
     ctx.strokeStyle = isDark ? '#334155' : '#e2e8f0';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(hudX + 10, hudY + 25);
-    ctx.lineTo(hudX + hudW - 10, hudY + 25);
+    ctx.moveTo(hudX + 10, hudY + (isCompact ? 22 : 25));
+    ctx.lineTo(hudX + hudW - 10, hudY + (isCompact ? 22 : 25));
     ctx.stroke();
 
     // Valores fijos
-    ctx.font = '11px ui-monospace, monospace';
+    const row1Y = hudY + (isCompact ? 38 : 44);
+    const row2Y = hudY + (isCompact ? 56 : 64);
+    const row3Y = hudY + (isCompact ? 74 : 84);
+    const valX = hudX + hudW - 12;
+
+    ctx.font = isCompact ? '10px ui-monospace, monospace' : '11px ui-monospace, monospace';
     ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-    ctx.fillText('Velocidad v(t):', hudX + 12, hudY + 44);
-    ctx.font = 'bold 12px ui-monospace, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('Velocidad v(t):', hudX + 12, row1Y);
+    ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
     ctx.fillStyle = '#06b6d4';
-    ctx.fillText(`${currentVel.toFixed(1)} m/s`, hudX + 125, hudY + 44);
+    ctx.textAlign = 'right';
+    ctx.fillText(`${currentVel.toFixed(1)} m/s`, valX, row1Y);
 
-    ctx.font = '11px ui-monospace, monospace';
+    ctx.font = isCompact ? '10px ui-monospace, monospace' : '11px ui-monospace, monospace';
     ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-    ctx.fillText('Fuerza Neta ΣFx:', hudX + 12, hudY + 64);
-    ctx.font = 'bold 12px ui-monospace, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(isCompact ? 'Fuerza Neta:' : 'Fuerza Neta ΣFx:', hudX + 12, row2Y);
+    ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
     ctx.fillStyle = '#ef4444';
-    ctx.fillText(`-10.0 N`, hudX + 125, hudY + 64);
+    ctx.textAlign = 'right';
+    ctx.fillText('-10.0 N', valX, row2Y);
 
-    ctx.font = '11px ui-monospace, monospace';
+    ctx.font = isCompact ? '10px ui-monospace, monospace' : '11px ui-monospace, monospace';
     ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-    ctx.fillText('Aceleración a:', hudX + 12, hudY + 84);
-    ctx.font = 'bold 12px ui-monospace, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(isCompact ? 'Aceleración:' : 'Aceleración a:', hudX + 12, row3Y);
+    ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
     ctx.fillStyle = '#f59e0b';
-    ctx.fillText(`${acceleration.toFixed(2)} m/s²`, hudX + 125, hudY + 84);
+    ctx.textAlign = 'right';
+    ctx.fillText(`${acceleration.toFixed(2)} m/s²`, valX, row3Y);
     ctx.restore();
 
     // =========================================================================
     // 2. PISTA FÍSICA Y REGLA MÉTRICA LIMPIA
     // =========================================================================
-    const fbdWidth = 260;
-    const marginX = 35;
-    const trackWidth = width - marginX - fbdWidth - 35;
-    const groundY = height * 0.72;
+    const blockW = isCompact ? 44 : 54;
+    const blockH = isCompact ? 30 : 38;
+    const fbdWidth = isCompact ? width - 16 : (width < 760 ? 248 : 260);
+    const marginX = isCompact ? 42 : (width < 760 ? 28 : 35);
+    const fbdBoxLeft = isCompact ? 8 : width - fbdWidth - 15;
+    const trackWidth = isCompact
+      ? Math.max(120, width - marginX - blockW - 14)
+      : Math.max(160, fbdBoxLeft - marginX - 24);
+    const groundY = isCompact ? Math.round(height * 0.39) : height * 0.72;
 
     // Superficie horizontal (sin texto que colisione)
-    drawSurfaceWithHatching(ctx, marginX - 15, groundY, marginX + trackWidth + 20, isDark, '');
+    drawSurfaceWithHatching(
+      ctx,
+      isCompact ? 14 : marginX - 15,
+      groundY,
+      isCompact ? width - 14 : marginX + trackWidth + 16,
+      isDark,
+      ''
+    );
 
-    // Regla métrica: marcas claras cada 200 metros
+    // Regla métrica: en compacto [0, 500, 1000] para evitar colisiones
     const pxPerMeter = trackWidth / dStop;
     ctx.strokeStyle = isDark ? '#475569' : '#cbd5e1';
     ctx.lineWidth = 1;
@@ -154,7 +178,8 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
     ctx.font = '10px ui-monospace, monospace';
     ctx.textAlign = 'center';
 
-    [0, 200, 400, 600, 800, 1000].forEach((dist) => {
+    const ticks = isCompact ? [0, 500, 1000] : [0, 200, 400, 600, 800, 1000];
+    ticks.forEach((dist) => {
       const px = marginX + dist * pxPerMeter;
       ctx.beginPath();
       ctx.moveTo(px, groundY);
@@ -163,25 +188,33 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
       ctx.fillText(`${dist}m`, px, groundY + 20);
     });
 
-    // Subtítulo técnico debajo de la regla
-    ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
-    ctx.font = '9.5px ui-monospace, monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('Superficie horizontal lisa · Fuerza de frenado constante en sentido opuesto', marginX, groundY + 36);
+    // Subtítulo técnico debajo de la regla (solo si entra limpio sin invadir el DCL)
+    if (!isCompact) {
+      ctx.save();
+      ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+      ctx.font = '9.5px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      const maxSubW = fbdBoxLeft - marginX - 10;
+      const fullSub = 'Superficie horizontal lisa · Fuerza de frenado constante en sentido opuesto';
+      const shortSub = 'Superficie lisa · Fuerza de frenado opuesta';
+      const subText = ctx.measureText(fullSub).width <= maxSubW ? fullSub : shortSub;
+      if (ctx.measureText(subText).width <= maxSubW) {
+        ctx.fillText(subText, marginX, groundY + 36);
+      }
+      ctx.restore();
+    }
 
     // =========================================================================
     // 3. BLOQUE MÓVIL (Con vectores nítidos y sin etiquetas flotando en el vacío)
     // =========================================================================
-    const blockW = 54;
-    const blockH = 38;
     const blockX = marginX + currentPos * pxPerMeter;
     const blockY = groundY - blockH;
 
     // Ruedas / base
     ctx.fillStyle = isDark ? '#475569' : '#64748b';
     ctx.beginPath();
-    ctx.arc(blockX + 12, groundY - 3, 4, 0, Math.PI * 2);
-    ctx.arc(blockX + blockW - 12, groundY - 3, 4, 0, Math.PI * 2);
+    ctx.arc(blockX + 10, groundY - 3, isCompact ? 3 : 4, 0, Math.PI * 2);
+    ctx.arc(blockX + blockW - 10, groundY - 3, isCompact ? 3 : 4, 0, Math.PI * 2);
     ctx.fill();
 
     // Cuerpo del bloque
@@ -194,13 +227,14 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
     ctx.stroke();
 
     ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-    ctx.font = 'bold 10px ui-monospace, monospace';
+    ctx.font = isCompact ? 'bold 9.5px ui-monospace, monospace' : 'bold 10px ui-monospace, monospace';
     ctx.textAlign = 'center';
     ctx.fillText('50 kg', blockX + blockW / 2, blockY + blockH / 2 + 3);
 
     // Vector velocidad v (hacia la derecha) - Longitud proporcional
     if (currentVel > 0.2) {
-      const vArrowLen = (currentVel / v0Ms) * 60;
+      const maxVLen = isCompact ? 34 : 60;
+      const vArrowLen = (currentVel / v0Ms) * maxVLen;
       drawVectorArrow(
         ctx,
         blockX + blockW,
@@ -214,7 +248,7 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
     }
 
     // Vector Fuerza de Frenado F_freno (hacia la izquierda, constante)
-    const fArrowLen = 45;
+    const fArrowLen = isCompact ? 28 : 45;
     drawVectorArrow(
       ctx,
       blockX,
@@ -230,10 +264,10 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
     // 4. DIAGRAMA DE CUERPO LIBRE (DCL) GRANDE, PROMINENTE Y CENTRADO
     //    Sin espacio gris desperdiciado abajo y con vectores amplios y nítidos
     // =========================================================================
-    const fbdX = width - fbdWidth / 2 - 15;
     const fbdBoxW = fbdWidth;
-    const fbdBoxH = height - 24;
-    const fbdTopY = 12;
+    const fbdX = isCompact ? width / 2 : width - fbdBoxW / 2 - 15;
+    const fbdTopY = isCompact ? Math.round(height * 0.46) : 12;
+    const fbdBoxH = isCompact ? height - fbdTopY - 8 : height - 24;
 
     // Caja contenedora de DCL
     ctx.save();
@@ -246,76 +280,81 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
     ctx.stroke();
 
     // Encabezado del DCL
-    ctx.font = 'bold 12px ui-monospace, monospace';
+    ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
     ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
     ctx.textAlign = 'center';
-    ctx.fillText('DIAGRAMA DE CUERPO LIBRE', fbdX, fbdTopY + 22);
+    ctx.fillText('DIAGRAMA DE CUERPO LIBRE', fbdX, fbdTopY + (isCompact ? 18 : 22));
 
     ctx.font = '9.5px ui-monospace, monospace';
     ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-    ctx.fillText('(m = 50 kg · Frenado Dinámico)', fbdX, fbdTopY + 37);
+    ctx.fillText('(m = 50 kg · Frenado Dinámico)', fbdX, fbdTopY + (isCompact ? 32 : 37));
 
     // -------------------------------------------------------------------------
     // TARJETA DE ECUACIONES COMPACTA AL PIE (Ajustada a su contenido exacto)
     // -------------------------------------------------------------------------
-    const eqCardH = 126;
-    const eqCardY = fbdTopY + fbdBoxH - eqCardH - 12;
-    const eqCardW = fbdBoxW - 16;
+    const eqCardH = isCompact ? 88 : 126;
+    const eqCardY = fbdTopY + fbdBoxH - eqCardH - (isCompact ? 8 : 12);
+    const eqCardW = fbdBoxW - (isCompact ? 14 : 16);
     const eqCardX = fbdX - eqCardW / 2;
 
     // Origen del DCL perfectamente centrado en todo el espacio superior disponible
-    const originY = Math.round((fbdTopY + 48 + eqCardY) / 2);
+    const dclHeaderBot = fbdTopY + (isCompact ? 38 : 48);
+    const originY = Math.round((dclHeaderBot + eqCardY) / 2);
+    const axisHalfW = isCompact ? 64 : 100;
+    const axisHalfH = isCompact ? 50 : 85;
+    const vecVLen = isCompact ? 42 : 75;
+    const vecHLen = isCompact ? 46 : 80;
 
     // Ejes cartesianos auxiliares amplios y elegantes
     ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
     ctx.lineWidth = 1;
     ctx.setLineDash([2, 4]);
     ctx.beginPath();
-    ctx.moveTo(fbdX - 100, originY);
-    ctx.lineTo(fbdX + 100, originY);
-    ctx.moveTo(fbdX, originY - 85);
-    ctx.lineTo(fbdX, originY + 85);
+    ctx.moveTo(fbdX - axisHalfW, originY);
+    ctx.lineTo(fbdX + axisHalfW, originY);
+    ctx.moveTo(fbdX, originY - axisHalfH);
+    ctx.lineTo(fbdX, originY + axisHalfH);
     ctx.stroke();
     ctx.setLineDash([]);
 
     ctx.font = 'bold 10px ui-monospace, monospace';
     ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
-    ctx.fillText('+y', fbdX, originY - 92);
-    ctx.fillText('+x', fbdX + 108, originY + 3);
+    ctx.fillText('+y', fbdX, originY - axisHalfH - 6);
+    ctx.fillText('+x', fbdX + axisHalfW + 8, originY + 3);
 
     // =========================================================================
-    // VECTORES DE FUERZA GRANDES Y VISIBLES (Longitud 75px - 80px)
+    // VECTORES DE FUERZA GRANDES Y VISIBLES
     // =========================================================================
-    // Fuerza Normal (Hacia arriba - 75px)
-    drawVectorArrow(ctx, fbdX, originY, fbdX, originY - 75, '#10b981', 'N', {
+    // Fuerza Normal (Hacia arriba)
+    drawVectorArrow(ctx, fbdX, originY, fbdX, originY - vecVLen, '#10b981', 'N', {
       labelPosition: 'right',
       subLabel: '500 N',
       showBgPill: true,
       lineWidth: 3,
-      arrowHeadSize: 11,
+      arrowHeadSize: isCompact ? 9 : 11,
     });
 
-    // Fuerza Peso (Hacia abajo - 75px)
-    drawVectorArrow(ctx, fbdX, originY, fbdX, originY + 75, '#f59e0b', 'P', {
+    // Fuerza Peso (Hacia abajo)
+    drawVectorArrow(ctx, fbdX, originY, fbdX, originY + vecVLen, '#f59e0b', 'P', {
       labelPosition: 'right',
       subLabel: '500 N',
       showBgPill: true,
       lineWidth: 3,
-      arrowHeadSize: 11,
+      arrowHeadSize: isCompact ? 9 : 11,
     });
 
-    // Fuerza Opuesta de Frenado (Hacia la izquierda - 80px)
-    drawVectorArrow(ctx, fbdX, originY, fbdX - 80, originY, '#ef4444', 'F_op', {
+    // Fuerza Opuesta de Frenado (Hacia la izquierda)
+    drawVectorArrow(ctx, fbdX, originY, fbdX - vecHLen, originY, '#ef4444', 'F_op', {
       labelPosition: 'above',
       subLabel: '10 N',
       showBgPill: true,
       lineWidth: 3,
-      arrowHeadSize: 11,
+      arrowHeadSize: isCompact ? 9 : 11,
     });
 
     // Partícula puntual central prominente
     ctx.beginPath();
-    ctx.arc(fbdX, originY, 8, 0, Math.PI * 2);
+    ctx.arc(fbdX, originY, isCompact ? 6 : 8, 0, Math.PI * 2);
     ctx.fillStyle = '#06b6d4';
     ctx.fill();
     ctx.strokeStyle = isDark ? '#f8fafc' : '#0f172a';
@@ -333,31 +372,45 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
 
     // Rótulos de ecuaciones de Newton sin espacio sobrante
     ctx.textAlign = 'left';
-    const leftPad = eqCardX + 12;
-    let currTextY = eqCardY + 18;
+    const leftPad = eqCardX + (isCompact ? 10 : 12);
+    let currTextY = eqCardY + (isCompact ? 15 : 18);
 
     ctx.font = 'bold 10px ui-monospace, monospace';
     ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
     ctx.fillText('LEYES DE NEWTON (DCL):', leftPad, currTextY);
 
-    currTextY += 19;
-    ctx.font = '10px ui-monospace, monospace';
-    ctx.fillStyle = '#10b981';
-    ctx.fillText('• Eje Y (Equilibrio vertical):', leftPad, currTextY);
-    currTextY += 15;
-    ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-    ctx.fillText('  N - P = 0  ⇒  N = 500 N', leftPad, currTextY);
+    if (isCompact) {
+      ctx.font = '9.5px ui-monospace, monospace';
+      currTextY += 17;
+      ctx.fillStyle = '#10b981';
+      ctx.fillText('• Y: N - P = 0 ⇒ N = 500 N', leftPad, currTextY);
+      currTextY += 17;
+      ctx.fillStyle = '#ef4444';
+      ctx.fillText('• X: ΣFx = -F_op = m · a', leftPad, currTextY);
+      currTextY += 17;
+      ctx.font = 'bold 10px ui-monospace, monospace';
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillText('  a = -10N / 50kg = -0.20 m/s²', leftPad, currTextY);
+    } else {
+      currTextY += 19;
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.fillStyle = '#10b981';
+      ctx.fillText('• Eje Y (Equilibrio vertical):', leftPad, currTextY);
+      currTextY += 15;
+      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+      ctx.fillText('  N - P = 0  ⇒  N = 500 N', leftPad, currTextY);
 
-    currTextY += 19;
-    ctx.fillStyle = '#ef4444';
-    ctx.fillText('• Eje X (Fuerza neta / 2da Ley):', leftPad, currTextY);
-    currTextY += 15;
-    ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-    ctx.fillText('  Σ Fx = -F_op = m · a', leftPad, currTextY);
-    currTextY += 15;
-    ctx.font = 'bold 10.5px ui-monospace, monospace';
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillText('  a = -10N / 50kg = -0.20 m/s²', leftPad, currTextY);
+      currTextY += 19;
+      ctx.fillStyle = '#ef4444';
+      ctx.fillText('• Eje X (Fuerza neta / 2da Ley):', leftPad, currTextY);
+      currTextY += 15;
+      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+      ctx.fillText('  Σ Fx = -F_op = m · a', leftPad, currTextY);
+      currTextY += 15;
+      ctx.font = 'bold 10.5px ui-monospace, monospace';
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillText('  a = -10N / 50kg = -0.20 m/s²', leftPad, currTextY);
+    }
 
     ctx.restore();
   }, [time, currentPos, currentVel, dStop, v0Ms, massKg, fFrictionN, acceleration, isDark, resizeTick]);

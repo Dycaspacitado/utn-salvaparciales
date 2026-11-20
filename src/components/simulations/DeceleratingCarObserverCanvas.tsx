@@ -27,8 +27,9 @@ export const DeceleratingCarObserverCanvas: React.FC<DeceleratingCarObserverCanv
   const currentX = getX(t);
   const currentV = getV(t);
 
-  // Animación continua
+  // Animación continua (solo activa durante Play)
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp = performance.now();
 
@@ -36,16 +37,14 @@ export const DeceleratingCarObserverCanvas: React.FC<DeceleratingCarObserverCanv
       const dt = (now - lastStamp) / 1000;
       lastStamp = now;
 
-      if (isPlaying) {
-        setT((prev) => {
-          const next = prev + dt * 1.5; // Escala de tiempo razonable
-          if (next >= 14) {
-            setIsPlaying(false);
-            return 14;
-          }
-          return next;
-        });
-      }
+      setT((prev) => {
+        const next = prev + dt * 1.5; // Escala de tiempo razonable
+        if (next >= 14) {
+          setIsPlaying(false);
+          return 14;
+        }
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -72,139 +71,215 @@ export const DeceleratingCarObserverCanvas: React.FC<DeceleratingCarObserverCanv
     const width = rect.width;
     const height = rect.height;
 
-    // Fondo cielo nocturno / horizonte
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, height * 0.5);
-    skyGrad.addColorStop(0, isDark ? '#040711' : '#f8fafc');
+    // Limpieza explícita de fotograma completo
+    ctx.fillStyle = isDark ? '#040711' : '#f1f5f9';
+    ctx.fillRect(0, 0, width, height);
+
+    // Bandas verticales: cielo superior y asfalto inferior
+    const roadY = Math.round(height * 0.42);
+    const roadHeight = height - roadY;
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, roadY);
+    skyGrad.addColorStop(0, isDark ? '#040711' : '#e0f2fe');
     skyGrad.addColorStop(1, isDark ? '#091326' : '#f8fafc');
     ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, width, height * 0.5);
+    ctx.fillRect(0, 0, width, roadY);
 
-    // Carretera de Asfalto (de 50% de altura a la base)
-    const roadY = height * 0.5;
-    const roadHeight = height * 0.5;
-    ctx.fillStyle = '#0f172a';
+    // Carretera de asfalto (alto contraste en ambos temas)
+    ctx.fillStyle = isDark ? '#0f172a' : '#334155';
     ctx.fillRect(0, roadY, width, roadHeight);
 
-    // Mapeo horizontal: X de 0 a 540 metros
-    const paddingX = 40;
-    const maxTrackX = 530;
-    const availableWidth = width - paddingX * 2;
-    const toPx = (m: number) => paddingX + (m / maxTrackX) * availableWidth;
-
-    // Líneas de carril discontinuas
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 4;
+    // Borde superior de la calzada
+    ctx.strokeStyle = isDark ? '#334155' : '#64748b';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(paddingX, roadY + roadHeight * 0.45);
-    ctx.lineTo(width - paddingX, roadY + roadHeight * 0.45);
+    ctx.moveTo(0, roadY);
+    ctx.lineTo(width, roadY);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([16, 12]);
+    // Mapeo horizontal: X de 0 a 530 metros (margen suficiente para chasis y flecha en t=0)
+    const paddingX = width < 400 ? 32 : 44;
+    const maxTrackX = 530;
+    const availableWidth = Math.max(40, width - paddingX * 2);
+    const toPx = (m: number) => paddingX + (m / maxTrackX) * availableWidth;
+
+    // Posición vertical del automóvil y de la línea discontinua del carril
+    const carY = roadY + Math.round(roadHeight * 0.44);
+    const laneY = carY + 30;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([14, 10]);
     ctx.beginPath();
-    ctx.moveTo(paddingX, roadY + roadHeight * 0.45);
-    ctx.lineTo(width - paddingX, roadY + roadHeight * 0.45);
+    ctx.moveTo(paddingX - 10, laneY);
+    ctx.lineTo(width - paddingX + 10, laneY);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Mojones kilométricos en la banquina (evitar colisión 480m vs 500m)
-    const markers = [0, 100, 200, 300, 400, 480, 500];
-    markers.forEach((m) => {
+    // Regla métrica inferior dedicada (separada de auto, vectores y vértice)
+    const rulerY = height - 62;
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(paddingX, rulerY);
+    ctx.lineTo(width - paddingX, rulerY);
+    ctx.stroke();
+
+    // Mojones kilométricos con control estricto de intervalos ocupados (0 solapes en 280px+)
+    const usedTickRanges: Array<[number, number]> = [];
+    const rangeFree = (left: number, right: number) =>
+      !usedTickRanges.some(([l, r]) => !(right + 6 <= l || left - 6 >= r));
+
+    const drawTickPost = (m: number, color: string) => {
       const px = toPx(m);
-      const isKey = m === 480 || m === 500;
+      ctx.fillStyle = color;
+      ctx.fillRect(px - 1.5, rulerY - 7, 3, 12);
+    };
 
-      // Poste de mojón
-      ctx.fillStyle = isKey ? (m === 480 ? '#38bdf8' : '#f43f5e') : '#475569';
-      ctx.fillRect(px - 1.5, roadY - 14, 3, 14);
+    // Dibujar todos los postes
+    [0, 100, 200, 300, 400, 480, 500].forEach((m) => {
+      const c = m === 480 ? '#38bdf8' : m === 500 ? '#fb7185' : '#94a3b8';
+      drawTickPost(m, c);
+    });
 
-      // En anchuras reducidas o cerca del vértice, separar 480m (izquierda/abajo) y 500m (arriba/derecha)
-      ctx.font = isKey ? 'bold 10px monospace' : '9px monospace';
-      ctx.fillStyle = isKey ? (m === 480 ? (isDark ? '#38bdf8' : '#0284c7') : '#f43f5e') : '#64748b';
-      if (m === 480) {
-        ctx.textAlign = 'right';
-        ctx.fillText('480m', px - 5, roadY - 17);
-      } else if (m === 500) {
-        ctx.textAlign = 'left';
-        ctx.fillText('500m', Math.min(width - 34, px + 5), roadY - 17);
-      } else {
-        ctx.textAlign = 'center';
-        ctx.fillText(`${m}m`, px, roadY - 18);
+    // Priorizar 480m y 500m antes que los intermedios para evitar choques en 375px
+    const px480 = toPx(480);
+    ctx.font = 'bold 10px monospace';
+    const tw480 = ctx.measureText('480m').width;
+    const x480Right = Math.max(tw480 + 6, px480 - 4);
+    ctx.fillStyle = '#38bdf8';
+    ctx.textAlign = 'right';
+    ctx.fillText('480m', x480Right, rulerY + 17);
+    usedTickRanges.push([x480Right - tw480, x480Right]);
+
+    const px500 = toPx(500);
+    const tw500 = ctx.measureText('500m').width;
+    const x500Left = Math.min(width - tw500 - 6, px500 + 4);
+    ctx.fillStyle = '#fda4af';
+    ctx.textAlign = 'left';
+    ctx.fillText('500m', x500Left, rulerY + 17);
+    usedTickRanges.push([x500Left, x500Left + tw500]);
+
+    ctx.font = '9px monospace';
+    ctx.fillStyle = '#cbd5e1';
+    ctx.textAlign = 'center';
+    [0, 100, 200, 300, 400].forEach((m) => {
+      const px = toPx(m);
+      const lbl = `${m}m`;
+      const tw = ctx.measureText(lbl).width;
+      const left = px - tw / 2;
+      const right = px + tw / 2;
+      if (left >= 6 && right <= width - 6 && rangeFree(left, right)) {
+        ctx.fillText(lbl, px, rulerY + 17);
+        usedTickRanges.push([left, right]);
       }
     });
 
-    // Observador en x = 480 m (Banquina superior)
+    // Observador en x = 480 m (Banquina superior, dentro del cielo)
     const obsPx = toPx(xObs);
     const obsY = roadY - 2;
     drawHumanObserver(ctx, obsPx, obsY, currentX > xObs ? 1 : -1);
 
-    // Cartel del Observador (clamped para no salirse por derecha)
-    const obsPillW = 108;
+    // Cartel del Observador medido y clampeado sobre el cielo
+    const obsLabel = 'Observador (480 m)';
+    ctx.font = width < 400 ? 'bold 9px Inter, sans-serif' : 'bold 9.5px Inter, sans-serif';
+    const obsPillW = Math.ceil(ctx.measureText(obsLabel).width) + 18;
+    const obsPillH = 22;
     const obsPillX = Math.max(8, Math.min(width - obsPillW - 8, obsPx - obsPillW / 2));
-    ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.85)' : 'rgba(240, 249, 255, 0.94)';
+    const obsPillY = Math.max(12, roadY - 76);
+
+    ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.96)';
     ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.roundRect(obsPillX, obsY - 58, obsPillW, 20, 6);
+    ctx.roundRect(obsPillX, obsPillY, obsPillW, obsPillH, 6);
     ctx.fill();
     ctx.stroke();
-    ctx.font = 'bold 9px Inter, sans-serif';
-    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0369a1';
     ctx.textAlign = 'center';
-    ctx.fillText('👤 Observador (480m)', obsPillX + obsPillW / 2, obsY - 45);
+    ctx.textBaseline = 'middle';
+    ctx.fillText(obsLabel, obsPillX + obsPillW / 2, obsPillY + obsPillH / 2 + 0.5);
+    ctx.textBaseline = 'alphabetic';
 
-    // Meta / Punto de Retorno en x = 500 m
+    // Meta / Punto de Retorno en x = 500 m + pastilla dentro del canvas
     const turnPx = toPx(500);
-    ctx.strokeStyle = 'rgba(244, 63, 94, 0.6)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+    ctx.lineWidth = 1.75;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
     ctx.moveTo(turnPx, roadY);
-    ctx.lineTo(turnPx, roadY + roadHeight);
+    ctx.lineTo(turnPx, rulerY);
     ctx.stroke();
     ctx.setLineDash([]);
 
+    const vPillText = 'Vértice: x = 500 m (v = 0)';
     ctx.font = 'bold 9.5px Inter, sans-serif';
-    ctx.fillStyle = isDark ? '#fb7185' : '#e11d48';
-    ctx.textAlign = 'right';
-    ctx.fillText('🛑 Vértice x_max = 500m (v=0)', Math.min(width - 10, turnPx), roadY + roadHeight + 16);
+    const vPillW = Math.ceil(ctx.measureText(vPillText).width) + 18;
+    const vPillH = 22;
+    const vPillX = Math.max(8, Math.min(width - vPillW - 8, turnPx - vPillW + 12));
+    const vPillY = height - 28;
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.70)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(vPillX, vPillY, vPillW, vPillH, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fda4af';
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(vPillText, vPillX + vPillW / 2, vPillY + vPillH / 2 + 0.5);
+    ctx.textBaseline = 'alphabetic';
 
     // Automóvil en la posición actual
     const carPx = toPx(currentX);
-    const carY = roadY + roadHeight * 0.28;
     const isMovingForward = currentV >= 0;
     drawRealisticSportsCar(ctx, carPx, carY, isMovingForward, currentV, t);
 
-    // Vector Aceleración (rojo apuntando hacia la izquierda SIEMPRE)
-    ctx.strokeStyle = isDark ? '#f87171' : '#dc2626';
+    // Carril dedicado de Aceleración (rojo, arriba de la velocidad, siempre hacia la izquierda)
+    const accelLen = width < 400 ? 22 : 35;
+    const aArrowY = roadY + 34;
+    const aEndX = Math.max(10, carPx - accelLen);
+    ctx.strokeStyle = '#f87171';
     ctx.fillStyle = '#f87171';
     ctx.lineWidth = 2.5;
-    const accelLen = 35;
     ctx.beginPath();
-    ctx.moveTo(carPx, carY - 28);
-    ctx.lineTo(carPx - accelLen, carY - 28);
+    ctx.moveTo(carPx, aArrowY);
+    ctx.lineTo(aEndX, aArrowY);
     ctx.stroke();
-    drawArrowHead(ctx, carPx, carY - 28, carPx - accelLen, carY - 28, '#f87171');
-    ctx.font = 'bold 10px monospace';
-    ctx.textAlign = 'right';
-    ctx.fillText('a = -10 m/s²', carPx - accelLen - 6, carY - 25);
+    drawArrowHead(ctx, carPx, aArrowY, aEndX, aArrowY, '#f87171');
 
-    // Vector Velocidad (verde, cambia de sentido)
+    const aLabel = 'a = -10 m/s²';
+    ctx.font = width < 400 ? 'bold 9.5px monospace' : 'bold 10px monospace';
+    const aTw = ctx.measureText(aLabel).width;
+    const aMidX = (carPx + aEndX) / 2;
+    const aLabelX = Math.max(aTw / 2 + 8, Math.min(width - aTw / 2 - 8, aMidX));
+    ctx.textAlign = 'center';
+    ctx.fillText(aLabel, aLabelX, aArrowY - 12);
+
+    // Carril dedicado de Velocidad (verde, cambia de sentido, encima de la cabina del auto)
     if (Math.abs(currentV) > 0.5) {
       const vDir = currentV > 0 ? 1 : -1;
-      const vLen = Math.min(60, Math.abs(currentV) * 0.65) * vDir;
-      ctx.strokeStyle = isDark ? '#34d399' : '#047857';
+      const vMaxPx = width < 400 ? 44 : 60;
+      const vLen = Math.min(vMaxPx, Math.abs(currentV) * 0.65) * vDir;
+      const vArrowY = roadY + 68;
+      const vEndX = Math.max(10, Math.min(width - 10, carPx + vLen));
+
+      ctx.strokeStyle = '#34d399';
       ctx.fillStyle = '#34d399';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(carPx, carY - 14);
-      ctx.lineTo(carPx + vLen, carY - 14);
+      ctx.moveTo(carPx, vArrowY);
+      ctx.lineTo(vEndX, vArrowY);
       ctx.stroke();
-      drawArrowHead(ctx, carPx, carY - 14, carPx + vLen, carY - 14, '#34d399');
-      ctx.font = 'bold 10px monospace';
-      ctx.textAlign = vDir > 0 ? 'left' : 'right';
-      ctx.fillText(`v = ${currentV.toFixed(1)} m/s`, carPx + vLen + (vDir > 0 ? 6 : -6), carY - 11);
+      drawArrowHead(ctx, carPx, vArrowY, vEndX, vArrowY, '#34d399');
+
+      const vLabel = `v = ${currentV.toFixed(1)} m/s`;
+      ctx.font = width < 400 ? 'bold 9.5px monospace' : 'bold 10px monospace';
+      const vTw = ctx.measureText(vLabel).width;
+      const vMidX = (carPx + vEndX) / 2;
+      const vLabelX = Math.max(vTw / 2 + 8, Math.min(width - vTw / 2 - 8, vMidX));
+      ctx.textAlign = 'center';
+      ctx.fillText(vLabel, vLabelX, vArrowY - 12);
     }
   }, [t, currentX, currentV, activeTab, isDark, resizeTick]);
 
@@ -381,7 +456,7 @@ export const DeceleratingCarObserverCanvas: React.FC<DeceleratingCarObserverCanv
             </h3>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400">
-            v0 = 100 m/s, a = -10 m/s² | Observador en x = 480 m
+            v₀ = 100 m/s, a = -10 m/s² | Observador en x = 480 m
           </p>
         </div>
 
@@ -427,40 +502,43 @@ export const DeceleratingCarObserverCanvas: React.FC<DeceleratingCarObserverCanv
       {activeTab === 'scenario' ? (
         <div className="space-y-4">
           {/* Canvas High-DPI */}
-          <div className="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#050a14]">
+          <div className="relative w-full h-[360px] sm:h-[420px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#050a14]">
             <canvas ref={canvasRef} className="w-full h-full block" />
+          </div>
 
-            {/* Telemetría Flotante Superior */}
-            <div className="absolute top-3 right-3 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 p-3.5 rounded-xl shadow-lg text-xs space-y-1.5 font-mono pointer-events-none">
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-amber-700 dark:text-amber-400">Tiempo transcurrido:</span>
-                <span className="text-white font-extrabold text-sm">{t.toFixed(2)} s</span>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-sky-700 dark:text-cyan-400">Posición del móvil x(t):</span>
-                <span className="text-sky-700 dark:text-cyan-300 font-bold">{currentX.toFixed(1)} m</span>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-emerald-700 dark:text-emerald-400">Velocidad instantánea v(t):</span>
-                <span className="text-emerald-700 dark:text-emerald-300 font-bold">{currentV.toFixed(1)} m/s</span>
-              </div>
-              <div className="pt-1.5 border-t border-slate-200 dark:border-slate-800 text-[11px]">
-                {t < 8 ? (
-                  <span className="text-slate-600 dark:text-slate-400">Aproximándose al observador hacia la derecha</span>
-                ) : t >= 7.9 && t <= 8.2 ? (
-                  <span className="text-sky-700 dark:text-cyan-300 font-bold">🚩 1er Pasaje por x = 480m (t = 8s)</span>
-                ) : t < 10 ? (
-                  <span className="text-amber-700 dark:text-amber-300 font-bold">Frenando hacia el vértice</span>
-                ) : t >= 9.8 && t <= 10.2 ? (
-                  <span className="text-rose-700 dark:text-rose-400 font-bold">🛑 Detención instantánea en x = 500m (v = 0)</span>
-                ) : t < 12 ? (
-                  <span className="text-amber-700 dark:text-amber-300 font-bold">Acelerando en reversa hacia el observador</span>
-                ) : t >= 11.8 && t <= 12.2 ? (
-                  <span className="text-sky-700 dark:text-cyan-300 font-bold">🚩 2do Pasaje por x = 480m (t = 12s, Δt = 4s)</span>
-                ) : (
-                  <span className="text-slate-600 dark:text-slate-400">Continuando hacia la izquierda</span>
-                )}
-              </div>
+          {/* Telemetría debajo del lienzo (cero superposición y contraste en Claro/Oscuro) */}
+          <div
+            data-audit-card="sim-telemetry"
+            className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800 text-xs font-mono"
+          >
+            <div className="rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-3 py-2">
+              <div className="text-[11px] text-amber-700 dark:text-amber-400">Tiempo transcurrido</div>
+              <div className="text-slate-900 dark:text-white font-extrabold text-sm">{t.toFixed(2)} s</div>
+            </div>
+            <div className="rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-3 py-2">
+              <div className="text-[11px] text-sky-700 dark:text-cyan-400">Posición x(t)</div>
+              <div className="text-sky-800 dark:text-cyan-300 font-bold text-sm">{currentX.toFixed(1)} m</div>
+            </div>
+            <div className="rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-3 py-2">
+              <div className="text-[11px] text-emerald-700 dark:text-emerald-400">Velocidad v(t)</div>
+              <div className="text-emerald-800 dark:text-emerald-300 font-bold text-sm">{currentV.toFixed(1)} m/s</div>
+            </div>
+            <div className="sm:col-span-3 pt-1.5 border-t border-slate-200 dark:border-slate-800 text-[11px]">
+              {t < 8 ? (
+                <span className="text-slate-700 dark:text-slate-300">Aproximándose al observador hacia la derecha</span>
+              ) : t >= 7.9 && t <= 8.2 ? (
+                <span className="text-sky-800 dark:text-cyan-300 font-bold">🚩 1er Pasaje por x = 480 m (t = 8 s)</span>
+              ) : t < 10 ? (
+                <span className="text-amber-800 dark:text-amber-300 font-bold">Frenando hacia el vértice</span>
+              ) : t >= 9.8 && t <= 10.2 ? (
+                <span className="text-rose-800 dark:text-rose-400 font-bold">🛑 Detención instantánea en x = 500 m (v = 0)</span>
+              ) : t < 12 ? (
+                <span className="text-amber-800 dark:text-amber-300 font-bold">Acelerando en reversa hacia el observador</span>
+              ) : t >= 11.8 && t <= 12.2 ? (
+                <span className="text-sky-800 dark:text-cyan-300 font-bold">🚩 2do Pasaje por x = 480 m (t = 12 s, Δt = 4 s)</span>
+              ) : (
+                <span className="text-slate-700 dark:text-slate-300">Continuando hacia la izquierda</span>
+              )}
             </div>
           </div>
 
@@ -509,16 +587,16 @@ export const DeceleratingCarObserverCanvas: React.FC<DeceleratingCarObserverCanv
                     setT(0);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-medium transition-colors"
                 >
-                  t = 0s (v0 = 100 m/s)
+                  t = 0s (v₀ = 100 m/s)
                 </button>
                 <button
                   onClick={() => {
                     setT(8.0);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-cyan-950/60 hover:bg-cyan-900 border border-cyan-500/40 text-sky-700 dark:text-cyan-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-cyan-950/60 hover:bg-sky-100 dark:hover:bg-cyan-900 border border-sky-300 dark:border-cyan-500/40 text-sky-800 dark:text-cyan-300 text-xs font-bold transition-colors"
                 >
                   🚩 1er Pasaje (8s, 480m)
                 </button>
@@ -527,7 +605,7 @@ export const DeceleratingCarObserverCanvas: React.FC<DeceleratingCarObserverCanv
                     setT(10.0);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900 border border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-300 text-xs font-bold transition-colors"
                 >
                   🛑 Vértice (10s, 500m)
                 </button>
@@ -536,7 +614,7 @@ export const DeceleratingCarObserverCanvas: React.FC<DeceleratingCarObserverCanv
                     setT(12.0);
                     setIsPlaying(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-cyan-950/60 hover:bg-cyan-900 border border-cyan-500/40 text-sky-700 dark:text-cyan-300 text-xs font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-cyan-950/60 hover:bg-sky-100 dark:hover:bg-cyan-900 border border-sky-300 dark:border-cyan-500/40 text-sky-800 dark:text-cyan-300 text-xs font-bold transition-colors"
                 >
                   🚩 2do Pasaje (12s, 480m)
                 </button>
@@ -577,19 +655,19 @@ export const DeceleratingCarObserverCanvas: React.FC<DeceleratingCarObserverCanv
                 {
                   t: 8,
                   val: 480,
-                  label: '🚩 1er Pasaje (8s, 480m)',
+                  label: '1er Pasaje (8s, 480m)',
                   color: '#38bdf8',
                 },
                 {
                   t: 10,
                   val: 500,
-                  label: '🛑 Vértice Alcance Máx (10s, 500m)',
+                  label: 'Vértice (10s, 500m)',
                   color: '#f43f5e',
                 },
                 {
                   t: 12,
                   val: 480,
-                  label: '🚩 2do Pasaje (12s, 480m)',
+                  label: '2do Pasaje (12s, 480m)',
                   color: '#34d399',
                 },
               ],

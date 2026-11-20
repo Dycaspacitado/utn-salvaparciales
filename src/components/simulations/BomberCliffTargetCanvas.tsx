@@ -56,6 +56,7 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
 
   // Bucle de animación continuo
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp = performance.now();
 
@@ -63,17 +64,15 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
       const dt = (now - lastStamp) / 1000;
       lastStamp = now;
 
-      if (isPlaying) {
-        setT((prev) => {
-          // Escala de tiempo: 1.5s reales por segundo de simulación para que sea ágil
-          const next = prev + dt * playbackSpeed * 1.5;
-          if (next >= tImpact) {
-            setIsPlaying(false);
-            return tImpact;
-          }
-          return next;
-        });
-      }
+      setT((prev) => {
+        // Escala de tiempo: 1.5s reales por segundo de simulación para que sea ágil
+        const next = prev + dt * playbackSpeed * 1.5;
+        if (next >= tImpact) {
+          setIsPlaying(false);
+          return tImpact;
+        }
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -107,8 +106,8 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
       // ========================================================
       const sky = ctx.createLinearGradient(0, 0, 0, height);
       sky.addColorStop(0, isDark ? '#020617' : '#f8fafc');
-      sky.addColorStop(0.6, '#091e3a');
-      sky.addColorStop(1, '#0f2b48');
+      sky.addColorStop(0.6, isDark ? '#091e3a' : '#e2e8f0');
+      sky.addColorStop(1, isDark ? '#0f2b48' : '#cbd5e1');
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, width, height);
 
@@ -117,10 +116,10 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
       const physYMin = -50;
       const physYMax = 2250;
 
-      const padLeft = 60;
-      const padRight = 40;
+      const padLeft = width < 420 ? 48 : 60;
+      const padRight = width < 420 ? 22 : 40;
       const padBottom = 50;
-      const padTop = 35;
+      const padTop = 32;
 
       const plotW = width - padLeft - padRight;
       const plotH = height - padBottom - padTop;
@@ -184,16 +183,17 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
       ctx.fillText(`${xCliff}m (B)`, cliffEdgeSX, seaY + 28);
 
       // Marcas Y cada 500 m
+      ctx.fillStyle = isDark ? 'rgba(148, 163, 184, 0.75)' : '#334155';
       ctx.textAlign = 'right';
       for (let ym = 500; ym <= 2000; ym += 500) {
-        const sy = toScreenY(ym);
+        const sy = Math.max(14, toScreenY(ym));
         ctx.beginPath();
         ctx.setLineDash([2, 4]);
-        ctx.moveTo(padLeft, sy);
-        ctx.lineTo(width - padRight, sy);
+        ctx.moveTo(padLeft, toScreenY(ym));
+        ctx.lineTo(width - padRight, toScreenY(ym));
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillText(`${ym}m`, padLeft - 8, sy + 3);
+        ctx.fillText(`${ym}m`, padLeft - 6, sy + 3);
       }
 
       // Trayectoria parabólica teórica de la bomba (línea discontinua amarilla)
@@ -262,10 +262,16 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
       ctx.lineTo(pSX, pSY + 7);
       ctx.stroke();
 
-      ctx.fillStyle = '#e0f2fe';
+      ctx.fillStyle = isDark ? '#e0f2fe' : '#0369a1';
       ctx.font = 'bold 10px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`Avión (${planeX.toFixed(0)} m)`, pSX, pSY - 12);
+      const planeLbl = `Avión (${planeX.toFixed(0)} m)`;
+      const planeTw = ctx.measureText(planeLbl).width;
+      ctx.fillText(
+        planeLbl,
+        Math.max(planeTw / 2 + 8, Math.min(width - planeTw / 2 - 8, pSX)),
+        Math.max(16, pSY - 12)
+      );
 
       // Dibujo de la Bomba
       ctx.fillStyle = '#ef4444';
@@ -280,10 +286,16 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
       ctx.rect(targetSX - 8, seaY - 5, 16, 5);
       ctx.fill();
 
-      ctx.fillStyle = '#34d399';
+      ctx.fillStyle = isDark ? '#34d399' : '#d1fae5';
       ctx.font = 'bold 9px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Blanco C (3636 m)', targetSX, seaY + 16);
+      const targetLbl = 'Blanco C (3636 m)';
+      const targetTw = ctx.measureText(targetLbl).width;
+      ctx.fillText(
+        targetLbl,
+        Math.max(targetTw / 2 + 6, Math.min(width - targetTw / 2 - 6, targetSX)),
+        seaY + 16
+      );
 
       // Señal S en la costa
       const signalSX = toScreenX(xCliff - 40);
@@ -305,7 +317,7 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
       // ========================================================
       const sky = ctx.createLinearGradient(0, 0, 0, height);
       sky.addColorStop(0, isDark ? '#0f172a' : '#f8fafc');
-      sky.addColorStop(1, '#1e293b');
+      sky.addColorStop(1, isDark ? '#1e293b' : '#cbd5e1');
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, width, height);
 
@@ -441,7 +453,7 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
     <div className="w-full space-y-4">
       {/* Pestañas de la simulación */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-neutral-800 pb-2">
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <button
             onClick={() => setActiveTab('scenario')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
@@ -515,31 +527,34 @@ export const BomberCliffTargetCanvas: React.FC<BomberCliffTargetCanvasProps> = (
 
       {activeTab === 'scenario' ? (
         <div className="space-y-3">
+          {/* Badges superiores fuera del canvas */}
+          <div
+            data-audit-card="sim-status"
+            className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800"
+          >
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-[11px] font-mono border border-slate-200 dark:border-white/10 flex items-center gap-1.5">
+              <Plane className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+              Vuelo: 648 km/h (180 m/s)
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono border border-slate-200 dark:border-white/10 flex items-center gap-1.5">
+              <Anchor className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+              Blanco Marino: x = 3636 m
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-300 text-[11px] font-mono border border-slate-200 dark:border-white/10 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
+              Acantilado: h = 40,2 m
+            </span>
+          </div>
+
           {/* Canvas container */}
           <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-inner transition-colors duration-300">
             <canvas ref={canvasRef} className="w-full h-full block" />
-
-            {/* Badges superiores */}
-            <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-white text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
-                <Plane className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
-                Vuelo: 648 km/h (180 m/s)
-              </span>
-              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-emerald-700 dark:text-emerald-300 text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
-                <Anchor className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                Blanco Marino: x = 3636 m
-              </span>
-              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-amber-700 dark:text-amber-300 text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-                Acantilado: h = 40,2 m
-              </span>
-            </div>
           </div>
 
           {/* Barra de Controles y Eventos Clave */}
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0f1217] border border-slate-200 dark:border-neutral-800 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setIsPlaying(!isPlaying)}
                   className="px-4 py-2 rounded-xl bg-black hover:bg-neutral-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"

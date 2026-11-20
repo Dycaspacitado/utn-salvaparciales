@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { IntrinsicAccelerationVectorsSimulationConfig } from '@/types/exercise';
+import { KaTeXMath } from '@/components/common/KaTeXMath';
 import { Play, Pause, RotateCcw, Compass, Sparkles, HelpCircle, CheckCircle2 } from 'lucide-react';
 
 interface IntrinsicAccelerationVectorsCanvasProps {
@@ -19,6 +20,7 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
   // Parámetros de la trayectoria curva (un arco parabólico suave)
   // s en [0, 1]
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp = performance.now();
 
@@ -26,13 +28,11 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
       const dt = (now - lastStamp) / 1000;
       lastStamp = now;
 
-      if (isPlaying) {
-        setT((prev) => {
-          let next = prev + dt * 0.4;
-          if (next > 1) next = 0;
-          return next;
-        });
-      }
+      setT((prev) => {
+        let next = prev + dt * 0.4;
+        if (next > 1) next = 0;
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -60,17 +60,17 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
 
     ctx.clearRect(0, 0, width, height);
 
-    // Fondo técnico oscuro
+    // Fondo técnico
     const grad = ctx.createLinearGradient(0, 0, 0, height);
     grad.addColorStop(0, isDark ? '#0c121e' : '#f8fafc');
-    grad.addColorStop(1, '#070b13');
+    grad.addColorStop(1, isDark ? '#070b13' : '#e2e8f0');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
     // Curva: trayectoria de izquierda a derecha cóncava hacia abajo
-    const p0 = { x: 80, y: height - 100 };
+    const p0 = { x: Math.min(80, Math.round(width * 0.14)), y: height - 100 };
     const p1 = { x: width * 0.45, y: 70 };
-    const p2 = { x: width - 80, y: height - 120 };
+    const p2 = { x: width - Math.min(80, Math.round(width * 0.14)), y: height - 120 };
 
     // Trazar curva guía
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
@@ -105,7 +105,7 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
     const cy = studyPos.y;
 
     // Longitud base de los vectores en pantalla
-    const L = 75;
+    const L = Math.min(75, Math.max(48, Math.round(width * 0.2)));
 
     // Definición canónica de los 8 vectores de la figura oficial de UTN:
     // 1: Tangente hacia adelante (tx, ty)
@@ -118,11 +118,11 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
     // 4: Hacia atrás-afuera
 
     const vectors = [
-      { id: 1, label: '1', vx: tx, vy: ty, role: 'Velocidad (avance) / a_t (acelerado)', matches: ['v', 'at'] },
+      { id: 1, label: '1', vx: tx, vy: ty, role: 'Velocidad (avance) / aₜ (acelerado)', matches: ['v', 'at'] },
       { id: 2, label: '2', vx: (tx - nx) * 0.7, vy: (ty - ny) * 0.7, role: 'Exterior (No físico)', matches: [] },
       { id: 3, label: '3', vx: -nx, vy: -ny, role: 'Centrífugo exterior', matches: [] },
       { id: 4, label: '4', vx: (-tx - nx) * 0.7, vy: (-ty - ny) * 0.7, role: 'Exterior (No físico)', matches: [] },
-      { id: 5, label: '5', vx: -tx, vy: -ty, role: 'a_t (retardado) / Velocidad si retrocediera', matches: ['at', 'v'] },
+      { id: 5, label: '5', vx: -tx, vy: -ty, role: 'aₜ (retardado) / Velocidad si retrocediera', matches: ['at', 'v'] },
       { id: 6, label: '6', vx: (-tx * 0.6 + nx * 0.8), vy: (-ty * 0.6 + ny * 0.8), role: 'Aceleración total retardada', matches: ['a'] },
       { id: 7, label: '7', vx: nx, vy: ny, role: 'Aceleración normal (centrípeta)', matches: ['an', 'a'] },
       { id: 8, label: '8', vx: (tx * 0.6 + nx * 0.8), vy: (ty * 0.6 + ny * 0.8), role: 'Aceleración total acelerada', matches: ['a'] },
@@ -297,21 +297,22 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
         </div>
       </div>
 
+      {/* Badges informativos fuera del área de dibujo */}
+      <div className="flex flex-wrap gap-2">
+        <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#0f1217] text-sky-700 dark:text-sky-300 text-[11px] font-mono border border-slate-200 dark:border-neutral-800 flex items-center gap-1.5">
+          <Compass className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400 shrink-0" />
+          <span>Base Intrínseca:</span>
+          <KaTeXMath math="(\hat{\tau}, \hat{n})" />
+        </span>
+        <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#0f1217] text-amber-700 dark:text-amber-300 text-[11px] font-mono border border-slate-200 dark:border-neutral-800 flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
+          <KaTeXMath math="\vec{a} = a_t \cdot \hat{\tau} + a_n \cdot \hat{n}" />
+        </span>
+      </div>
+
       {/* Canvas */}
       <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-inner transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
-
-        {/* Badges superiores */}
-        <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-          <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-sky-700 dark:text-sky-300 text-[11px] font-mono border border-white/10 flex items-center gap-1">
-            <Compass className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
-            Base Intrínseca: (τ̂, n̂)
-          </span>
-          <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-amber-700 dark:text-amber-300 text-[11px] font-mono border border-white/10 flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-            a⃗ = a_t · τ̂ + a_n · n̂
-          </span>
-        </div>
       </div>
 
       {/* Scrubber de posición en la trayectoria */}
@@ -369,7 +370,7 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-sky-400" />
-            Velocidad v⃗ {motionType === 'retarded' ? '(Vector [1])' : '(Vectores [1, 5])'}
+            <span>Velocidad <KaTeXMath math="\vec{v}" /> {motionType === 'retarded' ? '(Vector [1])' : '(Vectores [1, 5])'}</span>
           </button>
           <button
             onClick={() => setSelectedConcept('at')}
@@ -380,7 +381,7 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-amber-400" />
-            Aceleración Tangencial a_t {motionType === 'retarded' ? '(Vector [5])' : '(Vectores [1, 5])'}
+            <span>Aceleración Tangencial <KaTeXMath math="a_t" /> {motionType === 'retarded' ? '(Vector [5])' : '(Vectores [1, 5])'}</span>
           </button>
           <button
             onClick={() => setSelectedConcept('an')}
@@ -391,7 +392,7 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-pink-400" />
-            Aceleración Normal a_n (Vector [7])
+            <span>Aceleración Normal <KaTeXMath math="a_n" /> (Vector [7])</span>
           </button>
           <button
             onClick={() => setSelectedConcept('a')}
@@ -402,7 +403,7 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-red-400" />
-            Aceleración Total a⃗ {motionType === 'retarded' ? '(Vector [6])' : '(Vectores [6, 7, 8])'}
+            <span>Aceleración Total <KaTeXMath math="\vec{a}" /> {motionType === 'retarded' ? '(Vector [6])' : '(Vectores [6, 7, 8])'}</span>
           </button>
         </div>
 
@@ -416,18 +417,18 @@ export const IntrinsicAccelerationVectorsCanvas: React.FC<IntrinsicAccelerationV
           </div>
           {motionType === 'retarded' ? (
             <p className="leading-relaxed">
-              Al avanzar hacia la derecha, la velocidad es tangente y hacia adelante: <strong>v⃗ = [1]</strong>. Al ser
-              retardado (a_t &lt; 0), la aceleración tangencial se opone al avance: <strong>a_t = [5]</strong>. La
-              aceleración normal siempre apunta hacia la concavidad (centro de curvatura): <strong>a_n = [7]</strong>. La
-              aceleración total resulta de la suma vectorial a⃗ = a⃗_t + a⃗_n, apuntando hacia el interior
-              de la concavidad y hacia atrás: <strong>a⃗ = [6]</strong>.
+              Al avanzar hacia la derecha, la velocidad es tangente y hacia adelante: <strong><KaTeXMath math="\vec{v} = [1]" /></strong>. Al ser
+              retardado (<KaTeXMath math="a_t < 0" />), la aceleración tangencial se opone al avance: <strong><KaTeXMath math="a_t = [5]" /></strong>. La
+              aceleración normal siempre apunta hacia la concavidad (centro de curvatura): <strong><KaTeXMath math="a_n = [7]" /></strong>. La
+              aceleración total resulta de la suma vectorial <KaTeXMath math="\vec{a} = \vec{a}_t + \vec{a}_n" />, apuntando hacia el interior
+              de la concavidad y hacia atrás: <strong><KaTeXMath math="\vec{a} = [6]" /></strong>.
             </p>
           ) : (
             <p className="leading-relaxed">
               La velocidad sólo puede ser tangente a la curva: <strong>[1 y 5]</strong>. La aceleración normal debe
               apuntar hacia el centro de curvatura: <strong>[7]</strong>. La aceleración tangencial es tangente a la curva:{' '}
               <strong>[1 y 5]</strong>. La aceleración total apunta hacia la concavidad: <strong>[6, 7 y 8]</strong>{' '}
-              (siendo [7] el caso particular cuando a_t = 0).
+              (siendo [7] el caso particular cuando <KaTeXMath math="a_t = 0" />).
             </p>
           )}
         </div>

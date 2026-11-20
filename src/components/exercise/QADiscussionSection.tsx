@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { QADiscussionItem } from '@/types/exercise';
 import { MessageSquare, ThumbsUp, CheckCircle, Send, Paperclip, Code2 } from 'lucide-react';
 import { FormattedMathText } from '@/components/common/FormattedMathText';
@@ -7,40 +7,48 @@ interface QADiscussionSectionProps {
   qaList?: QADiscussionItem[];
 }
 
-export const QADiscussionSection: React.FC<QADiscussionSectionProps> = ({ qaList }) => {
-  const initialItems: QADiscussionItem[] = (qaList && qaList.length > 0) ? qaList : [
-    {
-      id: 'qa-default-1',
-      author: 'Nicolás G.',
-      university: 'UTN FRBA',
-      timeAgo: 'Hace 4 horas',
-      question: 'En el paso 3, ¿por qué el vector normal en el planteo de referencia apunta en esa dirección y no en la contraria? Me confundo siempre con el signo cuando despejo la función implícita.',
-      votes: 7,
-      answers: [
-        {
-          author: 'Martín Varela',
-          role: 'AYUDANTE DE 1RA · CÁTEDRA UTN',
-          isTeacher: true,
-          timeAgo: 'Hace 2 horas',
-          votes: 18,
-          text: '¡Hola Nicolás! Excelente duda de parcial. Si definís el sistema orientado según la convención de cátedra, la normal saliente garantiza la coherencia con la regla de la mano derecha. Recordá que invertir la orientación cambia el signo del resultado.',
-        },
-      ],
-    },
-    {
-      id: 'qa-default-2',
-      author: 'Camila R.',
-      university: 'Exactas UBA / FIUBA',
-      timeAgo: 'Ayer',
-      question: '¡Gracias por el tip del método simplificado! En la cursada siempre nos hacían integrar el camino más largo y tardaba el triple con riesgo de pifiarle a las cuentas.',
-      votes: 12,
-      answers: [],
-    },
-  ];
+const DEFAULT_QA_ITEMS: QADiscussionItem[] = [
+  {
+    id: 'qa-default-1',
+    author: 'Nicolás G.',
+    university: 'UTN FRBA',
+    timeAgo: 'Hace 4 horas',
+    question: 'En el paso 3, ¿por qué el vector normal en el planteo de referencia apunta en esa dirección y no en la contraria? Me confundo siempre con el signo cuando despejo la función implícita.',
+    votes: 7,
+    answers: [
+      {
+        author: 'Martín Varela',
+        role: 'AYUDANTE DE 1RA · CÁTEDRA UTN',
+        isTeacher: true,
+        timeAgo: 'Hace 2 horas',
+        votes: 18,
+        text: '¡Hola Nicolás! Excelente duda de parcial. Si definís el sistema orientado según la convención de cátedra, la normal saliente garantiza la coherencia con la regla de la mano derecha. Recordá que invertir la orientación cambia el signo del resultado.',
+      },
+    ],
+  },
+  {
+    id: 'qa-default-2',
+    author: 'Camila R.',
+    university: 'Exactas UBA / FIUBA',
+    timeAgo: 'Ayer',
+    question: '¡Gracias por el tip del método simplificado! En la cursada siempre nos hacían integrar el camino más largo y tardaba el triple con riesgo de pifiarle a las cuentas.',
+    votes: 12,
+    answers: [],
+  },
+];
 
-  const [questions, setQuestions] = useState<QADiscussionItem[]>(initialItems);
+export const QADiscussionSection: React.FC<QADiscussionSectionProps> = ({ qaList }) => {
+  const resolvedItems = (qaList && qaList.length > 0) ? qaList : DEFAULT_QA_ITEMS;
+
+  const [questions, setQuestions] = useState<QADiscussionItem[]>(resolvedItems);
   const [newQuestion, setNewQuestion] = useState('');
   const [isLaTeXActive, setIsLaTeXActive] = useState(false);
+
+  useEffect(() => {
+    setQuestions((qaList && qaList.length > 0) ? qaList : DEFAULT_QA_ITEMS);
+    setNewQuestion('');
+    setIsLaTeXActive(false);
+  }, [qaList]);
 
   const handleVote = (qId: string) => {
     setQuestions((prev) =>
@@ -164,17 +172,18 @@ export const QADiscussionSection: React.FC<QADiscussionSectionProps> = ({ qaList
         {questions.map((item) => (
           <div
             key={item.id}
-            className="p-5 rounded-2xl bg-slate-50/70 dark:bg-[#100e0c] border border-slate-200 dark:border-[#373432] space-y-3.5 hover:border-slate-300 dark:hover:border-neutral-700 transition-all"
+            data-audit-card="qa-item"
+            className="p-5 rounded-2xl bg-slate-50/70 dark:bg-[#100e0c] border border-slate-200 dark:border-[#373432] space-y-3.5 hover:border-slate-300 dark:hover:border-neutral-700 transition-all overflow-hidden"
           >
             {/* Cabecera del comentario */}
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
                 <div className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-[#2c2a27] text-[#0066cc] dark:text-amber-400 font-bold text-[11px] flex items-center justify-center shrink-0 border border-blue-200 dark:border-neutral-700">
                   {item.author.slice(0, 2).toUpperCase()}
                 </div>
-                <div className="flex flex-wrap items-center gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-xs min-w-0">
                   <span className="font-bold text-slate-900 dark:text-[#f8fafc]">{item.author}</span>
-                  <span className="px-2 py-0.5 rounded bg-white dark:bg-[#211f1d] text-[#0066cc] dark:text-amber-400 font-mono text-[10px] border border-slate-200 dark:border-[#373432] font-semibold">
+                  <span className="px-2 py-0.5 rounded bg-white dark:bg-[#211f1d] text-[#0066cc] dark:text-amber-400 font-mono text-[10px] border border-slate-200 dark:border-[#373432] font-semibold max-w-full break-words">
                     {item.university}
                   </span>
                   <span className="text-slate-400 dark:text-[#a08e7a] text-[11px]">• {item.timeAgo}</span>
@@ -202,15 +211,16 @@ export const QADiscussionSection: React.FC<QADiscussionSectionProps> = ({ qaList
                 {item.answers.map((ans, aIdx) => (
                   <div
                     key={aIdx}
-                    className="p-3.5 rounded-xl bg-blue-50/60 dark:bg-[#2c2a27] border border-blue-200/80 dark:border-amber-500/30 space-y-2 shadow-xs"
+                    data-audit-card="qa-answer"
+                    className="p-3.5 rounded-xl bg-blue-50/60 dark:bg-[#2c2a27] border border-blue-200/80 dark:border-amber-500/30 space-y-2 shadow-xs overflow-hidden"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 min-w-0">
                         <span className="text-xs font-bold text-slate-900 dark:text-[#f8fafc]">{ans.author}</span>
                         {ans.isTeacher && (
-                          <span className="flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-[#34d399] border border-emerald-500/20">
-                            <CheckCircle className="w-3 h-3 text-emerald-500" />
-                            {ans.role}
+                          <span className="inline-flex flex-wrap items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-[#34d399] border border-emerald-500/20 max-w-full break-words">
+                            <CheckCircle className="w-3 h-3 text-emerald-500 shrink-0" />
+                            <span>{ans.role}</span>
                           </span>
                         )}
                         <span className="text-[10px] text-slate-400 dark:text-[#a08e7a]">• {ans.timeAgo}</span>

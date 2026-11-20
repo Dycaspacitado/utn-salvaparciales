@@ -55,8 +55,9 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
   const [coordSystem, setCoordSystem] = useState<'ground_up' | 'tower_down'>('ground_up'); // SR1 vs SR2 (inciso e)
   const [activeTab, setActiveTab] = useState<'scenario' | 'graph_y' | 'graph_v'>('scenario');
 
-  // Loop de animación
+  // Loop de animación (solo corre cuando está en Play)
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp: number | null = null;
 
@@ -65,16 +66,14 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
       const dt = (timestamp - lastStamp) / 1000;
       lastStamp = timestamp;
 
-      if (isPlaying) {
-        setT((prev) => {
-          const next = prev + dt * playbackSpeed;
-          if (next >= tMax) {
-            setIsPlaying(false);
-            return tMax;
-          }
-          return next;
-        });
-      }
+      setT((prev) => {
+        const next = prev + dt * playbackSpeed;
+        if (next >= tMax) {
+          setIsPlaying(false);
+          return tMax;
+        }
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -165,52 +164,58 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
     const width = rect.width;
     const height = rect.height;
 
-    // Escala vertical: de -5 m a 70 m
+    const isCompact = width < 440;
+    const clampCenterX = (x: number, label: string) => {
+      const tw = ctx.measureText(label).width;
+      return Math.max(tw / 2 + 8, Math.min(width - tw / 2 - 8, x));
+    };
+
+    // Escala vertical: de 0 a 68 m
     const yPhysicsMax = 68.0;
     const groundScreenY = height * 0.88;
     const topScreenY = height * 0.12;
     const scaleY = (groundScreenY - topScreenY) / yPhysicsMax;
 
-    // Función de conversión a píxeles siempre en el espacio físico real (suelo abajo, torre arriba)
     const toScreenYReal = (yMetersFromGround: number) => groundScreenY - yMetersFromGround * scaleY;
 
-    // 1. Cielo crepuscular con degradé
+    // 1. Cielo con contraste Claro/Oscuro
     const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
     skyGrad.addColorStop(0, isDark ? '#030712' : '#f8fafc');
-    skyGrad.addColorStop(0.5, isDark ? '#0f172a' : '#f8fafc');
-    skyGrad.addColorStop(1, '#1e293b');
+    skyGrad.addColorStop(0.55, isDark ? '#0f172a' : '#e0f2fe');
+    skyGrad.addColorStop(1, isDark ? '#1e293b' : '#bae6fd');
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // 2. Montañas de fondo y estrellas distantes
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-    const stars = [
-      [30, 20], [85, 45], [140, 25], [210, 60], [300, 30], [380, 50], [450, 20], [530, 40], [600, 15]
-    ];
-    stars.forEach(([sx, sy]) => {
-      ctx.beginPath();
-      ctx.arc((sx / 650) * width, sy, 1, 0, Math.PI * 2);
-      ctx.fill();
-    });
+    if (isDark) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+      const stars = [
+        [30, 20], [85, 45], [140, 25], [210, 60], [300, 30], [380, 50], [450, 20], [530, 40], [600, 15],
+      ];
+      stars.forEach(([sx, sy]) => {
+        ctx.beginPath();
+        ctx.arc((sx / 650) * width, sy, 1, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
 
     // 3. Suelo / Terreno
     const groundGrad = ctx.createLinearGradient(0, groundScreenY, 0, height);
-    groundGrad.addColorStop(0, '#1c1917');
-    groundGrad.addColorStop(1, isDark ? '#0c0a09' : '#f8fafc');
+    groundGrad.addColorStop(0, isDark ? '#1c1917' : '#d6d3d1');
+    groundGrad.addColorStop(1, isDark ? '#0c0a09' : '#a8a29e');
     ctx.fillStyle = groundGrad;
     ctx.fillRect(0, groundScreenY, width, height - groundScreenY);
 
-    // Capa de pasto / roca superficial
     ctx.fillStyle = '#15803d';
     ctx.fillRect(0, groundScreenY - 3, width, 4);
 
-    // 4. Torre / Acantilado de observación en h = 60 m (lado izquierdo)
-    const towerLeft = Math.max(20, width * 0.05);
-    const towerWidth = Math.min(100, width * 0.22);
+    // 4. Geometría adaptativa: Torre a izquierda, carriles en centro, eje vertical a derecha
+    const axisRightPad = isCompact ? 76 : 138;
+    const axisX = width - axisRightPad;
+    const towerLeft = isCompact ? 8 : Math.max(16, Math.round(width * 0.04));
+    const towerWidth = isCompact ? Math.min(44, Math.round(width * 0.20)) : Math.min(88, Math.round(width * 0.16));
     const towerTopY = toScreenYReal(hB);
     const towerHeightPx = groundScreenY - towerTopY;
 
-    // Muro de piedra / estructura metálica de la torre
     const towerGrad = ctx.createLinearGradient(towerLeft, 0, towerLeft + towerWidth, 0);
     towerGrad.addColorStop(0, '#334155');
     towerGrad.addColorStop(0.5, '#475569');
@@ -218,77 +223,70 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
     ctx.fillStyle = towerGrad;
     ctx.fillRect(towerLeft, towerTopY, towerWidth, towerHeightPx);
 
-    // Detalles estructurales (travesaños de acero y ladrillos)
+    // Celosía estructural mediante trazos (sin emitir strokeRect encimados que pisen la torre)
     ctx.strokeStyle = '#64748b';
     ctx.lineWidth = 1;
+    ctx.beginPath();
     for (let ty = towerTopY; ty < groundScreenY; ty += 28) {
-      ctx.strokeRect(towerLeft, ty, towerWidth, 28);
-      ctx.beginPath();
+      const nextTy = Math.min(ty + 28, groundScreenY);
       ctx.moveTo(towerLeft, ty);
-      ctx.lineTo(towerLeft + towerWidth, ty + 28);
-      ctx.stroke();
+      ctx.lineTo(towerLeft + towerWidth, ty);
+      ctx.moveTo(towerLeft, ty);
+      ctx.lineTo(towerLeft + towerWidth, nextTy);
     }
+    ctx.stroke();
 
     // Plataforma de lanzamiento en lo alto de la torre (h = 60 m)
     ctx.fillStyle = '#64748b';
-    ctx.fillRect(towerLeft - 10, towerTopY - 6, towerWidth + 24, 7);
-    // Barandilla
-    ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
+    ctx.fillRect(towerLeft - 6, towerTopY - 6, towerWidth + 14, 7);
+    ctx.strokeStyle = isDark ? '#94a3b8' : '#334155';
     ctx.lineWidth = 2;
-    ctx.strokeRect(towerLeft - 8, towerTopY - 20, towerWidth + 20, 14);
-    for (let rx = towerLeft - 6; rx <= towerLeft + towerWidth + 10; rx += 8) {
-      ctx.beginPath();
-      ctx.moveTo(rx, towerTopY - 20);
-      ctx.lineTo(rx, towerTopY - 6);
-      ctx.stroke();
-    }
+    ctx.strokeRect(towerLeft - 4, towerTopY - 18, towerWidth + 10, 12);
 
-    // Cartel en la torre: "Torre B: 60 m"
-    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-    ctx.font = 'bold 10px monospace';
+    const towerLbl = isCompact ? 'Torre B' : 'TORRE B (60 m)';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0369a1';
+    ctx.font = isCompact ? 'bold 9.5px monospace' : 'bold 10px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('TORRE B (60 m)', towerLeft + towerWidth / 2, towerTopY - 26);
+    ctx.fillText(towerLbl, clampCenterX(towerLeft + towerWidth / 2, towerLbl), Math.max(16, towerTopY - 24));
 
     // 5. Carriles verticales para Piedra B y Piedra A
-    // Carril B: saliendo del borde derecho de la torre
-    const laneBX = towerLeft + towerWidth + 30;
-    // Carril A: más a la derecha
-    const laneAX = laneBX + Math.min(130, width * 0.3);
+    const laneBX = towerLeft + towerWidth + (isCompact ? 16 : 28);
+    const laneAX = Math.min(
+      axisX - (isCompact ? 30 : 72),
+      laneBX + (isCompact ? 38 : Math.min(115, width * 0.22))
+    );
 
-    // Guías punteadas verticales
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.2)';
+    ctx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.22)' : 'rgba(2, 132, 199, 0.28)';
     ctx.setLineDash([4, 4]);
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(laneBX, towerTopY);
     ctx.lineTo(laneBX, groundScreenY);
-    ctx.moveTo(laneAX, toScreenYReal(45)); // Cénit A = 45m
+    ctx.moveTo(laneAX, toScreenYReal(45));
     ctx.lineTo(laneAX, groundScreenY);
     ctx.stroke();
     ctx.setLineDash([]);
 
     // Plataforma de lanzamiento de Piedra A en el piso
     ctx.fillStyle = '#475569';
-    ctx.fillRect(laneAX - 16, groundScreenY - 6, 32, 6);
+    ctx.fillRect(laneAX - 14, groundScreenY - 6, 28, 6);
     ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-    ctx.fillRect(laneAX - 12, groundScreenY - 3, 24, 3);
+    ctx.fillRect(laneAX - 10, groundScreenY - 3, 20, 3);
     ctx.font = 'bold 9px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('LANZADOR A', laneAX, groundScreenY + 14);
+    const launchLbl = isCompact ? 'Lanz. A' : 'LANZADOR A';
+    ctx.fillText(launchLbl, clampCenterX(laneAX, launchLbl), groundScreenY + 14);
 
-    // 6. Eje de Coordenadas interactivo según el SR seleccionado (Golden Rule #3 & #4)
-    const axisX = Math.min(width - 50, laneAX + 80);
-    ctx.strokeStyle = coordSystem === 'ground_up' ? '#38bdf8' : '#c084fc';
+    // 6. Eje de Coordenadas interactivo a la derecha
+    ctx.strokeStyle = coordSystem === 'ground_up' ? (isDark ? '#38bdf8' : '#0284c7') : isDark ? '#c084fc' : '#7e22ce';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(axisX, toScreenYReal(65));
     ctx.lineTo(axisX, groundScreenY + 5);
     ctx.stroke();
 
-    // Flecha del eje
-    ctx.fillStyle = coordSystem === 'ground_up' ? '#38bdf8' : '#c084fc';
+    ctx.fillStyle = coordSystem === 'ground_up' ? (isDark ? '#38bdf8' : '#0284c7') : isDark ? '#c084fc' : '#7e22ce';
     if (coordSystem === 'ground_up') {
-      // Flecha hacia arriba ↑
       ctx.beginPath();
       ctx.moveTo(axisX, toScreenYReal(65));
       ctx.lineTo(axisX - 5, toScreenYReal(65) + 10);
@@ -299,7 +297,6 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
       ctx.textAlign = 'center';
       ctx.fillText('+y', axisX, toScreenYReal(65) - 6);
     } else {
-      // Flecha hacia abajo ↓
       ctx.beginPath();
       ctx.moveTo(axisX, groundScreenY + 8);
       ctx.lineTo(axisX - 5, groundScreenY - 2);
@@ -308,50 +305,72 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
       ctx.fill();
       ctx.font = 'bold 11px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('+y\'', axisX, groundScreenY + 22);
+      ctx.fillText("+y'", axisX, groundScreenY + 22);
     }
 
-    // Marcas de graduación del SR activo
-    const rulerMarks = [0, 20, 40, 45, 60];
+    // Marcas de graduación del SR activo (contenidas estrictamente dentro de axisRightPad)
+    const rulerMarks = isCompact ? [0, 20, 40, 60] : [0, 20, 40, 45, 60];
+    const maxAxisLblW = axisRightPad - 12;
     rulerMarks.forEach((mValGround) => {
       const sy = toScreenYReal(mValGround);
       const isMeetingLevel = mValGround === 40;
       const isZenithLevel = mValGround === 45;
 
-      ctx.strokeStyle = isMeetingLevel ? '#34d399' : isZenithLevel ? '#f59e0b' : '#64748b';
+      ctx.strokeStyle = isMeetingLevel ? '#10b981' : isZenithLevel ? '#f59e0b' : '#64748b';
       ctx.lineWidth = isMeetingLevel ? 2 : 1;
       ctx.beginPath();
-      ctx.moveTo(axisX - 6, sy);
-      ctx.lineTo(axisX + 6, sy);
+      ctx.moveTo(axisX - 5, sy);
+      ctx.lineTo(axisX + 5, sy);
       ctx.stroke();
 
-      // Etiqueta según SR
       let label = '';
       if (coordSystem === 'ground_up') {
-        label = `${mValGround} m`;
-        if (mValGround === 0) label += ' (Origen O)';
-        if (mValGround === 40) label += ' (Encuentro)';
-        if (mValGround === 60) label += ' (B inicial)';
+        if (isCompact) {
+          label = mValGround === 40 ? '40m Enc.' : `${mValGround}m`;
+        } else {
+          label = `${mValGround} m`;
+          if (mValGround === 0) label += ' (Origen O)';
+          if (mValGround === 40) label += ' (Encuentro)';
+          if (mValGround === 60) label += ' (B inicial)';
+        }
       } else {
         const valSR2 = hB - mValGround;
-        label = `${valSR2} m`;
-        if (valSR2 === 0) label += ' (Origen O\')';
-        if (valSR2 === 20) label += ' (Encuentro)';
-        if (valSR2 === 60) label += ' (Piso)';
+        if (isCompact) {
+          label = valSR2 === 20 ? '20m Enc.' : `${valSR2}m`;
+        } else {
+          label = `${valSR2} m`;
+          if (valSR2 === 0) label += " (Origen O')";
+          if (valSR2 === 20) label += ' (Encuentro)';
+          if (valSR2 === 60) label += ' (Piso)';
+        }
       }
 
-      ctx.fillStyle = isMeetingLevel ? '#34d399' : isZenithLevel ? '#f59e0b' : '#94a3b8';
-      ctx.font = isMeetingLevel ? 'bold 10px monospace' : '9px monospace';
+      ctx.fillStyle = isMeetingLevel
+        ? isDark
+          ? '#34d399'
+          : '#047857'
+        : isZenithLevel
+        ? isDark
+          ? '#f59e0b'
+          : '#b45309'
+        : isDark
+        ? '#94a3b8'
+        : '#334155';
+      ctx.font = isMeetingLevel ? (isCompact ? 'bold 9px monospace' : 'bold 10px monospace') : '9px monospace';
+      if (ctx.measureText(label).width > maxAxisLblW) {
+        const v = coordSystem === 'ground_up' ? mValGround : hB - mValGround;
+        label = `${v}m`;
+      }
       ctx.textAlign = 'left';
-      ctx.fillText(label, axisX + 10, sy + 3);
+      const tickLabelY = mValGround === 0 ? sy - 5 : sy + 3;
+      ctx.fillText(label, axisX + 8, tickLabelY);
 
-      // Línea horizontal guía punteada para encuentro
       if (isMeetingLevel) {
-        ctx.strokeStyle = 'rgba(52, 211, 153, 0.4)';
+        ctx.strokeStyle = isDark ? 'rgba(52, 211, 153, 0.4)' : 'rgba(4, 120, 87, 0.4)';
         ctx.setLineDash([3, 3]);
         ctx.beginPath();
-        ctx.moveTo(laneBX - 20, sy);
-        ctx.lineTo(axisX - 6, sy);
+        ctx.moveTo(laneBX - 12, sy);
+        ctx.lineTo(axisX - 5, sy);
         ctx.stroke();
         ctx.setLineDash([]);
       }
@@ -412,15 +431,17 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
       ctx.fillText(`vB = ${vText}`, laneBX - 12, stoneBY + 16);
     }
 
-    // Etiqueta Piedra B
-    ctx.fillStyle = '#fdba74';
-    ctx.font = 'bold 10px monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('Piedra B', laneBX + 12, stoneBY - 4);
-    if (!stoneBActive) {
-      ctx.font = '9px monospace';
-      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.fillText(`(espera t = 2s)`, laneBX + 12, stoneBY + 8);
+    // Etiqueta Piedra B (oculta en compacto si coincide con Encuentro para no chocar)
+    if (!isEncounter || !isCompact) {
+      ctx.fillStyle = isDark ? '#fdba74' : '#c2410c';
+      ctx.font = isCompact ? 'bold 9px monospace' : 'bold 10px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(isCompact ? 'B' : 'Piedra B', laneBX + 12, stoneBY - 4);
+      if (!stoneBActive && !isCompact) {
+        ctx.font = '9px monospace';
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+        ctx.fillText('(espera t = 2s)', laneBX + 12, stoneBY + 8);
+      }
     }
 
     // 8. Piedra A (Esfera de granito azul/cian)
@@ -480,20 +501,22 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
       ctx.fill();
 
       ctx.font = 'bold 9px monospace';
-      ctx.textAlign = 'left';
+      ctx.textAlign = isCompact ? 'right' : 'left';
       const vText = coordSystem === 'ground_up' ? `${stateSR1.vA.toFixed(1)} m/s` : `${(-stateSR1.vA).toFixed(1)} m/s`;
-      ctx.fillText(`vA = ${vText}`, laneAX + 12, stoneAY + (isUp ? -12 : 16));
+      const vAX = isCompact ? laneAX - 10 : Math.min(axisX - 58, laneAX + 12);
+      ctx.fillText(`vA=${vText}`, vAX, stoneAY + (isUp ? -12 : 16));
     }
 
     // Etiqueta Piedra A
-    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-    ctx.font = 'bold 10px monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('Piedra A', laneAX + 12, stoneAY - 4);
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0369a1';
+    ctx.font = isCompact ? 'bold 9px monospace' : 'bold 10px monospace';
+    ctx.textAlign = isCompact ? 'right' : 'left';
+    if (!isCompact || !isEncounter) {
+      ctx.fillText(isCompact ? 'A' : 'Piedra A', isCompact ? laneAX - 10 : laneAX + 12, stoneAY - 4);
+    }
 
     // 9. EVENTO DE ENCUENTRO RESALTADO (t = 4 s)
     if (isEncounter) {
-      // Destello circular brillante de encuentro entre ambas piedras
       const encounterScreenY = toScreenYReal(yEncounter);
       const encounterMidX = (laneBX + laneAX) / 2;
 
@@ -504,7 +527,6 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
       ctx.arc(laneAX, encounterScreenY, 16, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Conexión horizontal de encuentro
       ctx.strokeStyle = isDark ? '#34d399' : '#047857';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -512,20 +534,25 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
       ctx.lineTo(laneAX - 10, encounterScreenY);
       ctx.stroke();
 
-      // Cartel luminoso flotante
-      ctx.fillStyle = 'rgba(6, 78, 59, 0.9)';
+      // Cartel luminoso flotante clampeado dentro del lienzo
+      const posLabel = coordSystem === 'ground_up' ? 'h = 40 m' : "y' = 20 m";
+      const encBannerTxt = isCompact ? `🚩 ${posLabel}` : `🚩 ¡ENCUENTRO! (${posLabel})`;
+      ctx.font = 'bold 10px monospace';
+      const bW = Math.ceil(ctx.measureText(encBannerTxt).width + 18);
+      const bX = Math.max(8, Math.min(width - bW - 8, encounterMidX - bW / 2));
+      const bY = Math.max(12, encounterScreenY - 36);
+
+      ctx.fillStyle = isDark ? 'rgba(6, 78, 59, 0.92)' : 'rgba(236, 253, 245, 0.96)';
       ctx.strokeStyle = isDark ? '#34d399' : '#047857';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(encounterMidX - 70, encounterScreenY - 32, 140, 24, 6);
+      ctx.roundRect(bX, bY, bW, 24, 6);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#34d399' : '#047857';
-      ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'center';
-      const posLabel = coordSystem === 'ground_up' ? 'h = 40 m' : 'y\' = 20 m (h = 40 m)';
-      ctx.fillText(`🚩 ¡ENCUENTRO! (${posLabel})`, encounterMidX, encounterScreenY - 16);
+      ctx.fillText(encBannerTxt, bX + bW / 2, bY + 15.5);
     }
 
   }, [t, stateSR1, coordSystem, activeTab, hB, delayB, tGroundA, tGroundB, isEncounter, isDark, resizeTick]);
@@ -544,10 +571,10 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
             <ArrowUpDown className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-sm sm:text-base flex items-center gap-2">
+            <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-sm sm:text-base flex flex-wrap items-center gap-2">
               Encuentro Vertical de Dos Piedras (A y B)
-              <span className="text-xs font-normal text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                t_e = 4 s | h = 40 m
+              <span className="text-xs font-normal whitespace-nowrap shrink-0 text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                t<sub>e</sub> = 4 s | h = 40 m
               </span>
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -567,7 +594,7 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
             className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
               coordSystem === 'ground_up'
                 ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
             title="Origen en el piso, +y hacia arriba (Incisos a, b, c, d)"
           >
@@ -578,7 +605,7 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
             className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
               coordSystem === 'tower_down'
                 ? 'bg-purple-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
             title="Origen en Torre B, +y' hacia abajo (Inciso e)"
           >
@@ -593,7 +620,7 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
             className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'scenario'
                 ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             🏞️ Escenario
@@ -603,7 +630,7 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
             className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'graph_y'
                 ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             📈 Gráfica y(t)
@@ -613,7 +640,7 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
             className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'graph_v'
                 ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             📉 Gráfica v(t)
@@ -817,7 +844,7 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
                 key={s}
                 onClick={() => setPlaybackSpeed(s)}
                 className={`px-1.5 py-0.5 rounded text-xs font-mono ${
-                  playbackSpeed === s ? 'bg-sky-500 text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                  playbackSpeed === s ? 'bg-sky-500 text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
                 {s}×
@@ -830,37 +857,37 @@ export const TwoStonesVerticalEncounterCanvas: React.FC<TwoStonesVerticalEncount
         <div className="flex flex-wrap items-center gap-1.5 justify-center">
           <button
             onClick={() => jumpTo(0)}
-            className="px-2 py-1 rounded-lg text-xs bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-700/50"
+            className="px-2 py-1 rounded-lg text-xs bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/50 cursor-pointer"
           >
             🚀 t = 0s
           </button>
           <button
             onClick={() => jumpTo(delayB)}
-            className="px-2 py-1 rounded-lg text-xs bg-amber-950/80 hover:bg-amber-900 text-amber-700 dark:text-amber-300 border border-amber-800/50"
+            className="px-2 py-1 rounded-lg text-xs bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/80 dark:hover:bg-amber-900 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800/50 cursor-pointer"
           >
             ⏱️ t = 2s (Suelta B)
           </button>
           <button
             onClick={() => jumpTo(tZenithA)}
-            className="px-2 py-1 rounded-lg text-xs bg-sky-950/80 hover:bg-sky-900 text-sky-700 dark:text-sky-300 border border-sky-800/50"
+            className="px-2 py-1 rounded-lg text-xs bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/80 dark:hover:bg-sky-900 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-800/50 cursor-pointer"
           >
             🏔️ t = 3s (Cénit A)
           </button>
           <button
             onClick={() => jumpTo(tEncounter)}
-            className="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-950/90 hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 border border-emerald-700/60 shadow-sm"
+            className="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/90 dark:hover:bg-emerald-900 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/60 shadow-sm cursor-pointer"
           >
             🚩 t = 4s (Encuentro)
           </button>
           <button
             onClick={() => jumpTo(Number(tGroundB.toFixed(2)))}
-            className="px-2 py-1 rounded-lg text-xs bg-orange-950/80 hover:bg-orange-900 text-orange-300 border border-orange-800/50"
+            className="px-2 py-1 rounded-lg text-xs bg-orange-50 hover:bg-orange-100 dark:bg-orange-950/80 dark:hover:bg-orange-900 text-orange-800 dark:text-orange-300 border border-orange-300 dark:border-orange-800/50 cursor-pointer"
           >
             💥 t = 5,46s (Suelo B)
           </button>
           <button
             onClick={() => jumpTo(tGroundA)}
-            className="px-2 py-1 rounded-lg text-xs bg-red-950/80 hover:bg-red-900 text-red-300 border border-red-800/50"
+            className="px-2 py-1 rounded-lg text-xs bg-rose-50 hover:bg-rose-100 dark:bg-red-950/80 dark:hover:bg-red-900 text-rose-800 dark:text-red-300 border border-rose-300 dark:border-red-800/50 cursor-pointer"
           >
             💥 t = 6s (Suelo A)
           </button>

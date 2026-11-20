@@ -43,8 +43,9 @@ export const BuildingDoormanDropCanvas: React.FC<BuildingDoormanDropCanvasProps>
   const [activeTab, setActiveTab] = useState<'scenario' | 'graph_y'>('scenario');
   const [objectKind, setObjectKind] = useState<'ball' | 'apple' | 'keys'>('ball');
 
-  // Loop de animación
+  // Loop de animación (solo corre cuando está en Play)
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp: number | null = null;
 
@@ -53,16 +54,14 @@ export const BuildingDoormanDropCanvas: React.FC<BuildingDoormanDropCanvasProps>
       const dt = (timestamp - lastStamp) / 1000;
       lastStamp = timestamp;
 
-      if (isPlaying) {
-        setT((prev) => {
-          const next = prev + dt * playbackSpeed;
-          if (next >= tMax) {
-            setIsPlaying(false);
-            return tMax;
-          }
-          return next;
-        });
-      }
+      setT((prev) => {
+        const next = prev + dt * playbackSpeed;
+        if (next >= tMax) {
+          setIsPlaying(false);
+          return tMax;
+        }
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -106,46 +105,42 @@ export const BuildingDoormanDropCanvas: React.FC<BuildingDoormanDropCanvasProps>
     const width = rect.width;
     const height = rect.height;
 
-    // Escala y coordenadas del canvas
-    // Rango vertical: -0.5 m a 12.5 m (edificio de 4 plantas)
-    const yMinPhysics = -0.5;
+    const isCompact = width < 440;
     const yMaxPhysics = 12.2;
     const groundScreenY = height * 0.88;
-    const topScreenY = height * 0.08;
-    const scaleY = (groundScreenY - topScreenY) / (yMaxPhysics - 0);
+    const topScreenY = height * 0.12;
+    const scaleY = (groundScreenY - topScreenY) / yMaxPhysics;
 
     const toScreenY = (yMeters: number) => groundScreenY - yMeters * scaleY;
 
-    // 1. Cielo urbano con gradiente crepuscular / atardecer tenue
+    // 1. Cielo urbano con contraste Claro/Oscuro
     const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
     skyGrad.addColorStop(0, isDark ? '#090d16' : '#f8fafc');
-    skyGrad.addColorStop(0.5, isDark ? '#131b2e' : '#f1f5f9');
-    skyGrad.addColorStop(1, '#1e293b');
+    skyGrad.addColorStop(0.5, isDark ? '#131b2e' : '#e2e8f0');
+    skyGrad.addColorStop(1, isDark ? '#1e293b' : '#cbd5e1');
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, width, height);
 
     // 2. Acera y calle en el suelo
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = isDark ? '#0f172a' : '#334155';
     ctx.fillRect(0, groundScreenY, width, height - groundScreenY);
 
-    // Baldosas de la acera
-    ctx.strokeStyle = '#334155';
+    ctx.strokeStyle = isDark ? '#334155' : '#475569';
     ctx.lineWidth = 1;
     for (let bx = 0; bx < width; bx += 24) {
       ctx.strokeRect(bx, groundScreenY, 24, height - groundScreenY);
     }
-    // Cordón de la acera
     ctx.fillStyle = '#475569';
     ctx.fillRect(0, groundScreenY - 3, width, 4);
 
-    // 3. Fachada del edificio (colocada a la derecha para dejar libre la caída)
-    const buildingLeft = Math.max(170, width * 0.32);
-    const buildingRight = width - 30;
-    const buildingWidth = buildingRight - buildingLeft;
+    // 3. Fachada del edificio adaptativa (dejando regla izquierda y banda del portero libres)
+    const rulerX = isCompact ? 48 : Math.min(126, Math.round(width * 0.24));
+    const buildingLeft = isCompact ? Math.round(width * 0.45) : Math.round(width * 0.37);
+    const buildingRight = width - (isCompact ? 10 : 24);
+    const buildingWidth = Math.max(82, buildingRight - buildingLeft);
     const buildingTop = toScreenY(12.0);
     const buildingHeight = groundScreenY - buildingTop;
 
-    // Cuerpo del edificio con mampostería elegante
     const facadeGrad = ctx.createLinearGradient(buildingLeft, 0, buildingRight, 0);
     facadeGrad.addColorStop(0, '#2d3748');
     facadeGrad.addColorStop(0.5, '#374151');
@@ -153,24 +148,22 @@ export const BuildingDoormanDropCanvas: React.FC<BuildingDoormanDropCanvasProps>
     ctx.fillStyle = facadeGrad;
     ctx.fillRect(buildingLeft, buildingTop, buildingWidth, buildingHeight);
 
-    // Cornisa superior del edificio
     ctx.fillStyle = '#4b5563';
-    ctx.fillRect(buildingLeft - 8, buildingTop - 12, buildingWidth + 16, 12);
+    ctx.fillRect(buildingLeft - 6, buildingTop - 10, buildingWidth + 12, 10);
     ctx.fillStyle = '#6b7280';
-    ctx.fillRect(buildingLeft - 4, buildingTop - 16, buildingWidth + 8, 4);
+    ctx.fillRect(buildingLeft - 3, buildingTop - 14, buildingWidth + 6, 4);
 
-    // Molduras horizontales divisorias de pisos (cada 3 m)
     for (let f = 1; f <= 3; f++) {
       const fy = toScreenY(f * floorH);
       ctx.fillStyle = '#1e293b';
-      ctx.fillRect(buildingLeft - 4, fy - 3, buildingWidth + 8, 6);
+      ctx.fillRect(buildingLeft - 3, fy - 3, buildingWidth + 6, 6);
       ctx.fillStyle = '#4b5563';
-      ctx.fillRect(buildingLeft - 2, fy - 1, buildingWidth + 4, 2);
+      ctx.fillRect(buildingLeft - 1, fy - 1, buildingWidth + 2, 2);
     }
 
     // 4. Puerta de entrada principal en Planta Baja (0 a 2 m de altura)
-    const doorWidth = Math.min(65, buildingWidth * 0.32);
-    const doorX = buildingLeft + 35;
+    const doorWidth = Math.min(54, Math.round(buildingWidth * 0.34));
+    const doorX = buildingLeft + Math.round(buildingWidth * 0.16);
     const doorTopY = toScreenY(doorH);
     const doorHeightPx = groundScreenY - doorTopY;
 
@@ -243,32 +236,43 @@ export const BuildingDoormanDropCanvas: React.FC<BuildingDoormanDropCanvasProps>
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Cota de altura de la puerta: 2.0 m
-    const bracketX = doorX + doorWidth + 12;
-    ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
+    // Cota de altura de la puerta: 2.0 m (estrictamente dentro de la fachada)
+    const bracketX = Math.min(buildingRight - 14, doorX + doorWidth + 8);
+    ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(bracketX, doorTopY);
-    ctx.lineTo(bracketX + 6, doorTopY);
-    ctx.moveTo(bracketX + 3, doorTopY);
-    ctx.lineTo(bracketX + 3, groundScreenY);
+    ctx.lineTo(bracketX + 5, doorTopY);
+    ctx.moveTo(bracketX + 2.5, doorTopY);
+    ctx.lineTo(bracketX + 2.5, groundScreenY);
     ctx.moveTo(bracketX, groundScreenY);
-    ctx.lineTo(bracketX + 6, groundScreenY);
+    ctx.lineTo(bracketX + 5, groundScreenY);
     ctx.stroke();
 
-    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-    ctx.font = 'bold 11px monospace';
+    const availDoorLblW = buildingRight - (bracketX + 8) - 4;
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = isCompact ? 'bold 8.5px monospace' : 'bold 10.5px monospace';
     ctx.textAlign = 'left';
-    ctx.fillText('Puerta: h = 2,0 m', bracketX + 10, (doorTopY + groundScreenY) / 2 - 2);
-    ctx.font = '9px monospace';
-    ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-    ctx.fillText('Δt = 0,15 s', bracketX + 10, (doorTopY + groundScreenY) / 2 + 10);
+    const doorLbl =
+      !isCompact && ctx.measureText('Puerta: h = 2,0 m').width <= availDoorLblW
+        ? 'Puerta: h = 2,0 m'
+        : ctx.measureText('h=2m').width <= availDoorLblW
+        ? 'h=2m'
+        : '';
+    if (doorLbl) {
+      ctx.fillText(doorLbl, bracketX + 8, (doorTopY + groundScreenY) / 2 - 2);
+      ctx.font = '8.5px monospace';
+      ctx.fillStyle = '#cbd5e1';
+      const dtLbl = ctx.measureText('Δt = 0,15 s').width <= availDoorLblW ? 'Δt = 0,15 s' : '0,15s';
+      if (ctx.measureText(dtLbl).width <= availDoorLblW) {
+        ctx.fillText(dtLbl, bracketX + 8, (doorTopY + groundScreenY) / 2 + 10);
+      }
+    }
 
-    // 6. Portero de pie frente / al lado de la puerta
-    // Posición del portero en la acera: a la izquierda de la puerta
-    const doormanX = doorX - 45;
+    // 6. Portero de pie en la acera a la izquierda del edificio
+    const doormanX = Math.max(rulerX + 14, buildingLeft - (isCompact ? 16 : 34));
     const doormanFootY = groundScreenY;
-    const doormanH = scaleY * 1.75; // altura humana 1.75 m
+    const doormanH = scaleY * 1.75;
 
     // Silueta detallada del portero con uniforme
     // Zapatos
@@ -406,8 +410,8 @@ export const BuildingDoormanDropCanvas: React.FC<BuildingDoormanDropCanvasProps>
     ctx.arc(childX, childY - 7, 5, Math.PI, Math.PI * 2);
     ctx.fill();
 
-    // Brazo extendido hacia afuera soltando el objeto
-    const dropAxisX = windowColX - 22; // Eje vertical de caída de los objetos
+    // Brazo extendido hacia afuera alineado sobre la línea de caída
+    const dropAxisX = Math.max(rulerX + 20, buildingLeft - (isCompact ? 4 : 8));
     ctx.strokeStyle = '#fed7aa';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -421,48 +425,83 @@ export const BuildingDoormanDropCanvas: React.FC<BuildingDoormanDropCanvasProps>
     ctx.arc(dropAxisX, childY + 6, 2.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Etiqueta destacada en el piso 3
-    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-    ctx.font = 'bold 10px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('👶 Niño en Piso 3 (h = 9,9 m)', windowColX + winW / 2 + 14, childWindowCenterY - 4);
-    ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-    ctx.font = '9px monospace';
-    ctx.fillText('v₀ = 0 m/s (caída libre)', windowColX + winW / 2 + 14, childWindowCenterY + 8);
+    // Etiqueta destacada del Niño (colocada estrictamente dentro o encima de la fachada sin cruzar bordes)
+    const childRightStart = windowColX + winW / 2 + 10;
+    const childRightAvail = buildingRight - childRightStart - 6;
+    ctx.font = isCompact ? 'bold 9.5px sans-serif' : 'bold 10px sans-serif';
+    const desktopChildLbl = '👶 Niño en Piso 3 (h = 9,9 m)';
+    const compactChildLbl = '👶 Niño (h = 9,9 m)';
 
-    // 8. Línea de cotas de pisos a la izquierda
-    const rulerX = Math.max(35, buildingLeft - 90);
-    ctx.strokeStyle = '#475569';
+    if (!isCompact && ctx.measureText(desktopChildLbl).width <= childRightAvail) {
+      ctx.fillStyle = '#7dd3fc';
+      ctx.textAlign = 'left';
+      ctx.fillText(desktopChildLbl, childRightStart, childWindowCenterY - 4);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '9px monospace';
+      ctx.fillText('v₀ = 0 m/s (caída libre)', childRightStart, childWindowCenterY + 8);
+    } else {
+      ctx.fillStyle = isDark ? '#38bdf8' : '#0369a1';
+      ctx.textAlign = 'center';
+      const lblTw = ctx.measureText(compactChildLbl).width;
+      const lblCx = Math.max(
+        lblTw / 2 + 8,
+        Math.min(width - lblTw / 2 - 8, buildingLeft + buildingWidth / 2)
+      );
+      ctx.fillText(compactChildLbl, lblCx, Math.max(18, buildingTop - 22));
+    }
+
+    // 8. Línea de cotas de pisos a la izquierda (sin cruzar el edificio ni salir del borde)
+    ctx.strokeStyle = '#64748b';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(rulerX, toScreenY(12));
     ctx.lineTo(rulerX, groundScreenY);
     ctx.stroke();
 
-    // Marcas de cada piso (0m, 3m, 6m, 9m, 9.9m, 12m)
-    const marks = [
-      { y: 0, label: '0 m (Suelo / PB)' },
-      { y: 2, label: '2 m (Dintel Puerta)' },
-      { y: 3, label: '3 m (Piso 1)' },
-      { y: 6, label: '6 m (Piso 2)' },
-      { y: 9, label: '9 m (Piso 3)' },
-      { y: 9.9, label: '9,9 m (Ventana Niño)' },
-      { y: 12, label: '12 m (Techo)' },
-    ];
+    const marks = isCompact
+      ? [
+          { y: 0, label: '0m' },
+          { y: 2, label: '2m' },
+          { y: 6, label: '6m' },
+          { y: 9.9, label: '9,9m' },
+          { y: 12, label: '12m' },
+        ]
+      : [
+          { y: 0, label: '0 m (PB)' },
+          { y: 2, label: '2 m (Dintel)' },
+          { y: 3, label: '3 m (Piso 1)' },
+          { y: 6, label: '6 m (Piso 2)' },
+          { y: 9.9, label: '9,9 m (Niño)' },
+          { y: 12, label: '12 m (Techo)' },
+        ];
 
+    const maxRulerTextW = Math.max(24, rulerX - 10);
     marks.forEach((m) => {
       const sy = toScreenY(m.y);
-      ctx.strokeStyle = m.y === 9.9 ? '#fbbf24' : m.y === 2 ? '#38bdf8' : '#64748b';
-      ctx.lineWidth = m.y === 9.9 || m.y === 2 ? 1.5 : 1;
+      const isHighlight = m.y === 9.9 || m.y === 2;
+      ctx.strokeStyle = m.y === 9.9 ? '#f59e0b' : m.y === 2 ? '#0284c7' : '#64748b';
+      ctx.lineWidth = isHighlight ? 1.5 : 1;
       ctx.beginPath();
-      ctx.moveTo(rulerX - 5, sy);
-      ctx.lineTo(rulerX + 5, sy);
+      ctx.moveTo(rulerX - 4, sy);
+      ctx.lineTo(rulerX + 4, sy);
       ctx.stroke();
 
-      ctx.fillStyle = m.y === 9.9 ? '#fbbf24' : m.y === 2 ? '#38bdf8' : '#94a3b8';
-      ctx.font = m.y === 9.9 || m.y === 2 ? 'bold 10px monospace' : '9px monospace';
+      ctx.fillStyle =
+        m.y === 9.9
+          ? isDark
+            ? '#fbbf24'
+            : '#b45309'
+          : m.y === 2
+          ? isDark
+            ? '#38bdf8'
+            : '#0369a1'
+          : isDark
+          ? '#94a3b8'
+          : '#475569';
+      ctx.font = isHighlight ? 'bold 9.5px monospace' : '9px monospace';
       ctx.textAlign = 'right';
-      ctx.fillText(m.label, rulerX - 8, sy + 3);
+      const txt = ctx.measureText(m.label).width <= maxRulerTextW ? m.label : `${m.y}m`;
+      ctx.fillText(txt, rulerX - 7, sy + 3);
     });
 
     // 9. Eje vertical de caída punteado
@@ -548,10 +587,14 @@ export const BuildingDoormanDropCanvas: React.FC<BuildingDoormanDropCanvasProps>
       ctx.closePath();
       ctx.fill();
 
-      // Texto de velocidad
-      ctx.font = 'bold 10px monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText(`v = ${currentV.toFixed(1)} m/s`, dropAxisX + 10, objectScreenY + 6 + vVectorLen / 2);
+      // Texto de velocidad (a izquierda del eje de caída para no invadir ni cortar el edificio)
+      ctx.fillStyle = isDark ? vColor : isInsideDoor ? '#047857' : '#b45309';
+      ctx.font = 'bold 9.5px monospace';
+      const velTxt = isCompact ? `${currentV.toFixed(1)}m/s` : `v = ${currentV.toFixed(1)} m/s`;
+      const velY = Math.min(groundScreenY - 12, objectScreenY + 6 + vVectorLen / 2);
+      ctx.textAlign = 'right';
+      const velX = Math.max(rulerX + ctx.measureText(velTxt).width + 10, dropAxisX - 8);
+      ctx.fillText(velTxt, velX, velY);
     }
 
     // Efecto de impacto en el suelo
@@ -565,42 +608,6 @@ export const BuildingDoormanDropCanvas: React.FC<BuildingDoormanDropCanvasProps>
         ctx.stroke();
       }
     }
-
-    // 12. Display digital del cronómetro del portero (diseño compacto sin obstruir la caída)
-    const chronoBoxW = Math.min(138, Math.max(120, dropAxisX - 45));
-    ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.94)';
-    ctx.strokeStyle = isInsideDoor ? '#34d399' : '#38bdf8';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.roundRect(10, 10, chronoBoxW, 72, 6);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-    ctx.font = '8px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('CRONÓMETRO DEL PORTERO', 18, 23);
-
-    ctx.fillStyle = isInsideDoor ? '#34d399' : '#f8fafc';
-    ctx.font = 'bold 15px monospace';
-    ctx.fillText(`t = ${t.toFixed(3)} s`, 18, 42);
-
-    ctx.font = '9px monospace';
-    ctx.fillStyle = isInsideDoor ? '#34d399' : '#38bdf8';
-    if (t < tDoorTop) {
-      ctx.fillText(`Caída: ${t.toFixed(2)} s`, 18, 57);
-      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.fillText(`Dintel a ${(currentY - doorH).toFixed(1)} m`, 18, 69);
-    } else if (isInsideDoor) {
-      ctx.fillText(`⏱️ Puerta: ${(t - tDoorTop).toFixed(3)}s`, 18, 57);
-      ctx.fillStyle = isDark ? '#34d399' : '#047857';
-      ctx.fillText(`v₁ = ${v1.toFixed(1)} m/s`, 18, 69);
-    } else {
-      ctx.fillText(`⏱️ Puerta: 0,150 s`, 18, 57);
-      ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
-      ctx.fillText(`v_suelo = ${(g * tGround).toFixed(1)} m/s`, 18, 69);
-    }
-
   }, [t, currentY, currentV, isInsideDoor, hasHitGround, activeTab, objectKind, hRelease, g, doorH, floorH, tDoorTop, tGround, v1, isDark, resizeTick]);
 
   // Manejadores de salto
@@ -627,9 +634,9 @@ export const BuildingDoormanDropCanvas: React.FC<BuildingDoormanDropCanvasProps>
             <Building2 className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-sm sm:text-base flex items-center gap-2">
+            <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-sm sm:text-base flex flex-wrap items-center gap-2">
               Edificio y Puerta de Entrada (Tramo 2 m en 0,15 s)
-              <span className="text-xs font-normal text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+              <span className="text-xs font-normal whitespace-nowrap shrink-0 text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                 Piso 3 (h = 9,9 m)
               </span>
             </h3>
@@ -646,7 +653,7 @@ export const BuildingDoormanDropCanvas: React.FC<BuildingDoormanDropCanvasProps>
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'scenario'
                 ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             🏢 Escenario Edificio
@@ -656,7 +663,7 @@ export const BuildingDoormanDropCanvas: React.FC<BuildingDoormanDropCanvasProps>
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'graph_y'
                 ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             📈 Gráfica y(t)
@@ -666,33 +673,57 @@ export const BuildingDoormanDropCanvas: React.FC<BuildingDoormanDropCanvasProps>
 
       {/* Contenido principal */}
       {activeTab === 'scenario' ? (
-        <div className="relative w-full h-[440px] sm:h-[500px] bg-slate-50 dark:bg-slate-950 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 transition-colors duration-300">
-          <canvas ref={canvasRef} className="w-full h-full block" />
+        <div className="flex flex-col gap-3">
+          {/* Barra superior de selección de objeto y cronómetro del portero (fuera del canvas) */}
+          <div
+            data-audit-card="sim-controls"
+            className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-950/70 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs"
+          >
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-slate-600 dark:text-slate-400 font-medium">Objeto:</span>
+              <button
+                onClick={() => setObjectKind('ball')}
+                className={`px-2 py-0.5 rounded-lg transition-colors ${objectKind === 'ball' ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 font-bold border border-sky-400/30' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'}`}
+                title="Pelota de tenis"
+              >
+                🎾 Pelota
+              </button>
+              <button
+                onClick={() => setObjectKind('apple')}
+                className={`px-2 py-0.5 rounded-lg transition-colors ${objectKind === 'apple' ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 font-bold border border-sky-400/30' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'}`}
+                title="Manzana"
+              >
+                🍎 Manzana
+              </button>
+              <button
+                onClick={() => setObjectKind('keys')}
+                className={`px-2 py-0.5 rounded-lg transition-colors ${objectKind === 'keys' ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 font-bold border border-sky-400/30' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'}`}
+                title="Llaves"
+              >
+                🔑 Llaves
+              </button>
+            </div>
 
-          {/* Selector de objeto */}
-          <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-white/95 dark:bg-slate-900/90 backdrop-blur px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 text-xs">
-            <span className="text-slate-600 dark:text-slate-400">Objeto:</span>
-            <button
-              onClick={() => setObjectKind('ball')}
-              className={`px-1.5 py-0.5 rounded ${objectKind === 'ball' ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 font-bold' : 'text-slate-600 dark:text-slate-400'}`}
-              title="Pelota de tenis"
-            >
-              🎾 Pelota
-            </button>
-            <button
-              onClick={() => setObjectKind('apple')}
-              className={`px-1.5 py-0.5 rounded ${objectKind === 'apple' ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 font-bold' : 'text-slate-600 dark:text-slate-400'}`}
-              title="Manzana"
-            >
-              🍎 Manzana
-            </button>
-            <button
-              onClick={() => setObjectKind('keys')}
-              className={`px-1.5 py-0.5 rounded ${objectKind === 'keys' ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 font-bold' : 'text-slate-600 dark:text-slate-400'}`}
-              title="Llaves"
-            >
-              🔑 Llaves
-            </button>
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+              <span className="text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                <Timer className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400 shrink-0" />
+                Cronómetro: <strong className={isInsideDoor ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}>t = {t.toFixed(3)} s</strong>
+              </span>
+              <span className="text-slate-400">|</span>
+              {t < tDoorTop ? (
+                <span className="text-sky-700 dark:text-sky-400">Dintel a {Math.max(0, currentY - doorH).toFixed(1)} m</span>
+              ) : isInsideDoor ? (
+                <span className="text-emerald-700 dark:text-emerald-400 font-semibold">v₁ = {v1.toFixed(1)} m/s</span>
+              ) : (
+                <span className="text-rose-700 dark:text-rose-400 font-semibold">
+                  v<sub>suelo</sub> = {(g * tGround).toFixed(1)} m/s
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="relative w-full h-[420px] sm:h-[480px] bg-slate-50 dark:bg-slate-950 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 transition-colors duration-300">
+            <canvas ref={canvasRef} className="w-full h-full block" />
           </div>
         </div>
       ) : (
@@ -742,7 +773,7 @@ export const BuildingDoormanDropCanvas: React.FC<BuildingDoormanDropCanvasProps>
 
       {/* Barra de Control interactiva */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50 dark:bg-slate-950/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
-        <div className="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-start">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-center sm:justify-start">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
             className={`p-2 rounded-xl flex items-center gap-1.5 text-xs font-semibold px-3 transition-colors ${
@@ -769,7 +800,7 @@ export const BuildingDoormanDropCanvas: React.FC<BuildingDoormanDropCanvasProps>
                 key={s}
                 onClick={() => setPlaybackSpeed(s)}
                 className={`px-1.5 py-0.5 rounded text-xs font-mono ${
-                  playbackSpeed === s ? 'bg-sky-500 text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                  playbackSpeed === s ? 'bg-sky-500 text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
                 {s}×
@@ -782,19 +813,19 @@ export const BuildingDoormanDropCanvas: React.FC<BuildingDoormanDropCanvasProps>
         <div className="flex flex-wrap items-center gap-1.5 justify-center">
           <button
             onClick={jumpToStart}
-            className="px-2.5 py-1 rounded-lg text-xs bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-700/50"
+            className="px-2.5 py-1 rounded-lg text-xs bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/50 cursor-pointer"
           >
             ⏮️ t = 0s
           </button>
           <button
             onClick={jumpToDoorTop}
-            className="px-2.5 py-1 rounded-lg text-xs bg-sky-950/80 hover:bg-sky-900 text-sky-700 dark:text-sky-300 border border-sky-800/50"
+            className="px-2.5 py-1 rounded-lg text-xs bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/80 dark:hover:bg-sky-900 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-800/50 cursor-pointer"
           >
             🚪 Dintel (2m, {tDoorTop.toFixed(2)}s)
           </button>
           <button
             onClick={jumpToGround}
-            className="px-2.5 py-1 rounded-lg text-xs bg-red-950/80 hover:bg-red-900 text-red-300 border border-red-800/50"
+            className="px-2.5 py-1 rounded-lg text-xs bg-rose-50 hover:bg-rose-100 dark:bg-red-950/80 dark:hover:bg-red-900 text-rose-800 dark:text-red-300 border border-rose-300 dark:border-red-800/50 cursor-pointer"
           >
             💥 Suelo (0m, {tGround.toFixed(2)}s)
           </button>

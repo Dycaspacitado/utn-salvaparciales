@@ -40,7 +40,7 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     type: 'answer',
     badgeLabel: 'RESPUESTA NUEVA',
     title: 'Marcos Vidal (JTP) respondió tu consulta',
-    snippet: '“La orientación de C debe ser compatible con n̂ según la regla de la mano derecha...”',
+    snippet: '“La orientación de C debe ser compatible con el versor normal n según la regla de la mano derecha...”',
     timeAgo: 'hace 8 min',
     isUnread: true,
     linkUnitId: 'optica',

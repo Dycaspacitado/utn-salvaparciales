@@ -30,16 +30,27 @@ function buildRoutes(filterArgs) {
     const id = `cinematica-${String(i).padStart(2, '0')}`;
     all.push({ id, hash: `#/fisica1/cinematica/${id}` });
   }
+  all.push({ id: 'cinematica-ferroviario', hash: '#/fisica1/cinematica/cinematica-ferroviario' });
+  let unitFilter = null;
   const cleanArgs = [];
   for (let i = 0; i < filterArgs.length; i++) {
     if (filterArgs[i] === '--report') {
       i++;
       continue;
     }
+    if (filterArgs[i] === '--unit') {
+      unitFilter = (filterArgs[i + 1] || '').toLowerCase();
+      i++;
+      continue;
+    }
     if (!filterArgs[i].startsWith('--')) cleanArgs.push(filterArgs[i]);
   }
-  if (!cleanArgs.length || filterArgs.includes('--all')) return all;
-  return all.filter((r) => cleanArgs.includes(r.id));
+  let selected = all;
+  if (unitFilter) {
+    selected = selected.filter((r) => r.id.startsWith(`${unitFilter}-`));
+  }
+  if (!cleanArgs.length || filterArgs.includes('--all')) return selected;
+  return selected.filter((r) => cleanArgs.includes(r.id));
 }
 
 async function isServerUp(url) {
@@ -169,12 +180,20 @@ async function auditOneRoute(cdp, routeHash, routeId) {
     const c = window.__auditLib;
     if (!c) throw new Error('__auditLib not initialized');
 
-    window.location.hash = '#/';
-    await wait(50);
-    window.location.hash = ${JSON.stringify(routeHash)};
+    const targetHash = ${JSON.stringify(routeHash)};
+    const prevH1 = (document.querySelector('h1')?.innerText || '').trim();
+    const isSameHash = window.location.hash === targetHash;
+    const wasOnDifferentExercise = !isSameHash && window.location.hash.startsWith('#/fisica1/') && window.location.hash.split('/').length >= 4;
+    if (isSameHash) {
+      window.location.hash = '#/';
+      await wait(50);
+    }
+    window.location.hash = targetHash;
     let canvases = [];
     for (let i = 0; i < 60; i++) {
       await wait(45);
+      const curH1 = (document.querySelector('h1')?.innerText || '').trim();
+      if (wasOnDifferentExercise && (!curH1 || curH1 === prevH1)) continue;
       canvases = [...document.querySelectorAll('canvas')].filter((cv) => cv.clientWidth > 100 && cv.clientHeight > 100);
       if (canvases.length) break;
     }
@@ -212,11 +231,104 @@ async function auditOneRoute(cdp, routeHash, routeId) {
       .map((g) => g[0])
       .filter((b) => /DCL|Montaje|Vista|Órbita|Caída|Aislad|Diagrama|Modo|Ejes/i.test((b.innerText || '').trim()));
 
+    const collectDomCardIssues = () => {
+      const domIssues = new Set();
+      const cards = [...document.querySelectorAll('[data-audit-card]')];
+      for (const card of cards) {
+        const cr = card.getBoundingClientRect();
+        if (cr.width < 40 || cr.height < 10) continue;
+        const kids = [...card.querySelectorAll('span, div, p, h3, h4, button')];
+        for (const el of kids) {
+          if (el.closest('.katex-mathml, .katex-html, [aria-hidden="true"]')) continue;
+          const st = getComputedStyle(el);
+          if (st.pointerEvents === 'none') continue;
+          if (st.overflowX === 'auto' || st.overflowX === 'scroll') continue;
+          let scrollableAncestor = false;
+          for (let p = el.parentElement; p && p !== card; p = p.parentElement) {
+            const pst = getComputedStyle(p);
+            if (pst.overflowX === 'auto' || pst.overflowX === 'scroll') {
+              scrollableAncestor = true;
+              break;
+            }
+          }
+          if (scrollableAncestor) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) continue;
+          if (r.right > cr.right + 3 || r.left < cr.left - 3) {
+            const txt = (el.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+            domIssues.add('desborde DOM en tarjeta: "' + (txt || card.getAttribute('data-audit-card')) + '"');
+          }
+        }
+      }
+      const mainEl = document.querySelector('main');
+      if ((mainEl?.innerText || '').includes('**')) {
+        domIssues.add('markdown ** sin renderizar en el visor');
+      }
+      if (mainEl) {
+        const walker = document.createTreeWalker(mainEl, NodeFilter.SHOW_TEXT);
+        let visText = '';
+        let tNode;
+        while ((tNode = walker.nextNode())) {
+          if (tNode.parentElement && tNode.parentElement.closest('.katex-mathml')) continue;
+          visText += tNode.nodeValue || '';
+        }
+        const badComb = visText.match(/.{0,6}[\\u20D0-\\u20FF\\u030C].{0,6}/);
+        if (badComb) {
+          domIssues.add('glifo roto / marca combinante en DOM: "' + badComb[0].trim() + '"');
+        }
+      }
+      const pdfMatch = (document.body.innerText || '').match(/[^\\s]+\\.pdf\\b/i);
+      if (pdfMatch) {
+        domIssues.add('nombre de archivo .pdf visible en el DOM: "' + pdfMatch[0] + '"');
+      }
+      return [...domIssues];
+    };
+
+    let staleChecked = false;
+    const collectStaleRouteIssues = () => {
+      const baseRouteId = ${JSON.stringify(routeId)}.replace(/@.*$/, '');
+      const h1 = (document.querySelector('h1')?.innerText || '').trim();
+      const asideCards = [...(document.querySelector('aside')?.children || [])];
+      const adviceCard = asideCards.find((el) => (el.innerText || '').includes('CONSEJO DE CÁTEDRA'));
+      const advice = adviceCard ? adviceCard.innerText.replace(/\\s+/g, ' ').trim() : '';
+      const formulaCard = document.querySelector('[data-audit-card="reference-formula"]');
+      const formula = formulaCard ? formulaCard.innerText.replace(/\\s+/g, ' ').trim() : '';
+      const traps = [...document.querySelectorAll('[data-audit-card="exam-trap"]')]
+        .map((el) => (el.innerText || '').replace(/\\s+/g, ' ').trim())
+        .join(' || ');
+      const qa = [...document.querySelectorAll('[data-audit-card="qa-item"]')]
+        .map((el) => (el.innerText || '').replace(/\\s+/g, ' ').trim())
+        .join(' || ');
+
+      const stale = [];
+      const prev = window.__prevExerciseDomSig;
+      if (prev && prev.baseId !== baseRouteId) {
+        const checks = [
+          ['h1', prev.h1, h1],
+          ['Consejo de Cátedra', prev.advice, advice],
+          ['Fórmula de Referencia', prev.formula, formula],
+          ['Trampas de Examen', prev.traps, traps],
+          ['Consultas y Discusión', prev.qa, qa],
+        ];
+        for (const [label, prevVal, curVal] of checks) {
+          if (!curVal || curVal === prevVal) {
+            stale.push('estado estancado tras cambio de ejercicio (' + prev.baseId + ' -> ' + baseRouteId + '): ' + label);
+          }
+        }
+      }
+      window.__prevExerciseDomSig = { baseId: baseRouteId, h1, advice, formula, traps, qa };
+      return stale;
+    };
+
+    const canvasUnderscores = new Set();
     const collectIssues = (viewLabel) => {
       const out = [];
       const curCanvases = [...document.querySelectorAll('canvas')].filter((cv) => cv.clientWidth > 100 && cv.clientHeight > 100);
       curCanvases.forEach((cv, idx) => {
         const res = c.analyze(cv);
+        if (res.literalUnderscoreTexts && res.literalUnderscoreTexts.length) {
+          res.literalUnderscoreTexts.forEach((txt) => canvasUnderscores.add(txt));
+        }
         if (res.issues.length) {
           out.push({
             view: viewLabel + (curCanvases.length > 1 ? ' [canvas#' + idx + ']' : ''),
@@ -225,6 +337,25 @@ async function auditOneRoute(cdp, routeHash, routeId) {
           });
         }
       });
+      const domIssues = collectDomCardIssues();
+      if (domIssues.length) {
+        out.push({
+          view: viewLabel + ' [DOM tarjetas]',
+          canvas: curCanvases[0] ? curCanvases[0].clientWidth + 'x' + curCanvases[0].clientHeight : '0x0',
+          issues: domIssues,
+        });
+      }
+      if (!staleChecked) {
+        staleChecked = true;
+        const staleIssues = collectStaleRouteIssues();
+        if (staleIssues.length) {
+          out.push({
+            view: viewLabel + ' [DOM transición]',
+            canvas: curCanvases[0] ? curCanvases[0].clientWidth + 'x' + curCanvases[0].clientHeight : '0x0',
+            issues: staleIssues,
+          });
+        }
+      }
       return out;
     };
 
@@ -284,6 +415,7 @@ async function auditOneRoute(cdp, routeHash, routeId) {
       skippedNoCanvas: false,
       canvas: finalCanvas.clientWidth + 'x' + finalCanvas.clientHeight,
       states: stateCount,
+      canvasUnderscores: [...canvasUnderscores],
       issues: findings,
     };
   })()`);
@@ -296,9 +428,16 @@ async function main() {
 
   const args = process.argv.slice(2);
   const routes = buildRoutes(args);
+  const hasExplicitRouteFilter =
+    !args.includes('--all') &&
+    (args.includes('--unit') ||
+      args.some((a, i) => !a.startsWith('--') && args[i - 1] !== '--report' && args[i - 1] !== '--unit'));
+  const noResponsive = args.includes('--no-responsive');
   const wantResponsive =
-    args.includes('--responsive') ||
-    (Boolean(process.env.npm_config_responsive) && process.env.npm_config_responsive !== 'false');
+    !noResponsive &&
+    (hasExplicitRouteFilter ||
+      args.includes('--responsive') ||
+      (Boolean(process.env.npm_config_responsive) && process.env.npm_config_responsive !== 'false'));
   const responsiveRoutes = wantResponsive
     ? routes
     : routes.filter((r) => ['dinamica-31', 'dinamica-36', 'dinamica-55'].includes(r.id));
@@ -358,6 +497,33 @@ async function main() {
       throw new Error('check_canvas.js selfTest falló: ' + JSON.stringify(selfTest));
     }
 
+    if (routes.length === 1) {
+      const seedId = routes[0].id === 'dinamica-01' ? 'dinamica-02' : 'dinamica-01';
+      const seedHash = `#/fisica1/dinamica-punto/${seedId}`;
+      await cdp.eval(`(async () => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        window.location.hash = ${JSON.stringify(seedHash)};
+        for (let i = 0; i < 60; i++) {
+          await wait(50);
+          if (document.querySelector('h1') && document.querySelector('[data-audit-card="qa-item"]')) break;
+        }
+        await wait(120);
+        const h1 = (document.querySelector('h1')?.innerText || '').trim();
+        const asideCards = [...(document.querySelector('aside')?.children || [])];
+        const adviceCard = asideCards.find((el) => (el.innerText || '').includes('CONSEJO DE CÁTEDRA'));
+        const advice = adviceCard ? adviceCard.innerText.replace(/\\s+/g, ' ').trim() : '';
+        const formulaCard = document.querySelector('[data-audit-card="reference-formula"]');
+        const formula = formulaCard ? formulaCard.innerText.replace(/\\s+/g, ' ').trim() : '';
+        const traps = [...document.querySelectorAll('[data-audit-card="exam-trap"]')]
+          .map((el) => (el.innerText || '').replace(/\\s+/g, ' ').trim())
+          .join(' || ');
+        const qa = [...document.querySelectorAll('[data-audit-card="qa-item"]')]
+          .map((el) => (el.innerText || '').replace(/\\s+/g, ' ').trim())
+          .join(' || ');
+        window.__prevExerciseDomSig = { baseId: ${JSON.stringify(seedId)}, h1, advice, formula, traps, qa };
+      })()`);
+    }
+
     const results = [];
     for (const r of routes) {
       let res;
@@ -409,6 +575,7 @@ async function main() {
       selfTest,
       totalRoutes: results.length,
       routesWithCanvas: results.filter((r) => !r.skippedNoCanvas).length,
+      responsiveChecks: responsiveResults.length,
       flaggedRoutes: results.filter((r) => r.issues.length > 0),
       responsiveFlagged: responsiveResults.filter((r) => r.issues.length > 0),
     };
@@ -416,7 +583,7 @@ async function main() {
     fs.writeFileSync(outPath, JSON.stringify(summary, null, 2), 'utf8');
     console.log('REPORT:', outPath);
     console.log(
-      `TOTAL: ${summary.totalRoutes} rutas, conCanvas=${summary.routesWithCanvas}, flagged=${summary.flaggedRoutes.length}, responsiveFlagged=${summary.responsiveFlagged.length}`
+      `TOTAL: ${summary.totalRoutes} rutas, conCanvas=${summary.routesWithCanvas}, responsiveChecks=${summary.responsiveChecks}, flagged=${summary.flaggedRoutes.length}, responsiveFlagged=${summary.responsiveFlagged.length}`
     );
 
     if (summary.flaggedRoutes.length > 0 || summary.responsiveFlagged.length > 0) {

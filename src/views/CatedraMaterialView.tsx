@@ -184,7 +184,7 @@ export const CatedraMaterialView: React.FC<CatedraMaterialViewProps> = ({
               <div className="h-1.5 bg-slate-200 dark:bg-neutral-800 rounded w-full" />
               <div className="h-1.5 bg-slate-200 dark:bg-neutral-800 rounded w-4/5" />
               <div className="p-2 rounded bg-blue-50 dark:bg-neutral-900 text-center text-[11px] text-[#0066cc] dark:text-amber-400 border border-blue-200 dark:border-neutral-800 my-2">
-                ∮ F·dr = ∬ (∇×F)·n̂ dS
+                <KaTeXMath math="\oint \vec{F}\cdot d\vec{r} = \iint (\nabla \times \vec{F}) \cdot \hat{n}\,dS" />
               </div>
               <div className="h-1.5 bg-slate-200 dark:bg-neutral-800 rounded w-full" />
               <div className="h-1.5 bg-slate-200 dark:bg-neutral-800 rounded w-2/3" />

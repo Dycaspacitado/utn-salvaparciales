@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
 import { ProjectileWallSimulationConfig } from '@/types/exercise';
+import { KaTeXMath } from '@/components/common/KaTeXMath';
 import { Play, Pause, RotateCcw, Target, Sparkles, Compass } from 'lucide-react';
 
 interface ProjectileWallCanvasProps {
@@ -43,6 +44,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
 
   // Animación suave
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastTimestamp: number | null = null;
 
@@ -51,15 +53,13 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
       const dt = (timestamp - lastTimestamp) / 1000;
       lastTimestamp = timestamp;
 
-      if (isPlaying) {
-        setCurrentTime((prev) => {
-          const next = prev + dt * playbackSpeed * 1.2;
-          if (next >= tImpact) {
-            return tImpact; // Se clava en la pared al impactar
-          }
-          return next;
-        });
-      }
+      setCurrentTime((prev) => {
+        const next = prev + dt * playbackSpeed * 1.2;
+        if (next >= tImpact) {
+          return tImpact; // Se clava en la pared al impactar
+        }
+        return next;
+      });
       animId = requestAnimationFrame(animate);
     };
 
@@ -95,8 +95,8 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
     // Fondo cielo de atardecer / nocturno técnico
     const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
     bgGrad.addColorStop(0, isDark ? '#040714' : '#f8fafc');
-    bgGrad.addColorStop(0.6, isDark ? '#091326' : '#f8fafc');
-    bgGrad.addColorStop(1, '#0e1e38');
+    bgGrad.addColorStop(0.6, isDark ? '#091326' : '#f1f5f9');
+    bgGrad.addColorStop(1, isDark ? '#0e1e38' : '#e2e8f0');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
@@ -430,20 +430,29 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
         </label>
       </div>
 
-      {/* Canvas */}
-      <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-[#040714] transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
+      {/* Estado superior fuera del lienzo */}
+      <div
+        data-audit-card="sim-status"
+        className="mb-3 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-xs font-mono"
+      >
+        <span className="text-slate-700 dark:text-slate-300">
+          Trayectoria parabólica • v₀ = 50 m/s (53°) • Pared a x = 150 m
+        </span>
         {isImpacted && (
-          <div className="absolute top-4 right-16 px-3.5 py-1.5 rounded-xl bg-rose-950/90 border border-rose-500/50 text-rose-700 dark:text-rose-300 text-xs font-mono font-bold shadow-xl animate-bounce">
+          <span className="px-2.5 py-0.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-700 dark:text-rose-300 font-bold">
             💥 ¡IMPACTO EN LA PARED! x = 150 m | h = 75 m
-          </div>
+          </span>
         )}
+      </div>
+
+      {/* Canvas */}
+      <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-[#040714] transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
       </div>
 
       {/* Controles interactivos */}
       <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs shadow-lg shadow-cyan-900/30 transition-all"
@@ -484,7 +493,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
                 className={`px-2 py-0.5 rounded ${
                   playbackSpeed === spd
                     ? 'bg-cyan-600 text-white font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
                 {spd}x
@@ -529,7 +538,7 @@ export const ProjectileWallCanvas: React.FC<ProjectileWallCanvasProps> = ({ conf
           <span className="text-sm font-bold text-sky-700 dark:text-sky-300">{currentY.toFixed(1)} m</span>
         </div>
         <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
-          <span className="block text-[10px] text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Velocidad |v⃗|</span>
+          <span className="block text-[10px] text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Velocidad <KaTeXMath math="|\vec{v}|" /></span>
           <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{currentV.toFixed(1)} m/s</span>
         </div>
         <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">

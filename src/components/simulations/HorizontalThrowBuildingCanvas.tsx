@@ -69,6 +69,7 @@ export const HorizontalThrowBuildingCanvas: React.FC<HorizontalThrowBuildingCanv
 
   // Bucle de animación continuo
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp = performance.now();
 
@@ -76,16 +77,14 @@ export const HorizontalThrowBuildingCanvas: React.FC<HorizontalThrowBuildingCanv
       const dt = (now - lastStamp) / 1000;
       lastStamp = now;
 
-      if (isPlaying) {
-        setT((prev) => {
-          const next = prev + dt * 0.75; // Velocidad de reproducción 0.75x para observar claramente
-          if (next >= currentTImpact) {
-            setIsPlaying(false);
-            return currentTImpact;
-          }
-          return next;
-        });
-      }
+      setT((prev) => {
+        const next = prev + dt * 0.75; // Velocidad de reproducción 0.75x para observar claramente
+        if (next >= currentTImpact) {
+          setIsPlaying(false);
+          return currentTImpact;
+        }
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -547,13 +546,13 @@ export const HorizontalThrowBuildingCanvas: React.FC<HorizontalThrowBuildingCanv
   return (
     <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#070b16] overflow-hidden shadow-2xl">
       {/* Cabecera interactiva */}
-      <div className="flex flex-wrap items-center justify-between border-b border-slate-200 dark:border-slate-800/80 px-4 py-3 bg-[#0a0f20]/90 backdrop-blur-sm gap-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between border-b border-slate-200 dark:border-slate-800/80 px-4 py-3 bg-slate-50/90 dark:bg-[#0a0f20]/90 backdrop-blur-sm gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Building2 className="w-5 h-5 text-sky-700 dark:text-cyan-400" />
           <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 tracking-wide">
             Simulador 1:1 - Lanzamiento desde Edificio (Cinemática en 2D)
           </span>
-          <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-cyan-950/80 text-sky-700 dark:text-cyan-300 border border-cyan-800/60">
+          <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 dark:bg-cyan-950/80 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 dark:border-cyan-800/60">
             h = 20 m | x = 6 m
           </span>
         </div>
@@ -564,7 +563,7 @@ export const HorizontalThrowBuildingCanvas: React.FC<HorizontalThrowBuildingCanv
             className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'scenario'
                 ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/50'
             }`}
           >
             🏢 Escenario 1:1
@@ -574,7 +573,7 @@ export const HorizontalThrowBuildingCanvas: React.FC<HorizontalThrowBuildingCanv
             className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'trajectory'
                 ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/50'
             }`}
           >
             📈 Trayectoria y(x)
@@ -584,7 +583,7 @@ export const HorizontalThrowBuildingCanvas: React.FC<HorizontalThrowBuildingCanv
             className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'positions'
                 ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/50'
             }`}
           >
             📉 Posiciones y(t), x(t)
@@ -594,7 +593,7 @@ export const HorizontalThrowBuildingCanvas: React.FC<HorizontalThrowBuildingCanv
             className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'velocities'
                 ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800/50'
             }`}
           >
             ⚡ Velocidades v(t)

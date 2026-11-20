@@ -28,6 +28,7 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
 
   // Loop de animación
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp = performance.now();
 
@@ -35,13 +36,11 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
       const dt = (now - lastStamp) / 1000;
       lastStamp = now;
 
-      if (isPlaying) {
-        setT((prev) => {
-          const next = prev + dt * playbackSpeed;
-          if (next >= 4) return 0; // ciclo continuo de 4 s
-          return next;
-        });
-      }
+      setT((prev) => {
+        const next = prev + dt * playbackSpeed;
+        if (next >= 4) return 0; // ciclo continuo de 4 s
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -76,17 +75,16 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // Escala geométrica visual:
-    // Radio r1 = 3 cm -> 24 px
-    // Radio r2 = 15 cm -> 120 px
-    // Relación visual 1:5 exacta
-    const R1_px = 26;
-    const R2_px = 130;
+    // Escala geométrica visual responsiva (relación 1:5 mantenida)
+    const isCompact = width < 440;
+    const gearScale = Math.min(1, Math.max(0.58, (width - 36) / 360), Math.max(0.65, height / 380));
+    const R1_px = Math.max(14, Math.round(26 * gearScale));
+    const R2_px = Math.max(70, Math.round(130 * gearScale));
 
-    // Posiciones en el lienzo
-    // Centros en el plano horizontal
+    // Posiciones centradas dentro del ancho disponible
     const cyGears = height * 0.45;
-    const cx1 = width * 0.22;
+    const totalGearSpan = 2 * R1_px + 2 * R2_px;
+    const cx1 = Math.max(R1_px + 16, Math.round((width - totalGearSpan) / 2 + R1_px));
     const cx2 = cx1 + R1_px + R2_px; // Contacto tangencial exacto
 
     // Altura de la cremallera: tangente inferior al Engranaje 2
@@ -110,7 +108,8 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
       colorStroke: string,
       colorFill: string,
       label: string,
-      sublabel: string
+      sublabel: string,
+      placeBelow = false
     ) => {
       const toothDepth = 6;
       ctx.save();
@@ -162,27 +161,42 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
 
       ctx.restore();
 
-      // Rótulos estáticos fuera de la rotación
+      // Rótulos estáticos fuera de la rotación (si va abajo en móvil, alinear izquierda para no rozar Engranaje 2)
       ctx.fillStyle = colorStroke;
-      ctx.font = 'bold 11px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(label, cx, cy - rPitch - 16);
-      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = '10px monospace';
-      ctx.fillText(sublabel, cx, cy - rPitch - 4);
+      ctx.font = isCompact ? 'bold 10px monospace' : 'bold 11px monospace';
+      const titleY = placeBelow ? cy + rPitch + 20 : Math.max(16, cy - rPitch - 22);
+      const subY = placeBelow ? cy + rPitch + 33 : Math.max(28, cy - rPitch - 9);
+      if (placeBelow && isCompact) {
+        ctx.textAlign = 'left';
+        ctx.fillText(label, 8, titleY);
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+        ctx.font = '8.5px monospace';
+        ctx.fillText(sublabel, 8, subY);
+      } else {
+        ctx.textAlign = 'center';
+        const lblTw = ctx.measureText(label).width;
+        const lblX = Math.max(lblTw / 2 + 8, Math.min(width - lblTw / 2 - 8, cx));
+        ctx.fillText(label, lblX, titleY);
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+        ctx.font = isCompact ? '9px monospace' : '10px monospace';
+        const subTw = ctx.measureText(sublabel).width;
+        const subX = Math.max(subTw / 2 + 8, Math.min(width - subTw / 2 - 8, cx));
+        ctx.fillText(sublabel, subX, subY);
+      }
     };
 
-    // 1. Engranaje 1 (Piñón: r1 = 3 cm, 12 dientes)
+    // 1. Engranaje 1 (Piñón: r1 = 3 cm, 12 dientes) — rótulo debajo en espacio libre
     drawGear(
       cx1,
       cyGears,
       R1_px,
       12,
       angle1,
-      '#38bdf8',
-      '#0f1d33',
+      isDark ? '#38bdf8' : '#0284c7',
+      isDark ? '#0f1d33' : '#e0f2fe',
       'Engranaje 1',
-      `r1 = 3 cm • 50 rps`
+      isCompact ? 'r₁=3cm • 50rps' : 'r₁ = 3 cm • 50 rps',
+      true
     );
 
     // 2. Engranaje 2 (Rueda: r2 = 15 cm, 60 dientes)
@@ -192,21 +206,21 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
       R2_px,
       60,
       angle2,
-      '#f59e0b',
-      '#1c1917',
+      isDark ? '#f59e0b' : '#b45309',
+      isDark ? '#1c1917' : '#fef3c7',
       'Engranaje 2',
-      `r2 = 15 cm • ω2 = 62,8 s⁻¹`
+      isCompact ? 'r₂ = 15cm • ω₂ = 62,8 s⁻¹' : 'r₂ = 15 cm • ω₂ = 62,8 s⁻¹'
     );
 
-    // Punto de contacto tangencial entre 1 y 2
+    // Punto de contacto tangencial entre 1 y 2 (etiqueta en cielo izquierdo, despejada de dientes)
     const contactX = cx1 + R1_px;
-    ctx.fillStyle = '#10b981';
+    ctx.fillStyle = isDark ? '#10b981' : '#047857';
     ctx.beginPath();
     ctx.arc(contactX, cyGears, 3.5, 0, 2 * Math.PI);
     ctx.fill();
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('v1 = v2', contactX, cyGears - 12);
+    ctx.fillText('v₁ = v₂', Math.max(24, cx1 - 4), cyGears - R1_px - 10);
 
     // 3. Cremallera Dentada Horizontal en rackY
     const rackHeight = 24;
@@ -255,14 +269,23 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
     ctx.closePath();
     ctx.fill();
 
-    // Rótulo cremallera
-    ctx.fillStyle = '#10b981';
-    ctx.font = 'bold 12px monospace';
+    // Rótulo cremallera (clampeado al ancho)
+    ctx.fillStyle = isDark ? '#10b981' : '#047857';
+    ctx.font = isCompact ? 'bold 10px monospace' : 'bold 12px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('Cremallera: |v| = 9,42 m/s (3π m/s)', (arrowStartX + arrowEndX) / 2, arrowY - 8);
+    const rackLbl = isCompact ? 'Cremallera: |v| = 9,42 m/s' : 'Cremallera: |v| = 9,42 m/s (3π m/s)';
+    const rackTw = ctx.measureText(rackLbl).width;
+    const rackMidX = (arrowStartX + arrowEndX) / 2;
+    ctx.fillText(rackLbl, Math.max(rackTw / 2 + 8, Math.min(width - rackTw / 2 - 8, rackMidX)), arrowY - 8);
     ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-    ctx.font = '10px monospace';
-    ctx.fillText('Desplazamiento horizontal uniforme', (arrowStartX + arrowEndX) / 2, arrowY + 16);
+    ctx.font = isCompact ? '9px monospace' : '10px monospace';
+    const rackSub = 'Desplazamiento horizontal uniforme';
+    const rackSubTw = ctx.measureText(rackSub).width;
+    ctx.fillText(
+      rackSub,
+      Math.max(rackSubTw / 2 + 8, Math.min(width - rackSubTw / 2 - 8, rackMidX)),
+      Math.min(height - 8, arrowY + 16)
+    );
   }, [t, omega1, omega2, v_m_s, activeTab, isDark, resizeTick]);
 
   const handleReset = () => {
@@ -294,7 +317,7 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'scenario'
                 ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             Mecanismo 1:1
@@ -304,7 +327,7 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
               activeTab === 'velocity-graph'
                 ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             Gráficos Cinemáticos
@@ -314,20 +337,25 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
 
       {/* Visualización */}
       {activeTab === 'scenario' ? (
-        <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
-          <canvas ref={canvasRef} className="w-full h-full block" />
+        <div className="space-y-3">
+          {/* Badges de telemetría fuera del lienzo */}
+          <div
+            data-audit-card="sim-status"
+            className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800"
+          >
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-sky-700 dark:text-sky-400">
+              n₁: {rps1} rps (314,2 rad/s)
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-amber-500/40 font-mono text-xs text-amber-700 dark:text-amber-400">
+              ω₂: {omega2.toFixed(2)} s⁻¹ (20π)
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-emerald-500/40 font-mono text-xs text-emerald-700 dark:text-emerald-400">
+              v<sub>cremallera</sub>: {v_m_s.toFixed(2)} m/s (3π)
+            </span>
+          </div>
 
-          {/* Badges Flotantes */}
-          <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-slate-300 dark:border-slate-700/60 font-mono text-xs text-sky-700 dark:text-sky-400">
-              n1: {rps1} rps (314,2 rad/s)
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-amber-500/40 font-mono text-xs text-amber-700 dark:text-amber-400">
-              ω2: {omega2.toFixed(2)} s⁻¹ (20π)
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur border border-emerald-500/40 font-mono text-xs text-emerald-700 dark:text-emerald-400">
-              v_cremallera: {v_m_s.toFixed(2)} m/s (3π)
-            </span>
+          <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+            <canvas ref={canvasRef} className="w-full h-full block" />
           </div>
         </div>
       ) : (
@@ -369,7 +397,7 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
       {/* Controles y Scrubber */}
       <div className="space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setIsPlaying(!isPlaying)}
               className="p-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition-all shadow-md flex items-center gap-1.5 text-xs"
@@ -409,7 +437,7 @@ export const GearRackMechanismCanvas: React.FC<GearRackMechanismCanvasProps> = (
                 className={`px-2 py-1 rounded-lg font-mono transition-all ${
                   playbackSpeed === spd
                     ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
                 {spd}x

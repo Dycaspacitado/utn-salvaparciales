@@ -47,8 +47,9 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
 
     const width = rect.width;
     const height = rect.height;
+    const isCompact = width < 420;
 
-    // Fondo oscuro
+    // Fondo adaptativo Claro / Oscuro
     ctx.fillStyle = isDark ? '#050a14' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
 
@@ -57,30 +58,31 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
     const poolBottomY = height * 0.88;
     const surfaceY = airHeight;
     const poolCenterX = width * 0.5;
+    const poolLeft = width * 0.08;
+    const poolRight = width * 0.92;
 
     // Escala píxeles por metro
-    // Queremos que 6 metros de ancho entren cómodamente
     const scale = (width * 0.72) / 6.0;
 
     // 1. Dibujar Agua de la piscina (de surfaceY a poolBottomY)
     const waterGrad = ctx.createLinearGradient(0, surfaceY, 0, poolBottomY);
-    waterGrad.addColorStop(0, 'rgba(14, 165, 233, 0.25)');
-    waterGrad.addColorStop(0.7, 'rgba(3, 105, 161, 0.45)');
-    waterGrad.addColorStop(1, 'rgba(2, 44, 84, 0.7)');
+    waterGrad.addColorStop(0, isDark ? 'rgba(14, 165, 233, 0.25)' : 'rgba(56, 189, 248, 0.28)');
+    waterGrad.addColorStop(0.7, isDark ? 'rgba(3, 105, 161, 0.45)' : 'rgba(14, 165, 233, 0.38)');
+    waterGrad.addColorStop(1, isDark ? 'rgba(2, 44, 84, 0.7)' : 'rgba(2, 132, 199, 0.48)');
     ctx.fillStyle = waterGrad;
-    ctx.fillRect(width * 0.1, surfaceY, width * 0.8, poolBottomY - surfaceY);
+    ctx.fillRect(poolLeft, surfaceY, poolRight - poolLeft, poolBottomY - surfaceY);
 
     // Fondo y paredes de la piscina (azulejos)
     ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2;
-    ctx.strokeRect(width * 0.1, surfaceY, width * 0.8, poolBottomY - surfaceY);
+    ctx.strokeRect(poolLeft, surfaceY, poolRight - poolLeft, poolBottomY - surfaceY);
 
     // Superficie del agua con oleaje sutil
     ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(width * 0.1, surfaceY);
-    ctx.lineTo(width * 0.9, surfaceY);
+    ctx.moveTo(poolLeft, surfaceY);
+    ctx.lineTo(poolRight, surfaceY);
     ctx.stroke();
 
     // 2. Foco luminoso en el fondo de la piscina
@@ -190,23 +192,26 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
     ctx.closePath();
     ctx.fill();
 
-    ctx.font = 'bold 11px monospace';
+    ctx.fillStyle = isDark ? '#34d399' : '#047857';
+    ctx.font = isCompact ? 'bold 10px monospace' : 'bold 11px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`Diámetro D = ${diameterMeters.toFixed(3)} m`, poolCenterX, surfaceY - 32);
+    const dLbl = isCompact ? `D = ${diameterMeters.toFixed(3)} m` : `Diámetro D = ${diameterMeters.toFixed(3)} m`;
+    const dTw = ctx.measureText(dLbl).width;
+    ctx.fillText(dLbl, Math.max(dTw / 2 + 8, Math.min(width - dTw / 2 - 8, poolCenterX)), surfaceY - 34);
 
-    // Cota de profundidad h = 2 m
-    const depthCotaX = width * 0.14;
+    // Cota de profundidad h = 2 m (alineada hacia adentro de la piscina para no cortar borde izquierdo)
+    const depthCotaX = poolLeft + 10;
     ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(depthCotaX, surfaceY);
-    ctx.lineTo(depthCotaX, poolBottomY);
+    ctx.moveTo(depthCotaX, surfaceY + 4);
+    ctx.lineTo(depthCotaX, poolBottomY - 4);
     ctx.stroke();
 
     ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-    ctx.font = 'bold 11px monospace';
-    ctx.textAlign = 'right';
-    ctx.fillText(`h = ${depth.toFixed(1)} m`, depthCotaX - 6, (surfaceY + poolBottomY) / 2);
+    ctx.font = isCompact ? 'bold 10px monospace' : 'bold 11px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`h = ${depth.toFixed(1)} m`, depthCotaX + 6, (surfaceY + poolBottomY) / 2);
 
     // 5. Rayo interactivo variable (demostración de reflexión total)
     const rayRad = (rayAngleDeg * Math.PI) / 180;
@@ -214,7 +219,7 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
     const isTotalReflection = rayAngleDeg >= thetaCDeg;
 
     ctx.save();
-    ctx.strokeStyle = isTotalReflection ? '#f43f5e' : '#38bdf8';
+    ctx.strokeStyle = isTotalReflection ? '#f43f5e' : (isDark ? '#38bdf8' : '#0284c7');
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(bulbX, bulbY);
@@ -222,7 +227,7 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
     ctx.stroke();
 
     // Normal en el punto de incidencia
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.4)' : 'rgba(51, 65, 85, 0.45)';
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
     ctx.moveTo(hitX, surfaceY - 35);
@@ -239,10 +244,15 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
       ctx.lineTo(reflX, poolBottomY);
       ctx.stroke();
 
-      ctx.fillStyle = isDark ? '#fca5a5' : '#dc2626';
-      ctx.font = 'bold 10px monospace';
+      ctx.fillStyle = isDark ? '#fca5a5' : '#991b1b';
+      ctx.font = isCompact ? 'bold 9.5px monospace' : 'bold 10px monospace';
+      const tirLbl = isCompact
+        ? `TIR (${rayAngleDeg}° > ${thetaCDeg.toFixed(1)}°)`
+        : `Reflexión Total Interna (${rayAngleDeg}° > ${thetaCDeg.toFixed(1)}°)`;
+      const tirTw = ctx.measureText(tirLbl).width;
+      const tirX = Math.max(poolLeft + 6, Math.min(poolRight - tirTw - 6, hitX + 8));
       ctx.textAlign = 'left';
-      ctx.fillText(`Reflexión Total Interna (${rayAngleDeg}° > ${thetaCDeg.toFixed(1)}°)`, hitX + 8, surfaceY + 20);
+      ctx.fillText(tirLbl, tirX, surfaceY + 22);
     } else {
       // Rayo refractado al aire según Snell: n_water * sin(theta) = 1 * sin(theta_air)
       const sinAir = nWater * Math.sin(rayRad);
@@ -257,17 +267,21 @@ export const PoolLightConeCanvas: React.FC<PoolLightConeCanvasProps> = ({ config
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#7dd3fc' : '#0369a1';
-      ctx.font = 'bold 10px monospace';
+      ctx.font = isCompact ? 'bold 9.5px monospace' : 'bold 10px monospace';
+      const airDeg = ((airRad * 180) / Math.PI).toFixed(1);
+      const airLbl = isCompact ? `θ₂ = ${airDeg}°` : `Refracción al aire (θ₂ = ${airDeg}°)`;
+      const airTw = ctx.measureText(airLbl).width;
+      const airX = Math.max(poolLeft + 6, Math.min(width - airTw - 8, hitX + 8));
       ctx.textAlign = 'left';
-      ctx.fillText(`Refracción al aire (θ₂ = ${((airRad * 180) / Math.PI).toFixed(1)}°)`, hitX + 8, surfaceY - 14);
+      ctx.fillText(airLbl, airX, surfaceY - 14);
     }
     ctx.restore();
 
-    // Ángulo crítico rotulado en el foco
-    ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-    ctx.font = '10px monospace';
+    // Ángulo crítico rotulado dentro del cono cerca del foco
+    ctx.fillStyle = isDark ? '#fbbf24' : '#92400e';
+    ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`θc = ${thetaCDeg.toFixed(1)}°`, bulbX + 22, bulbY - 30);
+    ctx.fillText(`θc = ${thetaCDeg.toFixed(1)}°`, bulbX, bulbY - 34);
   }, [depth, nWater, diameterMeters, radiusMeters, thetaCDeg, rayAngleDeg, isDark, resizeTick]);
   return (
     <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-6 overflow-hidden">

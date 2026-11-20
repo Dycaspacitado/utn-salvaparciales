@@ -18,9 +18,12 @@ export const StepCard: React.FC<StepCardProps> = ({ step, totalSteps }) => {
         {step.stepNumber < 10 ? `0${step.stepNumber}` : step.stepNumber}
       </div>
 
-      <div className="rounded-2xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] p-5 sm:p-6 shadow-xs hover:shadow-md transition-all">
+      <div
+        data-audit-card="step-card"
+        className="rounded-2xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] p-5 sm:p-6 shadow-xs hover:shadow-md transition-all overflow-hidden"
+      >
         {/* Title header */}
-        <div className="flex items-center justify-between gap-3 mb-3">
+        <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
           <h4 className="text-base sm:text-lg font-bold text-slate-900 dark:text-[#f8fafc] flex items-center gap-2">
             <span><FormattedMathText text={step.title} /></span>
           </h4>
@@ -63,8 +66,8 @@ export const StepCard: React.FC<StepCardProps> = ({ step, totalSteps }) => {
           {/* Intermediate result if present */}
           {step.resultKatex && (
             <div className="pt-2 flex items-center justify-end">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-sm font-bold">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-sm font-bold max-w-full overflow-x-auto">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                 <KaTeXMath math={step.resultKatex} />
               </div>
             </div>
@@ -80,11 +83,11 @@ export const StepCard: React.FC<StepCardProps> = ({ step, totalSteps }) => {
 
         {/* Didactic notes */}
         {step.didacticNotes && step.didacticNotes.length > 0 && (
-          <div className="mt-3.5 p-3 rounded-xl bg-[#eff6ff] dark:bg-amber-500/10 border border-[#bfdbfe] dark:border-amber-500/30 text-[#1e3a8a] dark:text-amber-200 text-xs sm:text-sm flex items-start gap-2.5">
+          <div className="mt-3.5 p-3 rounded-xl bg-[#eff6ff] dark:bg-amber-500/10 border border-[#bfdbfe] dark:border-amber-500/30 text-[#1e3a8a] dark:text-amber-200 text-xs sm:text-sm flex items-start gap-2.5 overflow-hidden">
             <Lightbulb className="w-4 h-4 text-[#0066cc] dark:text-amber-500 shrink-0 mt-0.5" />
-            <div className="space-y-1.5 leading-relaxed">
+            <div className="min-w-0 flex-1 space-y-1.5 leading-relaxed">
               {step.didacticNotes.map((note, nIdx) => (
-                <div key={nIdx}>
+                <div key={nIdx} className="min-w-0 break-words">
                   <strong className="text-[#0066cc] dark:text-amber-300 font-medium">Nota didáctica:</strong>{' '}
                   <FormattedMathText text={note} inlineMathClassName="text-[#0066cc] dark:text-amber-300 font-semibold" />
                 </div>

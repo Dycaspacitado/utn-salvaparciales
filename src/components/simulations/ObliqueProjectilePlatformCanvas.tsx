@@ -55,8 +55,12 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
   const currentV = Math.sqrt(currentVx * currentVx + currentVy * currentVy);
   const currentAngleDeg = (Math.atan2(currentVy, currentVx) * 180) / Math.PI;
 
-  // Bucle de animación continuo
+  // Bucle de animación continuo (en pausa dibuja una vez y detiene rAF)
   useEffect(() => {
+    if (!isPlaying) {
+      draw();
+      return;
+    }
     let animId: number;
     let lastStamp = performance.now();
 
@@ -64,16 +68,14 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
       const dt = (now - lastStamp) / 1000;
       lastStamp = now;
 
-      if (isPlaying) {
-        setT((prev) => {
-          const next = prev + dt * 1.0;
-          if (next >= tImpact) {
-            setIsPlaying(false);
-            return tImpact;
-          }
-          return next;
-        });
-      }
+      setT((prev) => {
+        const next = prev + dt * 1.0;
+        if (next >= tImpact) {
+          setIsPlaying(false);
+          return tImpact;
+        }
+        return next;
+      });
 
       draw();
       animId = requestAnimationFrame(loop);
@@ -301,7 +303,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
     ctx.fillStyle = isDark ? '#f87171' : '#b91c1c';
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Cúspide: h_máx = 39,2 m', apX, apY - 18);
+    ctx.fillText('Cúspide: h máx = 39,2 m', apX, apY - 18);
     ctx.font = '9px sans-serif';
     ctx.fillText('(x = 35,2 m en t = 2,2 s)', apX, apY - 8);
 
@@ -441,7 +443,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'scenario'
                 ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             🎯 Escenario 1:1
@@ -451,7 +453,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'trajectory'
                 ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <LineChart className="w-3.5 h-3.5" />
@@ -462,7 +464,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               activeTab === 'velocities'
                 ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-cyan-500/40 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <LineChart className="w-3.5 h-3.5" />
@@ -521,7 +523,7 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
           <div className="w-full max-w-3xl py-2">
             <KinematicGraphPlot
               config={{
-                title: 'Componentes de Velocidad: v_x(t) constante y v_y(t) desacelerada',
+                title: 'Componentes de Velocidad: vₓ(t) constante y vᵧ(t) desacelerada',
                 xLabel: 't (s)',
                 yLabel: 'v (m/s)',
                 tMin: 0,
@@ -531,24 +533,24 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
                 curves: [
                   {
                     id: 'vx_curve',
-                    name: 'v_x(t) = 16 m/s',
+                    name: 'vₓ(t) = 16 m/s',
                     color: '#34d399',
                     fn: (time) => (time <= 5.0 ? 16 : NaN),
                     katexFormula: 'v_x = 16\\text{ m/s}'
                   },
                   {
                     id: 'vy_curve',
-                    name: 'v_y(t) = 22 - 10·t',
+                    name: 'vᵧ(t) = 22 - 10·t',
                     color: '#fbbf24',
                     fn: (time) => (time <= 5.0 ? 22 - 10 * time : NaN),
                     katexFormula: 'v_y(t) = 22 - 10t'
                   }
                 ],
                 keyPoints: [
-                  { t: 0, val: 22, label: 'v_0y = 22 m/s', color: '#fbbf24', katexCoords: '(0\\text{ s}, 22\\text{ m/s})' },
-                  { t: 1, val: 12, label: 'v_y(1s) = 12 m/s', color: '#fbbf24', katexCoords: '(1\\text{ s}, 12\\text{ m/s})' },
-                  { t: 2.2, val: 0, label: 'v_y = 0 (Cúspide)', color: '#f87171', katexCoords: '(2{,}2\\text{ s}, 0\\text{ m/s})' },
-                  { t: 5, val: -28, label: 'v_y(5s) = -28 m/s', color: '#c084fc', katexCoords: '(5\\text{ s}, -28\\text{ m/s})' }
+                  { t: 0, val: 22, label: 'v₀ᵧ = 22 m/s', color: '#fbbf24', katexCoords: '(0\\text{ s}, 22\\text{ m/s})' },
+                  { t: 1, val: 12, label: 'vᵧ(1s) = 12 m/s', color: '#fbbf24', katexCoords: '(1\\text{ s}, 12\\text{ m/s})' },
+                  { t: 2.2, val: 0, label: 'vᵧ = 0 (Cúspide)', color: '#f87171', katexCoords: '(2{,}2\\text{ s}, 0\\text{ m/s})' },
+                  { t: 5, val: -28, label: 'vᵧ(5s) = -28 m/s', color: '#c084fc', katexCoords: '(5\\text{ s}, -28\\text{ m/s})' }
                 ]
               }}
             />
@@ -591,7 +593,9 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
         </div>
 
         <div className="flex flex-col bg-white/95 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-slate-600 dark:text-slate-400 font-medium">↕️ Componente v_y</span>
+          <span className="text-slate-600 dark:text-slate-400 font-medium">
+            ↕️ Componente v<sub>y</sub>
+          </span>
           <span
             className={`font-mono text-base font-semibold ${
               Math.abs(currentVy) < 0.2
@@ -613,7 +617,11 @@ export const ObliqueProjectilePlatformCanvas: React.FC<ObliqueProjectilePlatform
               : t < 2.15
               ? 'Ascendiendo'
               : t <= 2.25
-              ? '🛑 Cúspide (v_y = 0)'
+              ? (
+                  <>
+                    🛑 Cúspide (v<sub>y</sub> = 0)
+                  </>
+                )
               : t < 4.98
               ? 'Descendiendo'
               : '💥 Impacto en el suelo'}

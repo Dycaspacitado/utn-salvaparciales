@@ -77,6 +77,7 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
 
   // Bucle de animación continuo
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastStamp = performance.now();
 
@@ -84,16 +85,14 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
       const dt = (now - lastStamp) / 1000;
       lastStamp = now;
 
-      if (isPlaying) {
-        setT((prev) => {
-          const next = prev + dt * playbackSpeed;
-          if (next >= tImpact2) {
-            setIsPlaying(false);
-            return tImpact2;
-          }
-          return next;
-        });
-      }
+      setT((prev) => {
+        const next = prev + dt * playbackSpeed;
+        if (next >= tImpact2) {
+          setIsPlaying(false);
+          return tImpact2;
+        }
+        return next;
+      });
 
       animId = requestAnimationFrame(loop);
     };
@@ -195,7 +194,7 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
 
     // Eje vertical en x = 120 m (Eje de simetría común de ambas parábolas)
     const symX = toScreenX(120);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(100, 116, 139, 0.35)';
     ctx.lineWidth = 1;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
@@ -204,10 +203,16 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = 'rgba(226, 232, 240, 0.6)';
+    ctx.fillStyle = isDark ? 'rgba(226, 232, 240, 0.7)' : 'rgba(51, 65, 85, 0.85)';
     ctx.font = '9px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('Eje de Simetría Común (x = 120 m)', symX, toScreenY(87));
+    const symLbl = width < 420 ? 'Eje Simetría (x = 120 m)' : 'Eje de Simetría Común (x = 120 m)';
+    const symTw = ctx.measureText(symLbl).width;
+    ctx.fillText(
+      symLbl,
+      Math.max(symTw / 2 + 8, Math.min(width - symTw / 2 - 8, symX)),
+      Math.max(14, toScreenY(87))
+    );
 
     // Dibujo del punto de lanzamiento (Ballesta / Arquero en x = 0)
     const origX = toScreenX(0);
@@ -216,10 +221,12 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
     ctx.arc(origX, groundY - 6, 6, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
+    ctx.fillStyle = '#f8fafc';
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Punto de Disparo (0, 0)', origX, groundY + 30);
+    const origLbl = 'Punto de Disparo (0, 0)';
+    const origTw = ctx.measureText(origLbl).width;
+    ctx.fillText(origLbl, Math.max(origTw / 2 + 8, origX), groundY + 30);
 
     // Dibujo del blanco común (Diana a 240 m)
     const targetX = toScreenX(range);
@@ -359,11 +366,18 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
         ctx.fill();
       }
 
-      // Etiqueta flotante
+      // Etiqueta flotante (escalonada si ambas están en origen t = 0)
       ctx.fillStyle = color;
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`Flecha ${arrowNum}`, sx, sy - 14);
+      const arrowLbl = `Flecha ${arrowNum}`;
+      const arrowTw = ctx.measureText(arrowLbl).width;
+      const arrowYOff = !isFlying && arrowNum === 2 ? -28 : -14;
+      ctx.fillText(
+        arrowLbl,
+        Math.max(arrowTw / 2 + 8, Math.min(width - arrowTw / 2 - 8, sx)),
+        Math.max(16, sy + arrowYOff)
+      );
     };
 
     // 1. Dibujar trayectorias teóricas
@@ -383,7 +397,7 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
     <div className="w-full space-y-4">
       {/* Selector de pestañas */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-neutral-800 pb-2">
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <button
             onClick={() => setActiveTab('scenario')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
@@ -467,27 +481,30 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
       {/* Vista principal: Canvas o Gráficos */}
       {activeTab === 'scenario' ? (
         <div className="space-y-3">
+          {/* Badges superiores fuera del canvas */}
+          <div
+            data-audit-card="sim-status"
+            className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800"
+          >
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-[11px] font-mono border border-slate-200 dark:border-white/10 flex items-center gap-1.5">
+              <Target className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
+              Alcance común: {range} m
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-300 text-[11px] font-mono border border-slate-200 dark:border-white/10 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
+              37° + 53° = 90° (Complementarios)
+            </span>
+          </div>
+
           <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 shadow-inner transition-colors duration-300">
             <canvas ref={canvasRef} className="w-full h-full block" />
-
-            {/* Badges superiores sobre el canvas */}
-            <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
-              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-white text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
-                <Target className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
-                Alcance común: {range} m
-              </span>
-              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-amber-700 dark:text-amber-300 text-[11px] font-mono border border-white/10 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-                37° + 53° = 90° (Complementarios)
-              </span>
-            </div>
           </div>
 
           {/* Barra de Controles y Eventos */}
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0f1217] border border-slate-200 dark:border-neutral-800 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* Botones Play/Pausa/Reset */}
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setIsPlaying(!isPlaying)}
                   className="px-4 py-2 rounded-xl bg-black hover:bg-neutral-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"
@@ -739,8 +756,8 @@ export const DualArrowsComplementaryCanvas: React.FC<DualArrowsComplementaryCanv
                 },
               ],
               keyPoints: [
-                { t: 3, val: 45, label: 'h_max 1 (3 s, 45 m)', color: '#0284c7' },
-                { t: 4, val: 80, label: 'h_max 2 (4 s, 80 m)', color: '#d97706' },
+                { t: 3, val: 45, label: 'h máx 1 (3 s, 45 m)', color: '#0284c7' },
+                { t: 4, val: 80, label: 'h máx 2 (4 s, 80 m)', color: '#d97706' },
                 { t: 6, val: 0, label: 'Impacto 1 (6 s, 0 m)', color: '#0284c7' },
                 { t: 8, val: 0, label: 'Impacto 2 (8 s, 0 m)', color: '#d97706' },
               ],

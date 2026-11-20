@@ -21,8 +21,9 @@ export const DiamondLightSpeedCanvas: React.FC<DiamondLightSpeedCanvasProps> = (
   const cVacuum = 3.0e8; // m/s
   const vDiamond = cVacuum / nMedium; // m/s
 
-  // Animación continua
+  // Animación continua (solo activa durante Reproducir)
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastTimestamp = performance.now();
 
@@ -30,9 +31,7 @@ export const DiamondLightSpeedCanvas: React.FC<DiamondLightSpeedCanvasProps> = (
       const dt = (now - lastTimestamp) / 1000;
       lastTimestamp = now;
 
-      if (isPlaying) {
-        setTime((prev) => prev + dt);
-      }
+      setTime((prev) => prev + dt);
       animId = requestAnimationFrame(loop);
     };
 
@@ -56,8 +55,9 @@ export const DiamondLightSpeedCanvas: React.FC<DiamondLightSpeedCanvasProps> = (
 
     const width = rect.width;
     const height = rect.height;
+    const isCompact = width < 480;
 
-    // Fondo técnico espacial
+    // Fondo técnico adaptativo
     ctx.fillStyle = isDark ? '#060a12' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
 
@@ -78,24 +78,23 @@ export const DiamondLightSpeedCanvas: React.FC<DiamondLightSpeedCanvasProps> = (
       ctx.stroke();
     }
 
-    // Interfaz vertical que separa el Vacío/Aire del Diamante
-    const boundaryX = width * 0.42;
+    // Interfaz vertical que separa el Vacío/Aire del Diamante (de extremo a extremo vertical)
+    const boundaryX = Math.round(width * 0.42);
 
-    // Zona 1: Vacío / Aire (Izquierda, encima de la barra inferior de telemetría)
-    const sceneBottomY = height - 58;
+    // Zona 1: Vacío / Aire (Izquierda)
     const vacGrad = ctx.createLinearGradient(0, 0, boundaryX, 0);
-    vacGrad.addColorStop(0, 'rgba(15, 23, 42, 0.7)');
-    vacGrad.addColorStop(1, 'rgba(30, 41, 59, 0.4)');
+    vacGrad.addColorStop(0, isDark ? 'rgba(15, 23, 42, 0.7)' : 'rgba(241, 245, 249, 0.85)');
+    vacGrad.addColorStop(1, isDark ? 'rgba(30, 41, 59, 0.4)' : 'rgba(226, 232, 240, 0.7)');
     ctx.fillStyle = vacGrad;
-    ctx.fillRect(0, 0, boundaryX, sceneBottomY);
+    ctx.fillRect(0, 0, boundaryX, height);
 
-    // Zona 2: Diamante Cristalino (Derecha, encima de la barra inferior de telemetría)
+    // Zona 2: Diamante Cristalino (Derecha)
     const diamondGrad = ctx.createLinearGradient(boundaryX, 0, width, 0);
     diamondGrad.addColorStop(0, 'rgba(6, 182, 212, 0.22)');
     diamondGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.15)');
     diamondGrad.addColorStop(1, 'rgba(14, 165, 233, 0.28)');
     ctx.fillStyle = diamondGrad;
-    ctx.fillRect(boundaryX, 0, width - boundaryX, sceneBottomY);
+    ctx.fillRect(boundaryX, 0, width - boundaryX, height);
 
     // Patrón de facetas de diamante (geometría cristalina)
     ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
@@ -121,31 +120,47 @@ export const DiamondLightSpeedCanvas: React.FC<DiamondLightSpeedCanvasProps> = (
     ctx.stroke();
 
     // Resplandor en la interfaz
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
     ctx.lineWidth = 6;
     ctx.beginPath();
     ctx.moveTo(boundaryX, 0);
     ctx.lineTo(boundaryX, height);
     ctx.stroke();
 
-    // Rótulos de medios
-    ctx.font = 'bold 12px Inter, sans-serif';
-    ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-    ctx.fillText('VACÍO / AIRE (n₁ = 1,00)', 24, 30);
-    ctx.font = '11px monospace';
-    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-    ctx.fillText('v₁ = c = 3,00 × 10⁸ m/s (100% c)', 24, 48);
-
-    ctx.font = 'bold 12px Inter, sans-serif';
-    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-    ctx.fillText(`DIAMANTE CRISTALINO (n₂ = ${nMedium.toFixed(2)})`, boundaryX + 24, 30);
-    ctx.font = '11px monospace';
-    ctx.fillStyle = isDark ? '#a5f3fc' : '#0369a1';
+    // Rótulos de medios centrados dentro de sus respectivas zonas (0 cortes en 239 px)
+    const leftCenter = boundaryX / 2;
+    const rightCenter = boundaryX + (width - boundaryX) / 2;
     const pctC = ((vDiamond / cVacuum) * 100).toFixed(1);
-    ctx.fillText(`v₂ = c / n = ${(vDiamond / 1e8).toFixed(2)} × 10⁸ m/s (${pctC}% c)`, boundaryX + 24, 48);
+
+    ctx.textAlign = 'center';
+    ctx.font = isCompact ? 'bold 9.5px Inter, sans-serif' : 'bold 12px Inter, sans-serif';
+    ctx.fillStyle = isDark ? '#94a3b8' : '#334155';
+    ctx.fillText(isCompact ? 'VACÍO (n₁=1)' : 'VACÍO / AIRE (n₁ = 1,00)', leftCenter, 26);
+
+    ctx.font = isCompact ? '9px monospace' : '11px monospace';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+    ctx.fillText(isCompact ? '3,00×10⁸ m/s' : 'v₁ = c = 3,00 × 10⁸ m/s (100% c)', leftCenter, 44);
+
+    ctx.font = isCompact ? 'bold 9.5px Inter, sans-serif' : 'bold 12px Inter, sans-serif';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+    ctx.fillText(
+      isCompact ? `DIAMANTE n₂=${nMedium.toFixed(2)}` : `DIAMANTE CRISTALINO (n₂ = ${nMedium.toFixed(2)})`,
+      rightCenter,
+      26
+    );
+    ctx.font = isCompact ? '9px monospace' : '11px monospace';
+    ctx.fillStyle = isDark ? '#a5f3fc' : '#0369a1';
+    ctx.fillText(
+      isCompact
+        ? `v₂ = ${(vDiamond / 1e8).toFixed(2)}×10⁸ (${pctC}%)`
+        : `v₂ = c / n = ${(vDiamond / 1e8).toFixed(2)} × 10⁸ m/s (${pctC}% c)`,
+      rightCenter,
+      44
+    );
+    ctx.textAlign = 'left';
 
     // Eje óptico central
-    const opticalAxisY = height * 0.54;
+    const opticalAxisY = height * 0.56;
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
     ctx.lineWidth = 1;
     ctx.setLineDash([6, 6]);
@@ -287,29 +302,6 @@ export const DiamondLightSpeedCanvas: React.FC<DiamondLightSpeedCanvasProps> = (
       ctx.arc(sp.x, sp.y, 2.5, 0, Math.PI * 2);
       ctx.fill();
     });
-
-    // Caja de telemetría física en tiempo real en la parte inferior del canvas
-    const telemetryY = height - 52;
-    ctx.fillStyle = isDark ? 'rgba(3, 7, 18, 0.88)' : 'rgba(255, 255, 255, 0.94)';
-    ctx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.35)' : 'rgba(2, 132, 199, 0.35)';
-    ctx.lineWidth = 1;
-    ctx.roundRect(16, telemetryY, width - 32, 42, 10);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.font = 'bold 11px Inter, sans-serif';
-    ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-    ctx.fillText('TELEMETRÍA ÓPTICA CANÓNICA UTN:', 28, telemetryY + 25);
-
-    ctx.font = '11px monospace';
-    ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-    ctx.fillText(`c₀ = 3,00×10⁸ m/s`, width * 0.33, telemetryY + 25);
-
-    ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-    ctx.fillText(`→  v = c/n  →`, width * 0.52, telemetryY + 25);
-
-    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-    ctx.fillText(`v_diamante = ${(vDiamond / 1e8).toFixed(2)}×10⁸ m/s`, width * 0.65, telemetryY + 25);
   }, [time, nMedium, showWavefronts, isPlaying, vDiamond, isDark, resizeTick]);
 
   const handleReset = () => {
@@ -363,8 +355,25 @@ export const DiamondLightSpeedCanvas: React.FC<DiamondLightSpeedCanvasProps> = (
       </div>
 
       {/* Canvas interactivo */}
-      <div className="relative w-full h-80 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#060a12]">
+      <div className="relative w-full h-[340px] sm:h-[380px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#060a12]">
         <canvas ref={canvasRef} className="w-full h-full block" />
+      </div>
+
+      {/* Telemetría canónica debajo del lienzo (cero cortes en móvil) */}
+      <div
+        data-audit-card="sim-telemetry"
+        className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950/75 border border-slate-200 dark:border-slate-800 font-mono text-xs"
+      >
+        <span className="font-sans font-bold text-slate-800 dark:text-slate-100">
+          Telemetría Óptica Canónica UTN:
+        </span>
+        <span className="text-amber-700 dark:text-amber-300 font-semibold">
+          c₀ = 3,00 × 10⁸ m/s
+        </span>
+        <span className="text-slate-600 dark:text-slate-400">v = c / n</span>
+        <span className="text-sky-700 dark:text-cyan-300 font-bold">
+          v (diamante) = {(vDiamond / 1e8).toFixed(2)} × 10⁸ m/s
+        </span>
       </div>
 
       {/* Controles deslizantes de parámetros físicos */}
@@ -397,7 +406,7 @@ export const DiamondLightSpeedCanvas: React.FC<DiamondLightSpeedCanvasProps> = (
         </div>
 
         <div className="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700/60 space-y-1">
-          <div className="text-xs text-slate-700 dark:text-slate-300 font-medium">Velocidad resultante ($v$):</div>
+          <div className="text-xs text-slate-700 dark:text-slate-300 font-medium">Velocidad resultante (v):</div>
           <div className="text-lg font-mono font-extrabold text-sky-700 dark:text-cyan-300">
             {(vDiamond / 1e8).toFixed(2)} × 10⁸ <span className="text-xs font-normal text-slate-600 dark:text-slate-400">m/s</span>
           </div>
@@ -413,7 +422,7 @@ export const DiamondLightSpeedCanvas: React.FC<DiamondLightSpeedCanvasProps> = (
             className={`w-full py-1.5 px-3 rounded-xl text-xs font-semibold border transition-all ${
               showWavefronts
                 ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border-cyan-500/40'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700 hover:text-slate-200'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-400 border-slate-300 dark:border-slate-700 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             {showWavefronts ? '✓ Frentes de onda visibles' : 'Ocultar frentes de onda'}

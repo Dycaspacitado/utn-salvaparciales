@@ -135,8 +135,9 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
 
     const width = rect.width;
     const height = rect.height;
+    const isCompact = width < 440;
 
-    // Fondo estilo laboratorio oscuro
+    // Fondo adaptativo según tema Claro / Oscuro
     ctx.fillStyle = isDark ? '#060a12' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
 
@@ -144,7 +145,10 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
     const axisY = height / 2;
     const scale = Math.min(width / 90, 7.5); // Escala base píxeles por cm
 
-    // APLICAR TRANSFORMACIÓN DE PAN Y ZOOM
+    const toScreenX = (wx: number) => (wx - vertexX) * zoom + vertexX + pan.x;
+    const toScreenY = (wy: number) => (wy - axisY) * zoom + axisY + pan.y;
+
+    // APLICAR TRANSFORMACIÓN DE PAN Y ZOOM (sólo geometría; textos se dibujan luego en CSS 1:1)
     ctx.save();
     ctx.translate(vertexX + pan.x, axisY + pan.y);
     ctx.scale(zoom, zoom);
@@ -174,25 +178,19 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
 
     // 2. Eje Óptico Principal (Infinito)
     ctx.beginPath();
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+    ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(71, 85, 105, 0.55)';
     ctx.lineWidth = 1.5 / zoom;
     ctx.moveTo(gridLeft, axisY);
     ctx.lineTo(gridRight, axisY);
     ctx.stroke();
 
-    // Graduaciones en el eje cada 10 cm con números cada 20 cm
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.6)';
-    ctx.font = '10px monospace';
-    ctx.textAlign = 'center';
+    // Ticks geométricos del eje cada 10 cm (sus números se rotulan en pantalla tras restaurar)
     for (let cm = -200; cm <= 200; cm += 10) {
       const markX = vertexX - cm * scale;
       ctx.beginPath();
       ctx.moveTo(markX, axisY - 4 / zoom);
       ctx.lineTo(markX, axisY + 4 / zoom);
       ctx.stroke();
-      if (cm !== 0 && cm % 20 === 0) {
-        ctx.fillText(`${cm} cm`, markX, axisY + 16 / zoom);
-      }
     }
 
     // 3. Elemento Óptico (Espejo Cóncavo / Lente)
@@ -203,7 +201,7 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
     ctx.lineWidth = 4 / zoom;
     ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.shadowColor = '#0284c7';
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = isDark ? 12 : 4;
 
     ctx.beginPath();
     if (config.opticalElementType === 'concave-mirror' || isConcave) {
@@ -231,42 +229,33 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
     }
     ctx.restore();
 
-    // Etiqueta del Vértice (V)
-    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-    ctx.font = 'bold 11px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('V (Vértice)', vertexX, axisY + 28 / zoom);
-
     // 4. Puntos Notables: Foco (F) y Centro de Curvatura (C)
     const focusX = vertexX - f * scale;
     const centerX = vertexX - f * 2 * scale;
 
-    const drawPoint = (px: number, py: number, label: string, color: string) => {
+    const drawPointDot = (px: number, py: number, color: string) => {
       ctx.beginPath();
       ctx.arc(px, py, 4 / zoom, 0, Math.PI * 2);
       ctx.fillStyle = color;
       ctx.shadowColor = color;
-      ctx.shadowBlur = 8;
+      ctx.shadowBlur = isDark ? 8 : 0;
       ctx.fill();
       ctx.shadowBlur = 0;
-      ctx.font = 'bold 11px monospace';
-      ctx.fillText(label, px, py - 10 / zoom);
     };
 
-    drawPoint(focusX, axisY, `F (f = ${f} cm)`, '#fbbf24');
-    drawPoint(centerX, axisY, `C (R = ${f * 2} cm)`, '#c084fc');
+    drawPointDot(focusX, axisY, isDark ? '#fbbf24' : '#b45309');
+    drawPointDot(centerX, axisY, isDark ? '#c084fc' : '#7e22ce');
 
-    // 5. Objeto Luminoso (Flecha Cian interactiva)
+    // 5. Objeto Luminoso (Flecha interactiva)
     const objX = vertexX - p * scale;
     const objY = axisY - h * scale;
 
-    const drawArrow = (
+    const drawArrowGeom = (
       fromX: number,
       fromY: number,
       toX: number,
       toY: number,
       color: string,
-      label: string,
       isDashed = false
     ) => {
       ctx.save();
@@ -274,13 +263,12 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
       ctx.fillStyle = color;
       ctx.lineWidth = 3 / zoom;
       ctx.shadowColor = color;
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = isDark ? 10 : 0;
 
       if (isDashed) {
         ctx.setLineDash([6 / zoom, 4 / zoom]);
       }
 
-      // Línea del cuerpo
       ctx.beginPath();
       ctx.moveTo(fromX, fromY);
       ctx.lineTo(toX, toY);
@@ -288,7 +276,6 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
 
       ctx.setLineDash([]);
 
-      // Cabeza de flecha
       const headlen = 10 / zoom;
       const angle = Math.atan2(toY - fromY, toX - fromX);
       ctx.beginPath();
@@ -297,63 +284,45 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
       ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
       ctx.closePath();
       ctx.fill();
-
-      // Etiqueta
-      ctx.shadowBlur = 0;
-      ctx.font = 'bold 11px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(label, toX, toY - 12 / zoom);
       ctx.restore();
     };
 
-    // Dibujar objeto con halo interactivo
-    drawArrow(objX, axisY, objX, objY, '#38bdf8', `Objeto (h = ${h} cm)`);
+    drawArrowGeom(objX, axisY, objX, objY, isDark ? '#38bdf8' : '#0284c7');
 
     // Circulito de agarre en la punta del objeto
     ctx.beginPath();
     ctx.arc(objX, objY, 6 / zoom, 0, Math.PI * 2);
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
     ctx.strokeStyle = isDark ? '#ffffff' : '#0f172a';
     ctx.lineWidth = 2 / zoom;
     ctx.fill();
     ctx.stroke();
 
     // 6. Trazado de Rayos Notables de Alta Fidelidad
+    const imgX = vertexX - q * scale;
+    const imgY = axisY - hPrime * scale;
     if (!isAtFocus) {
-      const imgX = vertexX - q * scale;
-      const imgY = axisY - hPrime * scale;
       const farBoundLeft = vertexX - 2500;
-      const farBoundRight = vertexX + 2500;
 
       // RAYO 1: Paralelo al eje -> rebota pasando por el foco F
       ctx.save();
       ctx.lineWidth = 2 / zoom;
-      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7'; // Láser cian
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.shadowColor = '#38bdf8';
-      ctx.shadowBlur = 8;
-      // Incidente
+      ctx.shadowBlur = isDark ? 8 : 0;
       ctx.beginPath();
       ctx.moveTo(objX, objY);
       ctx.lineTo(vertexX, objY);
       ctx.stroke();
 
-      // Reflejado
       ctx.beginPath();
       ctx.moveTo(vertexX, objY);
-      if (!isVirtual) {
-        // Pasa por el foco y continúa hacia la izquierda
-        const slope1 = (axisY - objY) / (focusX - vertexX);
-        ctx.lineTo(farBoundLeft, objY + slope1 * (farBoundLeft - vertexX));
-        ctx.stroke();
-      } else {
-        // Rayo diverge hacia la izquierda
-        const slope1 = (axisY - objY) / (focusX - vertexX);
-        ctx.lineTo(farBoundLeft, objY + slope1 * (farBoundLeft - vertexX));
-        ctx.stroke();
-
-        // Prolongación virtual punteada detrás del espejo
+      const slope1 = (axisY - objY) / (focusX - vertexX);
+      ctx.lineTo(farBoundLeft, objY + slope1 * (farBoundLeft - vertexX));
+      ctx.stroke();
+      if (isVirtual) {
         ctx.setLineDash([5 / zoom, 5 / zoom]);
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+        ctx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.7)' : 'rgba(2, 132, 199, 0.65)';
         ctx.beginPath();
         ctx.moveTo(vertexX, objY);
         ctx.lineTo(imgX, imgY);
@@ -364,30 +333,22 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
       // RAYO 2: Incide en el vértice V y se refleja simétrico
       ctx.save();
       ctx.lineWidth = 2 / zoom;
-      ctx.strokeStyle = isDark ? '#34d399' : '#047857'; // Láser verde esmeralda
+      ctx.strokeStyle = isDark ? '#34d399' : '#047857';
       ctx.shadowColor = '#34d399';
-      ctx.shadowBlur = 8;
-      // Incidente
+      ctx.shadowBlur = isDark ? 8 : 0;
       ctx.beginPath();
       ctx.moveTo(objX, objY);
       ctx.lineTo(vertexX, axisY);
       ctx.stroke();
 
-      // Reflejado
       ctx.beginPath();
       ctx.moveTo(vertexX, axisY);
-      if (!isVirtual) {
-        const slope2 = -(objY - axisY) / (vertexX - objX);
-        ctx.lineTo(farBoundLeft, axisY + slope2 * (farBoundLeft - vertexX));
-        ctx.stroke();
-      } else {
-        const slope2 = -(objY - axisY) / (vertexX - objX);
-        ctx.lineTo(farBoundLeft, axisY + slope2 * (farBoundLeft - vertexX));
-        ctx.stroke();
-
-        // Prolongación virtual
+      const slope2 = -(objY - axisY) / (vertexX - objX);
+      ctx.lineTo(farBoundLeft, axisY + slope2 * (farBoundLeft - vertexX));
+      ctx.stroke();
+      if (isVirtual) {
         ctx.setLineDash([5 / zoom, 5 / zoom]);
-        ctx.strokeStyle = 'rgba(52, 211, 153, 0.7)';
+        ctx.strokeStyle = isDark ? 'rgba(52, 211, 153, 0.7)' : 'rgba(4, 120, 87, 0.65)';
         ctx.beginPath();
         ctx.moveTo(vertexX, axisY);
         ctx.lineTo(imgX, imgY);
@@ -395,12 +356,12 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
       }
       ctx.restore();
 
-      // RAYO 3: Pasa por el centro de curvatura C y rebota sobre sí mismo
+      // RAYO 3: Pasa por el centro de curvatura C
       ctx.save();
       ctx.lineWidth = 1.5 / zoom;
-      ctx.strokeStyle = isDark ? '#c084fc' : '#7e22ce'; // Láser púrpura
+      ctx.strokeStyle = isDark ? '#c084fc' : '#7e22ce';
       ctx.shadowColor = '#c084fc';
-      ctx.shadowBlur = 6;
+      ctx.shadowBlur = isDark ? 6 : 0;
       ctx.beginPath();
       if (!isVirtual) {
         ctx.moveTo(farBoundLeft, axisY);
@@ -412,21 +373,199 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
       ctx.stroke();
       ctx.restore();
 
-      // 7. Flecha de la Imagen Formada (Rosa fucsia o púrpura)
-      const imageColor = isVirtual ? '#c084fc' : '#f43f5e';
-      drawArrow(
-        imgX,
-        axisY,
-        imgX,
-        imgY,
-        imageColor,
-        `Imagen ${isVirtual ? 'Virtual' : 'Real'} (q = ${q.toFixed(1)} cm)`,
-        isVirtual
-      );
+      // 7. Flecha de la Imagen Formada
+      const imageColor = isVirtual ? (isDark ? '#c084fc' : '#7e22ce') : (isDark ? '#f43f5e' : '#be123c');
+      drawArrowGeom(imgX, axisY, imgX, imgY, imageColor, isVirtual);
     }
 
     ctx.restore(); // Termina transformación de Pan y Zoom
-  }, [focalLength, objectDistance, objectHeight, config.opticalElementType, isAtFocus, f, h, p, q, hPrime, isVirtual, zoom, pan]);
+
+    // Capa de rótulos en coordenadas CSS 1:1 (únicamente lo visible en pantalla + badges de fuera de cuadro)
+    const screenBoxes: Array<{ x: number; y: number; w: number; h: number }> = [];
+    const hitsScreenBox = (bx: number, by: number, bw: number, bh: number, pad = 4) =>
+      screenBoxes.some(
+        (b) =>
+          !(
+            bx + bw + pad <= b.x ||
+            b.x + b.w + pad <= bx ||
+            by + bh + pad <= b.y ||
+            b.y + b.h + pad <= by
+          )
+      );
+
+    const placeScreenLabel = (
+      text: string,
+      cx: number,
+      baselineY: number,
+      color: string,
+      font = 'bold 10.5px monospace',
+      offsets: Array<[number, number]> = [
+        [0, 0],
+        [0, -16],
+        [0, 16],
+        [0, -30],
+        [0, 30],
+      ]
+    ) => {
+      ctx.font = font;
+      const tw = ctx.measureText(text).width;
+      const th = 12;
+      for (const [ox, oy] of offsets) {
+        const rx = Math.max(8, Math.min(width - tw - 8, cx + ox - tw / 2));
+        const ryTop = Math.max(8, Math.min(height - th - 8, baselineY + oy - th));
+        if (!hitsScreenBox(rx, ryTop, tw, th, 4)) {
+          ctx.fillStyle = color;
+          ctx.textAlign = 'left';
+          ctx.fillText(text, rx, ryTop + th);
+          screenBoxes.push({ x: rx, y: ryTop, w: tw, h: th });
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const drawCornerBadge = (text: string, side: 'left' | 'right', color: string) => {
+      ctx.font = isCompact ? 'bold 9.5px monospace' : 'bold 10.5px monospace';
+      const tw = ctx.measureText(text).width;
+      const pw = Math.min(width - 16, tw + 16);
+      const ph = 22;
+      let px = side === 'left' ? 10 : width - pw - 10;
+      let py = 10;
+      while (py + ph <= height - 10 && hitsScreenBox(px, py, pw, ph, 4)) {
+        py += ph + 6;
+      }
+      ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.94)';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(px, py, pw, ph, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, px + pw / 2, py + ph / 2 + 0.5);
+      ctx.textBaseline = 'alphabetic';
+      screenBoxes.push({ x: px, y: py, w: pw, h: ph });
+    };
+
+    // Etiqueta del Objeto
+    const objSx = toScreenX(objX);
+    const objSyTop = toScreenY(Math.min(axisY, objY));
+    const objColor = isDark ? '#38bdf8' : '#0284c7';
+    const objLbl = isCompact ? `Objeto (${h}cm)` : `Objeto (h = ${h} cm)`;
+    if (objSx >= 16 && objSx <= width - 16 && objSyTop >= 14 && objSyTop <= height - 14) {
+      placeScreenLabel(objLbl, objSx, Math.max(22, objSyTop - 10), objColor, isCompact ? 'bold 9.5px monospace' : 'bold 11px monospace');
+    } else {
+      drawCornerBadge(objSx < width / 2 ? `← Objeto (p=${p}cm)` : `Objeto (p=${p}cm) →`, objSx < width / 2 ? 'left' : 'right', objColor);
+    }
+
+    // Etiqueta de la Imagen (o badge si cae fuera del encuadre actual)
+    if (!isAtFocus) {
+      const imgSx = toScreenX(imgX);
+      const imgSyTip = toScreenY(imgY);
+      const imgColor = isVirtual ? (isDark ? '#c084fc' : '#7e22ce') : (isDark ? '#f43f5e' : '#be123c');
+      const imgShort = `${isVirtual ? 'Img. Virtual' : 'Img. Real'} (q=${q.toFixed(1)}cm)`;
+      const imgFull = `Imagen ${isVirtual ? 'Virtual' : 'Real'} (q = ${q.toFixed(1)} cm)`;
+      const isInvertedDown = imgY > axisY;
+      if (imgSx >= 18 && imgSx <= width - 18 && imgSyTip >= 16 && imgSyTip <= height - 16) {
+        placeScreenLabel(
+          isCompact ? imgShort : imgFull,
+          imgSx,
+          isInvertedDown ? Math.min(height - 12, imgSyTip + 18) : Math.max(22, imgSyTip - 10),
+          imgColor,
+          isCompact ? 'bold 9.5px monospace' : 'bold 11px monospace',
+          [
+            [0, 0],
+            [0, isInvertedDown ? 16 : -16],
+            [0, isInvertedDown ? -16 : 16],
+            [-45, 0],
+            [45, 0],
+          ]
+        );
+      } else {
+        const badgeSide: 'left' | 'right' = imgSx < width / 2 ? 'left' : 'right';
+        const arrowDir = imgSx < 18 ? '← ' : imgSx > width - 18 ? '→ ' : '';
+        drawCornerBadge(`${arrowDir}${imgShort}`, badgeSide, imgColor);
+      }
+    }
+
+    // Puntos Notables visibles: V, F, C
+    const vSx = toScreenX(vertexX);
+    const axisSy = toScreenY(axisY);
+    if (vSx >= 14 && vSx <= width - 14 && axisSy >= 18 && axisSy <= height - 18) {
+      placeScreenLabel(
+        isCompact ? 'V' : 'V (Vértice)',
+        vSx,
+        axisSy + 28,
+        objColor,
+        isCompact ? 'bold 10px monospace' : 'bold 11px monospace',
+        [
+          [0, 0],
+          [0, 14],
+          [0, -18],
+        ]
+      );
+    }
+
+    const fSx = toScreenX(focusX);
+    if (fSx >= 14 && fSx <= width - 14 && axisSy >= 18 && axisSy <= height - 18) {
+      placeScreenLabel(
+        isCompact ? `F(${f})` : `F (f = ${f} cm)`,
+        fSx,
+        axisSy - 10,
+        isDark ? '#fbbf24' : '#b45309',
+        isCompact ? 'bold 9.5px monospace' : 'bold 11px monospace',
+        [
+          [0, 0],
+          [0, -16],
+          [0, 20],
+          [-32, -16],
+        ]
+      );
+    }
+
+    const cSx = toScreenX(centerX);
+    if (cSx >= 14 && cSx <= width - 14 && axisSy >= 18 && axisSy <= height - 18) {
+      placeScreenLabel(
+        isCompact ? `C(${f * 2})` : `C (R = ${f * 2} cm)`,
+        cSx,
+        axisSy - 26,
+        isDark ? '#c084fc' : '#7e22ce',
+        isCompact ? 'bold 9.5px monospace' : 'bold 11px monospace',
+        [
+          [0, 0],
+          [0, 16],
+          [0, 38],
+          [-34, -14],
+        ]
+      );
+    }
+
+    // Graduaciones métricas visibles del eje (solo si no chocan con ningún rótulo)
+    let lastTickRightX = -Infinity;
+    const tickStepCm = isCompact ? 40 : 20;
+    const tickY = axisSy + 16;
+    if (tickY >= 16 && tickY <= height - 10) {
+      ctx.font = '10px monospace';
+      for (let cm = -200; cm <= 200; cm += tickStepCm) {
+        if (cm === 0) continue;
+        const sx = toScreenX(vertexX - cm * scale);
+        if (sx < 26 || sx > width - 26) continue;
+        const lbl = `${cm} cm`;
+        const tw = ctx.measureText(lbl).width;
+        const rx = sx - tw / 2;
+        if (rx < lastTickRightX + 12) continue;
+        if (hitsScreenBox(rx, tickY - 10, tw, 12, 6)) continue;
+        ctx.fillStyle = isDark ? 'rgba(148, 163, 184, 0.68)' : '#475569';
+        ctx.textAlign = 'left';
+        ctx.fillText(lbl, rx, tickY);
+        screenBoxes.push({ x: rx, y: tickY - 10, w: tw, h: 12 });
+        lastTickRightX = rx + tw;
+      }
+    }
+  }, [focalLength, objectDistance, objectHeight, config.opticalElementType, isAtFocus, f, h, p, q, hPrime, isVirtual, zoom, pan, isDark, resizeTick]);
 
   // Conversión de coordenadas pantalla a mundo
   const screenToWorld = useCallback(
@@ -561,8 +700,8 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
         </div>
       </div>
 
-      {/* Canvas interactivo con controles flotantes de navegación */}
-      <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#060a12] select-none shadow-inner transition-colors duration-300">
+      {/* Canvas interactivo */}
+      <div className="relative w-full h-[420px] sm:h-[460px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#060a12] select-none shadow-inner transition-colors duration-300">
         <canvas
           ref={canvasRef}
           onPointerDown={handlePointerDown}
@@ -572,12 +711,21 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
           style={{ cursor: cursorStyle }}
           className="w-full h-full block touch-none"
         />
+      </div>
 
-        {/* Toolbar Flotante de Zoom y Navegación (Esquina superior derecha) */}
-        <div className="absolute top-3 right-3 flex items-center gap-1 p-1 rounded-xl bg-slate-900/85 backdrop-blur-md border border-slate-300 dark:border-slate-700/60 shadow-lg">
+      {/* Barra externa de navegación y Zoom (sin superposición sobre el lienzo) */}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800">
+        <div className="flex items-center gap-2 text-[11px] text-slate-700 dark:text-slate-300">
+          <Move className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400 shrink-0" />
+          <span>
+            <strong>Arrastra</strong> para mover el plano • <strong>Rueda</strong> para zoom • <strong>Flecha azul</strong> para p
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1">
           <button
             onClick={handleZoomIn}
-            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-cyan-500 hover:text-slate-950 text-slate-800 dark:text-slate-200 transition-colors"
+            className="p-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors"
             title="Acercar zoom (+)"
           >
             <ZoomIn className="w-4 h-4" />
@@ -589,7 +737,7 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
 
           <button
             onClick={handleZoomOut}
-            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-cyan-500 hover:text-slate-950 text-slate-800 dark:text-slate-200 transition-colors"
+            className="p-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors"
             title="Alejar zoom (-)"
           >
             <ZoomOut className="w-4 h-4" />
@@ -599,7 +747,7 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
 
           <button
             onClick={handleCenterOnObject}
-            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-cyan-500 hover:text-slate-950 text-slate-800 dark:text-slate-200 transition-colors"
+            className="p-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors"
             title="Centrar en el objeto luminoso"
           >
             <Focus className="w-4 h-4" />
@@ -607,24 +755,16 @@ export const OpticsBenchCanvas: React.FC<OpticsBenchCanvasProps> = ({ config }) 
 
           <button
             onClick={handleResetView}
-            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
+            className="p-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700 transition-colors"
             title="Restablecer vista 100%"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
         </div>
-
-        {/* Leyenda y Tip flotante de navegación interactiva (Esquina inferior izquierda) */}
-        <div className="absolute bottom-3 left-3 px-3 py-1.5 rounded-xl bg-slate-900/85 backdrop-blur-md border border-slate-300 dark:border-slate-700/60 text-[11px] text-slate-700 dark:text-slate-300 flex items-center gap-2 pointer-events-none shadow-md">
-          <Move className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400 animate-pulse" />
-          <span>
-            <strong>Arrastra</strong> para mover el plano • <strong>Rueda</strong> para zoom • <strong>Flecha azul</strong> para p
-          </span>
-        </div>
       </div>
 
       {/* Controles de deslizadores y Panel de Diagnóstico Físico */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-3 border-t border-slate-800/70">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-3 border-t border-slate-200 dark:border-slate-800/70">
         {/* Controles de deslizadores */}
         <div className="space-y-3">
           <div>

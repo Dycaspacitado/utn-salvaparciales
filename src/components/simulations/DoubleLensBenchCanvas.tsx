@@ -339,7 +339,7 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
       ctx.textAlign = 'center';
       ctx.fillText("I₁ (Objeto p/ L₂)", img1X, img1Y + 16);
       ctx.font = '9px monospace';
-      ctx.fillStyle = '#fde68a';
+      ctx.fillStyle = isDark ? '#fde68a' : '#b45309';
       ctx.fillText(`x'₁ = ${x1PrimeCanon.toFixed(1)} cm`, img1X, axisY - 14);
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
       ctx.fillText(`(x₂ = ${x2.toFixed(1)} cm)`, img1X, axisY + 30);
@@ -401,7 +401,7 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
       ctx.textAlign = 'center';
       ctx.fillText('I₂ (Imagen Final)', img2X, Math.max(16, img2Y - 10));
       ctx.font = '9px monospace';
-      ctx.fillStyle = '#6ee7b7';
+      ctx.fillStyle = isDark ? '#6ee7b7' : '#047857';
       ctx.fillText(`x'₂ = ${x2PrimeCanon.toFixed(1)} cm`, img2X, axisY - 14);
       ctx.fillText(`A = +${aTotal.toFixed(1)} (6× Mayor)`, img2X, axisY + 30);
     } else if (x2Prime > 0 && x2Prime < 900 && !isImg2Inside) {
@@ -418,7 +418,7 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
       ctx.font = 'bold 9px monospace';
       ctx.textAlign = 'center';
       ctx.fillText(`→ I₂ en x'₂ = ${x2PrimeCanon.toFixed(0)}cm`, width - 59, axisY - 22);
-      ctx.fillStyle = '#6ee7b7';
+      ctx.fillStyle = isDark ? '#6ee7b7' : '#065f46';
       ctx.fillText(`(fuera de encuadre)`, width - 59, axisY - 11);
     }
 
@@ -461,7 +461,7 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
             className={`px-2 py-1 rounded-lg font-medium transition-all ${
               activeRayFilter === 'all'
                 ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             Todos
@@ -471,7 +471,7 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
             className={`px-2 py-1 rounded-lg font-medium transition-all ${
               activeRayFilter === 'lens1'
                 ? 'bg-amber-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             Lente 1
@@ -481,7 +481,7 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
             className={`px-2 py-1 rounded-lg font-medium transition-all ${
               activeRayFilter === 'lens2'
                 ? 'bg-emerald-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             Lente 2
@@ -558,18 +558,18 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
         </div>
 
         {/* Bloque 2: Segunda Lente */}
-        <div className="bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800/80 p-3 rounded-xl space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="text-teal-400 font-bold uppercase tracking-wider text-[11px]">
+        <div data-audit-card="sim-telemetry" className="bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800/80 p-3 rounded-xl space-y-1 overflow-hidden">
+          <div className="flex items-center justify-between flex-wrap gap-1">
+            <span className="text-teal-700 dark:text-teal-400 font-bold uppercase tracking-wider text-[11px]">
               Lente 2 (F₂ = +8 cm)
             </span>
             <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">x₂ = d + x'₁ = {x2.toFixed(1)} cm</span>
           </div>
           <div className="font-mono text-sm text-slate-800 dark:text-slate-200">
-            x'₂ = <span className="font-bold text-teal-300">{x2PrimeCanon.toFixed(1)} cm</span>
+            x'₂ = <span className="font-bold text-teal-700 dark:text-teal-300">{x2PrimeCanon.toFixed(1)} cm</span>
           </div>
           <div className="font-mono text-xs text-slate-600 dark:text-slate-400">
-            A₂ = x'₂/x₂ = <span className="text-teal-400">{a2.toFixed(2)}</span>
+            A₂ = x'₂/x₂ = <span className="text-teal-700 dark:text-teal-400">{a2.toFixed(2)}</span>
           </div>
           <div className="text-[11px] text-slate-700 dark:text-slate-300 font-medium pt-1 border-t border-slate-200 dark:border-slate-800/60">
             {x2PrimeCanon < 0 ? "✓ Real (x' < 0), Invertida respecto a I₁" : "Virtual (x' > 0)"}
@@ -577,12 +577,12 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
         </div>
 
         {/* Bloque 3: Combinación y Aumento Total */}
-        <div className="bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800/80 p-3 rounded-xl space-y-1">
-          <div className="flex items-center justify-between">
+        <div data-audit-card="sim-telemetry" className="bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800/80 p-3 rounded-xl space-y-1 overflow-hidden">
+          <div className="flex items-center justify-between flex-wrap gap-1">
             <span className="text-emerald-700 dark:text-emerald-400 font-bold uppercase tracking-wider text-[11px]">
               Sistema Total (d = 40 cm)
             </span>
-            <span className="text-[10px] text-emerald-400/80 font-mono">A = A₁ · A₂</span>
+            <span className="text-[10px] text-emerald-700 dark:text-emerald-400/80 font-mono">A = A₁ · A₂</span>
           </div>
           <div className="font-mono text-base font-bold text-emerald-700 dark:text-emerald-300">
             Aumento Total: {aTotal >= 0 ? `+${aTotal.toFixed(1)}` : aTotal.toFixed(1)}
@@ -590,7 +590,7 @@ export const DoubleLensBenchCanvas: React.FC<DoubleLensBenchCanvasProps> = ({ co
           <div className="font-mono text-xs text-slate-600 dark:text-slate-400">
             Posición final: x'₂ = <span className="text-slate-800 dark:text-slate-200 font-semibold">{x2PrimeCanon.toFixed(1)} cm</span> (a {x2Prime.toFixed(1)} cm tras L₂)
           </div>
-          <div className="text-[11px] text-emerald-300/90 font-medium pt-1 border-t border-slate-200 dark:border-slate-800/60">
+          <div className="text-[11px] text-emerald-700 dark:text-emerald-300/90 font-medium pt-1 border-t border-slate-200 dark:border-slate-800/60">
             ✓ Imagen Final Real, Derecha (re-invertida) y Aumentada 6×
           </div>
         </div>

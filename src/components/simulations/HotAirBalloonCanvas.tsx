@@ -36,6 +36,7 @@ export const HotAirBalloonCanvas: React.FC<HotAirBalloonCanvasProps> = ({ config
 
   // Animación
   useEffect(() => {
+    if (!isPlaying) return;
     let animId: number;
     let lastTime: number | null = null;
 
@@ -44,13 +45,14 @@ export const HotAirBalloonCanvas: React.FC<HotAirBalloonCanvasProps> = ({ config
       const dt = (timestamp - lastTime) / 1000;
       lastTime = timestamp;
 
-      if (isPlaying) {
-        setCurrentTime((prev) => {
-          const next = prev + dt * playbackSpeed;
-          if (next >= tGround) return tGround;
-          return next;
-        });
-      }
+      setCurrentTime((prev) => {
+        const next = prev + dt * playbackSpeed;
+        if (next >= tGround) {
+          setIsPlaying(false);
+          return tGround;
+        }
+        return next;
+      });
       animId = requestAnimationFrame(loop);
     };
 
@@ -159,7 +161,9 @@ export const HotAirBalloonCanvas: React.FC<HotAirBalloonCanvasProps> = ({ config
     ctx.fillStyle = isDark ? '#34d399' : '#047857';
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'left';
-    ctx.fillText('h_max = 241,8m (t = 0,6s)', width * 0.42, peakPxY - 6);
+    const hMaxTxt = 'h máx = 241,8 m (t = 0,6 s)';
+    const hMaxTw = ctx.measureText(hMaxTxt).width;
+    ctx.fillText(hMaxTxt, Math.max(8, Math.min(width - hMaxTw - 8, width * 0.42)), peakPxY - 6);
 
     // 1. DIBUJAR GLOBO AEROSTÁTICO (columna izquierda a 35% del ancho)
     const balloonX = width * 0.32;

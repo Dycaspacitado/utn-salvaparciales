@@ -101,36 +101,40 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
 
   // Tab 1: Highway view
   const drawRoadView = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
-    // Physical coordinate mapping: x from -20m to 520m
+    const isCompact = width < 480;
     const minX = -30;
     const maxX = 530;
-    const paddingX = 40;
+    const paddingX = isCompact ? 18 : 40;
     const scale = (width - paddingX * 2) / (maxX - minX);
 
     const toPx = (m: number) => paddingX + (m - minX) * scale;
+    const clampCenterX = (x: number, label: string) => {
+      const tw = ctx.measureText(label).width;
+      return Math.max(tw / 2 + 8, Math.min(width - tw / 2 - 8, x));
+    };
 
-    const roadY = height * 0.52;
-    const roadH = 110;
+    const roadY = Math.round(height * 0.44);
+    const roadH = isCompact ? 88 : 108;
 
     // Grass / Ground
     const grassGrad = ctx.createLinearGradient(0, roadY + roadH / 2, 0, height);
-    grassGrad.addColorStop(0, '#0b1d16');
-    grassGrad.addColorStop(1, '#06100d');
+    grassGrad.addColorStop(0, isDark ? '#0b1d16' : '#ecfdf5');
+    grassGrad.addColorStop(1, isDark ? '#06100d' : '#d1fae5');
     ctx.fillStyle = grassGrad;
     ctx.fillRect(0, roadY + roadH / 2, width, height - (roadY + roadH / 2));
 
     const skyGrad = ctx.createLinearGradient(0, 0, 0, roadY - roadH / 2);
     skyGrad.addColorStop(0, isDark ? '#050b14' : '#f8fafc');
-    skyGrad.addColorStop(1, isDark ? '#0b1424' : '#f8fafc');
+    skyGrad.addColorStop(1, isDark ? '#0b1424' : '#f1f5f9');
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, width, roadY - roadH / 2);
 
     // Highway Asphalt
-    ctx.fillStyle = '#1e293b';
+    ctx.fillStyle = isDark ? '#1e293b' : '#334155';
     ctx.fillRect(0, roadY - roadH / 2, width, roadH);
 
-    // Road Shoulder lines (Solid white)
-    ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
+    // Road Shoulder lines
+    ctx.strokeStyle = isDark ? '#94a3b8' : '#64748b';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(0, roadY - roadH / 2 + 4);
@@ -149,40 +153,84 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Distance milestones & markers
-    const milestones = [
-      { x: 0, label: '0 m (Inicio Auto)', color: '#38bdf8' },
-      { x: 100, label: '100 m', color: '#64748b' },
-      { x: 200, label: '200 m (Inicio Ciclista)', color: '#34d399' },
-      { x: 250, label: '250 m (1° Encuentro, 10s)', color: '#facc15' },
-      { x: 300, label: '300 m', color: '#64748b' },
-      { x: 400, label: '400 m', color: '#64748b' },
-      { x: 450, label: '450 m (Auto Detenido & 2° Encuentro, 50s)', color: '#f87171' },
-      { x: 500, label: '500 m', color: '#64748b' },
-    ];
+    // 1. Ticks numéricos superiores sin colisión
+    const tickValues = isCompact ? [0, 200, 300, 450] : [0, 100, 200, 300, 400, 500];
+    const keySet = new Set([0, 200, 250, 450]);
+    const colorMap: Record<number, string> = {
+      0: isDark ? '#38bdf8' : '#0284c7',
+      200: isDark ? '#34d399' : '#047857',
+      250: isDark ? '#facc15' : '#b45309',
+      450: isDark ? '#f87171' : '#b91c1c',
+    };
 
-    milestones.forEach((m) => {
-      const px = toPx(m.x);
-      // Vertical indicator tick
-      ctx.strokeStyle = m.color === '#64748b' ? 'rgba(100, 116, 139, 0.4)' : m.color;
-      ctx.lineWidth = m.color === '#64748b' ? 1 : 2;
-      if (m.color !== '#64748b') ctx.setLineDash([3, 3]);
+    const guideXs = new Set([...tickValues, 250, 450]);
+    for (const gx of guideXs) {
+      const px = toPx(gx);
+      const isKey = keySet.has(gx);
+      ctx.strokeStyle = isKey ? colorMap[gx] : 'rgba(100, 116, 139, 0.35)';
+      ctx.lineWidth = isKey ? 1.8 : 1;
+      if (isKey) ctx.setLineDash([3, 3]);
       ctx.beginPath();
-      ctx.moveTo(px, roadY - roadH / 2 - 10);
-      ctx.lineTo(px, roadY + roadH / 2 + 10);
+      ctx.moveTo(px, roadY - roadH / 2 - 8);
+      ctx.lineTo(px, roadY + roadH / 2 + 8);
       ctx.stroke();
       ctx.setLineDash([]);
+    }
 
-      // Milestone Post on roadside
-      ctx.fillStyle = m.color;
+    let lastTickRight = -100;
+    ctx.font = isCompact ? '9px monospace' : '10px monospace';
+    ctx.textAlign = 'center';
+    for (const tx of tickValues) {
+      const px = toPx(tx);
+      const lbl = `${tx}m`;
+      const tw = ctx.measureText(lbl).width;
+      const cx = clampCenterX(px, lbl);
+      if (cx - tw / 2 < lastTickRight + 8) continue;
+      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+      ctx.fillText(lbl, cx, roadY + roadH / 2 + 22);
+      lastTickRight = cx + tw / 2;
+    }
+
+    // 2. Callouts escalonados por hitos (sin solapamiento)
+    const callouts = [
+      {
+        x: 0,
+        label: isCompact ? 'Auto' : '0 m: Inicio Auto',
+        color: colorMap[0],
+        row: 1,
+      },
+      {
+        x: 200,
+        label: isCompact ? 'Ciclista' : '200 m: Inicio Ciclista',
+        color: colorMap[200],
+        row: 2,
+      },
+      {
+        x: 250,
+        label: isCompact ? '1° Enc. (10s)' : '250 m: 1° Encuentro (10 s)',
+        color: colorMap[250],
+        row: 1,
+      },
+      {
+        x: 450,
+        label: isCompact ? 'Stop / 2° Enc.' : '450 m: Parada y 2° Enc. (50 s)',
+        color: colorMap[450],
+        row: 2,
+      },
+    ];
+
+    callouts.forEach((c) => {
+      const px = toPx(c.x);
+      ctx.fillStyle = c.color;
       ctx.beginPath();
-      ctx.arc(px, roadY + roadH / 2 + 14, 3.5, 0, Math.PI * 2);
+      ctx.arc(px, roadY + roadH / 2 + 10, 3.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // Label below road
-      ctx.font = m.color === '#64748b' ? '9px monospace' : 'bold 10px monospace';
+      ctx.font = isCompact ? 'bold 9px monospace' : 'bold 10px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(m.label, px, roadY + roadH / 2 + 28);
+      const ly = c.row === 1 ? roadY + roadH / 2 + 40 : roadY + roadH / 2 + 56;
+      const lx = clampCenterX(px, c.label);
+      ctx.fillText(c.label, lx, ly);
     });
 
     // Positions of actors
@@ -193,18 +241,16 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
     const bikeLaneY = roadY - roadH * 0.22; // upper lane
 
     // Draw Cyclist
-    drawRealisticCyclist(ctx, toPx(bike.x), bikeLaneY, bike.v, time);
+    drawRealisticCyclist(ctx, toPx(bike.x), bikeLaneY, bike.v, time, width);
 
     // Draw Car
-    drawRealisticCar(ctx, toPx(car.x), carLaneY, car.v, car.isStopped, time);
+    drawRealisticCar(ctx, toPx(car.x), carLaneY, car.v, car.isStopped, time, width);
 
-    // Encounter Detection Alerts / Overlays
+    // Encounter Detection Alerts
     const distDiff = Math.abs(car.x - bike.x);
     if (distDiff < 4.0) {
       const encounterPx = (toPx(car.x) + toPx(bike.x)) / 2;
       ctx.save();
-      // Glow circle
-      const pulse = Math.sin(Date.now() / 150) * 0.2 + 0.8;
       const grad = ctx.createRadialGradient(encounterPx, roadY, 5, encounterPx, roadY, 50);
       grad.addColorStop(0, 'rgba(250, 204, 21, 0.5)');
       grad.addColorStop(1, 'transparent');
@@ -214,10 +260,16 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
       ctx.fill();
 
       ctx.fillStyle = isDark ? '#facc15' : '#b45309';
-      ctx.font = 'bold 12px system-ui';
+      ctx.font = isCompact ? 'bold 10.5px system-ui' : 'bold 12px system-ui';
       ctx.textAlign = 'center';
-      const label = time < 30 ? '¡1° ENCUENTRO (t = 10 s, x = 250 m)!' : '¡2° ENCUENTRO (t = 50 s, x = 450 m)!';
-      ctx.fillText(label, encounterPx, roadY - roadH / 2 - 24);
+      const label = isCompact
+        ? time < 30
+          ? '¡1° Enc. (10s, 250m)!'
+          : '¡2° Enc. (50s, 450m)!'
+        : time < 30
+        ? '¡1° ENCUENTRO (t = 10 s, x = 250 m)!'
+        : '¡2° ENCUENTRO (t = 50 s, x = 450 m)!';
+      ctx.fillText(label, clampCenterX(encounterPx, label), Math.max(20, roadY - roadH / 2 - 38));
       ctx.restore();
     }
   };
@@ -229,7 +281,8 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
     py: number,
     speedMs: number,
     isStopped: boolean,
-    tSec: number
+    tSec: number,
+    canvasWidth: number
   ) => {
     ctx.save();
     ctx.translate(px, py);
@@ -347,21 +400,22 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
     drawCarWheel(-carL / 2 + 10);
     drawCarWheel(carL / 2 - 10);
 
-    // Car Status Badge
-    ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.94)';
-    ctx.fillRect(-38, -carH - 24, 76, 18);
-    ctx.strokeStyle = isStopped ? '#f87171' : '#38bdf8';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(-38, -carH - 24, 76, 18);
-
+    // Car Status Badge (ancho medido y clampeado para que nunca corte ni salga del canvas)
+    const carBadgeText = isStopped ? 'DETENIDO' : `v = ${speedMs.toFixed(1)} m/s`;
     ctx.font = 'bold 9px monospace';
+    const carBadgeW = Math.ceil(ctx.measureText(carBadgeText).width + 14);
+    const carLocalX = Math.max(carBadgeW / 2 + 6 - px, Math.min(canvasWidth - carBadgeW / 2 - 6 - px, 0));
+    const badgeColor = isStopped ? (isDark ? '#f87171' : '#b91c1c') : isDark ? '#38bdf8' : '#0284c7';
+
+    ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.96)';
+    ctx.fillRect(carLocalX - carBadgeW / 2, -carH - 25, carBadgeW, 18);
+    ctx.strokeStyle = badgeColor;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(carLocalX - carBadgeW / 2, -carH - 25, carBadgeW, 18);
+
     ctx.textAlign = 'center';
-    ctx.fillStyle = isStopped ? '#f87171' : '#38bdf8';
-    ctx.fillText(
-      isStopped ? '🛑 DETENIDO' : `v = ${speedMs.toFixed(1)} m/s`,
-      0,
-      -carH - 12
-    );
+    ctx.fillStyle = badgeColor;
+    ctx.fillText(carBadgeText, carLocalX, -carH - 13);
 
     ctx.restore();
   };
@@ -372,7 +426,8 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
     px: number,
     py: number,
     speedMs: number,
-    tSec: number
+    tSec: number,
+    canvasWidth: number
   ) => {
     ctx.save();
     ctx.translate(px, py);
@@ -477,27 +532,33 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
     ctx.arc(7, -24, 4.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Cyclist Badge
-    ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.94)';
-    ctx.fillRect(-35, -42, 70, 16);
-    ctx.strokeStyle = isDark ? '#34d399' : '#047857';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(-35, -42, 70, 16);
-
+    // Cyclist Badge (ancho dinámico para contener v = 5 m/s sin desborde ni recorte lateral)
+    const bikeBadgeText = canvasWidth < 460 ? 'v = 5 m/s' : 'v = 5 m/s (18 km/h)';
     ctx.font = 'bold 9px monospace';
+    const bikeBadgeW = Math.ceil(ctx.measureText(bikeBadgeText).width + 14);
+    const bikeLocalX = Math.max(bikeBadgeW / 2 + 6 - px, Math.min(canvasWidth - bikeBadgeW / 2 - 6 - px, 0));
+    const bikeBadgeColor = isDark ? '#34d399' : '#047857';
+
+    ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.96)';
+    ctx.fillRect(bikeLocalX - bikeBadgeW / 2, -46, bikeBadgeW, 17);
+    ctx.strokeStyle = bikeBadgeColor;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bikeLocalX - bikeBadgeW / 2, -46, bikeBadgeW, 17);
+
     ctx.textAlign = 'center';
-    ctx.fillStyle = isDark ? '#34d399' : '#047857';
-    ctx.fillText('v = 5 m/s (18 km/h)', 0, -30);
+    ctx.fillStyle = bikeBadgeColor;
+    ctx.fillText(bikeBadgeText, bikeLocalX, -34);
 
     ctx.restore();
   };
 
   // Tab 2: Cartesian x(t) Graph View
   const drawGraphView = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
-    const padL = 65;
-    const padR = 40;
-    const padT = 35;
-    const padB = 45;
+    const isCompact = width < 440;
+    const padL = isCompact ? 46 : 65;
+    const padR = isCompact ? 16 : 40;
+    const padT = 34;
+    const padB = 46;
 
     const plotW = width - padL - padR;
     const plotH = height - padT - padB;
@@ -519,10 +580,12 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
       ctx.lineTo(px, padT + plotH);
       ctx.stroke();
 
-      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = '10px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(`${t}s`, px, padT + plotH + 16);
+      if (!isCompact || t % 20 === 0) {
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${t}s`, px, padT + plotH + 16);
+      }
     }
 
     for (let x = 0; x <= xMax; x += 100) {
@@ -532,10 +595,12 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
       ctx.lineTo(padL + plotW, py);
       ctx.stroke();
 
-      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = '10px monospace';
-      ctx.textAlign = 'right';
-      ctx.fillText(`${x}m`, padL - 8, py + 3);
+      if (!isCompact || x % 200 === 0 || x === 500) {
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${x}m`, padL - 6, py + 3);
+      }
     }
 
     // Axes
@@ -553,12 +618,12 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
     ctx.textAlign = 'center';
     ctx.fillText('Tiempo t (s)', padL + plotW / 2, padT + plotH + 34);
     ctx.save();
-    ctx.translate(padL - 42, padT + plotH / 2);
+    ctx.translate(isCompact ? 13 : padL - 44, padT + plotH / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.fillText('Posición x (m)', 0, 0);
     ctx.restore();
 
-    // 1. Spurious parabolic continuation (what math would do without physical stop)
+    // 1. Spurious parabolic continuation
     ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 4]);
@@ -573,19 +638,25 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Callout for false root t = 40 s
+    // Callout for false root t = 40 s (debajo de 400 m)
     const pxSpurious = toPlotX(40);
     const pySpurious = toPlotY(400);
-    ctx.fillStyle = 'rgba(239, 68, 68, 0.8)';
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.85)';
     ctx.beginPath();
     ctx.arc(pxSpurious, pySpurious, 4, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = isDark ? '#fca5a5' : '#dc2626';
+    ctx.fillStyle = isDark ? '#fca5a5' : '#b91c1c';
     ctx.font = '9px monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('❌ Raíz espuria (t = 40 s, auto marcha atrás)', pxSpurious + 8, pySpurious + 3);
+    const spurLabel = isCompact ? 'Raíz espuria (40s)' : 'Raíz espuria (40 s, marcha atrás)';
+    const spurTw = ctx.measureText(spurLabel).width;
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      spurLabel,
+      Math.max(padL + spurTw / 2 + 4, Math.min(width - spurTw / 2 - 8, pxSpurious)),
+      pySpurious + 18
+    );
 
-    // 2. Curve 1: Real Car Position (Parabola until 30s, then flat horizontal line at 450m)
+    // 2. Curve 1: Real Car Position
     ctx.strokeStyle = '#ef4444';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -598,7 +669,7 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
     }
     ctx.stroke();
 
-    // 3. Curve 2: Cyclist Position (Straight line x = 200 + 5t)
+    // 3. Curve 2: Cyclist Position
     ctx.strokeStyle = isDark ? '#34d399' : '#047857';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -623,9 +694,9 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
     ctx.stroke();
 
     ctx.fillStyle = isDark ? '#fef08a' : '#b45309';
-    ctx.font = 'bold 11px system-ui';
+    ctx.font = isCompact ? 'bold 9.5px system-ui' : 'bold 11px system-ui';
     ctx.textAlign = 'left';
-    ctx.fillText('1° Encuentro (10 s, 250 m)', p1X + 10, p1Y - 8);
+    ctx.fillText(isCompact ? '1° Enc. (10s, 250m)' : '1° Encuentro (10 s, 250 m)', p1X + 10, p1Y + 14);
 
     // Intersection 2: (50 s, 450 m)
     const p2X = toPlotX(50);
@@ -638,10 +709,10 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = '#bae6fd';
-    ctx.font = 'bold 11px system-ui';
+    ctx.fillStyle = isDark ? '#bae6fd' : '#0369a1';
+    ctx.font = isCompact ? 'bold 9.5px system-ui' : 'bold 11px system-ui';
     ctx.textAlign = 'right';
-    ctx.fillText('2° Encuentro (50 s, 450 m)', p2X - 10, p2Y - 10);
+    ctx.fillText(isCompact ? '2° Enc. (50s)' : '2° Encuentro (50 s, 450 m)', width - padR - 4, p2Y - 12);
 
     // Car Stop Point: (30 s, 450 m)
     const pStopX = toPlotX(30);
@@ -650,9 +721,10 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
     ctx.beginPath();
     ctx.arc(pStopX, pStopY, 5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.font = '10px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('🛑 Detención (30 s, 450 m)', pStopX, pStopY - 14);
+    ctx.fillStyle = isDark ? '#fca5a5' : '#b91c1c';
+    ctx.font = isCompact ? 'bold 9px monospace' : 'bold 10px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(isCompact ? 'Stop (30s)' : 'Detención (30 s, 450 m)', Math.max(padL + 75, pStopX - 6), pStopY - 12);
 
     // Current Time Cursor
     const curPx = toPlotX(time);
@@ -691,9 +763,9 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
             <TrendingUp className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 flex flex-wrap items-center gap-2">
               Automóvil en Frenado vs Ciclista en MRU
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 Doble Encuentro Físico
               </span>
             </h3>
@@ -710,7 +782,7 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
               activeTab === 'road'
                 ? 'bg-cyan-600 text-white shadow-md'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             🛣️ Carretera (1:1)
@@ -720,7 +792,7 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
               activeTab === 'graph'
                 ? 'bg-cyan-600 text-white shadow-md'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             📈 Gráfica x(t)
@@ -729,20 +801,25 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
       </div>
 
       {/* Main Canvas Viewport */}
-      <div className="relative w-full h-[440px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+      <div className="relative w-full h-[420px] sm:h-[480px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
+      </div>
 
-        {/* Real-time Telemetry HUD */}
-        <div className="absolute top-3 left-3 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 p-3 rounded-2xl text-xs space-y-1.5 shadow-xl pointer-events-none">
+      {/* Telemetría y Trampa de Parcial (debajo del lienzo, sin tapar la pista) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div
+          data-audit-card="sim-telemetry"
+          className="bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-3.5 rounded-2xl text-xs space-y-1.5 overflow-hidden"
+        >
           <div className="font-mono text-[11px] text-sky-700 dark:text-cyan-400 font-bold flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" /> Telemetría Cinemática
+            <Sparkles className="w-3.5 h-3.5 shrink-0" /> Telemetría Cinemática
           </div>
-          <div className="font-mono text-slate-700 dark:text-slate-300 space-y-0.5">
+          <div className="font-mono text-slate-700 dark:text-slate-300 space-y-0.5 break-words">
             <div>Tiempo: <span className="text-sky-700 dark:text-cyan-300 font-semibold">{time.toFixed(1)} s</span> / {maxSimTime} s</div>
             <div>
               Auto: <span className="text-rose-700 dark:text-rose-400 font-semibold">{car.x.toFixed(1)} m</span> | v ={' '}
               <span className="text-rose-700 dark:text-rose-300 font-semibold">{car.v.toFixed(1)} m/s</span>
-              {car.isStopped && <span className="text-rose-500 font-bold ml-1">(DETENIDO)</span>}
+              {car.isStopped && <span className="text-rose-600 dark:text-rose-500 font-bold ml-1">(DETENIDO)</span>}
             </div>
             <div>
               Ciclista: <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{bike.x.toFixed(1)} m</span> | v ={' '}
@@ -754,12 +831,14 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
           </div>
         </div>
 
-        {/* Physical Insight Callout */}
-        <div className="absolute bottom-3 right-3 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 p-3 rounded-2xl text-xs space-y-1 shadow-xl max-w-[270px]">
-          <div className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1">
-            <AlertTriangle className="w-3.5 h-3.5" /> Trampa de Parcial Evitada
+        <div
+          data-audit-card="sim-telemetry"
+          className="bg-amber-50/70 dark:bg-slate-950/70 border border-amber-200 dark:border-slate-800 p-3.5 rounded-2xl text-xs space-y-1 overflow-hidden flex flex-col justify-center"
+        >
+          <div className="text-[11px] font-semibold text-amber-800 dark:text-amber-400 flex items-center gap-1">
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> Trampa de Parcial Evitada
           </div>
-          <p className="text-[10px] text-slate-700 dark:text-slate-300 leading-tight">
+          <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-snug break-words">
             A los 30 s el auto frena a cero en 450 m y se queda quieto. Por eso el 2° encuentro es a los{' '}
             <strong className="text-sky-700 dark:text-cyan-300">50 s</strong> (cuando el ciclista llega a 450 m), ¡y <strong className="text-rose-700 dark:text-rose-400">NO a 40 s</strong>!
           </p>
@@ -822,7 +901,7 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
               setIsPlaying(false);
               setTime(10);
             }}
-            className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-amber-950/70 border border-amber-800 text-amber-700 dark:text-amber-300 hover:bg-amber-900 transition-colors"
+            className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/70 dark:hover:bg-amber-900 border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 transition-colors cursor-pointer"
           >
             ⚡ 1° Encuentro (10s, 250m)
           </button>
@@ -831,7 +910,7 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
               setIsPlaying(false);
               setTime(30);
             }}
-            className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-rose-950/70 border border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-900 transition-colors"
+            className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/70 dark:hover:bg-rose-900 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-300 transition-colors cursor-pointer"
           >
             🛑 Parada Auto (30s, 450m)
           </button>
@@ -840,7 +919,7 @@ export const CarBicycleBrakingCanvas: React.FC<CarBicycleBrakingCanvasProps> = (
               setIsPlaying(false);
               setTime(50);
             }}
-            className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-cyan-950/70 border border-cyan-800 text-sky-700 dark:text-cyan-300 hover:bg-cyan-900 transition-colors"
+            className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-cyan-950/70 dark:hover:bg-cyan-900 border border-sky-300 dark:border-cyan-800 text-sky-800 dark:text-cyan-300 transition-colors cursor-pointer"
           >
             ⚡ 2° Encuentro (50s, 450m)
           </button>
