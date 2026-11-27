@@ -180,7 +180,7 @@ export const InclineUpwardLaunchFrictionCanvas: React.FC<InclineUpwardLaunchFric
       ctx.lineTo(rampTopX, rampTopY + 12);
       ctx.stroke();
       ctx.textAlign = 'right';
-      ctx.fillText('d_max = 31,8 m', rampTopX - 4, rampTopY + 24);
+      ctx.fillText('d(máx) = 31,8 m', rampTopX - 4, rampTopY + 24);
 
       // Marca en la base
       ctx.beginPath();

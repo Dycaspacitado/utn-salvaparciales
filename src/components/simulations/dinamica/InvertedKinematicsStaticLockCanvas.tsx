@@ -126,6 +126,7 @@ export const InvertedKinematicsStaticLockCanvas: React.FC<InvertedKinematicsStat
 
     const width = rect.width;
     const height = rect.height;
+    const isCompact = width < 620;
 
     // Fondo técnico
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -138,8 +139,8 @@ export const InvertedKinematicsStaticLockCanvas: React.FC<InvertedKinematicsStat
       // MONTAJE FÍSICO 1:1 REAL
       // =======================================================================
       const tableY = height * 0.58;
-      const cornerBX = width * 0.72;
-      const tableAX = width * 0.08;
+      const cornerBX = isCompact ? width * 0.68 : width * 0.72;
+      const tableAX = isCompact ? 12 : width * 0.08;
 
       // Mesa AB con rayado inferior
       drawSurfaceWithHatching(ctx, tableAX, tableY, cornerBX, isDark, 'Superficie AB (rugosa)');
@@ -163,13 +164,13 @@ export const InvertedKinematicsStaticLockCanvas: React.FC<InvertedKinematicsStat
       ctx.fill();
 
       // Desplazamiento visual en pantalla (escala amplificada para 0.39 m)
-      const visualScalePxPerM = 220;
+      const visualScalePxPerM = isCompact ? 130 : 220;
       const currentDisplacementPx = currentPosM * visualScalePxPerM;
 
       // Bloque m1 en la mesa: parte de baseInitX y se mueve hacia la IZQUIERDA
-      const baseInitX = cornerBX - 130;
+      const baseInitX = isCompact ? cornerBX - 72 : cornerBX - 130;
       const b1X = baseInitX - currentDisplacementPx;
-      const b1W = 64;
+      const b1W = isCompact ? 56 : 64;
       const b1H = 44;
 
       // Bloque m2 colgante: parte de initH y SUBE hacia la polea
@@ -265,14 +266,23 @@ export const InvertedKinematicsStaticLockCanvas: React.FC<InvertedKinematicsStat
         });
       } else {
         // En reposo estático
-        drawVectorArrow(ctx, b1X + b1W / 2, m1CenterY - 6, b1X + b1W / 2 + 75, m1CenterY - 6, '#10b981', 'T = 400 N', {
-          labelPosition: 'end',
-          labelOffset: 16,
+        drawVectorArrow(ctx, b1X + b1W / 2, m1CenterY - 6, b1X + b1W / 2 + (isCompact ? 42 : 75), m1CenterY - 6, '#10b981', 'T = 400 N', {
+          labelPosition: isCompact ? 'above' : 'end',
+          labelOffset: isCompact ? 10 : 16,
         });
-        drawVectorArrow(ctx, b1X - b1W / 2, tableY - 4, b1X - b1W / 2 - 75, tableY - 4, '#ef4444', 'f_e = 400 N (≤ 420 N)', {
-          labelPosition: 'end',
-          labelOffset: 16,
-        });
+        drawVectorArrow(
+          ctx,
+          b1X - b1W / 2,
+          tableY - 4,
+          b1X - b1W / 2 - (isCompact ? 34 : 75),
+          tableY - 4,
+          '#ef4444',
+          isCompact ? 'f_e = 400 N' : 'f_e = 400 N (≤ 420 N)',
+          {
+            labelPosition: isCompact ? 'above' : 'end',
+            labelOffset: isCompact ? 10 : 16,
+          }
+        );
       }
 
       // Fuerzas sobre m2
@@ -294,8 +304,8 @@ export const InvertedKinematicsStaticLockCanvas: React.FC<InvertedKinematicsStat
           labelOffset: 14,
         });
         drawVectorArrow(ctx, hangingX + 38, b2CenterY, hangingX + 38, b2CenterY + 42, '#8b5cf6', 'a = 5,2 m/s²', {
-          labelPosition: 'end',
-          labelOffset: 14,
+          labelPosition: isCompact ? 'left' : 'end',
+          labelOffset: isCompact ? 10 : 14,
         });
       } else {
         // En reposo: T = 400 N equilibra a P2 = 400 N
@@ -312,7 +322,7 @@ export const InvertedKinematicsStaticLockCanvas: React.FC<InvertedKinematicsStat
       // Banner destacado de Bloqueo Estático si se detuvo
       if (isStopped) {
         ctx.save();
-        const bannerW = 340;
+        const bannerW = Math.min(340, width - 20);
         const bannerH = 46;
         const bannerX = width * 0.5 - bannerW / 2;
         const bannerY = 40;
@@ -326,22 +336,28 @@ export const InvertedKinematicsStaticLockCanvas: React.FC<InvertedKinematicsStat
         ctx.stroke();
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 12px ui-monospace, monospace';
+        ctx.font = `bold ${isCompact ? 11 : 12}px ui-monospace, monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('🔒 BLOQUEO ESTÁTICO: ¡NO VUELVE!', width * 0.5, bannerY + 16);
-        ctx.font = '10px ui-monospace, monospace';
-        ctx.fillText('f_{e,máx} = 420 N > P₂ = 400 N  ⟹  Reposo Permanente', width * 0.5, bannerY + 32);
+        ctx.fillText(isCompact ? '🔒 BLOQUEO: ¡NO VUELVE!' : '🔒 BLOQUEO ESTÁTICO: ¡NO VUELVE!', width * 0.5, bannerY + 16);
+        ctx.font = `${isCompact ? 9.5 : 10}px ui-monospace, monospace`;
+        ctx.fillText(
+          isCompact ? 'f(e,máx) = 420 N > P₂ = 400 N' : 'f(e,máx) = 420 N > P₂ = 400 N  ⟹  Reposo Permanente',
+          width * 0.5,
+          bannerY + 32
+        );
         ctx.restore();
       }
     } else {
       // =======================================================================
       // MODO DCL: CUERPOS AISLADOS DESACOPLADOS
       // =======================================================================
-      const dcl1X = width * 0.28;
-      const dcl1Y = height * 0.52;
-      const dcl2X = width * 0.72;
-      const dcl2Y = height * 0.52;
+      const dcl1X = isCompact ? width * 0.50 : width * 0.28;
+      const dcl1Y = isCompact ? height * 0.27 : height * 0.52;
+      const dcl2X = isCompact ? width * 0.50 : width * 0.72;
+      const dcl2Y = isCompact ? height * 0.73 : height * 0.52;
+      const axH = isCompact ? 104 : 110;
+      const axV = isCompact ? 78 : 110;
 
       ctx.save();
       ctx.strokeStyle = isDark ? '#475569' : '#94a3b8';
@@ -350,23 +366,23 @@ export const InvertedKinematicsStaticLockCanvas: React.FC<InvertedKinematicsStat
 
       // Ejes m1
       ctx.beginPath();
-      ctx.moveTo(dcl1X - 110, dcl1Y);
-      ctx.lineTo(dcl1X + 110, dcl1Y);
-      ctx.moveTo(dcl1X, dcl1Y - 110);
-      ctx.lineTo(dcl1X, dcl1Y + 110);
+      ctx.moveTo(dcl1X - axH, dcl1Y);
+      ctx.lineTo(dcl1X + axH, dcl1Y);
+      ctx.moveTo(dcl1X, dcl1Y - axV);
+      ctx.lineTo(dcl1X, dcl1Y + axV);
       // Ejes m2
-      ctx.moveTo(dcl2X - 110, dcl2Y);
-      ctx.lineTo(dcl2X + 110, dcl2Y);
-      ctx.moveTo(dcl2X, dcl2Y - 110);
-      ctx.lineTo(dcl2X, dcl2Y + 110);
+      ctx.moveTo(dcl2X - axH, dcl2Y);
+      ctx.lineTo(dcl2X + axH, dcl2Y);
+      ctx.moveTo(dcl2X, dcl2Y - axV);
+      ctx.lineTo(dcl2X, dcl2Y + axV);
       ctx.stroke();
       ctx.setLineDash([]);
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 11px ui-monospace, monospace';
-      ctx.fillText('+X (derecha)', dcl1X + 115, dcl1Y);
-      ctx.fillText('+Y (arriba)', dcl1X, dcl1Y - 115);
-      ctx.fillText('+Y (arriba)', dcl2X, dcl2Y - 115);
+      ctx.fillText(isCompact ? '+X' : '+X (derecha)', dcl1X + axH + 4, dcl1Y);
+      ctx.fillText(isCompact ? '+Y' : '+Y (arriba)', dcl1X + (isCompact ? 8 : 0), dcl1Y - axV - 6);
+      ctx.fillText(isCompact ? '+Y' : '+Y (arriba)', dcl2X + (isCompact ? 8 : 0), dcl2Y - axV - 6);
 
       // Bloque 1 aislado
       ctx.fillStyle = isDark ? '#1e293b' : '#ffffff';
@@ -385,37 +401,37 @@ export const InvertedKinematicsStaticLockCanvas: React.FC<InvertedKinematicsStat
 
       // Fuerzas m1
       // N1 = 600 N
-      drawVectorArrow(ctx, dcl1X, dcl1Y - 30, dcl1X, dcl1Y - 95, '#3b82f6', 'N₁ = 600 N', {
+      drawVectorArrow(ctx, dcl1X, dcl1Y - 30, dcl1X, dcl1Y - (isCompact ? 68 : 95), '#3b82f6', 'N₁ = 600 N', {
         labelPosition: 'end',
         labelOffset: 16,
       });
       // P1 = 600 N
-      drawVectorArrow(ctx, dcl1X, dcl1Y + 30, dcl1X, dcl1Y + 95, '#ef4444', 'P₁ = 600 N', {
+      drawVectorArrow(ctx, dcl1X, dcl1Y + 30, dcl1X, dcl1Y + (isCompact ? 68 : 95), '#ef4444', 'P₁ = 600 N', {
         labelPosition: 'end',
         labelOffset: 16,
       });
 
       if (!isStopped) {
         // T = 192 N
-        drawVectorArrow(ctx, dcl1X + 30, dcl1Y - 10, dcl1X + 90, dcl1Y - 10, '#10b981', 'T = 192 N', {
-          labelPosition: 'end',
-          labelOffset: 16,
+        drawVectorArrow(ctx, dcl1X + 30, dcl1Y - 10, dcl1X + (isCompact ? 76 : 90), dcl1Y - 10, '#10b981', 'T = 192 N', {
+          labelPosition: isCompact ? 'above' : 'end',
+          labelOffset: isCompact ? 10 : 16,
         });
         // fr = 120 N
-        drawVectorArrow(ctx, dcl1X + 30, dcl1Y + 10, dcl1X + 75, dcl1Y + 10, '#f59e0b', 'f_{rc} = 120 N', {
-          labelPosition: 'end',
-          labelOffset: 16,
+        drawVectorArrow(ctx, dcl1X + 30, dcl1Y + 10, dcl1X + (isCompact ? 66 : 75), dcl1Y + 10, '#f59e0b', 'f_{rc} = 120 N', {
+          labelPosition: isCompact ? 'below' : 'end',
+          labelOffset: isCompact ? 12 : 16,
         });
       } else {
         // T = 400 N a la derecha
-        drawVectorArrow(ctx, dcl1X + 30, dcl1Y, dcl1X + 105, dcl1Y, '#10b981', 'T = 400 N', {
-          labelPosition: 'end',
-          labelOffset: 16,
+        drawVectorArrow(ctx, dcl1X + 30, dcl1Y, dcl1X + (isCompact ? 76 : 105), dcl1Y, '#10b981', 'T = 400 N', {
+          labelPosition: isCompact ? 'above' : 'end',
+          labelOffset: isCompact ? 10 : 16,
         });
         // Rozamiento estático hacia la izquierda fe = 400 N
-        drawVectorArrow(ctx, dcl1X - 30, dcl1Y, dcl1X - 105, dcl1Y, '#ef4444', 'f_e = 400 N', {
-          labelPosition: 'end',
-          labelOffset: 16,
+        drawVectorArrow(ctx, dcl1X - 30, dcl1Y, dcl1X - (isCompact ? 76 : 105), dcl1Y, '#ef4444', 'f_e = 400 N', {
+          labelPosition: isCompact ? 'above' : 'end',
+          labelOffset: isCompact ? 10 : 16,
         });
       }
 
@@ -436,23 +452,23 @@ export const InvertedKinematicsStaticLockCanvas: React.FC<InvertedKinematicsStat
 
       if (!isStopped) {
         // T = 192 N arriba
-        drawVectorArrow(ctx, dcl2X, dcl2Y - 26, dcl2X, dcl2Y - 80, '#10b981', 'T = 192 N', {
+        drawVectorArrow(ctx, dcl2X, dcl2Y - 26, dcl2X, dcl2Y - (isCompact ? 64 : 80), '#10b981', 'T = 192 N', {
           labelPosition: 'end',
           labelOffset: 16,
         });
         // P2 = 400 N abajo
-        drawVectorArrow(ctx, dcl2X, dcl2Y + 26, dcl2X, dcl2Y + 110, '#ef4444', 'P₂ = 400 N', {
+        drawVectorArrow(ctx, dcl2X, dcl2Y + 26, dcl2X, dcl2Y + (isCompact ? 76 : 110), '#ef4444', 'P₂ = 400 N', {
           labelPosition: 'end',
           labelOffset: 16,
         });
       } else {
         // T = 400 N
-        drawVectorArrow(ctx, dcl2X, dcl2Y - 26, dcl2X, dcl2Y - 105, '#10b981', 'T = 400 N', {
+        drawVectorArrow(ctx, dcl2X, dcl2Y - 26, dcl2X, dcl2Y - (isCompact ? 74 : 105), '#10b981', 'T = 400 N', {
           labelPosition: 'end',
           labelOffset: 16,
         });
         // P2 = 400 N
-        drawVectorArrow(ctx, dcl2X, dcl2Y + 26, dcl2X, dcl2Y + 105, '#ef4444', 'P₂ = 400 N', {
+        drawVectorArrow(ctx, dcl2X, dcl2Y + 26, dcl2X, dcl2Y + (isCompact ? 74 : 105), '#ef4444', 'P₂ = 400 N', {
           labelPosition: 'end',
           labelOffset: 16,
         });

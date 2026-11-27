@@ -33,7 +33,9 @@ export const HotAirBalloonBallastCanvas: React.FC<HotAirBalloonBallastCanvasProp
 
   // Loop de simulación continua
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -58,11 +60,14 @@ export const HotAirBalloonBallastCanvas: React.FC<HotAirBalloonBallastCanvasProp
         }
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, hasDroppedBallast, velY, fallingBagY, targetAcc]);
 
   // Dibujado
@@ -89,16 +94,18 @@ export const HotAirBalloonBallastCanvas: React.FC<HotAirBalloonBallastCanvasProp
 
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
+    const isCompact = width < 620;
+
     // Escala de altitud a la derecha
-    const rulerX = width - 40;
+    const rulerX = width - (isCompact ? 30 : 40);
     ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(rulerX, 20);
+    ctx.moveTo(rulerX, isCompact ? 155 : 20);
     ctx.lineTo(rulerX, height - 20);
     ctx.stroke();
 
-    for (let y = 30; y < height - 20; y += 40) {
+    for (let y = isCompact ? 170 : 30; y < height - 20; y += 40) {
       ctx.beginPath();
       ctx.moveTo(rulerX - 6, y);
       ctx.lineTo(rulerX, y);
@@ -111,8 +118,8 @@ export const HotAirBalloonBallastCanvas: React.FC<HotAirBalloonBallastCanvasProp
     // =========================================================================
     // DIBUJO DEL GLOBO AEROSTÁTICO
     // =========================================================================
-    const balloonX = width * 0.44;
-    const balloonY = posY;
+    const balloonX = isCompact ? width * 0.42 : width * 0.44;
+    const balloonY = isCompact ? Math.max(225, posY + 55) : posY;
 
     // 1. Envoltura del Globo (Envelope)
     ctx.save();
@@ -295,7 +302,7 @@ export const HotAirBalloonBallastCanvas: React.FC<HotAirBalloonBallastCanvasProp
       ctx.fillText(`${q_ballast.toFixed(1)} N (2Qa/(g+a))`, hudX + 155, hudY + 92);
 
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText('Velocidad Vertical v_y:', hudX + 12, hudY + 112);
+      ctx.fillText('Velocidad Vertical vᵧ:', hudX + 12, hudY + 112);
       ctx.fillStyle = '#06b6d4';
       ctx.font = 'bold 11px ui-monospace, monospace';
       ctx.fillText(`${Math.abs(velY).toFixed(2)} m/s ${velY < 0 ? '↑' : '↓'}`, hudX + 155, hudY + 112);
@@ -323,14 +330,6 @@ export const HotAirBalloonBallastCanvas: React.FC<HotAirBalloonBallastCanvasProp
     <div className="flex flex-col gap-3">
       <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
-        <button
-          onClick={() => setShowHud(!showHud)}
-          className="absolute top-3 right-3 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono bg-white/90 dark:bg-slate-900/90 hover:bg-white dark:hover:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-xs border border-slate-200 dark:border-slate-700 backdrop-blur-xs transition-all cursor-pointer"
-          title={showHud ? 'Ocultar Telemetría' : 'Mostrar Telemetría'}
-        >
-          {showHud ? <EyeOff className="w-3.5 h-3.5 text-slate-500" /> : <Eye className="w-3.5 h-3.5 text-blue-500" />}
-          <span>{showHud ? 'Ocultar HUD' : 'Ver HUD'}</span>
-        </button>
       </div>
 
       {/* Barra de Controles y Botón de Soltar Lastre */}

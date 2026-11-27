@@ -15,7 +15,7 @@ export const LinkedMassesHorizontalCircularCanvas: React.FC<Props> = ({ config }
   const theme = isDark ? 'dark' : 'light';
 
   // States
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [angle, setAngle] = useState<number>(0);
   const [useOfficialRadius, setUseOfficialRadius] = useState<boolean>(true);
   const [showHud, setShowHud] = useState<boolean>(true);
@@ -72,14 +72,28 @@ export const LinkedMassesHorizontalCircularCanvas: React.FC<Props> = ({ config }
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
-    const centerX = width / 2 - (viewMode === 'physical' ? 30 : 0);
-    const centerY = height / 2;
-    const scalePx = 280; // px per meter
+    const sceneBottom = isCompact && showHud ? height - 130 : height;
+    const centerX = isCompact ? width / 2 : width / 2 - (viewMode === 'physical' ? 30 : 0);
+    const centerY = isCompact ? sceneBottom / 2 : height / 2;
+    const scalePx = isCompact ? Math.min(width - 48, sceneBottom - 48) / 1.55 : 280; // px per meter
     const r1Px = r1 * scalePx; // 28 px
     const r2Px = r2 * scalePx; // 168 px
 
@@ -174,92 +188,92 @@ export const LinkedMassesHorizontalCircularCanvas: React.FC<Props> = ({ config }
       ctx.fillText(`T2 = ${T2.toFixed(2)} N`, mid2X, mid2Y - 10);
     } else {
       // DCL VIEW: Isolated Masses m1 and m2
-      const leftX = width / 2 - 160;
-      const rightX = width / 2 + 160;
-      const cy = height / 2 - 20;
+      const leftX = isCompact ? width / 2 : width / 2 - 160;
+      const rightX = isCompact ? width / 2 : width / 2 + 160;
+      const cy1 = isCompact ? sceneBottom * 0.27 : height * 0.40;
+      const cy2 = isCompact ? sceneBottom * 0.72 : height * 0.40;
+      const arrT1 = isCompact ? 34 : 75;
+      const arrT2 = isCompact ? 34 : 65;
 
       // Body 1 DCL
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = isCompact ? 'bold 11.5px sans-serif' : 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL: Masa m1 (100 g - Interior)', leftX, cy - 120);
+      ctx.fillText('DCL: Masa m1 (100 g - Interior)', leftX, isCompact ? cy1 - 58 : cy1 - 120);
 
       ctx.fillStyle = isDark ? 'rgba(59, 130, 246, 0.3)' : 'rgba(59, 130, 246, 0.2)';
       ctx.strokeStyle = '#3b82f6';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(leftX, cy, 22, 0, 2 * Math.PI);
+      ctx.arc(leftX, cy1, isCompact ? 17 : 22, 0, 2 * Math.PI);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#60a5fa';
       ctx.font = 'bold 11px sans-serif';
-      ctx.fillText('m1', leftX, cy + 4);
+      ctx.fillText('m1', leftX, cy1 + 4);
 
+      const rBob1 = isCompact ? 17 : 22;
       // Forces on m1:
-      // T1 towards center (to the left)
-      drawVectorArrow(ctx, leftX - 22, cy, leftX - 22 - 75, cy, '#38bdf8', `T1 = ${T1.toFixed(2)} N`, {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, leftX - rBob1, cy1, leftX - rBob1 - arrT1, cy1, '#38bdf8', `T1 = ${T1.toFixed(2)} N`, {
+        labelPosition: isCompact ? 'above' : 'end',
+        labelOffset: isCompact ? 10 : 14,
       });
-      // T2 outward (to the right, action-reaction pair on string 2)
-      drawVectorArrow(ctx, leftX + 22, cy, leftX + 22 + 65, cy, '#f59e0b', `T2 = ${T2.toFixed(2)} N`, {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, leftX + rBob1, cy1, leftX + rBob1 + arrT2, cy1, '#f59e0b', `T2 = ${T2.toFixed(2)} N`, {
+        labelPosition: isCompact ? 'below' : 'end',
+        labelOffset: isCompact ? 12 : 14,
       });
 
       // Kinematic acceleration lane for m1 (to the left)
-      drawVectorArrow(ctx, leftX, cy - 45, leftX - 55, cy - 45, '#ef4444', 'ac1 = ω²·r1 = 0.40 m/s²', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, leftX, cy1 - (isCompact ? 34 : 45), leftX - (isCompact ? 36 : 50), cy1 - (isCompact ? 34 : 45), '#ef4444', 'ac1 = 0.40 m/s²', {
+        labelPosition: isCompact ? 'above' : 'end',
+        labelOffset: isCompact ? 10 : 14,
       });
 
       ctx.fillStyle = isDark ? '#cbd5e1' : '#475569';
       ctx.font = '10px monospace';
-      ctx.fillText('Σ Fr1 = T1 - T2 = m1·ω²·r1', leftX, cy + 85);
-      ctx.fillText(`${T1.toFixed(2)} N - ${T2.toFixed(2)} N = 0.04 N`, leftX, cy + 102);
+      ctx.fillText('Σ Fr1 = T1 - T2 = m1·ω²·r1', leftX, isCompact ? cy1 + 38 : cy1 + 85);
+      ctx.fillText(`${T1.toFixed(2)} N - ${T2.toFixed(2)} N = 0.04 N`, leftX, isCompact ? cy1 + 54 : cy1 + 102);
 
       // Body 2 DCL
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = isCompact ? 'bold 11.5px sans-serif' : 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL: Masa m2 (200 g - Exterior)', rightX, cy - 120);
+      ctx.fillText('DCL: Masa m2 (200 g - Exterior)', rightX, isCompact ? cy2 - 58 : cy2 - 120);
 
+      const rBob2 = isCompact ? 20 : 26;
       ctx.fillStyle = isDark ? 'rgba(245, 158, 11, 0.3)' : 'rgba(245, 158, 11, 0.2)';
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(rightX, cy, 26, 0, 2 * Math.PI);
+      ctx.arc(rightX, cy2, rBob2, 0, 2 * Math.PI);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
       ctx.font = 'bold 11px sans-serif';
-      ctx.fillText('m2', rightX, cy + 4);
+      ctx.fillText('m2', rightX, cy2 + 4);
 
-      // Forces on m2:
-      // Only T2 towards center (to the left)
-      drawVectorArrow(ctx, rightX - 26, cy, rightX - 26 - 80, cy, '#f59e0b', `T2 = ${T2.toFixed(2)} N`, {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, rightX - rBob2, cy2, rightX - rBob2 - (isCompact ? 42 : 80), cy2, '#f59e0b', `T2 = ${T2.toFixed(2)} N`, {
+        labelPosition: isCompact ? 'above' : 'end',
+        labelOffset: isCompact ? 10 : 14,
       });
 
-      // Kinematic acceleration lane for m2 (to the left)
-      drawVectorArrow(ctx, rightX, cy - 50, rightX - 75, cy - 50, '#ef4444', `ac2 = ω²·r2 = ${(omegaSq * r2).toFixed(2)} m/s²`, {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, rightX, cy2 - (isCompact ? 36 : 50), rightX - (isCompact ? 38 : 75), cy2 - (isCompact ? 36 : 50), '#ef4444', `ac2 = ${(omegaSq * r2).toFixed(2)} m/s²`, {
+        labelPosition: isCompact ? 'above' : 'end',
+        labelOffset: isCompact ? 10 : 14,
       });
 
       ctx.fillStyle = isDark ? '#cbd5e1' : '#475569';
       ctx.font = '10px monospace';
-      ctx.fillText('Σ Fr2 = T2 = m2·ω²·r2', rightX, cy + 85);
-      ctx.fillText(`T2 = 0.2 kg · 4 s⁻² · ${r2} m = ${T2.toFixed(2)} N`, rightX, cy + 102);
+      ctx.fillText('Σ Fr2 = T2 = m2·ω²·r2', rightX, isCompact ? cy2 + 36 : cy2 + 85);
+      ctx.fillText(`T2 = 0.2 kg · 4 s⁻² · ${r2} m = ${T2.toFixed(2)} N`, rightX, isCompact ? cy2 + 52 : cy2 + 102);
     }
 
     // Telemetry HUD
     if (showHud) {
-      const hudW = 245;
-      const hudH = 135;
-      const hudX = width - hudW - 15;
-      const hudY = 15;
+      const hudW = isCompact ? width - 20 : 245;
+      const hudH = isCompact ? 114 : 135;
+      const hudX = isCompact ? 10 : width - hudW - 15;
+      const hudY = isCompact ? height - hudH - 10 : viewMode === 'dcl' ? height - hudH - 12 : 15;
 
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
@@ -272,29 +286,41 @@ export const LinkedMassesHorizontalCircularCanvas: React.FC<Props> = ({ config }
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('TELEMETRÍA ROTACIÓN PLANA', hudX + 12, hudY + 20);
+      ctx.fillText('TELEMETRÍA ROTACIÓN PLANA', hudX + 12, hudY + 19);
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = '10px monospace';
-      ctx.fillText(`Velocidad Angular ω: 2.0 s⁻¹`, hudX + 12, hudY + 40);
-      ctx.fillText(`Radio r1: 10 cm | r2: ${(r2 * 100).toFixed(0)} cm`, hudX + 12, hudY + 58);
-      ctx.fillText(`Tensión Hilo 1 (T1): ${T1.toFixed(2)} N`, hudX + 12, hudY + 76);
-      ctx.fillText(`Tensión Hilo 2 (T2): ${T2.toFixed(2)} N`, hudX + 12, hudY + 94);
+      if (isCompact) {
+        ctx.fillText(`ω = 2.0 s⁻¹ | r1 = 10 cm | r2 = ${(r2 * 100).toFixed(0)} cm`, hudX + 12, hudY + 38);
+        ctx.fillText(`T1 = ${T1.toFixed(2)} N | T2 = ${T2.toFixed(2)} N`, hudX + 12, hudY + 56);
+        ctx.fillStyle = '#10b981';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText(
+          useOfficialRadius ? 'Canon Cátedra: r2 = 60 cm' : 'Alternativa: r2 = 70 cm',
+          hudX + 12,
+          hudY + 80
+        );
+      } else {
+        ctx.fillText(`Velocidad Angular ω: 2.0 s⁻¹`, hudX + 12, hudY + 40);
+        ctx.fillText(`Radio r1: 10 cm | r2: ${(r2 * 100).toFixed(0)} cm`, hudX + 12, hudY + 58);
+        ctx.fillText(`Tensión Hilo 1 (T1): ${T1.toFixed(2)} N`, hudX + 12, hudY + 76);
+        ctx.fillText(`Tensión Hilo 2 (T2): ${T2.toFixed(2)} N`, hudX + 12, hudY + 94);
 
-      ctx.fillStyle = '#10b981';
-      ctx.font = 'bold 10px monospace';
-      ctx.fillText(
-        useOfficialRadius ? 'Canon Cátedra: r2 = 60 cm' : 'Alternativa: r2 = 70 cm',
-        hudX + 12,
-        hudY + 115
-      );
+        ctx.fillStyle = '#10b981';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText(
+          useOfficialRadius ? 'Canon Cátedra: r2 = 60 cm' : 'Alternativa: r2 = 70 cm',
+          hudX + 12,
+          hudY + 115
+        );
+      }
     }  }, [isDark, viewMode, showHud, angle, r2, T1, T2, useOfficialRadius, resizeTick]);
 
   return (
     <div className="w-full flex flex-col items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-slate-900 dark:text-white transition-colors">
       {/* Controls Bar */}
       <div className="w-full flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition"

@@ -92,6 +92,7 @@ export const TwoTableBlocksStringFrictionCanvas: React.FC<TwoTableBlocksStringFr
 
     const width = rect.width;
     const height = rect.height;
+    const isCompact = width < 620;
 
     // Fondo técnico
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -107,16 +108,16 @@ export const TwoTableBlocksStringFrictionCanvas: React.FC<TwoTableBlocksStringFr
       drawSurfaceWithHatching(ctx, 20, tableY, width - 20, isDark, 'Mesa con rozamiento');
 
       // Escala de desplazamiento en pantalla
-      const maxDisplacementPx = Math.min(width * 0.28, 160);
+      const maxDisplacementPx = isCompact ? 40 : Math.min(width * 0.28, 160);
       const travelPx = (currentPosM / (0.5 * accelMs2 * maxTime * maxTime)) * maxDisplacementPx;
 
-      const baseBlock1X = width * 0.18 + travelPx;
-      const blockSpacing = 110;
+      const baseBlock1X = (isCompact ? 46 : width * 0.18) + travelPx;
+      const blockSpacing = isCompact ? 96 : 110;
       const baseBlock2X = baseBlock1X + blockSpacing;
 
-      const b1W = 54;
+      const b1W = isCompact ? 48 : 54;
       const b1H = 38;
-      const b2W = 68;
+      const b2W = isCompact ? 56 : 68;
       const b2H = 46;
 
       // 1. Cuerda tensa entre m1 y m2
@@ -132,7 +133,7 @@ export const TwoTableBlocksStringFrictionCanvas: React.FC<TwoTableBlocksStringFr
       ctx.font = 'bold 10px ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.fillText(
-        'Cuerda (T = 25 N)',
+        isCompact ? 'T = 25 N' : 'Cuerda (T = 25 N)',
         (baseBlock1X + b1W / 2 + baseBlock2X - b2W / 2) / 2,
         tableY - b1H / 2 - 8
       );
@@ -189,9 +190,9 @@ export const TwoTableBlocksStringFrictionCanvas: React.FC<TwoTableBlocksStringFr
         labelOffset: 16,
       });
       // Rozamiento fr1 = 20 N hacia la izquierda
-      drawVectorArrow(ctx, baseBlock1X - b1W / 2, tableY - 4, baseBlock1X - b1W / 2 - 32, tableY - 4, '#f59e0b', 'f_{r1} = 20 N', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, baseBlock1X - b1W / 2, tableY - 4, baseBlock1X - b1W / 2 - (isCompact ? 20 : 32), tableY - 4, '#f59e0b', 'f_{r1} = 20 N', {
+        labelPosition: isCompact ? 'above' : 'end',
+        labelOffset: isCompact ? 10 : 16,
       });
 
       // 5. Fuerzas en m2
@@ -207,19 +208,19 @@ export const TwoTableBlocksStringFrictionCanvas: React.FC<TwoTableBlocksStringFr
         labelOffset: 16,
       });
       // Fuerza externa F = 63 N hacia la derecha
-      drawVectorArrow(ctx, baseBlock2X + b2W / 2, m2CenterY, baseBlock2X + b2W / 2 + 75, m2CenterY, '#8b5cf6', 'F = 63 N', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, baseBlock2X + b2W / 2, m2CenterY, baseBlock2X + b2W / 2 + (isCompact ? 42 : 75), m2CenterY, '#8b5cf6', 'F = 63 N', {
+        labelPosition: isCompact ? 'above' : 'end',
+        labelOffset: isCompact ? 10 : 16,
       });
       // Tensión T = 25 N hacia la izquierda (retrae a m2)
-      drawVectorArrow(ctx, baseBlock2X - b2W / 2, m2CenterY - 8, baseBlock2X - b2W / 2 - 38, m2CenterY - 8, '#10b981', 'T = 25 N', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, baseBlock2X - b2W / 2, m2CenterY - 8, baseBlock2X - b2W / 2 - (isCompact ? 30 : 38), m2CenterY - 8, '#10b981', 'T = 25 N', {
+        labelPosition: isCompact ? 'above' : 'end',
+        labelOffset: isCompact ? 10 : 16,
       });
       // Rozamiento fr2 = 30 N hacia la izquierda
-      drawVectorArrow(ctx, baseBlock2X - b2W / 2, tableY - 4, baseBlock2X - b2W / 2 - 44, tableY - 4, '#f59e0b', 'f_{r2} = 30 N', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, baseBlock2X - b2W / 2, tableY - 4, baseBlock2X - b2W / 2 - (isCompact ? 32 : 44), tableY - 4, '#f59e0b', 'f_{r2} = 30 N', {
+        labelPosition: isCompact ? 'below' : 'end',
+        labelOffset: isCompact ? 12 : 16,
       });
 
       // 6. Carril cinemático exterior superior (Regla de Oro #5)
@@ -233,10 +234,12 @@ export const TwoTableBlocksStringFrictionCanvas: React.FC<TwoTableBlocksStringFr
       // =======================================================================
       // MODO DCL: CUERPOS AISLADOS DESACOPLADOS (m1 y m2)
       // =======================================================================
-      const dcl1X = width * 0.28;
-      const dcl1Y = height * 0.52;
-      const dcl2X = width * 0.72;
-      const dcl2Y = height * 0.52;
+      const dcl1X = isCompact ? width * 0.50 : width * 0.28;
+      const dcl1Y = isCompact ? height * 0.27 : height * 0.52;
+      const dcl2X = isCompact ? width * 0.50 : width * 0.72;
+      const dcl2Y = isCompact ? height * 0.73 : height * 0.52;
+      const axH = isCompact ? 104 : 110;
+      const axV = isCompact ? 78 : 110;
 
       // Ejes canónicos para ambos
       ctx.save();
@@ -246,24 +249,24 @@ export const TwoTableBlocksStringFrictionCanvas: React.FC<TwoTableBlocksStringFr
 
       // Ejes de m1
       ctx.beginPath();
-      ctx.moveTo(dcl1X - 110, dcl1Y);
-      ctx.lineTo(dcl1X + 110, dcl1Y);
-      ctx.moveTo(dcl1X, dcl1Y - 110);
-      ctx.lineTo(dcl1X, dcl1Y + 110);
+      ctx.moveTo(dcl1X - axH, dcl1Y);
+      ctx.lineTo(dcl1X + axH, dcl1Y);
+      ctx.moveTo(dcl1X, dcl1Y - axV);
+      ctx.lineTo(dcl1X, dcl1Y + axV);
       // Ejes de m2
-      ctx.moveTo(dcl2X - 110, dcl2Y);
-      ctx.lineTo(dcl2X + 110, dcl2Y);
-      ctx.moveTo(dcl2X, dcl2Y - 110);
-      ctx.lineTo(dcl2X, dcl2Y + 110);
+      ctx.moveTo(dcl2X - axH, dcl2Y);
+      ctx.lineTo(dcl2X + axH, dcl2Y);
+      ctx.moveTo(dcl2X, dcl2Y - axV);
+      ctx.lineTo(dcl2X, dcl2Y + axV);
       ctx.stroke();
       ctx.setLineDash([]);
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 11px ui-monospace, monospace';
-      ctx.fillText('+X', dcl1X + 118, dcl1Y);
-      ctx.fillText('+Y', dcl1X, dcl1Y - 118);
-      ctx.fillText('+X', dcl2X + 118, dcl2Y);
-      ctx.fillText('+Y', dcl2X, dcl2Y - 118);
+      ctx.fillText('+X', dcl1X + axH + 4, dcl1Y);
+      ctx.fillText('+Y', dcl1X + (isCompact ? 8 : 0), dcl1Y - axV - 6);
+      ctx.fillText('+X', dcl2X + axH + 4, dcl2Y);
+      ctx.fillText('+Y', dcl2X + (isCompact ? 8 : 0), dcl2Y - axV - 6);
 
       // Bloque 1 aislado
       ctx.fillStyle = isDark ? '#1e293b' : '#ffffff';
@@ -282,24 +285,24 @@ export const TwoTableBlocksStringFrictionCanvas: React.FC<TwoTableBlocksStringFr
 
       // Fuerzas Bloque 1
       // N1 = 50 N
-      drawVectorArrow(ctx, dcl1X, dcl1Y - 26, dcl1X, dcl1Y - 85, '#3b82f6', 'N₁ = 50 N', {
+      drawVectorArrow(ctx, dcl1X, dcl1Y - 26, dcl1X, dcl1Y - (isCompact ? 62 : 85), '#3b82f6', 'N₁ = 50 N', {
         labelPosition: 'end',
         labelOffset: 16,
       });
       // P1 = 50 N
-      drawVectorArrow(ctx, dcl1X, dcl1Y + 26, dcl1X, dcl1Y + 85, '#ef4444', 'P₁ = 50 N', {
+      drawVectorArrow(ctx, dcl1X, dcl1Y + 26, dcl1X, dcl1Y + (isCompact ? 62 : 85), '#ef4444', 'P₁ = 50 N', {
         labelPosition: 'end',
         labelOffset: 16,
       });
       // T = 25 N a la derecha
-      drawVectorArrow(ctx, dcl1X + 26, dcl1Y, dcl1X + 85, dcl1Y, '#10b981', 'T = 25 N', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, dcl1X + 26, dcl1Y, dcl1X + (isCompact ? 68 : 85), dcl1Y, '#10b981', 'T = 25 N', {
+        labelPosition: isCompact ? 'above' : 'end',
+        labelOffset: isCompact ? 10 : 16,
       });
       // fr1 = 20 N a la izquierda
-      drawVectorArrow(ctx, dcl1X - 26, dcl1Y, dcl1X - 80, dcl1Y, '#f59e0b', 'f_{r1} = 20 N', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, dcl1X - 26, dcl1Y, dcl1X - (isCompact ? 68 : 80), dcl1Y, '#f59e0b', 'f_{r1} = 20 N', {
+        labelPosition: isCompact ? 'above' : 'end',
+        labelOffset: isCompact ? 10 : 16,
       });
 
       // Bloque 2 aislado
@@ -319,29 +322,29 @@ export const TwoTableBlocksStringFrictionCanvas: React.FC<TwoTableBlocksStringFr
 
       // Fuerzas Bloque 2
       // N2 = 80 N
-      drawVectorArrow(ctx, dcl2X, dcl2Y - 28, dcl2X, dcl2Y - 95, '#3b82f6', 'N₂ = 80 N', {
+      drawVectorArrow(ctx, dcl2X, dcl2Y - 28, dcl2X, dcl2Y - (isCompact ? 66 : 95), '#3b82f6', 'N₂ = 80 N', {
         labelPosition: 'end',
         labelOffset: 16,
       });
       // P2 = 80 N
-      drawVectorArrow(ctx, dcl2X, dcl2Y + 28, dcl2X, dcl2Y + 95, '#ef4444', 'P₂ = 80 N', {
+      drawVectorArrow(ctx, dcl2X, dcl2Y + 28, dcl2X, dcl2Y + (isCompact ? 66 : 95), '#ef4444', 'P₂ = 80 N', {
         labelPosition: 'end',
         labelOffset: 16,
       });
       // F = 63 N a la derecha
-      drawVectorArrow(ctx, dcl2X + 28, dcl2Y, dcl2X + 115, dcl2Y, '#8b5cf6', 'F = 63 N', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, dcl2X + 28, dcl2Y, dcl2X + (isCompact ? 76 : 115), dcl2Y, '#8b5cf6', 'F = 63 N', {
+        labelPosition: isCompact ? 'above' : 'end',
+        labelOffset: isCompact ? 10 : 16,
       });
       // Tensión T = 25 N a la izquierda (offset vertical -10 para evitar superposición con fr2 - Regla #5!)
-      drawVectorArrow(ctx, dcl2X - 28, dcl2Y - 10, dcl2X - 85, dcl2Y - 10, '#10b981', 'T = 25 N', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, dcl2X - 28, dcl2Y - 10, dcl2X - (isCompact ? 68 : 85), dcl2Y - 10, '#10b981', 'T = 25 N', {
+        labelPosition: isCompact ? 'above' : 'end',
+        labelOffset: isCompact ? 10 : 16,
       });
       // fr2 = 30 N a la izquierda (offset vertical +10)
-      drawVectorArrow(ctx, dcl2X - 28, dcl2Y + 10, dcl2X - 95, dcl2Y + 10, '#f59e0b', 'f_{r2} = 30 N', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, dcl2X - 28, dcl2Y + 10, dcl2X - (isCompact ? 72 : 95), dcl2Y + 10, '#f59e0b', 'f_{r2} = 30 N', {
+        labelPosition: isCompact ? 'below' : 'end',
+        labelOffset: isCompact ? 12 : 16,
       });
 
       // Acción-reacción badge indicativo entre las dos tensiones
@@ -349,9 +352,9 @@ export const TwoTableBlocksStringFrictionCanvas: React.FC<TwoTableBlocksStringFr
       ctx.font = 'bold 10px ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.fillText(
-        'Acción-Reacción Interna en la Cuerda (T = 25 N)',
-        (dcl1X + dcl2X) / 2,
-        dcl1Y - 100
+        isCompact ? 'Acción-Reacción Cuerda (T = 25 N)' : 'Acción-Reacción Interna en la Cuerda (T = 25 N)',
+        isCompact ? width / 2 : (dcl1X + dcl2X) / 2,
+        isCompact ? height * 0.50 : dcl1Y - 100
       );
 
       ctx.restore();

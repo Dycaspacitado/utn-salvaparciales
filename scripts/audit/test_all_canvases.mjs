@@ -12,25 +12,45 @@ const BROWSER_CANDIDATES = [
 const BROWSER_PATH = BROWSER_CANDIDATES.find((p) => fs.existsSync(p));
 const PORT = 3000;
 const BASE_URL = `http://localhost:${PORT}/`;
-const DEBUG_PORT = 9231;
+const DEBUG_PORT = Number(process.env.AUDIT_DEBUG_PORT) || (9300 + (process.pid % 500));
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function buildRoutes(filterArgs) {
   const all = [];
-  for (let i = 1; i <= 79; i++) {
+  for (let i = 1; i <= 152; i++) {
     const id = `dinamica-${String(i).padStart(2, '0')}`;
-    all.push({ id, hash: `#/fisica1/dinamica-punto/${id}` });
+    all.push({ id, unit: 'dinamica-punto', hash: `#/fisica1/dinamica-punto/${id}` });
   }
   for (let i = 1; i <= 16; i++) {
     const id = `optica-${String(i).padStart(2, '0')}`;
-    all.push({ id, hash: `#/fisica1/optica/${id}` });
+    all.push({ id, unit: 'optica', hash: `#/fisica1/optica/${id}` });
   }
   for (let i = 1; i <= 31; i++) {
     const id = `cinematica-${String(i).padStart(2, '0')}`;
-    all.push({ id, hash: `#/fisica1/cinematica/${id}` });
+    all.push({ id, unit: 'cinematica', hash: `#/fisica1/cinematica/${id}` });
   }
-  all.push({ id: 'cinematica-ferroviario', hash: '#/fisica1/cinematica/cinematica-ferroviario' });
+  all.push({ id: 'cinematica-ferroviario', unit: 'cinematica', hash: '#/fisica1/cinematica/cinematica-ferroviario' });
+  for (let i = 1; i <= 12; i++) {
+    const id = `cinematica-rigido-${String(i).padStart(2, '0')}`;
+    all.push({ id, unit: 'cinematica-rigido', hash: `#/fisica1/cinematica-rigido/${id}` });
+  }
+  for (let i = 1; i <= 32; i++) {
+    const id = `dinamica-rigido-${String(i).padStart(2, '0')}`;
+    all.push({ id, unit: 'dinamica-rigido-1', hash: `#/fisica1/dinamica-rigido-1/${id}` });
+  }
+  for (let i = 33; i <= 62; i++) {
+    const id = `dinamica-rigido-${String(i).padStart(2, '0')}`;
+    all.push({ id, unit: 'dinamica-rigido-2', hash: `#/fisica1/dinamica-rigido-2/${id}` });
+  }
+  for (let i = 1; i <= 17; i++) {
+    const id = `moa-${String(i).padStart(2, '0')}`;
+    all.push({ id, unit: 'moa', hash: `#/fisica1/moa/${id}` });
+  }
+  for (let i = 1; i <= 14; i++) {
+    const id = `fluidos-${String(i).padStart(2, '0')}`;
+    all.push({ id, unit: 'fluidos', hash: `#/fisica1/fluidos/${id}` });
+  }
   let unitFilter = null;
   const cleanArgs = [];
   for (let i = 0; i < filterArgs.length; i++) {
@@ -47,7 +67,8 @@ function buildRoutes(filterArgs) {
   }
   let selected = all;
   if (unitFilter) {
-    selected = selected.filter((r) => r.id.startsWith(`${unitFilter}-`));
+    const normalizedUnit = unitFilter === 'dinamica' ? 'dinamica-punto' : unitFilter;
+    selected = selected.filter((r) => r.unit === normalizedUnit);
   }
   if (!cleanArgs.length || filterArgs.includes('--all')) return selected;
   return selected.filter((r) => cleanArgs.includes(r.id));
@@ -418,7 +439,7 @@ async function auditOneRoute(cdp, routeHash, routeId) {
       canvasUnderscores: [...canvasUnderscores],
       issues: findings,
     };
-  })()`);
+  })()`, 45000);
 }
 
 async function main() {
@@ -438,9 +459,11 @@ async function main() {
     (hasExplicitRouteFilter ||
       args.includes('--responsive') ||
       (Boolean(process.env.npm_config_responsive) && process.env.npm_config_responsive !== 'false'));
-  const responsiveRoutes = wantResponsive
-    ? routes
-    : routes.filter((r) => ['dinamica-31', 'dinamica-36', 'dinamica-55'].includes(r.id));
+  const responsiveRoutes = noResponsive
+    ? []
+    : wantResponsive
+      ? routes
+      : routes.filter((r) => ['dinamica-31', 'dinamica-36', 'dinamica-55'].includes(r.id));
 
   let ownVite = null;
   if (!(await isServerUp(BASE_URL))) {
@@ -465,6 +488,11 @@ async function main() {
       '--disable-gpu',
       '--no-first-run',
       '--no-default-browser-check',
+      '--disable-background-timer-throttling',
+      '--disable-backgrounding-occluded-windows',
+      '--disable-renderer-backgrounding',
+      '--disable-ipc-flooding-protection',
+      '--disable-hang-monitor',
       `--remote-debugging-port=${DEBUG_PORT}`,
       '--window-size=1280,900',
       `--user-data-dir=${tmpProfile}`,
@@ -555,7 +583,19 @@ async function main() {
         await setViewport(cdp, vw, 900);
         for (const dark of [false, true]) {
           await setTheme(cdp, dark);
-          const rr = await auditOneRoute(cdp, hash, `${id}@${vw}px-${dark ? 'dark' : 'light'}`);
+          let rr;
+          try {
+            rr = await auditOneRoute(cdp, hash, `${id}@${vw}px-${dark ? 'dark' : 'light'}`);
+          } catch (err) {
+            rr = {
+              route: `${id}@${vw}px-${dark ? 'dark' : 'light'}`,
+              skippedNoCanvas: false,
+              canvas: 'timeout/error',
+              states: 0,
+              canvasUnderscores: [],
+              issues: [{ view: 'error', canvas: 'timeout/error', issues: [err?.message || String(err)] }],
+            };
+          }
           responsiveResults.push(rr);
           if (rr.issues.length) {
             console.log(`[RESPONSIVE FAIL] ${rr.route} (${rr.canvas}): ${rr.issues.length} estados`);
@@ -570,6 +610,10 @@ async function main() {
     const defaultReportPath = path.join(os.tmpdir(), 'salva_canvas_audit_report.json');
     const outPath = reportPathIdx !== -1 && args[reportPathIdx + 1] ? args[reportPathIdx + 1] : defaultReportPath;
 
+    const underscoreRoutes = [...results, ...responsiveResults]
+      .filter((r) => r.canvasUnderscores && r.canvasUnderscores.length > 0)
+      .map((r) => ({ route: r.route, canvasUnderscores: r.canvasUnderscores }));
+
     const summary = {
       timestamp: new Date().toISOString(),
       selfTest,
@@ -578,6 +622,7 @@ async function main() {
       responsiveChecks: responsiveResults.length,
       flaggedRoutes: results.filter((r) => r.issues.length > 0),
       responsiveFlagged: responsiveResults.filter((r) => r.issues.length > 0),
+      underscoreRoutes,
     };
 
     fs.writeFileSync(outPath, JSON.stringify(summary, null, 2), 'utf8');

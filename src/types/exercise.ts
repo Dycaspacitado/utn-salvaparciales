@@ -1,4 +1,16 @@
 import { PhysicsColorKey } from '@/constants/physicsColors';
+import type { DinamicaS1SimulationConfig } from './dinamica_s1_sims';
+import type { DinamicaS2SimulationConfig } from './dinamica_s2_sims';
+import type { DinamicaS3SimulationConfig } from './dinamica_s3_sims';
+import type { DinamicaS4SimulationConfig } from './dinamica_s4_sims';
+import type { CinematicaRigidoS1SimulationConfig } from './cinematica_rigido_s1_sims';
+import type { CinematicaRigidoS2SimulationConfig } from './cinematica_rigido_s2_sims';
+import type { DinamicaRigidoS1SimulationConfig } from './dinamica_rigido_s1_sims';
+import type { DinamicaRigidoS2SimulationConfig } from './dinamica_rigido_s2_sims';
+import type { DinamicaRigidoS3SimulationConfig } from './dinamica_rigido_s3_sims';
+import type { DinamicaRigidoS4SimulationConfig } from './dinamica_rigido_s4_sims';
+import type { MoaSimulationConfig } from './moa_sims';
+import type { FluidosSimulationConfig } from './fluidos_sims';
 
 export interface InitialData {
   label: string;
@@ -1123,7 +1135,19 @@ export type SimulationConfig =
   | StokesFallingSphereViscositySimulationConfig
   | ImpulseAverageForceCasesSimulationConfig
   | VelocityGraphImpulseForceSimulationConfig
-  | TimeVaryingForceImpulseSimulationConfig;
+  | TimeVaryingForceImpulseSimulationConfig
+  | DinamicaS1SimulationConfig
+  | DinamicaS2SimulationConfig
+  | DinamicaS3SimulationConfig
+  | DinamicaS4SimulationConfig
+  | CinematicaRigidoS1SimulationConfig
+  | CinematicaRigidoS2SimulationConfig
+  | DinamicaRigidoS1SimulationConfig
+  | DinamicaRigidoS2SimulationConfig
+  | DinamicaRigidoS3SimulationConfig
+  | DinamicaRigidoS4SimulationConfig
+  | MoaSimulationConfig
+  | FluidosSimulationConfig;
 
 export interface ExamTrap {
   title: string;
@@ -1163,6 +1187,12 @@ export interface QADiscussionItem {
   answers: QADiscussionAnswer[];
 }
 
+export interface ExerciseStrategy {
+  phenomenon: string;
+  referenceSystem: string;
+  roadmap: string;
+}
+
 export interface Exercise {
   id: string; // "optica-01"
   unitId: string; // "optica"
@@ -1180,6 +1210,7 @@ export interface Exercise {
   sections: ResolutionSection[];
   steps?: ResolutionStep[];
   glossary?: GlossaryItem[];
+  strategy?: ExerciseStrategy;
   finalAnswer: {
     text: string;
     katex: string;

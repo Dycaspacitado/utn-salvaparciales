@@ -32,7 +32,9 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
 
   // Animación loop
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -50,11 +52,14 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, tStop, speedMultiplier]);
 
   // Dibujado
@@ -386,7 +391,7 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
       ctx.fillText('• Y: N - P = 0 ⇒ N = 500 N', leftPad, currTextY);
       currTextY += 17;
       ctx.fillStyle = '#ef4444';
-      ctx.fillText('• X: ΣFx = -F_op = m · a', leftPad, currTextY);
+      ctx.fillText('• X: ΣFx = -F(op) = m · a', leftPad, currTextY);
       currTextY += 17;
       ctx.font = 'bold 10px ui-monospace, monospace';
       ctx.fillStyle = '#f59e0b';
@@ -405,7 +410,7 @@ export const DynamicBrakingCanvas: React.FC<DynamicBrakingCanvasProps> = ({ conf
       ctx.fillText('• Eje X (Fuerza neta / 2da Ley):', leftPad, currTextY);
       currTextY += 15;
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText('  Σ Fx = -F_op = m · a', leftPad, currTextY);
+      ctx.fillText('  Σ Fx = -F(op) = m · a', leftPad, currTextY);
       currTextY += 15;
       ctx.font = 'bold 10.5px ui-monospace, monospace';
       ctx.fillStyle = '#f59e0b';

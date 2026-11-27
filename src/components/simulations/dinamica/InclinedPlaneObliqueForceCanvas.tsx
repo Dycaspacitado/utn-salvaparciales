@@ -53,7 +53,9 @@ export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForce
 
   // Loop de simulación
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -71,11 +73,14 @@ export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForce
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying]);
 
   // Dibujado
@@ -299,9 +304,10 @@ export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForce
       // =======================================================================
       // MODO 2: DCL CANÓNICO EJES X'-Y' (FRBA FÍSICA I)
       // =======================================================================
-      const dclCenterX = showHud && width >= 640 ? width * 0.38 : width * 0.48;
-      const dclCenterY = height * 0.52;
-      const scale = 0.22; // px por Newton
+      const isCompactDcl = width < 620;
+      const dclCenterX = showHud && width >= 640 ? width * 0.38 : width * 0.50;
+      const dclCenterY = isCompactDcl ? height * 0.57 : height * 0.52;
+      const scale = isCompactDcl ? 0.14 : 0.22; // px por Newton
 
       // 1. Ejes Cartesianos Inclinados Ortogonales a 37°
       ctx.save();
@@ -310,16 +316,16 @@ export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForce
       ctx.setLineDash([4, 4]);
 
       // Eje X' (-X' a +X')
-      const xLenPos = 210;
-      const xLenNeg = 170;
+      const xLenPos = isCompactDcl ? 120 : 210;
+      const xLenNeg = isCompactDcl ? 110 : 170;
       ctx.beginPath();
       ctx.moveTo(dclCenterX - xLenNeg * Math.cos(inclineRad), dclCenterY + xLenNeg * Math.sin(inclineRad));
       ctx.lineTo(dclCenterX + xLenPos * Math.cos(inclineRad), dclCenterY - xLenPos * Math.sin(inclineRad));
       ctx.stroke();
 
       // Eje Y' (-Y' a +Y')
-      const yLenPos = 170;
-      const yLenNeg = 160;
+      const yLenPos = isCompactDcl ? 105 : 170;
+      const yLenNeg = isCompactDcl ? 100 : 160;
       ctx.beginPath();
       ctx.moveTo(dclCenterX + yLenNeg * Math.sin(inclineRad), dclCenterY + yLenNeg * Math.cos(inclineRad));
       ctx.lineTo(dclCenterX - yLenPos * Math.sin(inclineRad), dclCenterY - yLenPos * Math.cos(inclineRad));
@@ -443,7 +449,7 @@ export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForce
         ctx.fillStyle = '#9333ea';
         ctx.font = 'bold 9.5px ui-monospace, monospace';
         ctx.textAlign = 'left';
-        ctx.fillText(`F_y' = ${F_perpendicular.toFixed(0)} N`, midTriangleX + 6, midTriangleY);
+        ctx.fillText(`Fᵧ' = ${F_perpendicular.toFixed(0)} N`, midTriangleX + 6, midTriangleY);
 
         // Arco de 37° entre +X' y F
         ctx.strokeStyle = '#a855f7';
@@ -552,10 +558,10 @@ export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForce
       }
 
       // E) Tarjeta con Balance de Ecuaciones Canónicas de Newton en DCL (Abajo a la izquierda)
-      const eqCardW = Math.min(270, width - 24);
-      const eqCardH = 72;
-      const eqCardX = 14;
-      const eqCardY = height - eqCardH - 14;
+      const eqCardW = Math.min(isCompactDcl ? width - 24 : 270, width - 24);
+      const eqCardH = isCompactDcl ? 66 : 72;
+      const eqCardX = isCompactDcl ? 12 : 14;
+      const eqCardY = height - eqCardH - 12;
 
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.88)' : 'rgba(255, 255, 255, 0.92)';
@@ -571,10 +577,13 @@ export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForce
       ctx.textAlign = 'left';
       ctx.fillText('ECUACIONES DE NEWTON (DCL)', eqCardX + 10, eqCardY + 16);
 
-      ctx.font = '9.5px ui-monospace, monospace';
+      ctx.font = isCompactDcl ? '9px ui-monospace, monospace' : '9.5px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
-      ctx.fillText(`ΣF_x': F_x' - P_x' = ${F_paralela.toFixed(0)} - ${Math.abs(P_paralela).toFixed(0)} = ${netForceParallel.toFixed(0)} N = m·a`, eqCardX + 10, eqCardY + 34);
-      ctx.fillText(`ΣF_y': R_N + F_y' - P_y' = 0  ⇒  R_N = ${normalRN.toFixed(0)} N`, eqCardX + 10, eqCardY + 52);
+      const eq1Full = `ΣFₓ': Fₓ' - Pₓ' = ${F_paralela.toFixed(0)} - ${Math.abs(P_paralela).toFixed(0)} = ${netForceParallel.toFixed(0)} N = m·a`;
+      const eq1Short = `ΣFₓ': ${F_paralela.toFixed(0)} - ${Math.abs(P_paralela).toFixed(0)} = ${netForceParallel.toFixed(0)} N = m·a`;
+      const eq1 = ctx.measureText(eq1Full).width <= eqCardW - 20 ? eq1Full : eq1Short;
+      ctx.fillText(eq1, eqCardX + 10, eqCardY + 34);
+      ctx.fillText(`ΣFᵧ': Rₙ + Fᵧ' - Pᵧ' = 0  ⇒  Rₙ = ${normalRN.toFixed(0)} N`, eqCardX + 10, eqCardY + 52);
       ctx.restore();
 
       ctx.restore();
@@ -608,17 +617,17 @@ export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForce
 
       ctx.font = '10px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText("Fuerza Paralela F_x':", hudX + 12, hudY + 38);
+      ctx.fillText("Fuerza Paralela Fₓ':", hudX + 12, hudY + 38);
       ctx.fillStyle = '#7c3aed';
       ctx.fillText(`+${F_paralela.toFixed(1)} N (Sube)`, hudX + 145, hudY + 38);
 
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText("Peso Paralelo P_x':", hudX + 12, hudY + 56);
+      ctx.fillText("Peso Paralelo Pₓ':", hudX + 12, hudY + 56);
       ctx.fillStyle = '#dc2626';
       ctx.fillText(`${P_paralela.toFixed(1)} N (Baja)`, hudX + 145, hudY + 56);
 
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText('Reacción del Plano R_N:', hudX + 12, hudY + 74);
+      ctx.fillText('Reacción del Plano Rₙ:', hudX + 12, hudY + 74);
       ctx.fillStyle = '#2563eb';
       ctx.font = 'bold 10px ui-monospace, monospace';
       ctx.fillText(`${normalRN.toFixed(0)} N`, hudX + 145, hudY + 74);
@@ -647,11 +656,8 @@ export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForce
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        {/* Conmutador de Vistas: Montaje Físico 1:1 vs DCL Canónico Ejes X'-Y' */}
-        <div className="absolute top-3 left-3 z-10 flex items-center p-0.5 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 backdrop-blur-xs shadow-xs">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
+        <div className="flex flex-wrap items-center gap-1 p-0.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
           <button
             onClick={() => setViewMode('real')}
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono rounded-lg transition-all cursor-pointer ${
@@ -674,16 +680,10 @@ export const InclinedPlaneObliqueForceCanvas: React.FC<InclinedPlaneObliqueForce
             <span>DCL Canónico Ejes X'-Y'</span>
           </button>
         </div>
+      </div>
 
-        {/* Botón Flotante HUD */}
-        <button
-          onClick={() => setShowHud(!showHud)}
-          className="absolute top-3 right-3 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono bg-white/90 dark:bg-slate-900/90 hover:bg-white dark:hover:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-xs border border-slate-200 dark:border-slate-700 backdrop-blur-xs transition-all cursor-pointer"
-          title={showHud ? 'Ocultar Telemetría' : 'Mostrar Telemetría'}
-        >
-          {showHud ? <EyeOff className="w-3.5 h-3.5 text-slate-500" /> : <Eye className="w-3.5 h-3.5 text-blue-500" />}
-          <span>{showHud ? 'Ocultar HUD' : 'Ver HUD'}</span>
-        </button>
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
       </div>
 
       {/* Controles de Presets Canónicos y Slider */}

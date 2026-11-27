@@ -15,7 +15,7 @@ export const SatelliteOrbitGravityCanvas: React.FC<Props> = ({ config }) => {
   const theme = isDark ? 'dark' : 'light';
 
   // States
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [altitudeKm, setAltitudeKm] = useState<number>(600); // km
   const [angle, setAngle] = useState<number>(0);
   const [showHud, setShowHud] = useState<boolean>(true);
@@ -83,14 +83,28 @@ export const SatelliteOrbitGravityCanvas: React.FC<Props> = ({ config }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
-    const earthCenterX = width / 2 - (viewMode === 'physical' ? 30 : 0);
-    const earthCenterY = height / 2;
-    const earthRadiusPx = 110;
+    const sceneBottom = isCompact && showHud ? height - 130 : height;
+    const earthCenterX = isCompact ? width / 2 : width / 2 - (viewMode === 'physical' ? 30 : 0);
+    const earthCenterY = isCompact ? sceneBottom / 2 : height / 2;
+    const earthRadiusPx = isCompact ? Math.min(72, Math.min(width - 40, sceneBottom - 40) * 0.24) : 110;
     // Scaled orbit radius
     const orbitRadiusPx = earthRadiusPx * (1 + (altitudeKm / R_T_km) * 3.5);
 
@@ -194,56 +208,79 @@ export const SatelliteOrbitGravityCanvas: React.FC<Props> = ({ config }) => {
       );
     } else {
       // DCL VIEW
-      const cx = width / 2;
-      const cy = height / 2;
+      const cx = isCompact ? width * 0.56 : width / 2;
+      const cy = isCompact ? sceneBottom * 0.40 : height / 2;
 
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = isCompact ? 'bold 11.5px sans-serif' : 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL del Satélite Artificial en Órbita Circular', cx, cy - 130);
+      ctx.fillText('DCL del Satélite Artificial en Órbita Circular', width / 2, isCompact ? cy - 95 : cy - 130);
 
       // Satellite representation
       ctx.fillStyle = '#e2e8f0';
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2;
-      ctx.fillRect(cx - 15, cy - 15, 30, 30);
-      ctx.strokeRect(cx - 15, cy - 15, 30, 30);
+      ctx.beginPath();
+      ctx.rect(cx - 15, cy - 15, 30, 30);
+      ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 10px sans-serif';
       ctx.fillText('ms', cx, cy + 4);
 
       // Solar panel wings
       ctx.fillStyle = '#1d4ed8';
-      ctx.fillRect(cx - 38, cy - 8, 20, 16);
-      ctx.fillRect(cx + 18, cy - 8, 20, 16);
+      ctx.beginPath();
+      ctx.rect(cx - 38, cy - 8, 20, 16);
+      ctx.rect(cx + 18, cy - 8, 20, 16);
+      ctx.fill();
 
       // Only force: Earth's gravitational pull toward center (leftward)
-      drawVectorArrow(ctx, cx - 38, cy, cx - 125, cy, '#ef4444', 'Fg = G·(MT·ms) / r²', {
+      drawVectorArrow(ctx, cx - 38, cy, cx - (isCompact ? 98 : 125), cy, '#ef4444', 'Fg = G·(MT·ms) / r²', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
 
       // Kinematic acceleration lane (inward)
-      drawVectorArrow(ctx, cx, cy - 45, cx - 75, cy - 45, '#ef4444', `ac = gp = ${gp.toFixed(2)} m/s²`, {
-        labelPosition: 'end',
-        labelOffset: 16,
-      });
+      drawVectorArrow(
+        ctx,
+        cx,
+        cy - (isCompact ? 38 : 45),
+        cx - (isCompact ? 62 : 75),
+        cy - (isCompact ? 38 : 45),
+        '#ef4444',
+        `ac = gp = ${gp.toFixed(2)} m/s²`,
+        {
+          labelPosition: 'end',
+          labelOffset: 14,
+        }
+      );
 
       // Deduction formulas
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-      ctx.font = '11px monospace';
-      ctx.fillText(`r = RT + h = 6400 km + ${altitudeKm} km = ${r_km} km`, cx, cy + 95);
-      ctx.fillText('gp = G·MT / r² = 6,67·10⁻¹¹ · 6·10²⁴ / r²', cx, cy + 115);
-      ctx.fillText(`gp = ${gp.toFixed(2)} m/s² (guía: 8,1 m/s² | con g₀=10: 8,36 m/s²)`, cx, cy + 135);
-      ctx.fillText('Canon Cátedra UTN: gp ≈ 8,17 m/s² (guía: 8,1 m/s²)', cx, cy + 155);
+      ctx.font = isCompact ? '9.5px monospace' : '11px monospace';
+      const eqCenterX = width / 2;
+      const eqStartY = isCompact ? cy + 68 : cy + 95;
+      ctx.fillText(`r = RT + h = 6400 + ${altitudeKm} = ${r_km} km`, eqCenterX, eqStartY);
+      ctx.fillText('gp = G·MT / r² = 6,67·10⁻¹¹ · 6·10²⁴ / r²', eqCenterX, eqStartY + 18);
+      ctx.fillText(
+        isCompact
+          ? `gp = ${gp.toFixed(2)} m/s² (guía: 8,1 m/s²)`
+          : `gp = ${gp.toFixed(2)} m/s² (guía: 8,1 m/s² | con g₀=10: 8,36 m/s²)`,
+        eqCenterX,
+        eqStartY + 36
+      );
+      if (!isCompact) {
+        ctx.fillText('Canon Cátedra UTN: gp ≈ 8,17 m/s² (guía: 8,1 m/s²)', eqCenterX, eqStartY + 56);
+      }
     }
 
     // Telemetry HUD
     if (showHud) {
-      const hudW = 245;
-      const hudH = 135;
-      const hudX = width - hudW - 15;
-      const hudY = 15;
+      const hudW = isCompact ? width - 20 : 245;
+      const hudH = isCompact ? 114 : 135;
+      const hudX = isCompact ? 10 : width - hudW - 15;
+      const hudY = isCompact ? height - hudH - 10 : 15;
 
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
@@ -256,25 +293,33 @@ export const SatelliteOrbitGravityCanvas: React.FC<Props> = ({ config }) => {
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('TELEMETRÍA ORBITAL SATÉLITE', hudX + 12, hudY + 20);
+      ctx.fillText('TELEMETRÍA ORBITAL SATÉLITE', hudX + 12, hudY + 19);
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = '10px monospace';
-      ctx.fillText(`Altitud h: ${altitudeKm} km`, hudX + 12, hudY + 40);
-      ctx.fillText(`Radio Orbital r: ${r_km} km`, hudX + 12, hudY + 58);
-      ctx.fillText(`Velocidad Orbital: ${(vOrb / 1000).toFixed(2)} km/s`, hudX + 12, hudY + 76);
-      ctx.fillText(`Relación RT/r: ${ratio.toFixed(4)}`, hudX + 12, hudY + 94);
+      if (isCompact) {
+        ctx.fillText(`h = ${altitudeKm} km | r = ${r_km} km | RT/r = ${ratio.toFixed(4)}`, hudX + 12, hudY + 38);
+        ctx.fillText(`v(orb) = ${(vOrb / 1000).toFixed(2)} km/s`, hudX + 12, hudY + 56);
+        ctx.fillStyle = '#10b981';
+        ctx.font = 'bold 10.5px monospace';
+        ctx.fillText(`GRAVEDAD gp: ${gp.toFixed(2)} m/s² (guía: 8.1)`, hudX + 12, hudY + 80);
+      } else {
+        ctx.fillText(`Altitud h: ${altitudeKm} km`, hudX + 12, hudY + 40);
+        ctx.fillText(`Radio Orbital r: ${r_km} km`, hudX + 12, hudY + 58);
+        ctx.fillText(`Velocidad Orbital: ${(vOrb / 1000).toFixed(2)} km/s`, hudX + 12, hudY + 76);
+        ctx.fillText(`Relación RT/r: ${ratio.toFixed(4)}`, hudX + 12, hudY + 94);
 
-      ctx.fillStyle = '#10b981';
-      ctx.font = 'bold 11px monospace';
-      ctx.fillText(`GRAVEDAD gp: ${gp.toFixed(2)} m/s² (guía: 8.1)`, hudX + 12, hudY + 115);
+        ctx.fillStyle = '#10b981';
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText(`GRAVEDAD gp: ${gp.toFixed(2)} m/s² (guía: 8.1)`, hudX + 12, hudY + 115);
+      }
     }  }, [isDark, viewMode, showHud, angle, altitudeKm, r_km, ratio, gp, vOrb, resizeTick]);
 
   return (
     <div className="w-full flex flex-col items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-slate-900 dark:text-white transition-colors">
       {/* Controls Bar */}
       <div className="w-full flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition"

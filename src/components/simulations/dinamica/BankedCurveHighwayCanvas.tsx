@@ -41,14 +41,29 @@ export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
-    const groundY = height - 100;
-    const roadWidthPx = 360;
-    const roadOriginX = 140;
+    const hudHCompact = showHud ? 124 : 0;
+    const sceneBottom = isCompact ? height - hudHCompact - 14 : height;
+    const groundY = isCompact ? sceneBottom - 44 : height - 100;
+    const roadWidthPx = isCompact ? Math.min(260, width - 64) : 360;
+    const roadOriginX = isCompact ? (width - roadWidthPx * Math.cos(Math.max(0.12, Math.min(0.35, thetaRad * 1.2)))) / 2 : 140;
 
     // Angle of banked road on canvas
     const drawAngleRad = Math.max(0.12, Math.min(0.35, thetaRad * 1.2)); // scaled for clear visualization
@@ -78,13 +93,14 @@ export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
 
       // Angle arc
       ctx.beginPath();
-      ctx.arc(roadOriginX, groundY, 70, -drawAngleRad, 0);
+      ctx.arc(roadOriginX, groundY, isCompact ? 50 : 70, -drawAngleRad, 0);
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
       ctx.font = 'bold 11px monospace';
-      ctx.fillText(`θ = ${thetaDeg.toFixed(2)}°`, roadOriginX + 85, groundY - 14);
+      ctx.textAlign = 'left';
+      ctx.fillText(`θ = ${thetaDeg.toFixed(2)}°`, roadOriginX + (isCompact ? 56 : 85), groundY - 14);
 
       // Car position on the banked road (midpoint)
       const carDist = roadWidthPx * 0.52;
@@ -95,8 +111,8 @@ export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
       ctx.translate(carBaseX, carBaseY);
       ctx.rotate(-drawAngleRad);
 
-      const carW = 85;
-      const carH = 42;
+      const carW = isCompact ? 68 : 85;
+      const carH = isCompact ? 34 : 42;
 
       // Car body (rear view of automobile going around curve)
       ctx.fillStyle = isDark ? '#dc2626' : '#b91c1c';
@@ -107,95 +123,101 @@ export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
 
       // Car rear windshield
       ctx.fillStyle = isDark ? '#0284c7' : '#bae6fd';
-      ctx.fillRect(-carW / 2 + 12, -carH + 6, carW - 24, 18);
+      ctx.fillRect(-carW / 2 + 10, -carH + 5, carW - 20, Math.round(carH * 0.42));
 
       // Taillights
       ctx.fillStyle = '#f87171';
-      ctx.fillRect(-carW / 2 + 4, -14, 14, 8);
-      ctx.fillRect(carW / 2 - 18, -14, 14, 8);
+      ctx.fillRect(-carW / 2 + 4, -12, 12, 7);
+      ctx.fillRect(carW / 2 - 16, -12, 12, 7);
 
       // License plate
       ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(-12, -12, 24, 7);
+      ctx.fillRect(-10, -10, 20, 6);
 
       // Tires
       ctx.fillStyle = '#0f172a';
-      ctx.fillRect(-carW / 2 + 6, 0, 16, 6);
-      ctx.fillRect(carW / 2 - 22, 0, 16, 6);
+      ctx.fillRect(-carW / 2 + 5, 0, 14, 5);
+      ctx.fillRect(carW / 2 - 19, 0, 14, 5);
 
       ctx.restore();
 
-      // Normal force vector N (perpendicular to road, pointing up and toward curve center)
-      const normLen = 110;
+      // Normal force vector N
+      const normLen = isCompact ? 76 : 110;
       const normAngle = -drawAngleRad - Math.PI / 2;
       const normToX = carBaseX + normLen * Math.cos(normAngle);
       const normToY = carBaseY + normLen * Math.sin(normAngle);
-      drawVectorArrow(ctx, carBaseX, carBaseY - 20, normToX, normToY, '#38bdf8', 'N (Normal)', {
+      drawVectorArrow(ctx, carBaseX, carBaseY - 16, normToX, normToY, '#38bdf8', 'N (Normal)', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
 
       // Weight vector P (straight down)
-      drawVectorArrow(ctx, carBaseX, carBaseY - 15, carBaseX, carBaseY + 75, '#f87171', 'P = m·g', {
+      drawVectorArrow(ctx, carBaseX, carBaseY - 12, carBaseX, carBaseY + (isCompact ? 50 : 75), '#f87171', 'P = m·g', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
 
       // Horizontal centripetal acceleration vector ac in dedicated top kinematic lane
-      const acLaneY = roadTopY - 55;
-      drawVectorArrow(ctx, carBaseX + 60, acLaneY, carBaseX - 60, acLaneY, '#ef4444', `ac = ${ac.toFixed(2)} m/s² (Hacia el Centro)`, {
-        labelPosition: 'end',
-        labelOffset: 16,
-      });
+      const acLaneY = Math.max(38, roadTopY - (isCompact ? 42 : 55));
+      const acHalf = isCompact ? 42 : 60;
+      drawVectorArrow(
+        ctx,
+        carBaseX + acHalf,
+        acLaneY,
+        carBaseX - acHalf,
+        acLaneY,
+        '#ef4444',
+        isCompact ? `ac = ${ac.toFixed(2)} m/s²` : `ac = ${ac.toFixed(2)} m/s² (Hacia el Centro)`,
+        { labelPosition: 'above', labelOffset: 10 }
+      );
     } else {
       // DCL VIEW: Standard Cartesian Axes (X: Radial toward center, Y: Vertical)
       const cx = width / 2;
-      const cy = height / 2 - 15;
+      const cy = isCompact ? sceneBottom * 0.46 : height * 0.39;
 
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = isCompact ? 'bold 11.5px sans-serif' : 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL del Automóvil en Curva Peraltada (Ejes Canónicos)', cx, cy - 130);
+      ctx.fillText(isCompact ? 'DCL en Curva Peraltada' : 'DCL del Automóvil en Curva Peraltada (Ejes Canónicos)', cx, isCompact ? 24 : cy - 130);
 
-      // Coordinate axes
+      const axHalf = isCompact ? Math.min(115, width * 0.36) : 140;
+      const axVHalf = isCompact ? 85 : 120;
       ctx.beginPath();
-      ctx.moveTo(cx - 160, cy);
-      ctx.lineTo(cx + 120, cy);
-      ctx.moveTo(cx, cy + 120);
-      ctx.lineTo(cx, cy - 120);
+      ctx.moveTo(cx - axHalf, cy);
+      ctx.lineTo(cx + axHalf * 0.85, cy);
+      ctx.moveTo(cx, cy + axVHalf);
+      ctx.lineTo(cx, cy - axVHalf);
       ctx.strokeStyle = isDark ? '#475569' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = '10px monospace';
-      ctx.fillText('Eje X (Hacia el Centro)', cx - 140, cy - 8);
-      ctx.fillText('Eje Y (Vertical)', cx + 45, cy - 110);
+      ctx.fillText(isCompact ? 'X (Centro)' : 'Eje X (Hacia el Centro)', cx - axHalf * 0.72, cy - 8);
+      ctx.fillText(isCompact ? 'Y' : 'Eje Y (Vertical)', cx + 36, cy - axVHalf + 10);
 
-      // Car representation as mass point / box
+      // Car representation
       ctx.fillStyle = isDark ? '#dc2626' : '#b91c1c';
-      ctx.fillRect(cx - 20, cy - 15, 40, 30);
+      ctx.beginPath();
+      ctx.rect(cx - 18, cy - 14, 36, 28);
+      ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 10px sans-serif';
       ctx.fillText('m', cx, cy + 4);
 
-      // Normal N pointing up-left at angle theta with vertical
-      const dclNormLen = 115;
-      const nAngle = Math.PI / 2 + drawAngleRad; // angle from +x
+      const dclNormLen = isCompact ? 78 : 115;
       const nx = -dclNormLen * Math.sin(drawAngleRad);
       const ny = -dclNormLen * Math.cos(drawAngleRad);
       drawVectorArrow(ctx, cx, cy, cx + nx, cy + ny, '#38bdf8', 'N', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
 
-      // Weight P downward
-      drawVectorArrow(ctx, cx, cy, cx, cy + 90, '#f87171', 'P = m·g', {
+      drawVectorArrow(ctx, cx, cy, cx, cy + (isCompact ? 62 : 90), '#f87171', 'P = m·g', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
 
-      // Component Ny (upward)
       ctx.beginPath();
       ctx.setLineDash([3, 3]);
       ctx.moveTo(cx + nx, cy + ny);
@@ -205,10 +227,9 @@ export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = '#38bdf8';
-      ctx.font = '10px monospace';
-      ctx.fillText('N·cos(θ) = m·g', cx + 40, cy + ny / 2);
+      ctx.font = '9.5px monospace';
+      ctx.fillText('N·cos(θ) = m·g', cx + (isCompact ? 48 : 40), cy + ny / 2);
 
-      // Component Nx (leftward = radial)
       ctx.beginPath();
       ctx.setLineDash([3, 3]);
       ctx.moveTo(cx + nx, cy + ny);
@@ -218,21 +239,20 @@ export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = '#ef4444';
-      ctx.fillText('N·sen(θ) = m·v²/R', cx + nx / 2, cy + 18);
+      ctx.fillText('N·sen(θ) = m·v²/R', cx + nx / 2 - (isCompact ? 26 : 0), cy + 16);
 
-      // Deductive equations
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-      ctx.font = '11px monospace';
-      ctx.fillText('tan(θ) = v² / (g·R) = 25² / (10·310) = 625 / 3100 = 0,2016', cx, cy + 130);
-      ctx.fillText('θ = arctan(0,2016) = 11,39° (Canon Cátedra UTN)', cx, cy + 148);
+      ctx.font = isCompact ? '9.5px monospace' : '11px monospace';
+      ctx.fillText(isCompact ? 'tan(θ) = v²/(g·R) = 0,2016' : 'tan(θ) = v² / (g·R) = 25² / (10·310) = 625 / 3100 = 0,2016', cx, cy + (isCompact ? 96 : 130));
+      ctx.fillText('θ = arctan(0,2016) = 11,39° (Canon UTN)', cx, cy + (isCompact ? 112 : 148));
     }
 
     // Telemetry HUD
     if (showHud) {
-      const hudW = 245;
-      const hudH = 135;
-      const hudX = width - hudW - 15;
-      const hudY = 15;
+      const hudW = isCompact ? width - 20 : 245;
+      const hudH = isCompact ? 118 : 135;
+      const hudX = isCompact ? 10 : width - hudW - 15;
+      const hudY = isCompact ? height - hudH - 8 : viewMode === 'dcl' ? height - hudH - 12 : 15;
 
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
@@ -248,15 +268,14 @@ export const BankedCurveHighwayCanvas: React.FC<Props> = ({ config }) => {
       ctx.fillText('TELEMETRÍA DE PERALTE VIAL', hudX + 12, hudY + 20);
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.font = '10px monospace';
-      ctx.fillText(`Radio de Curva R: ${radiusR} m`, hudX + 12, hudY + 40);
-      ctx.fillText(`Velocidad Nominal v: ${speedV} m/s (90 km/h)`, hudX + 12, hudY + 58);
-      ctx.fillText(`Acel. Centrípeta ac: ${ac.toFixed(2)} m/s²`, hudX + 12, hudY + 76);
-      ctx.fillText(`tan(θ) = v²/(g·R): ${tanTheta.toFixed(4)}`, hudX + 12, hudY + 94);
+      ctx.font = isCompact ? '9.5px monospace' : '10px monospace';
+      ctx.fillText(`Radio R: ${radiusR} m | v: ${speedV} m/s (${(speedV * 3.6).toFixed(0)} km/h)`, hudX + 12, hudY + 38);
+      ctx.fillText(`Acel. Centrípeta ac: ${ac.toFixed(2)} m/s²`, hudX + 12, hudY + 56);
+      ctx.fillText(`tan(θ) = v²/(g·R): ${tanTheta.toFixed(4)}`, hudX + 12, hudY + 74);
 
       ctx.fillStyle = '#10b981';
       ctx.font = 'bold 11px monospace';
-      ctx.fillText(`ÁNGULO PERALTE: ${thetaDeg.toFixed(2)}°`, hudX + 12, hudY + 115);
+      ctx.fillText(`ÁNGULO PERALTE: ${thetaDeg.toFixed(2)}°`, hudX + 12, hudY + 96);
     }  }, [isDark, viewMode, showHud, speedV, radiusR, thetaRad, thetaDeg, tanTheta, ac, resizeTick]);
 
   return (

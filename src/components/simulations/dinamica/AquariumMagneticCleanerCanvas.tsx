@@ -115,6 +115,7 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
 
     const width = rect.width;
     const height = rect.height;
+    const isCompact = width < 620;
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -125,7 +126,7 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
       // =======================================================================
       // MODO 1: MONTAJE FÍSICO 1:1 - PECERA CON AGUA, VIDRIO Y DOS IMANES
       // =======================================================================
-      const glassX = width * 0.44;
+      const glassX = isCompact ? width * 0.42 : width * 0.44;
       const glassTopY = 45;
       const glassBottomY = height * 0.88;
       const glassThickness = 14;
@@ -167,9 +168,9 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
       });
 
       ctx.fillStyle = isDark ? '#38bdf8' : '#0369a1';
-      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.font = `bold ${isCompact ? 9.5 : 11}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'left';
-      ctx.fillText('AGUA DEL ACUARIO (INTERIOR)', 30, glassTopY + 22);
+      ctx.fillText(isCompact ? 'AGUA (INTERIOR)' : 'AGUA DEL ACUARIO (INTERIOR)', isCompact ? 22 : 30, glassTopY + 22);
       ctx.restore();
 
       // 2. Pared vertical de vidrio de la pecera
@@ -187,14 +188,14 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(20, glassBottomY);
-      ctx.lineTo(glassX + 120, glassBottomY);
+      ctx.lineTo(Math.min(width - 12, glassX + 120), glassBottomY);
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = '9px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('Fondo del acuario', glassX - 40, glassBottomY + 18);
-      ctx.fillText('Aire (Exterior)', glassX + 70, glassTopY + 22);
+      ctx.fillText('Fondo del acuario', glassX - 42, glassBottomY + 18);
+      ctx.fillText('Aire (Exterior)', glassX + (isCompact ? 56 : 70), glassTopY + 22);
       ctx.restore();
 
       // 3. Imán interior (en el agua, pegado al vidrio por la izquierda)
@@ -292,7 +293,7 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
       // =======================================================================
       // CARRIL CINEMÁTICO LATERAL DESACOPLADO EXTERIOR (REGLA DE ORO #5)
       // =======================================================================
-      const trackX = width * 0.82;
+      const trackX = isCompact ? width * 0.84 : width * 0.82;
       ctx.save();
       ctx.setLineDash([3, 3]);
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
@@ -304,8 +305,13 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('CARRIL CINEMÁTICO EXTERIOR', trackX, glassTopY - 14);
+      if (isCompact) {
+        ctx.textAlign = 'right';
+        ctx.fillText('CARRIL a', width - 10, glassTopY - 14);
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillText('CARRIL CINEMÁTICO EXTERIOR', trackX, glassTopY - 14);
+      }
 
       if (willSlide) {
         const aLen = Math.min(95, Math.max(25, accelDownMs2 * 11));
@@ -316,14 +322,19 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
           trackX,
           centerY + aLen,
           '#f97316',
-          `a = ${accelDownMs2.toFixed(1)} m/s² (↓)`,
-          { labelPosition: 'right', labelOffset: 14 }
+          isCompact ? `a=${accelDownMs2.toFixed(1)}↓` : `a = ${accelDownMs2.toFixed(1)} m/s² (↓)`,
+          { labelPosition: isCompact ? 'left' : 'right', labelOffset: isCompact ? 10 : 14 }
         );
       } else {
         ctx.fillStyle = '#10b981';
         ctx.font = 'bold 10px "JetBrains Mono", monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText('a = 0 (No resbala)', trackX + 10, centerY + 4);
+        if (isCompact) {
+          ctx.textAlign = 'center';
+          ctx.fillText('a = 0', trackX, centerY + 18);
+        } else {
+          ctx.textAlign = 'left';
+          ctx.fillText('a = 0 (No resbala)', trackX + 10, centerY + 4);
+        }
         ctx.beginPath();
         ctx.arc(trackX, centerY, 5, 0, Math.PI * 2);
         ctx.fill();
@@ -333,10 +344,10 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
       // =======================================================================
       // MODO 2: DCL LIMPIADOR INTERIOR CON EJES CANÓNICOS
       // =======================================================================
-      const dclCenterX = width * 0.46;
+      const dclCenterX = isCompact ? width * 0.42 : width * 0.46;
       const dclCenterY = height * 0.52;
-      const blockW = 76;
-      const blockH = 64;
+      const blockW = isCompact ? 66 : 76;
+      const blockH = isCompact ? 56 : 64;
 
       // Ejes canónicos
       ctx.save();
@@ -345,8 +356,8 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
       ctx.setLineDash([2, 3]);
       // Eje X (Horizontal perpendicular a la pared)
       ctx.beginPath();
-      ctx.moveTo(dclCenterX - 130, dclCenterY);
-      ctx.lineTo(dclCenterX + 130, dclCenterY);
+      ctx.moveTo(Math.max(12, dclCenterX - (isCompact ? 95 : 130)), dclCenterY);
+      ctx.lineTo(Math.min(width - 12, dclCenterX + (isCompact ? 95 : 130)), dclCenterY);
       ctx.stroke();
       // Eje Y (Vertical paralelo a la pared)
       ctx.beginPath();
@@ -358,14 +369,18 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
       ctx.fillText('+Y (Rozamiento)', dclCenterX + 10, dclCenterY - 110);
-      ctx.fillText('+X (Atracción)', dclCenterX + 90, dclCenterY - 8);
+      ctx.fillText(isCompact ? '+X' : '+X (Atracción)', dclCenterX + (isCompact ? 70 : 90), dclCenterY - 8);
       ctx.restore();
 
       // Título DCL
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 13px "JetBrains Mono", monospace';
+      ctx.font = `bold ${isCompact ? 11 : 13}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
-      ctx.fillText('DCL: Limpiador Interior Aislado (m = 0,1 kg)', dclCenterX, dclCenterY - 165);
+      ctx.fillText(
+        isCompact ? 'DCL: Limpiador (0,1 kg)' : 'DCL: Limpiador Interior Aislado (m = 0,1 kg)',
+        isCompact ? width / 2 : dclCenterX,
+        dclCenterY - 165
+      );
 
       // Bloque aislado central
       ctx.save();
@@ -387,7 +402,7 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
 
       // 4 Fuerzas ortogonales exactas del DCL:
       // 1. Normal N ejercida por el vidrio hacia la izquierda (N = F_mag)
-      const nLen = Math.min(100, Math.max(25, normalN * 18));
+      const nLen = Math.min(isCompact ? 48 : 100, Math.max(25, normalN * 18));
       drawVectorArrow(
         ctx,
         dclCenterX - blockW / 2,
@@ -396,11 +411,11 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
         dclCenterY,
         '#0284c7',
         `N = ${normalN.toFixed(1)} N`,
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: isCompact ? 'above' : 'end', labelOffset: isCompact ? 10 : 16 }
       );
 
       // 2. Atracción Magnética F_mag hacia la derecha (hacia el vidrio)
-      const fmagLen = Math.min(100, Math.max(25, magForceN * 18));
+      const fmagLen = Math.min(isCompact ? 48 : 100, Math.max(25, magForceN * 18));
       drawVectorArrow(
         ctx,
         dclCenterX + blockW / 2,
@@ -409,15 +424,15 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
         dclCenterY,
         '#f59e0b',
         `F_{mag} = ${magForceN.toFixed(1)} N`,
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: isCompact ? 'below' : 'end', labelOffset: isCompact ? 10 : 16 }
       );
 
       // 3. Rozamiento f_r hacia arriba
-      const frLen = Math.min(100, Math.max(25, actualFrictionN * 45));
+      const frLen = Math.min(isCompact ? 62 : 100, Math.max(25, actualFrictionN * 45));
       const frColor = willSlide ? '#f97316' : '#10b981';
       const frLabel = willSlide
-        ? `f_c = μ_c·N = ${actualFrictionN.toFixed(2)} N`
-        : `f_e = P = ${actualFrictionN.toFixed(2)} N`;
+        ? (isCompact ? `f_c = ${actualFrictionN.toFixed(2)} N` : `f_c = μ_c·N = ${actualFrictionN.toFixed(2)} N`)
+        : (isCompact ? `f_e = ${actualFrictionN.toFixed(2)} N` : `f_e = P = ${actualFrictionN.toFixed(2)} N`);
       drawVectorArrow(
         ctx,
         dclCenterX,
@@ -443,7 +458,7 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
       );
 
       // Carril de aceleración lateral en DCL
-      const dclTrackX = width * 0.8;
+      const dclTrackX = isCompact ? width * 0.85 : width * 0.8;
       ctx.save();
       ctx.setLineDash([3, 3]);
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
@@ -455,8 +470,13 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('CARRIL CINEMÁTICO', dclTrackX, dclCenterY - 150);
+      if (isCompact) {
+        ctx.textAlign = 'right';
+        ctx.fillText('CARRIL a', width - 10, dclCenterY - 150);
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillText('CARRIL CINEMÁTICO', dclTrackX, dclCenterY - 150);
+      }
 
       if (willSlide) {
         const aLen = Math.min(100, Math.max(25, accelDownMs2 * 12));
@@ -467,14 +487,19 @@ export const AquariumMagneticCleanerCanvas: React.FC<AquariumMagneticCleanerCanv
           dclTrackX,
           dclCenterY + aLen,
           '#f97316',
-          `a = ${accelDownMs2.toFixed(1)} m/s² (↓)`,
-          { labelPosition: 'right', labelOffset: 14 }
+          isCompact ? `a=${accelDownMs2.toFixed(1)}↓` : `a = ${accelDownMs2.toFixed(1)} m/s² (↓)`,
+          { labelPosition: isCompact ? 'left' : 'right', labelOffset: isCompact ? 10 : 14 }
         );
       } else {
         ctx.fillStyle = '#10b981';
         ctx.font = 'bold 10px "JetBrains Mono", monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText('a = 0 (Reposo)', dclTrackX + 10, dclCenterY + 4);
+        if (isCompact) {
+          ctx.textAlign = 'right';
+          ctx.fillText('a = 0', width - 10, dclCenterY + 4);
+        } else {
+          ctx.textAlign = 'left';
+          ctx.fillText('a = 0 (Reposo)', dclTrackX + 10, dclCenterY + 4);
+        }
       }
       ctx.restore();
     }

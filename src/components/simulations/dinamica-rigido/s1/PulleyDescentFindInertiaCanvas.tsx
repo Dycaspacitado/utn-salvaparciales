@@ -1,0 +1,331 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Play, Pause, RotateCcw, FastForward } from 'lucide-react';
+import { useCanvasThemeResize } from '@/hooks/useCanvasThemeResize';
+import { PulleyDescentFindInertiaSimulationConfig } from '@/types/dinamica_rigido_s1_sims';
+import { drawTechnicalGrid, drawVectorArrow } from '../../dinamica/VectorUtils';
+
+interface Props {
+  config?: PulleyDescentFindInertiaSimulationConfig;
+}
+
+export const PulleyDescentFindInertiaCanvas: React.FC<Props> = ({ config }) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { isDark, resizeTick } = useCanvasThemeResize(canvasRef);
+
+  const r = config?.radiusM ?? 0.2;
+  const m = config?.massKg ?? 0.5;
+  const targetDrop = config?.descentM ?? 0.4;
+  const defaultTime = config?.timeS ?? 2.0;
+
+  const [timeS, setTimeS] = useState<number>(defaultTime);
+  const [t, setT] = useState<number>(0);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+
+  const g = 10;
+  const a = (2 * targetDrop) / (timeS * timeS); // 0.2 m/s²
+  const weight = m * g; // 5 N
+  const tension = m * (g - a); // 4.9 N
+  const gamma = a / r; // 1 s⁻²
+  const inertia = (tension * r * r) / a; // 0.98 kg m²
+
+  useEffect(() => {
+    setTimeS(defaultTime);
+    setT(0);
+    setIsPlaying(false);
+  }, [defaultTime, targetDrop, r, m]);
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    let rafId = 0;
+    let lastTs = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.04, (now - lastTs) / 1000);
+      lastTs = now;
+      setT((prev) => {
+        const next = prev + dt;
+        if (next >= timeS) {
+          setIsPlaying(false);
+          return timeS;
+        }
+        return next;
+      });
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isPlaying, timeS]);
+
+  const yCur = 0.5 * a * t * t;
+  const vCur = a * t;
+  const theta = yCur / r;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (w <= 0 || h <= 0) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    drawTechnicalGrid(ctx, w, h, 32, isDark);
+
+    const isCompact = w < 620;
+    const sceneW = isCompact ? w : w * 0.62;
+    const cx = sceneW * 0.46;
+    const cy = isCompact ? h * 0.32 : h * 0.30;
+    const pR = isCompact ? 46 : 56;
+
+    ctx.save();
+    // Soporte superior
+    ctx.strokeStyle = isDark ? '#64748b' : '#475569';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - pR - 26);
+    ctx.lineTo(cx, cy);
+    ctx.stroke();
+    ctx.fillStyle = isDark ? '#94a3b8' : '#334155';
+    ctx.fillRect(cx - 24, cy - pR - 32, 48, 7);
+
+    // Polea
+    const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, pR);
+    grad.addColorStop(0, isDark ? 'rgba(56, 189, 248, 0.25)' : 'rgba(224, 242, 254, 0.95)');
+    grad.addColorStop(1, isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(186, 230, 253, 0.85)');
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, pR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(71, 85, 105, 0.45)';
+    ctx.lineWidth = 1.5;
+    for (let k = 0; k < 6; k++) {
+      const ang = theta + (k * Math.PI) / 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + pR * Math.cos(ang), cy + pR * Math.sin(ang));
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Regla vertical de descenso (0 a 40 cm)
+    const ropeX = cx + pR;
+    const y0 = cy + 68;
+    const pxDrop = 115;
+    const ruleX = ropeX + 64;
+    ctx.strokeStyle = isDark ? '#64748b' : '#94a3b8';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(ruleX, y0);
+    ctx.lineTo(ruleX, y0 + pxDrop);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(ruleX - 6, y0);
+    ctx.lineTo(ruleX + 6, y0);
+    ctx.moveTo(ruleX - 6, y0 + pxDrop);
+    ctx.lineTo(ruleX + 6, y0 + pxDrop);
+    ctx.stroke();
+
+    ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
+    ctx.font = 'bold 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('0 cm', ruleX + 10, y0 + 3);
+    ctx.fillText('40 cm', ruleX + 10, y0 + pxDrop + 3);
+
+    // Bloque descendiendo
+    const blockY = y0 + (yCur / targetDrop) * pxDrop;
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(ropeX, cy);
+    ctx.lineTo(ropeX, blockY);
+    ctx.stroke();
+
+    const bw = 38;
+    const bh = 30;
+    ctx.fillStyle = isDark ? 'rgba(245, 158, 11, 0.25)' : 'rgba(254, 243, 199, 0.95)';
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(ropeX - bw / 2, blockY, bw, bh, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = isDark ? '#fde68a' : '#92400e';
+    ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('m', ropeX, blockY + 19);
+
+    ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+    ctx.fillText(`r = ${(r * 100).toFixed(0)} cm`, cx, cy + pR + 22);
+    ctx.restore();
+
+    drawVectorArrow(ctx, ropeX, blockY, ropeX, blockY - 38, '#10b981', `T=${tension.toFixed(2)} N`, {
+      labelPosition: 'left',
+      labelOffset: 10,
+    });
+    drawVectorArrow(ctx, ropeX, blockY + bh, ropeX, blockY + bh + 44, '#f43f5e', `P=${weight.toFixed(1)} N`, {
+      labelPosition: 'end',
+      labelOffset: 10,
+    });
+    drawVectorArrow(ctx, ropeX - 54, y0 + 18, ropeX - 54, y0 + 58, '#38bdf8', `a=${a.toFixed(2)} m/s²`, {
+      labelPosition: 'left',
+      labelOffset: 8,
+      dashed: true,
+    });
+
+    if (!isCompact) {
+      const panelX = sceneW + 8;
+      const panelW = w - panelX - 14;
+      const panelY = 18;
+      const panelH = h - 36;
+      ctx.save();
+      ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.86)' : 'rgba(255, 255, 255, 0.93)';
+      ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(panelX, panelY, panelW, panelH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
+      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('Inercia de Polea (P11)', panelX + 14, panelY + 26);
+
+      const rows = [
+        { title: 'Aceleración (2Δy / t²)', val: `${a.toFixed(3)} m/s²`, color: '#38bdf8' },
+        { title: 'Aceleración angular (γ = a/r)', val: `${gamma.toFixed(2)} s⁻²`, color: '#a855f7' },
+        { title: 'Tensión T = m(g - a)', val: `${tension.toFixed(2)} N`, color: '#10b981' },
+        { title: 'Inercia baricéntrica I', val: `${inertia.toFixed(3)} kg·m²`, color: '#f59e0b' },
+        { title: 'Descenso y(t)', val: `${(yCur * 100).toFixed(1)} / 40 cm`, color: '#f43f5e' },
+        { title: 'Velocidad v(t)', val: `${vCur.toFixed(2)} m/s`, color: isDark ? '#cbd5e1' : '#334155' },
+      ];
+      rows.forEach((row, idx) => {
+        const y = panelY + 62 + idx * 60;
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
+        ctx.fillText(row.title, panelX + 14, y);
+        ctx.fillStyle = row.color;
+        ctx.font = 'bold 12.5px "JetBrains Mono", monospace';
+        ctx.fillText(row.val, panelX + 14, y + 20);
+      });
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.88)' : 'rgba(255, 255, 255, 0.94)';
+      ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
+      ctx.beginPath();
+      ctx.roundRect(12, 10, w - 24, 34, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
+      ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`a=${a.toFixed(2)} m/s² | T=${tension.toFixed(2)} N | I=${inertia.toFixed(2)} kg·m²`, w / 2, 27);
+      ctx.restore();
+    }
+  }, [isDark, resizeTick, theta, yCur, vCur, r, targetDrop, a, gamma, tension, weight, inertia]);
+
+  return (
+    <div
+      data-sim-container="true"
+      className="w-full rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-3 sm:p-4 flex flex-col gap-3"
+    >
+      <div className="relative w-full h-[480px] sm:h-[520px] rounded-lg overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d1117]">
+        <canvas ref={canvasRef} className="w-full h-full block" />
+      </div>
+
+      <div
+        data-audit-card="sim-telemetry"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-neutral-950/60 border border-slate-200 dark:border-neutral-800 font-mono text-xs"
+      >
+        <div>
+          <span className="text-[10px] text-slate-500 dark:text-neutral-400 block">Aceleración (a)</span>
+          <span className="font-bold text-sky-600 dark:text-sky-400">{a.toFixed(2)} m/s²</span>
+        </div>
+        <div>
+          <span className="text-[10px] text-slate-500 dark:text-neutral-400 block">Tensión (T)</span>
+          <span className="font-bold text-emerald-600 dark:text-emerald-400">{tension.toFixed(2)} N</span>
+        </div>
+        <div>
+          <span className="text-[10px] text-slate-500 dark:text-neutral-400 block">Inercia (I)</span>
+          <span className="font-bold text-amber-600 dark:text-amber-400">{inertia.toFixed(2)} kg·m²</span>
+        </div>
+        <div>
+          <span className="text-[10px] text-slate-500 dark:text-neutral-400 block">Tiempo (t)</span>
+          <span className="font-bold text-rose-600 dark:text-rose-400">{t.toFixed(2)} s</span>
+        </div>
+      </div>
+
+      <div
+        data-audit-card="sim-controls"
+        className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-neutral-950/60 border border-slate-200 dark:border-neutral-800"
+      >
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setIsPlaying((p) => !p)}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 transition-colors"
+          >
+            {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+            {isPlaying ? 'Pausar' : 'Soltar'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIsPlaying(false);
+              setT(timeS);
+            }}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30"
+          >
+            <FastForward className="w-3.5 h-3.5" />
+            Ir a t = {timeS.toFixed(1)} s
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIsPlaying(false);
+              setTimeS(defaultTime);
+              setT(0);
+            }}
+            className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold bg-slate-200/70 dark:bg-neutral-800 text-slate-700 dark:text-neutral-200"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset
+          </button>
+        </div>
+
+        <label className="flex items-center gap-1.5 text-xs font-mono text-slate-600 dark:text-neutral-300">
+          <span>t={t.toFixed(2)}s</span>
+          <input
+            type="range"
+            min={0}
+            max={timeS}
+            step={0.02}
+            value={t}
+            onChange={(e) => {
+              setIsPlaying(false);
+              setT(Number(e.target.value));
+            }}
+            className="w-24 accent-amber-500"
+          />
+        </label>
+      </div>
+    </div>
+  );
+};

@@ -111,6 +111,7 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
 
     const width = rect.width;
     const height = rect.height;
+    const isCompact = width < 620;
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -119,12 +120,12 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
 
     // =========================================================================
     // GRÁFICO TÉCNICO INCORPORADO: f_r vs F (Curva canónica de rozamiento)
-    // Ubicado en la esquina superior derecha del canvas
+    // Ubicado en la esquina superior derecha del canvas (o barra superior en móvil)
     // =========================================================================
-    const graphW = Math.min(230, width * 0.36);
-    const graphH = 140;
-    const graphX = width - graphW - 20;
-    const graphY = 35;
+    const graphW = isCompact ? width - 20 : Math.min(230, width * 0.36);
+    const graphH = isCompact ? 116 : 140;
+    const graphX = isCompact ? 10 : width - graphW - 20;
+    const graphY = isCompact ? 12 : 35;
 
     // Caja de fondo del gráfico
     ctx.save();
@@ -140,7 +141,7 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
     ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
     ctx.font = 'bold 10px "JetBrains Mono", monospace';
     ctx.textAlign = 'left';
-    ctx.fillText('CURVA CANÓNICA: f_r vs F', graphX + 12, graphY + 16);
+    ctx.fillText('CURVA CANÓNICA: fᵣ vs F', graphX + 12, graphY + 16);
 
     // Ejes internos del gráfico
     const gOriginX = graphX + 30;
@@ -165,7 +166,7 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
     ctx.textAlign = 'right';
     ctx.fillText('F', graphX + graphW - 12, gOriginY + 12);
     ctx.textAlign = 'center';
-    ctx.fillText('f_r', gOriginX - 14, graphY + 25);
+    ctx.fillText('fᵣ', gOriginX - 14, graphY + 25);
 
     // Curva de rozamiento:
     // 1. Rampa estática: (0,0) a (10, 10)
@@ -230,20 +231,21 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
       // =======================================================================
       // MODO 1: MONTAJE FÍSICO 1:1 - MESA, BLOQUE Y FUERZAS
       // =======================================================================
-      const groundY = height * 0.72;
-      const blockW = 84;
+      const groundY = isCompact ? height * 0.76 : height * 0.72;
+      const blockW = isCompact ? 72 : 84;
       const blockH = 58;
-      const startX = width * 0.15;
-      const currentBlockX = startX + posX;
+      const startX = isCompact ? 32 : width * 0.15;
+      const maxTravel = Math.max(0, width - startX - blockW - (isCompact ? 45 : 80));
+      const currentBlockX = startX + (isCompact ? Math.min(posX, maxTravel) : posX);
 
       // 1. Superficie con rayado
       drawSurfaceWithHatching(
         ctx,
         20,
         groundY,
-        width * 0.65,
+        isCompact ? width - 20 : width * 0.65,
         isDark,
-        'Mesa Horizontal Rugosa (μ_e = 0,25 ; μ_c = 0,20)'
+        isCompact ? 'Mesa Rugosa (μₑ=0,25 ; μc=0,20)' : 'Mesa Horizontal Rugosa (μₑ = 0,25 ; μc = 0,20)'
       );
 
       // 2. Bloque
@@ -300,20 +302,24 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
       // =======================================================================
       // CARRIL CINEMÁTICO DEDICADO SUPERIOR (REGLA DE ORO #5: DESACOPLADO)
       // =======================================================================
-      const trackY = height * 0.32;
+      const trackY = isCompact ? 176 : height * 0.32;
       ctx.save();
       ctx.setLineDash([3, 3]);
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(30, trackY);
-      ctx.lineTo(width * 0.65, trackY);
+      ctx.moveTo(isCompact ? 20 : 30, trackY);
+      ctx.lineTo(isCompact ? width - 20 : width * 0.65, trackY);
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('CARRIL CINEMÁTICO DE ACELERACIÓN', 35, trackY - 18);
+      ctx.fillText(
+        isCompact ? 'CARRIL DE ACELERACIÓN' : 'CARRIL CINEMÁTICO DE ACELERACIÓN',
+        isCompact ? 20 : 35,
+        trackY - 18
+      );
 
       const trackBlockCenterX = currentBlockX + blockW / 2;
       if (accelMs2 > 0.05) {
@@ -342,10 +348,10 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
       // =======================================================================
       // MODO 2: DCL CANÓNICO AISLADO
       // =======================================================================
-      const dclCenterX = width * 0.34;
-      const dclCenterY = height * 0.62;
-      const blockW = 76;
-      const blockH = 56;
+      const dclCenterX = isCompact ? width * 0.50 : width * 0.34;
+      const dclCenterY = isCompact ? height * 0.68 : height * 0.62;
+      const blockW = isCompact ? 68 : 76;
+      const blockH = isCompact ? 50 : 56;
 
       // Ejes canónicos
       ctx.save();
@@ -354,27 +360,31 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
       ctx.setLineDash([2, 3]);
       // Eje X
       ctx.beginPath();
-      ctx.moveTo(dclCenterX - 110, dclCenterY);
-      ctx.lineTo(dclCenterX + 130, dclCenterY);
+      ctx.moveTo(Math.max(12, dclCenterX - (isCompact ? 115 : 110)), dclCenterY);
+      ctx.lineTo(Math.min(width - 12, dclCenterX + (isCompact ? 115 : 130)), dclCenterY);
       ctx.stroke();
       // Eje Y
       ctx.beginPath();
-      ctx.moveTo(dclCenterX, dclCenterY - 95);
-      ctx.lineTo(dclCenterX, dclCenterY + 95);
+      ctx.moveTo(dclCenterX, dclCenterY - (isCompact ? 80 : 95));
+      ctx.lineTo(dclCenterX, dclCenterY + (isCompact ? 80 : 95));
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('+Y (Normal)', dclCenterX + 8, dclCenterY - 85);
-      ctx.fillText('+X', dclCenterX + 105, dclCenterY - 6);
+      ctx.fillText('+Y (Normal)', dclCenterX + 8, dclCenterY - (isCompact ? 74 : 85));
+      ctx.fillText('+X', dclCenterX + (isCompact ? 94 : 105), dclCenterY - 6);
       ctx.restore();
 
       // Título DCL
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      ctx.font = `bold ${isCompact ? 11 : 12}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
-      ctx.fillText('DCL Canónico: Bloque Aislado (40 N)', dclCenterX, dclCenterY - 155);
+      ctx.fillText(
+        isCompact ? 'DCL: Bloque Aislado (40 N)' : 'DCL Canónico: Bloque Aislado (40 N)',
+        dclCenterX,
+        isCompact ? 148 : dclCenterY - 155
+      );
 
       // Bloque aislado
       ctx.save();
@@ -421,7 +431,7 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
 
       // 3. Fuerza aplicada F
       if (appliedForceN > 0) {
-        const forceLen = Math.min(100, Math.max(22, appliedForceN * 6.5));
+        const forceLen = Math.min(isCompact ? 56 : 100, Math.max(22, appliedForceN * 6.5));
         drawVectorArrow(
           ctx,
           dclCenterX + blockW / 2,
@@ -430,13 +440,13 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
           dclCenterY,
           '#0066cc',
           `F = ${appliedForceN} N`,
-          { labelPosition: 'end', labelOffset: 16 }
+          { labelPosition: isCompact ? 'above' : 'end', labelOffset: isCompact ? 10 : 16 }
         );
       }
 
       // 4. Rozamiento f_r
       if (actualFrictionN > 0) {
-        const frLen = Math.min(85, Math.max(22, actualFrictionN * 6.5));
+        const frLen = Math.min(isCompact ? 52 : 85, Math.max(22, actualFrictionN * 6.5));
         const frColor = regime === 'static' || regime === 'impending' ? '#38bdf8' : '#f97316';
         drawVectorArrow(
           ctx,
@@ -446,25 +456,29 @@ export const StaticKineticFrictionThresholdCanvas: React.FC<StaticKineticFrictio
           dclCenterY,
           frColor,
           `f_r = ${actualFrictionN.toFixed(1)} N`,
-          { labelPosition: 'end', labelOffset: 16 }
+          { labelPosition: isCompact ? 'below' : 'end', labelOffset: isCompact ? 10 : 16 }
         );
       }
 
       // Carril de aceleración desacoplado en DCL
-      const dclTrackY = height * 0.22;
+      const dclTrackY = isCompact ? 192 : height * 0.22;
       ctx.save();
       ctx.setLineDash([3, 3]);
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(30, dclTrackY);
-      ctx.lineTo(width * 0.65, dclTrackY);
+      ctx.moveTo(isCompact ? 20 : 30, dclTrackY);
+      ctx.lineTo(isCompact ? width - 20 : width * 0.65, dclTrackY);
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('CARRIL EXTERIOR (CERO ACELERACIÓN EN EL DCL)', 35, dclTrackY - 18);
+      ctx.fillText(
+        isCompact ? 'CARRIL EXTERIOR (a)' : 'CARRIL EXTERIOR (CERO ACELERACIÓN EN EL DCL)',
+        isCompact ? 20 : 35,
+        dclTrackY - 16
+      );
 
       if (accelMs2 > 0.05) {
         const dclALen = Math.min(90, Math.max(20, accelMs2 * 35));

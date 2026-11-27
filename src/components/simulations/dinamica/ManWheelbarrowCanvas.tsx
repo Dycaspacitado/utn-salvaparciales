@@ -34,7 +34,9 @@ export const ManWheelbarrowCanvas: React.FC<ManWheelbarrowCanvasProps> = ({ conf
 
   // Loop de animación
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -52,11 +54,14 @@ export const ManWheelbarrowCanvas: React.FC<ManWheelbarrowCanvasProps> = ({ conf
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying]);
 
   // Dibujado del Canvas
@@ -83,29 +88,33 @@ export const ManWheelbarrowCanvas: React.FC<ManWheelbarrowCanvasProps> = ({ conf
 
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
+    const isCompact = width < 620;
     // Suelo
-    const groundY = height - 90;
-    drawSurfaceWithHatching(ctx, 30, groundY, width - 30, isDark);
+    const groundY = height - (isCompact ? 62 : 90);
+    drawSurfaceWithHatching(ctx, isCompact ? 14 : 30, groundY, isCompact ? width - 14 : width - 30, isDark);
 
     // Indicador visual de tipo de suelo
-    ctx.font = 'bold 10px ui-monospace, monospace';
+    ctx.font = isCompact ? 'bold 9.5px ui-monospace, monospace' : 'bold 10px ui-monospace, monospace';
+    ctx.textAlign = 'left';
     ctx.fillStyle = hasGroundFriction
       ? (isDark ? '#34d399' : '#059669')
       : (isDark ? '#38bdf8' : '#0284c7');
     ctx.fillText(
-      hasGroundFriction ? 'SUELO CON AGARRE (Fricción Estática Activa)' : 'PISTA DE HIELO (Rozamiento Nulo: f = 0)',
-      50,
-      groundY + 30
+      hasGroundFriction
+        ? (isCompact ? 'SUELO CON AGARRE (Fricción Activa)' : 'SUELO CON AGARRE (Fricción Estática Activa)')
+        : (isCompact ? 'HIELO (Rozamiento nulo: f = 0)' : 'PISTA DE HIELO (Rozamiento Nulo: f = 0)'),
+      isCompact ? 16 : 50,
+      groundY + (isCompact ? 26 : 30)
     );
 
     // Posición dinámica con escala
-    const scalePx = 18; // px por metro
+    const scalePx = isCompact ? 9 : 18; // px por metro
     const manDispX = 0.5 * accelMan * animTime * animTime * scalePx;
     const cartDispX = 0.5 * accelCart * animTime * animTime * scalePx;
 
-    const baseCenterX = width * 0.45;
-    const manX = baseCenterX - 45 + manDispX;
-    const cartX = baseCenterX + 60 + cartDispX;
+    const baseCenterX = isCompact ? width * 0.42 : width * 0.45;
+    const manX = Math.max(46, Math.min(width - 110, baseCenterX - (isCompact ? 28 : 45) + manDispX));
+    const cartX = Math.max(manX + (isCompact ? 55 : 105), Math.min(width - 60, baseCenterX + (isCompact ? 38 : 60) + cartDispX));
 
     // =========================================================================
     // DIBUJO DE CUERPOS
@@ -273,7 +282,7 @@ export const ManWheelbarrowCanvas: React.FC<ManWheelbarrowCanvasProps> = ({ conf
         ctx.fillStyle = '#ef4444';
         ctx.font = 'bold 11px ui-monospace, monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('¡f_suelo = 0! (Sin fuerza impulsora)', manX - 10, groundY + 20);
+        ctx.fillText('¡f(suelo) = 0! (Sin fuerza impulsora)', manX - 10, groundY + 20);
       }
       // Vector Aceleración Hombre
       const aSign = accelMan >= 0 ? 1 : -1;
@@ -284,16 +293,27 @@ export const ManWheelbarrowCanvas: React.FC<ManWheelbarrowCanvasProps> = ({ conf
       });
     } else {
       // SISTEMA CONJUNTO {H + C}
-      // Bounding box punteado del sistema
+      // Bounding box punteado del sistema (ctx.rect para no ser desplazado como tarjeta de etiqueta)
       ctx.save();
       ctx.setLineDash([5, 5]);
       ctx.strokeStyle = isDark ? '#a855f7' : '#9333ea';
       ctx.lineWidth = 1.8;
-      ctx.strokeRect(manX - 45, groundY - 120, cartX - manX + 105, 125);
+      const sysBoxX = Math.max(8, manX - (isCompact ? 64 : 72));
+      const sysBoxRight = Math.min(width - 8, cartX + (isCompact ? 78 : 88));
+      const sysBoxW = Math.max(140, sysBoxRight - sysBoxX);
+      ctx.beginPath();
+      ctx.rect(sysBoxX, groundY - 122, sysBoxW, 127);
+      ctx.stroke();
 
       ctx.fillStyle = isDark ? '#c084fc' : '#7e22ce';
-      ctx.font = 'bold 10px ui-monospace, monospace';
-      ctx.fillText('SISTEMA CONJUNTO { Hombre + Carretilla } — Fuerzas Internas se Anulan: F_H->C + F_C->H = 0', manX - 40, groundY - 125);
+      ctx.font = isCompact ? 'bold 9px ui-monospace, monospace' : 'bold 10px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      const sysLabel = isCompact
+        ? 'CONJUNTO {H + C}: F(internas) = 0'
+        : 'SISTEMA CONJUNTO { Hombre + Carretilla } — Fuerzas Internas se Anulan: F(H→C) + F(C→H) = 0';
+      const fallbackLabel = 'SISTEMA {H + C}: F(H→C) + F(C→H) = 0';
+      const chosenSysLabel = ctx.measureText(sysLabel).width <= width - sysBoxX - 12 ? sysLabel : fallbackLabel;
+      ctx.fillText(chosenSysLabel, sysBoxX + 4, groundY - 128);
       ctx.restore();
 
       // Única fuerza externa horizontal motriz
@@ -317,10 +337,11 @@ export const ManWheelbarrowCanvas: React.FC<ManWheelbarrowCanvasProps> = ({ conf
     // HUD TELEMETRÍA ESTACIONARIO (Esquina Superior Izquierda)
     // =========================================================================
     if (showHud) {
-      const hudX = 20;
-      const hudY = 16;
-      const hudW = 260;
-      const hudH = 120;
+      const hudX = isCompact ? 12 : 20;
+      const hudY = isCompact ? 10 : 16;
+      const hudW = isCompact ? Math.min(265, width - 24) : 260;
+      const hudH = isCompact ? 106 : 120;
+      const valX = hudX + hudW - 12;
 
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.94)';
@@ -331,37 +352,44 @@ export const ManWheelbarrowCanvas: React.FC<ManWheelbarrowCanvasProps> = ({ conf
       ctx.fill();
       ctx.stroke();
 
-      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.font = isCompact ? 'bold 10px ui-monospace, monospace' : 'bold 11px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.textAlign = 'left';
-      ctx.fillText('TELEMETRÍA · EJEMPLO ILUSTRATIVO', hudX + 12, hudY + 20);
+      ctx.fillText(isCompact ? 'TELEMETRÍA · CARRETILLA' : 'TELEMETRÍA · EJEMPLO ILUSTRATIVO', hudX + 12, hudY + 19);
 
-      ctx.font = '10px ui-monospace, monospace';
+      ctx.font = isCompact ? '9.5px ui-monospace, monospace' : '10px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText(`Fuerza Empuje Manos:`, hudX + 12, hudY + 40);
+      ctx.fillText('Empuje Manos:', hudX + 12, hudY + (isCompact ? 37 : 40));
       ctx.fillStyle = '#7c3aed';
-      ctx.fillText(`+${forcePush} N (sobre carretilla)`, hudX + 160, hudY + 40);
+      ctx.textAlign = 'right';
+      ctx.fillText(`+${forcePush} N (carretilla)`, valX, hudY + (isCompact ? 37 : 40));
 
+      ctx.textAlign = 'left';
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText(`Reacción en Manos:`, hudX + 12, hudY + 58);
+      ctx.fillText('Reacción Manos:', hudX + 12, hudY + (isCompact ? 54 : 58));
       ctx.fillStyle = '#ea580c';
-      ctx.fillText(`-${forcePush} N (sobre hombre)`, hudX + 160, hudY + 58);
+      ctx.textAlign = 'right';
+      ctx.fillText(`-${forcePush} N (hombre)`, valX, hudY + (isCompact ? 54 : 58));
 
+      ctx.textAlign = 'left';
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText(`Fricción del Suelo:`, hudX + 12, hudY + 76);
+      ctx.fillText('Fricción Suelo:', hudX + 12, hudY + (isCompact ? 71 : 76));
       ctx.fillStyle = hasGroundFriction ? '#059669' : '#dc2626';
-      ctx.fillText(hasGroundFriction ? `+${fGround} N` : `0 N (Hielo)`, hudX + 160, hudY + 76);
+      ctx.textAlign = 'right';
+      ctx.fillText(hasGroundFriction ? `+${fGround} N` : '0 N (Hielo)', valX, hudY + (isCompact ? 71 : 76));
 
+      ctx.textAlign = 'left';
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText(`Aceleración Resultante:`, hudX + 12, hudY + 98);
+      ctx.fillText('Aceleración:', hudX + 12, hudY + (isCompact ? 90 : 98));
       ctx.fillStyle = '#10b981';
-      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.font = isCompact ? 'bold 10px ui-monospace, monospace' : 'bold 11px ui-monospace, monospace';
+      ctx.textAlign = 'right';
       ctx.fillText(
         hasGroundFriction
           ? `${accelMan.toFixed(2)} m/s² (Conjunto)`
-          : `H: ${accelMan.toFixed(2)} | C: +${accelCart.toFixed(2)}`,
-        hudX + 155,
-        hudY + 98
+          : `H:${accelMan.toFixed(2)} | C:+${accelCart.toFixed(2)}`,
+        valX,
+        hudY + (isCompact ? 90 : 98)
       );
 
       ctx.restore();
@@ -377,14 +405,6 @@ export const ManWheelbarrowCanvas: React.FC<ManWheelbarrowCanvasProps> = ({ conf
     <div className="flex flex-col gap-3">
       <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
-        <button
-          onClick={() => setShowHud(!showHud)}
-          className="absolute top-3 right-3 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono bg-white/90 dark:bg-slate-900/90 hover:bg-white dark:hover:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-xs border border-slate-200 dark:border-slate-700 backdrop-blur-xs transition-all cursor-pointer"
-          title={showHud ? 'Ocultar Telemetría' : 'Mostrar Telemetría'}
-        >
-          {showHud ? <EyeOff className="w-3.5 h-3.5 text-slate-500" /> : <Eye className="w-3.5 h-3.5 text-blue-500" />}
-          <span>{showHud ? 'Ocultar HUD' : 'Ver HUD'}</span>
-        </button>
       </div>
 
       {/* Barra de Controles y Conmutadores de Subsistemas */}

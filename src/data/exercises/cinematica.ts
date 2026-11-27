@@ -18,6 +18,11 @@ donde $t$ está en segundos y $x, y, z$ en metros. Hallar:
 a) la expresión de la velocidad $\\vec{v}(t)$;
 b) la expresión de la aceleración $\\vec{a}(t)$;
 c) la ecuación de la trayectoria en el plano $x, y$.`,
+    strategy: {
+      phenomenon: 'Cinemática vectorial diferencial: la velocidad y la aceleración instantáneas se obtienen derivando $\\vec{r}(t)$ componente a componente; la trayectoria $x(y)$ surge al eliminar el parámetro $t$.',
+      referenceSystem: 'Plano cartesiano $(x, y)$ con versores $(\\check{i}, \\check{j})$ y parámetro temporal $t \\ge 0$ (rama $y \\le 0$).',
+      roadmap: 'Derivar $\\vec{r}(t)$ para hallar $\\vec{v}(t)$ → volver a derivar para $\\vec{a}(t)$ → despejar $t = -y/2$ y sustituir en $x(t)$.',
+    },
     initialData: [
       {
         label: 'Vector posición r(t)',
@@ -255,6 +260,11 @@ c) la ecuación de la trayectoria en el plano $x, y$.`,
     difficulty: 'Intermedio',
     tags: ['Cinemática Vectorial', 'Vectores en el Plano', 'Velocidad Media', 'Aceleración Media'],
     statement: `Un móvil que se desplaza por el plano x, y se encuentra inicialmente en un punto A de coordenadas (2 m, 4m) siendo su velocidad $3\\text{ m/s }\\check{j}$. Transcurridos 10 segundos, se halla en un punto B de coordenadas (10m, 14m) siendo su velocidad $3\\text{ m/s }\\check{i}$. Hallar: a) el vector desplazamiento; b) los vectores velocidad media y aceleración media.`,
+    strategy: {
+      phenomenon: 'Definiciones medias en dos dimensiones: desplazamiento $\\Delta\\vec{r} = \\vec{r}_B - \\vec{r}_A$, velocidad media $\\vec{v}_m = \\Delta\\vec{r}/\\Delta t$ y aceleración media $\\vec{a}_m = \\Delta\\vec{v}/\\Delta t$.',
+      referenceSystem: 'Ejes cartesianos $(x, y)$ en metros con versores $(\\check{i}, \\check{j})$ e intervalo temporal $\\Delta t = 10\\text{ s}$.',
+      roadmap: 'Restar posiciones $\\vec{r}_B - \\vec{r}_A$ → dividir por $\\Delta t$ para $\\vec{v}_m$ → restar velocidades $\\vec{v}_B - \\vec{v}_A$ y dividir por $\\Delta t$ para $\\vec{a}_m$.',
+    },
     initialData: [
       {
         label: 'Posición inicial en A',
@@ -528,6 +538,11 @@ c) la ecuación de la trayectoria en el plano $x, y$.`,
 a) Escriba las ecuaciones de movimiento para cada tramo.
 b) Grafique la velocidad v(t) como función del tiempo.
 c) Halle el desplazamiento final y la distancia total recorrida.`,
+    strategy: {
+      phenomenon: 'Lectura de gráfica $x(t)$ lineal por tramos (MRU): cada pendiente da la velocidad constante $v_i$; el desplazamiento $\\Delta x = x_f - x_0$ lleva signo, mientras que la distancia total suma $|\\Delta x_i|$.',
+      referenceSystem: 'Eje unidimensional $x$ medido en metros sobre las gráficas I y II, con $t_0 = 0\\text{ s}$.',
+      roadmap: 'Calcular pendientes $\\Delta x / \\Delta t$ por tramo → escribir $x_i(t)$ y graficar $v(t)$ escalonada → distinguir $\\Delta x$ neto de $\\sum |\\Delta x_i|$.',
+    },
     initialData: [
       {
         label: 'Tramo A: Duración y avance inicial',
@@ -715,7 +730,7 @@ c) Halle el desplazamiento final y la distancia total recorrida.`,
           {
             stepNumber: 1,
             title: 'Gráfico I — Función velocidad a trozos y construcción de la gráfica escalonada',
-            explanation: 'La velocidad en cada tramo es la derivada de la posición respecto del tiempo, resultando en constantes escalonadas:\n\n$$v(t) = \\begin{cases} 2\\text{ m/s} & 0 < t < 10\\text{ s} \\\\ 1\\text{ m/s} & 10\\text{ s} < t < 30\\text{ s} \\\\ 0\\text{ m/s} & 30\\text{ s} < t < 40\\text{ s} \\\\ -3\\text{ m/s} & 40\\text{ s} < t < 50\\text{ s} \\end{cases}$$\n\nEn los instantes de cambio de tramo ($t = 10, 30, 40\\text{ s}$) ocurren discontinuidades ideales donde la aceleración teórica sería infinita (impulsiva).',
+            explanation: 'La velocidad en cada tramo es la derivada de $x(t)$ (constante por tramos): $2\\text{ m/s}$ ($0 < t < 10\\text{ s}$), $1\\text{ m/s}$ ($10 < t < 30\\text{ s}$), $0$ ($30 < t < 40\\text{ s}$) y $-3\\text{ m/s}$ ($40 < t < 50\\text{ s}$), con saltos en los cambios de tramo.',
             formulaKatex: 'v(t) = \\frac{dx}{dt}',
             graph: {
               title: 'Gráfica v(t) - Función Escalonada de Velocidad',
@@ -755,7 +770,7 @@ c) Halle el desplazamiento final y la distancia total recorrida.`,
           {
             stepNumber: 2,
             title: 'Gráfico II — Gráfica escalonada de v(t)',
-            explanation: 'Con las pendientes del paso a5, la velocidad del gráfico II también es constante por tramos:\n\n$$v(t) = \\begin{cases} 0{,}1\\text{ m/s} & 0 < t < 40\\text{ s} \\\\ -0{,}15\\text{ m/s} & 40\\text{ s} < t < 60\\text{ s} \\\\ 0 & 60\\text{ s} < t < 120\\text{ s} \\\\ -0{,}2\\text{ m/s} & 120\\text{ s} < t < 140\\text{ s} \\end{cases}$$',
+            explanation: 'Con las pendientes del inciso a), la velocidad del gráfico II también resulta escalonada: $0{,}1\\text{ m/s}$ ($0 < t < 40\\text{ s}$), $-0{,}15\\text{ m/s}$ ($40 < t < 60\\text{ s}$), $0$ ($60 < t < 120\\text{ s}$) y $-0{,}2\\text{ m/s}$ ($120 < t < 140\\text{ s}$).',
             formulaKatex: 'v(t) = \\frac{dx}{dt}',
             graph: {
               title: 'Gráfico II: v(t) escalonada',
@@ -922,6 +937,11 @@ c) Halle el desplazamiento final y la distancia total recorrida.`,
 a) el instante en que el observador ve pasar el móvil por primera vez;
 b) la posición del móvil en ese instante;
 c) el alcance máximo logrado por el móvil.`,
+    strategy: {
+      phenomenon: 'MRUV con frenado y retorno: el móvil pasa dos veces por el observador en forma simétrica respecto del instante $t_v$ en que se anula su velocidad ($v = 0$).',
+      referenceSystem: 'Eje $+x$ hacia la derecha, origen $x_0 = 0$ en el disparo, $v_0 = +100\\text{ m/s}$ y aceleración constante $a = -10\\text{ m/s}^2$.',
+      roadmap: 'Hallar $t_v$ con $v(t_v) = 0$ → usar simetría $t_{1,2} = t_v \\mp \\Delta t/2$ → evaluar $x(t_1)$ para el observador y $x(t_v)$ para el alcance máximo.',
+    },
     initialData: [
       {
         label: 'Velocidad inicial de disparo',
@@ -1110,15 +1130,15 @@ c) el alcance máximo logrado por el móvil.`,
           },
           {
             stepNumber: 2,
-            title: 'Verificación Independiente por Relación de Torricelli',
-            explanation: 'Verificamos el alcance máximo sin depender del parámetro temporal utilizando la ecuación independiente del tiempo (se obtiene eliminando $t$ entre las dos ecuaciones del MRUV, pág. 6):',
+            title: 'Verificación Eliminando el Tiempo de las Ecuaciones del MRUV',
+            explanation: 'Podemos verificar el alcance máximo sustituyendo el tiempo $t = (v_f - v_0)/a$ de $v(t) = v_0 + a t$ dentro de $x(t) = x_0 + v_0 t + \\frac{1}{2} a t^2$ (Resumen, pág. 6), lo que arroja la relación algebraica derivada $v_f^2 - v_0^2 = 2 \\cdot a \\cdot \\Delta x$:',
             formulaKatex: 'v_f^2 - v_0^2 = 2 \\cdot a \\cdot \\Delta x \\implies 0^2 - (100)^2 = 2 \\cdot (-10) \\cdot x_{\\max}',
             substitutionKatex: '-10000 = -20 \\cdot x_{\\max} \\implies x_{\\max} = \\frac{-10000}{-20} = \\mathbf{\\textcolor{#34d399}{500\\text{ m}}}',
             resultKatex: 'x_{\\max} = 500\\text{ m}',
             didacticNotes: [
-              'Ambos métodos conducen de forma unívoca a $x_{\\max} = 500\\text{ m}$.'
+              'Esta relación no es fórmula primaria del Resumen: surge de eliminar $t$ entre las dos ecuaciones horarias del MRUV (pág. 6) y confirma $x_{\\max} = 500\\text{ m}$.'
             ],
-            keyTakeaway: 'La relación de Torricelli corrobora que xmax = 500 m.'
+            keyTakeaway: 'La sustitución de $t$ entre $v(t)$ y $x(t)$ corrobora que $x_{\\max} = 500\\text{ m}$.'
           },
           {
             stepNumber: 3,
@@ -1252,6 +1272,11 @@ a) Indique el desplazamiento máximo alcanzado por la partícula a la izquierda 
 b) ¿En qué instante pasa por x = 0?
 c) ¿Cuál es su aceleración para t = 4 s?
 d) Grafique la posición x(t) como función del tiempo.`,
+    strategy: {
+      phenomenon: 'MRUV reconstruido desde gráfica recta $v(t)$: la pendiente da la aceleración constante $a$ y la condición inicial $x_0 = -5\\text{ m}$ completa la parábola horaria $x(t)$.',
+      referenceSystem: 'Eje $+x$ a la derecha, origen $x = 0$, posición inicial $x_0 = -5\\text{ m}$ y $v_0 = -3\\text{ m/s}$ en $t = 0$.',
+      roadmap: 'Leer pendiente $a$ en $v(t)$ → armar $x(t)$ y evaluar el mínimo en $v = 0$ ($t = 3\\text{ s}$) → resolver $x(t) = 0$ y trazar la parábola.',
+    },
     initialData: [
       {
         label: 'Posición inicial en t = 0',
@@ -1414,7 +1439,7 @@ d) Grafique la posición x(t) como función del tiempo.`,
           {
             stepNumber: 1,
             title: 'Construcción y análisis de la parábola x(t)',
-            explanation: 'La función $x(t) = -5 - 3t + 0{,}5 t^2$ es una parábola cuadrática. Sus puntos notables son:\n\n• **Ordenada al origen:** $(0\\text{ s}, -5\\text{ m})$.\n• **Vértice (Mínimo absoluto):** $(3\\text{ s}, -9{,}5\\text{ m})$, donde la recta tangente es horizontal ($v = 0$).\n• **Raíz positiva:** $(7{,}36\\text{ s}, 0\\text{ m})$, donde la curva intersecta el eje temporal.',
+            explanation: 'Puntos notables de la parábola $x(t) = -5 - 3t + 0{,}5 t^2$: ordenada al origen $(0\\text{ s}, -5\\text{ m})$, vértice mínimo $(3\\text{ s}, -9{,}5\\text{ m})$ donde $v = 0$, y raíz positiva $(7{,}36\\text{ s}, 0\\text{ m})$.',
             formulaKatex: 'x(t) = 0{,}5 t^2 - 3t - 5',
             graph: {
               title: 'Gráfica Posición vs Tiempo x(t) - Parábola de Concavidad Positiva',
@@ -1518,6 +1543,11 @@ d) Grafique la posición x(t) como función del tiempo.`,
     statement: `Se dispara una bolita sobre un plano inclinado un cierto ángulo respecto de la horizontal. La posición de la misma se expresa mediante la coordenada x medida sobre el plano inclinado con origen en la base del mismo. A partir del gráfico de dicha coordenada x(t) como función del tiempo, halle:
 a) la ecuación de movimiento;
 b) el máximo alejamiento del origen en sentido positivo.`,
+    strategy: {
+      phenomenon: 'Identificación de parámetros de un MRUV desde su parábola $x(t)$: ordenada al origen ($x_0$), pendiente nula en el vértice ($v(3\\text{ s}) = 0$) y raíz conocida ($x(7\\text{ s}) = 0$).',
+      referenceSystem: 'Coordenada $x$ sobre el plano inclinado medida en centímetros desde la base ($x = 0$), positiva rampa arriba.',
+      roadmap: 'Imponer $x(0) = 7\\text{ cm}$ y $v(3\\text{ s}) = 0$ ($v_0 = -3a$) → sustituir $x(7\\text{ s}) = 0$ para hallar $a$ y $v_0$ → evaluar $x(3\\text{ s})$.',
+    },
     initialData: [
       {
         label: 'Posición de disparo en t = 0',
@@ -1596,7 +1626,7 @@ b) el máximo alejamiento del origen en sentido positivo.`,
           {
             stepNumber: 1,
             title: 'Extracción de condiciones de contorno de la gráfica parabólica',
-            explanation: 'Al ser la gráfica $x(t)$ un arco de parábola con eje de simetría vertical, el movimiento a lo largo del plano inclinado es un **MRUV** regido por:\n\n$$x(t) = x_0 + v_0 \\cdot t + \\frac{1}{2} a \\cdot t^2$$\n\nDe la inspección directa del gráfico se identifican tres puntos clave:\n1. Para $t = 0\\text{ s}$, la curva parte de $x(0) = 7\\text{ cm} \\implies x_0 = 7\\text{ cm}$.\n2. Para $t = 3\\text{ s}$, la curva alcanza su cúspide (vértice), por lo que la velocidad instantánea se anula: $v(3\\text{ s}) = 0$.\n3. Para $t = 7\\text{ s}$, la curva llega al eje horizontal: $x(7\\text{ s}) = 0\\text{ cm}$.',
+            explanation: 'Como $x(t)$ es un arco parabólico, el movimiento sobre el plano es un MRUV ($x(t) = x_0 + v_0 t + \\frac{1}{2}at^2$). Del gráfico leemos tres datos: $x(0) = 7\\text{ cm}$, vértice en $t = 3\\text{ s}$ ($v(3\\text{ s}) = 0$) y llegada a la base $x(7\\text{ s}) = 0\\text{ cm}$.',
             formulaKatex: 'x(0) = 7\\text{ cm}, \\quad v(3\\text{ s}) = 0, \\quad x(7\\text{ s}) = 0',
             didacticNotes: [
               'El hecho de que el vértice esté en $t = 3\\text{ s}$ significa que la recta tangente a la parábola en ese punto tiene pendiente horizontal cero.'
@@ -1673,7 +1703,7 @@ b) el máximo alejamiento del origen en sentido positivo.`,
               ],
               keyPoints: [
                 { t: 0, val: 7, label: 'Disparo: x₀ = 7 cm', color: '#fbbf24', katexCoords: '(0\\text{ s}, 7\\text{ cm})' },
-                { t: 3, val: 16, label: 'Cúspide: x_máx = 16 cm (v = 0)', color: '#f87171', katexCoords: '(3\\text{ s}, 16\\text{ cm})' },
+                { t: 3, val: 16, label: 'Cúspide: x(máx) = 16 cm (v = 0)', color: '#f87171', katexCoords: '(3\\text{ s}, 16\\text{ cm})' },
                 { t: 7, val: 0, label: 'Base del plano: x = 0 cm', color: '#38bdf8', katexCoords: '(7\\text{ s}, 0\\text{ cm})' }
               ]
             },
@@ -1757,6 +1787,11 @@ b) el máximo alejamiento del origen en sentido positivo.`,
     statement: `Dos automóviles se desplazan por una misma ruta. El automóvil 1 pasa por el mojón A con una velocidad de 108 km/h. Medio minuto después el automóvil 2 pasa por el mojón B con una velocidad de 72 km/h. Entre los mojones A y B hay una distancia de 5,4 km.
 a) Suponiendo que marchan en sentido contrario, halle la posición y el instante del encuentro y la distancia recorrida por cada automóvil. Grafique para ambos móviles la posición $x(t)$ como función del tiempo.
 b) Repita lo anterior suponiendo que ambos móviles marchan en el mismo sentido.`,
+    strategy: {
+      phenomenon: 'Encuentro de dos móviles en MRU con desfase temporal $\\Delta t = 30\\text{ s}$: igualamos $x_1(t_e) = x_2(t_e)$ usando la fórmula desplazada $x_2(t) = x_{02} + v_2(t - 30\\text{ s})$.',
+      referenceSystem: 'Eje $+x$ desde el mojón $A$ ($x_0 = 0$) hacia el mojón $B$ ($x_{02} = 5400\\text{ m}$), cronómetro en $t = 0$ al pasar el auto $1$ por $A$ y velocidades en $\\text{m/s}$.',
+      roadmap: 'Convertir velocidades a $\\text{m/s}$ → igualar $x_1(t_e) = x_2(t_e)$ con $v_2 < 0$ (sentido contrario) y luego con $v_2 > 0$ (mismo sentido) → evaluar $x_e$.',
+    },
     initialData: [
       {
         label: 'Velocidad automóvil 1',
@@ -2130,6 +2165,11 @@ b) Repita lo anterior suponiendo que ambos móviles marchan en el mismo sentido.
     statement: `Un automóvil con exceso de velocidad viaja a 100 km/h y pasa frente a un patrullero en motocicleta que se encuentra detenido al costado de la ruta. El policía sale inmediatamente en su persecución, acelerando durante 12s a 3 m/s2 y continuando luego a velocidad constante.
 a) Calcule la distancia que recorren ambos vehículos y el tiempo empleado por el policía en alcanzar el automóvil.
 b) Confeccione el gráfico x(t) para ambos móviles.`,
+    strategy: {
+      phenomenon: 'Encuentro MRUV + MRU por tramos con continuidad: primero calculamos posición y velocidad policial a los $12\\text{ s}$ y luego empalmamos un MRU para igualar con el auto infractor.',
+      referenceSystem: 'Origen $x = 0$ en el puesto policial, eje $+x$ en el sentido de marcha, $t = 0$ al pasar el automóvil ($v_{\\text{auto}} = 27{,}78\\text{ m/s}$).',
+      roadmap: 'Calcular $v_{\\text{pol}}(12\\text{ s})$ y $x_{\\text{pol}}(12\\text{ s})$ → plantear $x_{\\text{pol}}(t)$ para $t > 12\\text{ s}$ → igualar con $x_{\\text{auto}}(t_e)$ y hallar $x_e$.',
+    },
     initialData: [
       {
         label: 'Velocidad del automóvil infractor',
@@ -2397,6 +2437,11 @@ b) Confeccione el gráfico x(t) para ambos móviles.`,
     difficulty: 'Típico de Parcial',
     tags: ['MRUV Frenado', 'MRU', 'Doble Encuentro', 'Condiciones de Borde', 'Trampa de Parcial'],
     statement: `Un automóvil va a una velocidad de 108 km/h en trayectoria rectilínea. En cierto instante el conductor observa, 200 m delante, que un ciclista circula en el mismo sentido con una velocidad de 18 km/h. Inmediatamente comienza a frenar con una desaceleración constante de 1 m/s2 hasta detenerse. a) Halle en qué instante y posición se produce el primer encuentro entre ambos móviles. b) Indique si hay un segundo encuentro y, en tal caso, halle el instante y la posición del mismo.`,
+    strategy: {
+      phenomenon: 'Encuentro MRUV (frenado hasta detenerse) vs MRU: la cuadrática da una raíz física ($t_{e1} = 10\\text{ s}$) y otra espuria ($40\\text{ s} > t_{\\text{stop}} = 30\\text{ s}$); el segundo encuentro real ocurre con el auto ya detenido.',
+      referenceSystem: 'Origen $x = 0$ en el automóvil al iniciar el frenado ($t = 0$), eje $+x$ hacia el ciclista ($x_{0,\\text{bici}} = 200\\text{ m}$) y $a = -1\\text{ m/s}^2$.',
+      roadmap: 'Pasar velocidades a $\\text{m/s}$ → igualar $x_{\\text{auto}}(t) = x_{\\text{bici}}(t)$ para $t_{e1}$ → hallar $t_{\\text{stop}}$ y $x_{\\text{stop}}$ → igualar $x_{\\text{bici}}(t_{e2}) = x_{\\text{stop}}$.',
+    },
     initialData: [
       {
         label: 'Velocidad inicial del automóvil',
@@ -2717,6 +2762,11 @@ b) Confeccione el gráfico x(t) para ambos móviles.`,
 a) la posición e instante del encuentro;
 b) el máximo alejamiento del origen que alcanza el móvil 2.
 c) Confeccione el gráfico x(t) de la posición como función del tiempo.`,
+    strategy: {
+      phenomenon: 'Dos móviles en MRUV leídos desde sus rectas $v(t)$: las pendientes dan las aceleraciones $a_1, a_2$ y la condición de encuentro $x_1(t_e) = x_2(t_e)$ determina el cruce; el máximo alejamiento de $2$ ocurre cuando $v_2 = 0$.',
+      referenceSystem: 'Origen $x = 0$ en la posición inicial del móvil $1$ ($x_{01} = 0$, $x_{02} = 30\\text{ m}$), eje $+x$ en el sentido inicial de avance y $t_0 = 0$.',
+      roadmap: 'Leer pendientes $a_1, a_2$ y $v_{01}, v_{02}$ en $v(t)$ → armar $x_1(t), x_2(t)$ e igualarlas → hallar $t_{\\text{det}}$ donde $v_2 = 0$ y evaluar $x_{2\\text{máx}}$.',
+    },
     initialData: [
       {
         label: 'Separación inicial entre móviles',
@@ -2948,8 +2998,7 @@ c) Confeccione el gráfico x(t) de la posición como función del tiempo.`,
             substitutionKatex: 'x_{2\\text{máx}} = \\textcolor{#f59e0b}{30} + \\textcolor{#f59e0b}{15} \\cdot (\\textcolor{#fbbf24}{15}) - 0,5 \\cdot (\\textcolor{#fbbf24}{15})^2 = 30 + 225 - 112,5 = \\mathbf{\\textcolor{#34d399}{142,5\\text{ m}}}',
             resultKatex: 'x_{2\\text{máx}} = 142,5\\text{ m}',
             didacticNotes: [
-              'Método alternativo con la ecuación de Torricelli (se obtiene eliminando $t$ entre las dos ecuaciones del MRUV, pág. 6):',
-              '$v^2 - v_0^2 = 2 a \\Delta x \\implies 0^2 - 15^2 = 2(-1) (x_{2\\text{máx}} - 30) \\implies -225 = -2(x_{2\\text{máx}} - 30) \\implies x_{2\\text{máx}} - 30 = 112{,}5 \\implies x_{2\\text{máx}} = 142{,}5\\text{ m}$.',
+              'Verificación eliminando $t$ entre $v_2(t) = v_{02} + a_2 t$ y $x_2(t)$ (pág. 6): sustituyendo $t = (0 - 15)/(-1) = 15\\text{ s}$ se obtiene $\\Delta x = \\frac{v^2 - v_0^2}{2 a} = \\frac{-225}{2(-1)} = 112{,}5\\text{ m} \\implies x_{2\\text{máx}} = 30 + 112{,}5 = 142{,}5\\text{ m}$.',
               'El resultado coincide rigurosamente con la respuesta oficial de la guía: x2max = 142,5 m.'
             ],
             keyTakeaway: 'El máximo alejamiento del móvil 2 es x₂máx = 142,5 m.'
@@ -3110,6 +3159,11 @@ c) Confeccione el gráfico x(t) de la posición como función del tiempo.`,
     statement: `Desde un globo aerostático que está a 240 m de altura y asciende con una velocidad de 6 m/s se deja caer un objeto. Suponiendo nulo el rozamiento con el aire,
 a) calcule la altura máxima alcanzada por el objeto y la posición del globo en ese instante;
 b) grafique las posiciones del globo y del objeto como funciones del tiempo.`,
+    strategy: {
+      phenomenon: 'Tiro vertical desde plataforma en ascenso: por inercia, al soltarse el objeto conserva la velocidad ascendente del globo ($v_0 = +6\\text{ m/s}$) y sigue un MRUV con $a = -g$, mientras el globo mantiene MRU.',
+      referenceSystem: 'Origen $y = 0$ en el piso, eje $+y$ vertical hacia arriba, $y_0 = 240\\text{ m}$ en $t = 0$ y $|g| = 10\\text{ m/s}^2$.',
+      roadmap: 'Hallar $t_{\\text{sub}}$ imponiendo $v_{\\text{obj}}(t_{\\text{sub}}) = 0$ → evaluar $y_{\\text{obj}}(t_{\\text{sub}})$ y $y_G(t_{\\text{sub}})$ → trazar parábola y recta en $(t, y)$.',
+    },
     initialData: [
       {
         label: 'Altura inicial del globo',
@@ -3361,6 +3415,11 @@ b) grafique las posiciones del globo y del objeto como funciones del tiempo.`,
     difficulty: 'Intermedio',
     tags: ['Caída Libre', 'Velocidad del Sonido', 'MRU y MRUV Combinados', 'Ecuación Cuadrática'],
     statement: `Se deja caer una piedra en un pozo. Al cabo de 6 segundos de soltarla se oye el choque con el agua. La velocidad de propagación del sonido en el aire es de 340 m/s. Calcule el tiempo que tarda la piedra en caer y la profundidad del pozo.`,
+    strategy: {
+      phenomenon: 'Proceso en dos etapas sucesivas: caída libre de la piedra (MRUV) durante $t_1$ seguida del ascenso de la onda sonora (MRU a $v_s = 340\\text{ m/s}$) durante $t_2 = 6\\text{ s} - t_1$, recorriendo la misma profundidad $h$.',
+      referenceSystem: 'Origen en la boca del pozo, eje positivo hacia abajo para la caída de la piedra ($v_0 = 0$) y $|g| = 10\\text{ m/s}^2$.',
+      roadmap: 'Plantear $h = \\frac{1}{2}gt_1^2$ y $h = v_s(6 - t_1)$ → igualar ambas para resolver la cuadrática en $t_1$ → calcular $h$.',
+    },
     initialData: [
       {
         label: 'Tiempo total transcurrido',
@@ -3651,6 +3710,11 @@ b) grafique las posiciones del globo y del objeto como funciones del tiempo.`,
     difficulty: 'Avanzado',
     tags: ['MRUV Propulsado', 'Tiro Vertical', 'Caída Libre', 'Apogeo', 'Gráfico y(t)'],
     statement: `Un cohete parte del reposo elevándose con una aceleración constante de 19,5 m/s² durante un minuto. En ese momento se agota el combustible y sigue subiendo como partícula libre. a) ¿Cuál es la máxima altura alcanzada? b) ¿Cuál es el tiempo total transcurrido desde el despegue hasta que cae al suelo? c) Grafique la altura como función del tiempo.`,
+    strategy: {
+      phenomenon: 'Movimiento vertical en dos tramos empalmados: MRUV propulsado ($a_1 = +19{,}5\\text{ m/s}^2$ hasta $t_1 = 60\\text{ s}$) seguido de tiro vertical y caída libre ($a = -g$) tomando $(y_1, v_1)$ como condiciones iniciales.',
+      referenceSystem: 'Origen $y = 0$ en la plataforma de lanzamiento, eje $+y$ hacia arriba y $|g| = 10\\text{ m/s}^2$ tras apagarse el motor.',
+      roadmap: 'Calcular $v_1$ e $y_1$ a los $60\\text{ s}$ → hallar $\\Delta t_{\\text{sub}}$ con $v = 0$ y la altura máxima $h$ → sumar tiempos de subida y caída libre desde $h$.',
+    },
     initialData: [
       {
         label: 'Aceleración durante la propulsión',
@@ -3804,9 +3868,9 @@ b) grafique las posiciones del globo y del objeto como funciones del tiempo.`,
           {
             stepNumber: 3,
             title: 'Cálculo de la Altura Máxima Total (h)',
-            explanation: 'Calculamos la distancia vertical adicional $\\Delta y$ que asciende por inercia mediante la ecuación de Torricelli (se obtiene eliminando $t$ entre las dos ecuaciones del MRUV, pág. 6) y la sumamos a la altura de corte $y_1$:',
-            formulaKatex: 'h = y_1 + \\Delta y = y_1 + \\frac{v_1^2}{2 g}',
-            substitutionKatex: 'h = \\textcolor{#38bdf8}{35100\\text{ m}} + \\frac{(\\textcolor{#38bdf8}{1170\\text{ m/s}})^2}{2 \\cdot (\\textcolor{#f87171}{10\\text{ m/s}^2})} = 35100 + \\frac{1368900}{20} = 35100 + 68445 = \\mathbf{\\textcolor{#34d399}{103545\\text{ m}}}',
+            explanation: 'Con el tiempo de ascenso $\\Delta t_{\\text{sub}} = 117\\text{ s}$ hallado desde $v(t)$, calculamos el ascenso adicional $\\Delta y$ con la ecuación horaria $y(t)$ del MRUV (pág. 6) y lo sumamos a $y_1$:',
+            formulaKatex: 'h = y_1 + \\Delta y = y_1 + v_1 \\Delta t_{\\text{sub}} - \\frac{1}{2} g (\\Delta t_{\\text{sub}})^2',
+            substitutionKatex: 'h = \\textcolor{#38bdf8}{35100\\text{ m}} + (1170)(117) - 5(117)^2 = 35100 + 136890 - 68445 = 35100 + 68445 = \\mathbf{\\textcolor{#34d399}{103545\\text{ m}}}',
             resultKatex: 'h = 103545\\text{ m} = 103,55\\text{ km}',
             didacticNotes: [
               'La altura máxima es de $103545\\text{ m} = 103{,}55\\text{ km}$, superando oficialmente la Línea de Kármán ($100\\text{ km}$) que demarca el inicio del espacio exterior.',
@@ -3990,8 +4054,13 @@ b) grafique las posiciones del globo y del objeto como funciones del tiempo.`,
     sourcePdf: 'Guia-de-problemas-cinematica.pdf',
     officialExerciseRef: 'Problema 14 (Guía de Cinemática)',
     difficulty: 'Intermedio',
-    tags: ['Caída Libre', 'Cinemática 1D', 'MRUV', 'Ecuación de Torricelli', 'Sistemas de Ecuaciones'],
+    tags: ['Caída Libre', 'Cinemática 1D', 'MRUV', 'Ecuaciones Horarias', 'Sistemas de Ecuaciones'],
     statement: `14. El portero de un edificio se encuentra frente a la puerta de entrada que tiene 2 metros de altura. Un niño que se halla en la ventana de un piso superior deja caer diversos objetos. Para averiguar de qué piso provienen, el portero observa que estos recorren el tramo de la puerta en 0,15 s. Considerando que cada piso tiene 3 metros de altura y despreciando la fricción con el aire, indique en qué piso se encuentra el niño.`,
+    strategy: {
+      phenomenon: 'Caída libre analizada por tramos: el paso de $\\Delta t = 0{,}15\\text{ s}$ frente a la puerta ($2\\text{ m}$) permite despejar la velocidad $v_1$ en el dintel y remontar la caída previa desde el reposo.',
+      referenceSystem: 'Eje vertical positivo hacia abajo con origen en la ventana ($v_0 = 0$) para el tramo superior, origen en el dintel para la puerta y $|g| = 10\\text{ m/s}^2$.',
+      roadmap: 'Despejar $v_1$ de $h_{\\text{puerta}} = v_1\\Delta t + \\frac{1}{2}g(\\Delta t)^2$ → hallar $t_1 = v_1/g$ y $h_1 = \\frac{1}{2}gt_1^2$ → sumar $2\\text{ m}$ y dividir por $3\\text{ m/piso}$.',
+    },
     initialData: [
       {
         label: 'Altura de la puerta',
@@ -4105,7 +4174,7 @@ b) grafique las posiciones del globo y del objeto como funciones del tiempo.`,
           {
             stepNumber: 1,
             title: 'Planteo Cinemático del Tramo de la Puerta',
-            explanation: 'Analizamos el tramo inferior de la trayectoria correspondiente a la puerta de entrada ($h_{\\text{puerta}} = 2\\text{ m}$). Sea $v_1$ la velocidad que posee el cuerpo al alcanzar el dintel superior (a $2\\text{ m}$ del suelo). Como el movimiento es un MRUV acelerado por la gravedad ($g = 10\\text{ m/s}^2$), la ecuación horaria de posición para dicho tramo durante el lapso $\\Delta t = 0{,}15\\text{ s}$ es:',
+            explanation: 'Analizamos el tramo de la puerta ($h_{\\text{puerta}} = 2\\text{ m}$) recorrido en $\\Delta t = 0{,}15\\text{ s}$: llamamos $v_1$ a la velocidad de entrada por el dintel superior y aplicamos MRUV con $g = 10\\text{ m/s}^2$:',
             formulaKatex: 'h_{\\text{puerta}} = v_1 \\cdot \\Delta t + \\frac{1}{2} g \\cdot (\\Delta t)^2',
             didacticNotes: [
               'Elegimos un sistema de referencia local en el dintel de la puerta orientado hacia abajo para simplificar el cálculo cinemático.',
@@ -4128,9 +4197,9 @@ b) grafique las posiciones del globo y del objeto como funciones del tiempo.`,
           {
             stepNumber: 3,
             title: 'Cálculo de la Distancia Previa Caída y Altura Total (h)',
-            explanation: 'El objeto cayó desde el reposo ($v_0 = 0$) desde la ventana del niño hasta el dintel superior adquiriendo $v_1 = 12{,}583\\text{ m/s}$. Aplicando la ecuación de Torricelli para caída libre $v_1^2 = 2 g h_1$, que se obtiene eliminando $t$ entre $v = g t$ y $h = \\frac{1}{2} g t^2$:',
-            formulaKatex: 'h_1 = \\frac{v_1^2}{2g}, \\qquad h = h_1 + h_{\\text{puerta}}',
-            substitutionKatex: 'h_1 = \\frac{(12{,}583)^2}{2 \\cdot 10} = \\frac{158{,}34}{20} = \\mathbf{\\textcolor{#fbbf24}{7{,}917\\text{ m}}} \\implies h = 7{,}917\\text{ m} + 2\\text{ m} = \\mathbf{\\textcolor{#34d399}{9{,}917\\text{ m}}} \\approx 9{,}9\\text{ m}',
+            explanation: 'El objeto cayó desde el reposo ($v_0 = 0$) desde la ventana hasta el dintel adquiriendo $v_1 = 12{,}583\\text{ m/s}$. De la ecuación horaria $v(t_1) = g t_1$ (pág. 6) despejamos $t_1 = v_1 / g = 1{,}2583\\text{ s}$ y lo sustituimos en $h_1 = \\frac{1}{2} g t_1^2$ (eliminando $t_1$ queda $h_1 = v_1^2/(2g)$):',
+            formulaKatex: 't_1 = \\frac{v_1}{g} = 1{,}2583\\text{ s}, \\qquad h_1 = \\frac{1}{2} g t_1^2, \\qquad h = h_1 + h_{\\text{puerta}}',
+            substitutionKatex: 'h_1 = \\frac{1}{2} (10) (1{,}2583)^2 = \\mathbf{\\textcolor{#fbbf24}{7{,}917\\text{ m}}} \\implies h = 7{,}917\\text{ m} + 2\\text{ m} = \\mathbf{\\textcolor{#34d399}{9{,}917\\text{ m}}} \\approx 9{,}9\\text{ m}',
             resultKatex: 'h = 9{,}9\\text{ m}',
             graph: {
               title: 'Gráfico Oficial y(t): Caída Libre desde la Ventana cruzando la Puerta',
@@ -4169,7 +4238,7 @@ b) grafique las posiciones del globo y del objeto como funciones del tiempo.`,
             didacticNotes: [
               'En la división edilicia estándar: Planta Baja ($0$ a $3\\text{ m}$), Primer Piso ($3$ a $6\\text{ m}$), Segundo Piso ($6$ a $9\\text{ m}$), y Tercer Piso ($9$ a $12\\text{ m}$).',
               'Una altura de $h = 9{,}9\\text{ m}$ se ubica a $0{,}9\\text{ m}$ por encima del piso del tercer nivel, correspondiente a la cota típica del vano o alféizar de una ventana.',
-              'Por lo tanto, el niño se encuentra indudablemente arrojando objetos desde el **tercer piso**.'
+              'Por lo tanto, el niño se encuentra arrojando objetos desde el tercer piso.'
             ],
             keyTakeaway: 'El niño se encuentra en el tercer piso del edificio ($h = 9{,}9\\text{ m}$).'
           }
@@ -4187,15 +4256,15 @@ b) grafique las posiciones del globo y del objeto como funciones del tiempo.`,
     cátedraAdvice: {
       professor: "Ing. Alejandro Gómez",
       role: "Profesor Titular - Cátedra Física I",
-      text: "Para determinar desde qué piso caen los objetos a partir del tiempo $\\Delta t = 0{,}15\\text{ s}$ que tardó en pasar la puerta de $2\\text{ m}$, plantea la ecuación de la puerta $h_{\\text{puerta}} = v_1 \\Delta t + 1/2 g (\\Delta t)^2$. Despejas $v_1$ en el dintel y con Torricelli hallas la altura total previa.",
+      text: "Para determinar desde qué piso caen los objetos a partir del tiempo $\\Delta t = 0{,}15\\text{ s}$ que tardó en pasar la puerta de $2\\text{ m}$, plantea la ecuación de la puerta $h_{\\text{puerta}} = v_1 \\Delta t + 1/2 g (\\Delta t)^2$. Despejas $v_1$ en el dintel, hallas $t_1 = v_1/g$ de $v(t)=g t$ y calculas $h_1 = \\frac{1}{2} g t_1^2$.",
     },
     catedraAdvice: {
       professor: "Ing. Alejandro Gómez",
       role: "Profesor Titular - Cátedra Física I",
-      text: "Para determinar desde qué piso caen los objetos a partir del tiempo $\\Delta t = 0{,}15\\text{ s}$ que tardó en pasar la puerta de $2\\text{ m}$, plantea la ecuación de la puerta $h_{\\text{puerta}} = v_1 \\Delta t + 1/2 g (\\Delta t)^2$. Despejas $v_1$ en el dintel y con Torricelli hallas la altura total previa.",
+      text: "Para determinar desde qué piso caen los objetos a partir del tiempo $\\Delta t = 0{,}15\\text{ s}$ que tardó en pasar la puerta de $2\\text{ m}$, plantea la ecuación de la puerta $h_{\\text{puerta}} = v_1 \\Delta t + 1/2 g (\\Delta t)^2$. Despejas $v_1$ en el dintel, hallas $t_1 = v_1/g$ de $v(t)=g t$ y calculas $h_1 = \\frac{1}{2} g t_1^2$.",
     },
     referenceFormula: {
-      formula: "h_{\\text{puerta}} = v_1 \\Delta t + \\frac{1}{2} g (\\Delta t)^2 \\implies v_1, \\quad y_1 = \\frac{v_1^2}{2g}",
+      formula: "h_{\\text{puerta}} = v_1 \\Delta t + \\frac{1}{2} g (\\Delta t)^2, \\quad v(t) = v_0 + g t, \\quad y(t) = y_0 + v_0 t + \\frac{1}{2} g t^2",
       title: "Caída Libre con Medición en Intervalo Intermedio",
       canonPage: "Página 6 de 37",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
@@ -4249,6 +4318,11 @@ b) el valor de dicha posición;
 c) las velocidades de ambas piedras en el momento del encuentro;
 d) las velocidades de ambas piedras al alcanzar el piso.
 e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas en la posición inicial de la piedra B y sentido positivo hacia abajo. Compare los resultados.`,
+    strategy: {
+      phenomenon: 'Encuentro vertical de dos cuerpos en caída libre con desfase temporal ($\\Delta t = 2\\text{ s}$) e invariancia física ante cambio de sistema de referencia (SC 1 vs SC 2).',
+      referenceSystem: 'SC 1: origen en el piso y $+y$ hacia arriba ($a = -10\\text{ m/s}^2$). SC 2: origen en la posición inicial de $B$ ($60\\text{ m}$) y $+y\'$ hacia abajo ($a\' = +10\\text{ m/s}^2$).',
+      roadmap: 'Plantear $y_A(t)$ y $y_B(t)$ en SC 1 → igualar para $t_e$, evaluar $y_e$ y velocidades en $t_e$ e impacto → repetir en SC 2 verificando invariancia de tiempos y módulos.',
+    },
     initialData: [
       {
         label: 'Velocidad inicial de la piedra A',
@@ -4493,7 +4567,7 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
             substitutionKatex: 'v_B = -10(t - 2) = -10 \\sqrt{12} = -10 \\cdot 3{,}4641 = \\mathbf{\\textcolor{#fb923c}{-34{,}64\\text{ m/s}}} \\approx -34{,}6\\text{ m/s}',
             resultKatex: 'v_{B,\\text{piso}} = -34{,}6\\text{ m/s}',
             didacticNotes: [
-              'Alternativamente, con la ecuación de Torricelli (deducida de las ecuaciones del MRUV): $v_B^2 = 2 g h_B = 2(10)(60) = 1200 \\implies |v_B| = \\sqrt{1200} \\approx 34{,}64\\text{ m/s}$.',
+              'Verificación por eliminación de $t$ entre $v_B(t) = -g(t - 2)$ y $y_B(t) = h_B - \\frac{1}{2} g (t - 2)^2$: sustituyendo $t - 2 = |v_B|/g$ resulta $v_B^2 = 2 g h_B = 1200 \\implies |v_B| \\approx 34{,}64\\text{ m/s}$.',
               'Al dirigirse hacia abajo en el SC 1, su componente vectorial es $v_B = -34{,}6\\text{ m/s}$. Coincide letra por letra con la respuesta oficial de la guía.'
             ],
             keyTakeaway: 'La piedra B llega al piso a los $5{,}46\\text{ s}$ con una velocidad $v_B = -34{,}6\\text{ m/s}$.'
@@ -4508,7 +4582,7 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
           {
             stepNumber: 1,
             title: 'Definición de las Nuevas Ecuaciones Horarias en SC 2',
-            explanation: 'En el nuevo sistema de coordenadas (SC 2): el origen $y\' = 0$ está en la posición inicial de la piedra B (a $60\\text{ m}$ sobre el suelo) y el sentido $+y\'$ apunta HACIA ABAJO. En consecuencia: el suelo está en $y\' = +60\\text{ m}$, la aceleración gravitatoria es positiva ($a\' = +g = +10\\text{ m/s}^2$), la piedra B parte del origen en reposo ($y\'_{B0} = 0, v\'_{B0} = 0$), y la piedra A parte desde el suelo ($y\'_{A0} = +60\\text{ m}$) con velocidad inicial hacia arriba, que ahora es sentido NEGATIVO ($v\'_{A0} = -30\\text{ m/s}$):',
+            explanation: 'En SC 2 fijamos $y\' = 0$ en la posición inicial de $B$ ($60\\text{ m}$ sobre el suelo) con $+y\'$ hacia abajo: el piso queda en $y\' = +60\\text{ m}$, $a\' = +10\\text{ m/s}^2$, $B$ parte con $y\'_{B0} = 0, v\'_{B0} = 0$ y $A$ parte desde $y\'_{A0} = +60\\text{ m}$ con $v\'_{A0} = -30\\text{ m/s}$:',
             formulaKatex: '\\begin{cases} y\'_A(t) = 60 - 30 t + \\frac{1}{2}(10) t^2 = 60 - 30 t + 5 t^2 \\\\ y\'_B(t) = \\frac{1}{2}(10) (t - 2)^2 = 5 (t - 2)^2 \\quad (t \\ge 2\\text{ s}) \\end{cases}',
             didacticNotes: [
               'Las velocidades en SC 2 resultan: $v\'_A(t) = -30 + 10 t$ y $v\'_B(t) = 10(t - 2)$.'
@@ -4651,6 +4725,11 @@ e) Repita los cálculos anteriores tomando el origen del sistema de coordenadas 
 a) la velocidad inicial;
 b) las coordenadas de la altura máxima;
 c) la velocidad con la que alcanza el piso.`,
+    strategy: {
+      phenomenon: 'Tiro oblicuo asimétrico desde $y_0 = 15\\text{ m}$ (composición de Galileo): MRU horizontal ($v_x = \\text{cte}$) y MRUV vertical ($a_y = -g$), reconstruyendo $\\vec{v}_0$ desde el dato en $t = 1\\text{ s}$.',
+      referenceSystem: 'Origen $(0, 0)$ en el piso al pie del lanzamiento, $+x$ horizontal hacia adelante, $+y$ vertical hacia arriba, $|g| = 10\\text{ m/s}^2$ y terna $3$-$4$-$5$ ($37^\\circ$).',
+      roadmap: 'Descomponer $\\vec{v}(1\\text{ s})$ → remontar $v_{0y} = v_y(1) + g(1\\text{ s})$ para hallar $\\vec{v}_0$ → hallar vértice con $v_y = 0$ y tiempo al suelo con $y(t) = 0$.',
+    },
     initialData: [
       {
         label: 'Altura de la plataforma',
@@ -4694,7 +4773,7 @@ c) la velocidad con la que alcanza el piso.`,
         value: '10',
         unit: 'm/s²',
         colorKey: 'acceleration',
-        whyThisData: 'Aceleración gravitatoria uniforme dirigida verticalmente hacia abajo: $\\vec{g} = -10\\,\\hat{\\jmath}\\text{ m/s}^2$.'
+        whyThisData: 'Aceleración gravitatoria uniforme dirigida verticalmente hacia abajo: $\\vec{g} = -10\\,\\check{j}\\text{ m/s}^2$.'
       }
     ],
     simulation: {
@@ -4825,7 +4904,7 @@ c) la velocidad con la que alcanza el piso.`,
             substitutionKatex: 'y_{\\max} = 15\\text{ m} + 22 \\cdot 2{,}2 - 5 \\cdot (2{,}2)^2 = 15 + 48{,}4 - 24{,}2 = \\mathbf{\\textcolor{#34d399}{39{,}2\\text{ m}}}',
             resultKatex: 'y_{\\max} = 39{,}2\\text{ m}',
             didacticNotes: [
-              'También se puede verificar con la ecuación de Torricelli (deducida de las ecuaciones del MRUV) respecto de la plataforma: $\\Delta y = v_{0y}^2 / (2g) = 22^2 / 20 = 24{,}2\\text{ m}$. Sumando la plataforma: $y_{\\max} = 15 + 24{,}2 = 39{,}2\\text{ m}$.'
+              'También se puede verificar respecto de la plataforma sustituyendo $t_{\\text{cús}} = v_{0y}/g$ en $\\Delta y = v_{0y} t_{\\text{cús}} - \\frac{1}{2} g t_{\\text{cús}}^2$: $\\Delta y = 22(2{,}2) - 5(2{,}2)^2 = 24{,}2\\text{ m} \\implies y_{\\max} = 15 + 24{,}2 = 39{,}2\\text{ m}$.'
             ],
             keyTakeaway: 'Las coordenadas de la altura máxima son $(35{,}2\\text{ m};\\, 39{,}2\\text{ m})$.'
           }
@@ -4949,6 +5028,11 @@ c) la velocidad con la que alcanza el piso.`,
 a) Haga un esquema de la situación y halle la velocidad inicial.
 b) Halle la altura del impacto con la pared.
 c) Calcule el vector velocidad en el impacto.`,
+    strategy: {
+      phenomenon: 'Tiro oblicuo contra un obstáculo vertical: en el punto más alto $v_y = 0$, por lo que la velocidad allí ($30\\text{ m/s}$) es íntegramente $v_{0x} = v_0\\cos 53^\\circ$.',
+      referenceSystem: 'Origen $(0, 0)$ en el lanzamiento sobre el piso, $+x$ hacia la pared ($150\\text{ m}$), $+y$ hacia arriba, $|g| = 10\\text{ m/s}^2$ y terna $3$-$4$-$5$ ($53^\\circ$).',
+      roadmap: 'Despejar $v_0 = v_x / \\cos 53^\\circ$ y $v_{0y}$ → hallar $t_{\\text{imp}} = 150\\text{ m}/v_x$ → evaluar $y(t_{\\text{imp}})$ y $v_y(t_{\\text{imp}})$ para el vector velocidad.',
+    },
     initialData: [
       {
         label: 'Ángulo de disparo',
@@ -5213,6 +5297,11 @@ c) Calcule el vector velocidad en el impacto.`,
 a) El tiempo que tardó la piedra en golpear el piso;
 b) la velocidad inicial v0.
 c) ¿Con qué velocidad inicial, en módulo, dirección y sentido, habrá que lanzarla para que llegue al piso en la misma posición anterior en un tiempo de 1 segundo?`,
+    strategy: {
+      phenomenon: 'Tiro horizontal y tiro oblicuo forzado desde $h_0 = 20\\text{ m}$: la componente vertical fija el tiempo de caída $t$ y el eje horizontal (MRU) determina el alcance $x = v_{0x} t$.',
+      referenceSystem: 'Origen $(0, 0)$ al pie del edificio en el suelo, $+x$ hacia adelante, $+y$ vertical hacia arriba ($y_0 = 20\\text{ m}$) y $|g| = 10\\text{ m/s}^2$.',
+      roadmap: 'Con $v_{0y} = 0$, despejar $t$ de $y(t) = 0$ y luego $v_0 = x/t$ → fijando $t\' = 1\\text{ s}$, despejar $v\'_{0x} = x/t\'$ y $v\'_{0y}$ desde $y(1\\text{ s}) = 0$.',
+    },
     initialData: [
       {
         label: 'Altura de la azotea del edificio',
@@ -5350,7 +5439,7 @@ c) ¿Con qué velocidad inicial, en módulo, dirección y sentido, habrá que la
             substitutionKatex: 'v_0 = \\frac{6\\text{ m}}{2\\text{ s}} = \\mathbf{\\textcolor{#34d399}{3\\text{ m/s}}}',
             resultKatex: 'v_0 = 3\\text{ m/s}',
             didacticNotes: [
-              'En forma vectorial: $\\vec{v}_0 = 3\\,\\hat{\\imath}\\text{ m/s}$.',
+              'En forma vectorial: $\\vec{v}_0 = 3\\,\\check{i}\\text{ m/s}$.',
               'Durante los $2\\text{ s}$ de vuelo, la piedra avanza horizontalmente a razón de $3\\text{ m}$ por cada segundo, alcanzando con exactitud la marca de $6\\text{ m}$ en la calle.'
             ],
             keyTakeaway: 'La velocidad inicial con la que se arrojó es $v_0 = 3\\text{ m/s}$ horizontal.'
@@ -5390,7 +5479,7 @@ c) ¿Con qué velocidad inicial, en módulo, dirección y sentido, habrá que la
             substitutionKatex: '\\begin{aligned} v\'_0 &= \\sqrt{6^2 + (-15)^2} = \\sqrt{36 + 225} = \\sqrt{261} \\approx \\mathbf{\\textcolor{#34d399}{16{,}155\\text{ m/s} \\approx 16{,}15\\text{ m/s}}} \\\\ \\alpha &= \\arctan\\left(\\frac{-15}{6}\\right) = \\arctan(-2{,}5) \\approx \\mathbf{\\textcolor{#fbbf24}{-68{,}2^\\circ}} \\end{aligned}',
             resultKatex: 'v\'_0 = 16{,}15\\text{ m/s}, \\quad \\alpha = -68{,}2^\\circ',
             didacticNotes: [
-              'En forma vectorial: $\\vec{v}\'_0 = 6\\,\\hat{\\imath} - 15\\,\\hat{\\jmath}\\text{ m/s}$.',
+              'En forma vectorial: $\\vec{v}\'_0 = 6\\,\\check{i} - 15\\,\\check{j}\\text{ m/s}$.',
               'El ángulo $\\alpha = -68{,}2^\\circ$ expresa con total claridad física que la velocidad inicial debe orientarse $68{,}2^\\circ$ por debajo de la horizontal, dirigida hacia adelante y hacia el suelo.',
               'Coincide exactamente con la respuesta oficial de la cátedra: $v_0 = 16{,}15\\text{ m/s}, \\alpha = -68{,}2^\\circ$.'
             ],
@@ -5523,6 +5612,11 @@ a) Halle la altura máxima alcanzada por la primera flecha.
 b) Halle el ángulo con el que fue lanzada la segunda flecha y la altura máxima alcanzada por la misma.
 c) ¿Qué condición cumple la suma de los ángulos de lanzamiento de ambas flechas?
 d) Demuestre que los disparos con el mismo módulo de la velocidad inicial y con la misma condición deducida en c) tienen el mismo alcance.`,
+    strategy: {
+      phenomenon: 'Tiro parabólico desde el suelo ($y_0 = 0$): el MRU horizontal fija $v_{0x} = X/t_{\\text{vuelo}}$ y dos ángulos complementarios ($\\alpha + \\beta = 90^\\circ$) comparten igual alcance horizontal.',
+      referenceSystem: 'Origen $(0, 0)$ en el punto de disparo, $+x$ en el sentido del alcance ($X = 240\\text{ m}$), $+y$ hacia arriba, $|g| = 10\\text{ m/s}^2$ y terna $3$-$4$-$5$.',
+      roadmap: 'Hallar $v_{0x1} = X/t_1$, $v_0$ y $t_{\\text{sub}}$ para $h_1$ → repetir con $t_2 = 8\\text{ s}$ para hallar $\\beta$ y $h_2$ → verificar $\\alpha + \\beta = 90^\\circ$ y $\\sin(2\\beta) = \\sin(2\\alpha)$.',
+    },
     initialData: [
       {
         label: 'Ángulo de disparo de la 1ª flecha',
@@ -5612,7 +5706,7 @@ d) Demuestre que los disparos con el mismo módulo de la velocidad inicial y con
         value: '80 m',
         colorKey: 'distance',
         status: 'Calculado en el ejercicio',
-        description: 'Cota máxima alcanzada a los 4 segundos por el proyectil de mayor ángulo: $h_2 = v_{0y2}^2 / (2g) = 80\\text{ m}$.'
+        description: 'Cota máxima alcanzada a los 4 segundos por el proyectil de mayor ángulo: $h_2 = y_2(4\\text{ s}) = v_{0y2} t_{\\text{sub2}} - \\frac{1}{2} g t_{\\text{sub2}}^2 = 80\\text{ m}$.'
       }
     ],
     sections: [
@@ -5638,13 +5732,12 @@ d) Demuestre que los disparos con el mismo módulo de la velocidad inicial y con
           {
             stepNumber: 2,
             title: 'Cálculo del Vértice de Altura Máxima (h₁)',
-            explanation: 'En la altura máxima la componente vertical de la velocidad se anula ($v_{y1} = 0$). Empleando la ecuación horaria y el tiempo de ascenso ($t_{\\text{sub}} = v_{0y1}/g = 30/10 = 3\\text{ s}$):',
-            formulaKatex: 'h_1 = \\frac{v_{0y1}^2}{2 g}',
-            substitutionKatex: 'h_1 = \\frac{(30\\text{ m/s})^2}{2 \\cdot 10\\text{ m/s}^2} = \\frac{900}{20} = \\mathbf{\\textcolor{#34d399}{45\\text{ m}}}',
+            explanation: 'En la altura máxima la componente vertical de la velocidad se anula: $v_{y1}(t_{\\text{sub}}) = v_{0y1} - g t_{\\text{sub}} = 0 \\implies t_{\\text{sub}} = v_{0y1}/g = 30/10 = 3\\text{ s}$. Sustituyendo $t_{\\text{sub}}$ en la ecuación horaria vertical $y_1(t) = v_{0y1} t - \\frac{1}{2} g t^2$:',
+            formulaKatex: 't_{\\text{sub}} = \\frac{v_{0y1}}{g} = 3\\text{ s}, \\quad h_1 = y_1(t_{\\text{sub}}) = v_{0y1} t_{\\text{sub}} - \\frac{1}{2} g t_{\\text{sub}}^2',
+            substitutionKatex: 'h_1 = (30\\text{ m/s})(3\\text{ s}) - \\frac{1}{2}(10\\text{ m/s}^2)(3\\text{ s})^2 = 90 - 45 = \\mathbf{\\textcolor{#34d399}{45\\text{ m}}}',
             resultKatex: 'h_1 = 45\\text{ m}',
             didacticNotes: [
-              'Coincide exactamente con la respuesta oficial de la cátedra: $h_1 = 45\\text{ m}$.',
-              'Comprobación horaria: $y_1(3) = 30(3) - 5(3)^2 = 90 - 45 = 45\\text{ m}$.'
+              'Coincide exactamente con la respuesta oficial de la cátedra: $h_1 = 45\\text{ m}$.'
             ],
             keyTakeaway: 'La primera flecha alcanza una altura máxima de $45\\text{ m}$ a los $3\\text{ s}$ de vuelo.'
           }
@@ -5671,12 +5764,11 @@ d) Demuestre que los disparos con el mismo módulo de la velocidad inicial y con
           {
             stepNumber: 2,
             title: 'Componente Vertical y Altura Máxima h₂',
-            explanation: 'Con $\\beta = 53^\\circ$, la componente vertical es $v_{0y2} = v_0 \\sin(53^\\circ) = 50 \\cdot 0{,}8 = 40\\text{ m/s}$. El vértice se alcanza a los $t_{\\text{sub2}} = 40/10 = 4\\text{ s}$:',
-            formulaKatex: 'h_2 = \\frac{v_{0y2}^2}{2 g}',
-            substitutionKatex: 'h_2 = \\frac{(40\\text{ m/s})^2}{2 \\cdot 10\\text{ m/s}^2} = \\frac{1600}{20} = \\mathbf{\\textcolor{#34d399}{80\\text{ m}}}',
+            explanation: 'Con $\\beta = 53^\\circ$, la componente vertical es $v_{0y2} = v_0 \\sin(53^\\circ) = 50 \\cdot 0{,}8 = 40\\text{ m/s}$. De $v_{y2}(t_{\\text{sub2}}) = v_{0y2} - g t_{\\text{sub2}} = 0$ despejamos $t_{\\text{sub2}} = 40/10 = 4\\text{ s}$ y sustituimos en $y_2(t) = v_{0y2} t - \\frac{1}{2} g t^2$:',
+            formulaKatex: 't_{\\text{sub2}} = \\frac{v_{0y2}}{g} = 4\\text{ s}, \\quad h_2 = y_2(t_{\\text{sub2}}) = v_{0y2} t_{\\text{sub2}} - \\frac{1}{2} g t_{\\text{sub2}}^2',
+            substitutionKatex: 'h_2 = (40\\text{ m/s})(4\\text{ s}) - \\frac{1}{2}(10\\text{ m/s}^2)(4\\text{ s})^2 = 160 - 80 = \\mathbf{\\textcolor{#34d399}{80\\text{ m}}}',
             resultKatex: 'h_2 = 80\\text{ m}',
             didacticNotes: [
-              'Comprobación horaria: $y_2(4) = 40(4) - 5(4)^2 = 160 - 80 = 80\\text{ m}$.',
               'El tiempo de vuelo total es el doble del tiempo de ascenso: $2 \\cdot 4\\text{ s} = 8\\text{ s}$, cerrando perfectamente la consistencia con el enunciado.'
             ],
             keyTakeaway: 'La segunda flecha alcanza $h_2 = 80\\text{ m}$ a los $4\\text{ s}$ de vuelo.'
@@ -5746,9 +5838,9 @@ d) Demuestre que los disparos con el mismo módulo de la velocidad inicial y con
       text: "La propiedad de los ángulos complementarios es una de las preguntas teóricas favoritas en los parciales de UTN. Recuerden siempre que para un mismo módulo v₀, el tiro rasante (ángulo menor a 45°) tarda MENOS tiempo en llegar al blanco que el tiro elevado (ángulo mayor a 45°), aunque ambos impacten con exactitud milimétrica en el mismo lugar.",
     },
     referenceFormula: {
-      formula: "X = \\frac{v_0^2 \\sin(2\\alpha)}{g}, \\quad h_{\\text{máx}} = \\frac{v_{0y}^2}{2g}",
-      title: "Alcance Balístico Horizontal y Vértice de Tiro Oblicuo",
-      canonPage: "Deducida de las ecuaciones del MRUV (pág. 6)",
+      formula: "x(t) = x_0 + v_x t, \\quad y(t) = y_0 + v_{0y} t + \\frac{1}{2} a_y t^2, \\quad v_y(t) = v_{0y} + a_y t",
+      title: "Ecuaciones Horarias de Tiro Oblicuo (MRU Horizontal y MRUV Vertical)",
+      canonPage: "Página 6 de 37",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
     examTraps: [
@@ -5805,6 +5897,11 @@ b) la altura h del acantilado;
 c) la distancia entre el avión y el blanco en el instante del impacto;
 d) la distancia d entre el blanco y la costa acantilada;
 e) la distancia recorrida por el avión durante el tiempo de vuelo de la bomba.`,
+    strategy: {
+      phenomenon: 'Tiro horizontal desde $v_0$ constante del avión: al soltarse, la bomba conserva $v_x = v_0$ (MRU) mientras cae libremente ($v_{0y} = 0$), manteniéndose siempre debajo del avión.',
+      referenceSystem: 'Nivel del mar en $y = 0$, $+y$ hacia arriba, $+x$ en el sentido de vuelo ($v_0 = 180\\text{ m/s}$), origen $x = 0$ al soltar la bomba y $|g| = 10\\text{ m/s}^2$.',
+      roadmap: 'Hallar $t_B$ de los primeros $2000\\text{ m}$ y sumar $0{,}2\\text{ s}$ → calcular caída total $H$ y restar $2000\\text{ m}$ para $h$ → hallar avances horizontales $AC$ y $OC$.',
+    },
     initialData: [
       {
         label: 'Altura del avión sobre la meseta del acantilado',
@@ -6107,6 +6204,11 @@ e) la distancia recorrida por el avión durante el tiempo de vuelo de la bomba.`
 a) ¿se salvará el gato del impacto?
 b) ¿Qué sucedería si la velocidad del proyectil se duplicara?
 c) Si el gato sube a una rama superior ubicada a una altura 2 h, ¿con qué ángulo habrá que apuntarle para impactarlo, considerando que se deja caer en el instante del disparo?`,
+    strategy: {
+      phenomenon: 'Superposición de Galileo en el problema del cazador: tanto el proyectil como el blanco caen verticalmente la misma distancia $\\frac{1}{2}gt^2$ respecto de la línea de mira recta.',
+      referenceSystem: 'Origen $(0, 0)$ en el rifle, $+x$ hacia la base del árbol ($x = d$), $+y$ vertical hacia arriba ($y_G(0) = h$) y puntería $\\tan\\alpha = h/d$.',
+      roadmap: 'Despejar $t = d / (v_0\\cos\\alpha)$ de $x_B(t) = d$ → evaluar $y_B(t)$ y verificar igualdad con $y_G(t) = h - \\frac{1}{2}gt^2$ → analizar $2v_0$ y nueva altura $2h$.',
+    },
     initialData: [
       {
         label: 'Distancia horizontal al árbol',
@@ -6316,6 +6418,11 @@ c) Si el gato sube a una rama superior ubicada a una altura 2 h, ¿con qué áng
     statement: `Diga cuáles vectores de la figura pueden representar:
 a) la velocidad, la aceleración, la componente normal de la aceleración y la componente tangencial de la aceleración;
 b) ídem si el movimiento es retardado y el sentido de desplazamiento es de izquierda a derecha.`,
+    strategy: {
+      phenomenon: 'Descomposición intrínseca de Frenet-Serret (Resumen pág. 7): $\\vec{v}$ es siempre tangente a la curva, $\\vec{a}_n$ apunta hacia la concavidad, $\\vec{a}_t$ es colineal con $\\vec{v}$ (opuesta si frena) y $\\vec{a} = \\vec{a}_t + \\vec{a}_n$.',
+      referenceSystem: 'Base intrínseca móvil $(\\hat{\\tau}, \\hat{n})$ centrada en la partícula sobre la trayectoria curva, con sentido de avance izquierda a derecha en el inciso b).',
+      roadmap: 'Identificar tangentes ($1, 5$) y normal cóncava ($7$) → ubicar $\\vec{a} = \\vec{a}_t + \\vec{a}_n$ en el cuadrante cóncavo ($6, 7, 8$) → fijar sentido de marcha para aislar $\\vec{v} = 1$, $\\vec{a}_t = 5$ y $\\vec{a} = 6$.',
+    },
     initialData: [
       {
         label: 'Tipo de trayectoria',
@@ -6529,6 +6636,11 @@ b) ídem si el movimiento es retardado y el sentido de desplazamiento es de izqu
     statement: `Se dispara un proyectil desde el piso con una velocidad de 60 m/s formando un ángulo de 53° con la horizontal. Halle el radio de curvatura de la trayectoria:
 a) en la altura máxima;
 b) en el instante inicial.`,
+    strategy: {
+      phenomenon: 'Radio de curvatura instantáneo en un tiro oblicuo: en cualquier punto de la parábola, la aceleración normal es la proyección de $\\vec{g}$ perpendicular a $\\vec{v}$ y cumple $a_n = v^2 / R$.',
+      referenceSystem: 'Ejes cartesianos $(x, y)$ con $+y$ hacia arriba y base intrínseca $(\\hat{\\tau}, \\hat{n})$ en cada punto, con $|g| = 10\\text{ m/s}^2$ y terna $3$-$4$-$5$ ($53^\\circ$).',
+      roadmap: 'En el vértice tomar $v = v_{0x}$ y $a_n = g$ para despejar $R$ → en $t = 0$ tomar $v = v_0$ y proyectar $a_n = g\\cos 53^\\circ$ para hallar $R_0$.',
+    },
     initialData: [
       {
         label: 'Rapidez de disparo inicial',
@@ -6729,6 +6841,11 @@ b) en el instante inicial.`,
     statement: `Un punto material describe una trayectoria circunferencial de 3 metros de radio con rapidez constante. Sabiendo que barre un ángulo de $30^\\circ$ en $0{,}5\\text{ segundos}$, calcule:
 a) la velocidad angular y el período;
 b) la velocidad tangencial y la aceleración.`,
+    strategy: {
+      phenomenon: 'Movimiento Circular Uniforme (MCU): al ser constante la rapidez, la aceleración tangencial es nula ($a_t = 0$) y toda la aceleración es normal o centrípeta ($a_n = \\omega^2 R$).',
+      referenceSystem: 'Trayectoria circular de radio $R = 3\\text{ m}$, ángulos medidos en radianes ($30^\\circ = \\pi/6\\text{ rad}$) y dirección centrípeta hacia el centro.',
+      roadmap: 'Pasar $\\Delta\\alpha$ a radianes y hallar $\\omega = \\Delta\\alpha / \\Delta t$ → calcular $T = 2\\pi/\\omega$ → obtener $|\\vec{v}| = \\omega R$ y $|\\vec{a}| = a_n = \\omega^2 R$.',
+    },
     initialData: [
       {
         label: 'Radio de la trayectoria circunferencial',
@@ -6946,6 +7063,11 @@ b) la velocidad tangencial y la aceleración.`,
     difficulty: 'Intermedio',
     tags: ['Movimiento Circular', 'MCU', 'Problemas de Encuentro', 'Reloj Analógico', 'Velocidad Angular'],
     statement: `Un reloj marca las 12 hs. Hallar a qué hora las agujas horaria y minutera del reloj se vuelven a superponer.`,
+    strategy: {
+      phenomenon: 'Encuentro angular de dos movimientos circulares uniformes (MCU): el minutero vuelve a alcanzar a la aguja horaria cuando le saca exactamente una vuelta completa ($360^\\circ$).',
+      referenceSystem: 'Origen angular $\\theta = 0^\\circ$ en las $12:00$ (vertical superior), sentido horario positivo y tiempo $t$ medido en horas.',
+      roadmap: 'Determinar $\\omega_m = 360^\\circ/\\text{h}$ y $\\omega_h = 30^\\circ/\\text{h}$ → plantear $\\theta_m(t) = \\theta_h(t) + 360^\\circ$ → despejar $t = 12/11\\text{ h}$ y convertir a hh:mm:ss.',
+    },
     initialData: [
       {
         label: 'Hora de inicio de ambas agujas',
@@ -7124,6 +7246,11 @@ b) la velocidad tangencial y la aceleración.`,
     difficulty: 'Intermedio',
     tags: ['Movimiento Circular', 'Transmisión', 'Poleas y Correas', 'Velocidad Tangencial', 'Frecuencia'],
     statement: `Las poleas de la figura están conectadas por medio de una correa. Si la polea 1 gira con una frecuencia de 60 r.p.m. halle la frecuencia angular de la polea 2 y la velocidad del punto A. Datos: $r_1 = 10\\text{ cm}$; $r_2 = 2\\text{ cm}$.`,
+    strategy: {
+      phenomenon: 'Transmisión por correa inextensible sin deslizamiento: todos los puntos de la correa y de las periferias de ambas poleas tienen la misma rapidez tangencial ($v_1 = v_2$).',
+      referenceSystem: 'Radios en centímetros ($r_1 = 10\\text{ cm}$, $r_2 = 2\\text{ cm}$) y conversión de r.p.m. a $\\text{s}^{-1}$ para el módulo de $\\vec{v}_A$.',
+      roadmap: 'Imponer $f_1 r_1 = f_2 r_2$ para hallar $f_2$ → pasar $f_1$ a $\\text{rev/s}$ y obtener $\\omega_1 = 2\\pi f_1$ → calcular $|\\vec{v}_A| = \\omega_1 r_1$.',
+    },
     initialData: [
       {
         label: 'Radio de la polea motriz 1',
@@ -7311,6 +7438,11 @@ b) la velocidad tangencial y la aceleración.`,
     difficulty: 'Intermedio',
     tags: ['Movimiento Circular', 'Engranajes', 'Cremallera', 'Mecanismos', 'Velocidad Angular'],
     statement: `Para el mecanismo de la figura, sabiendo que el engranaje 1 gira a razón de 50 vueltas por segundo, halle: a) la velocidad angular del engranaje 2; b) la velocidad de la cremallera. Datos: $r_1 = 3\\text{ cm}$; $r_2 = 15\\text{ cm}$.`,
+    strategy: {
+      phenomenon: 'Acoplamiento engranaje–engranaje–cremallera sin deslizamiento: en cada contacto dentado coinciden las velocidades tangenciales primitivas ($\\omega_1 r_1 = \\omega_2 r_2 = v_{\\text{cremallera}}$).',
+      referenceSystem: 'Radios expresados en metros para obtener la rapidez lineal en $\\text{m/s}$, con frecuencia $f_1 = 50\\text{ s}^{-1}$.',
+      roadmap: 'Calcular $\\omega_1 = 2\\pi f_1$ → aplicar $\\omega_1 r_1 = \\omega_2 r_2$ para despejar $\\omega_2$ → calcular $|v| = \\omega_2 r_2$ de la cremallera.',
+    },
     initialData: [
       {
         label: 'Frecuencia de giro del piñón motriz 1',
@@ -7489,6 +7621,11 @@ b) la velocidad tangencial y la aceleración.`,
 a) la velocidad de la persona respecto de la tierra;
 b) la velocidad del tren respecto del automóvil;
 c) la velocidad del automóvil respecto de la persona.`,
+    strategy: {
+      phenomenon: 'Transformación de velocidades de Galileo en 1D (Resumen pág. 6): la velocidad absoluta es $\\vec{v}_{m-t} = \\vec{v}_{m-a} + \\vec{v}_{a-t}$ y la relativa entre dos móviles es $\\vec{v}_{1/2} = \\vec{v}_{1/0} - \\vec{v}_{2/0}$.',
+      referenceSystem: 'Eje $+X$ fijo a Tierra coincidente con el avance del tren ($v_{T/0} = +50\\text{ km/h}$, $v_{P/T} = -5\\text{ km/h}$, $v_{A/0} = -90\\text{ km/h}$).',
+      roadmap: 'Sumar $v_{P/0} = v_{P/T} + v_{T/0}$ → restar $v_{T/A} = v_{T/0} - v_{A/0}$ → restar $v_{A/P} = v_{A/0} - v_{P/0}$ conservando signos.',
+    },
     initialData: [
       {
         label: 'Velocidad del tren respecto de Tierra',
@@ -7700,6 +7837,11 @@ c) la velocidad de la corriente respecto de la tierra;
 d) la velocidad del bote respecto de la tierra.
 e) ¿En qué dirección debería remar para llegar a la otra orilla en B y cuánto tiempo tardaría?
 f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la corriente para alcanzar la otra orilla en B.`,
+    strategy: {
+      phenomenon: 'Composición fluvial de velocidades de Galileo en 2D ($\\vec{v}_{b/T} = \\vec{v}_{b/a} + \\vec{v}_{a/T}$): el cruce transversal depende solo de $v_y$, y para anular la deriva debemos orientar la proa aguas arriba ($\\sin\\beta = v_c/v_b < 1$).',
+      referenceSystem: 'Eje $+X$ aguas abajo paralelo a la orilla ($v_c$), eje $+Y$ perpendicular cruzando hacia $B$ (ancho $a = 54\\text{ m}$).',
+      roadmap: 'Calcular $t_{AB} = a/v_b$ → mantener $v_y$ con corriente para $t_{AC}$ y despejar $v_c = d/t_{AC}$ → componer $|\\vec{v}_{B/T}|$ e imponer $v_{x,\\text{net}} = 0$ para $\\beta$ y $t\'_{AB}$.',
+    },
     initialData: [
       {
         label: 'Ancho del río / embalse',
@@ -7840,7 +7982,7 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
             resultKatex: 'v_c = 0{,}5\\text{ m/s}',
             didacticNotes: [
               'La corriente fluye paralelamente a las orillas con velocidad constante $v_c = 0{,}5\\text{ m/s} = 1{,}8\\text{ km/h}$.',
-              'El vector de arrastre es $\\vec{v}_c = 0{,}5\\text{ m/s} \\,\\hat{i}$.'
+              'El vector de arrastre es $\\vec{v}_c = 0{,}5\\text{ m/s} \\,\\check{i}$.'
             ],
             keyTakeaway: 'vc = 0,5 m/s.'
           }
@@ -7854,8 +7996,8 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
           {
             stepNumber: 1,
             title: 'Composición Vectorial 2D y Teorema de Pitágoras',
-            explanation: 'La velocidad del bote respecto de la Tierra es la suma vectorial de su velocidad respecto del agua ($\\vec{v}_{b/a} = 1{,}8\\hat{j}$) más la de la corriente ($\\vec{v}_c = 0{,}5\\hat{i}$):',
-            formulaKatex: '\\vec{v}_{B/T} = v_c \\hat{i} + v_b \\hat{j} = (0{,}5 \\hat{i} + 1{,}8 \\hat{j})\\text{ m/s}',
+            explanation: 'La velocidad del bote respecto de la Tierra es la suma vectorial de su velocidad respecto del agua ($\\vec{v}_{b/a} = 1{,}8\\check{j}$) más la de la corriente ($\\vec{v}_c = 0{,}5\\check{i}$):',
+            formulaKatex: '\\vec{v}_{B/T} = v_c \\check{i} + v_b \\check{j} = (0{,}5 \\check{i} + 1{,}8 \\check{j})\\text{ m/s}',
             substitutionKatex: '|\\vec{v}_{B/T}| = \\sqrt{v_c^2 + v_b^2} = \\sqrt{0{,}5^2 + 1{,}8^2} = \\sqrt{0{,}25 + 3{,}24} = \\sqrt{3{,}49} \\approx \\mathbf{\\textcolor{#34d399}{1{,}87\\text{ m/s}}}',
             resultKatex: '|\\vec{v}_{B/T}| = 1{,}87\\text{ m/s}',
             didacticNotes: [
@@ -7988,6 +8130,11 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
     difficulty: 'Intermedio',
     tags: ['Movimiento Relativo', 'Navegación Aérea', 'Viento Cruzado', 'Vectores 2D', 'Galileo'],
     statement: `Un avión vuela hacia un punto situado a 780 km al Este del punto de partida. El viento sopla del Noroeste a 60 km/h. El piloto quiere llegar al cabo de tres horas. ¿Cuál debe ser la velocidad del avión respecto del aire en módulo y dirección?`,
+    strategy: {
+      phenomenon: 'Navegación aérea con composición de Galileo: la velocidad respecto de Tierra buscada es $\\vec{v}_{A/T} = \\vec{v}_{A/\\text{aire}} + \\vec{v}_{V/T}$, por lo que el rumbo respecto del aire surge de restar $\\vec{v}_{V/T}$.',
+      referenceSystem: 'Eje $+X$ hacia el Este y eje $+Y$ hacia el Norte; un viento "del Noroeste" apunta hacia el Sureste ($-45^\\circ$ respecto al Este).',
+      roadmap: 'Hallar $\\vec{v}_{A/T} = 780\\text{ km}/3\\text{ h}\\,\\check{i}$ → descomponer $\\vec{v}_{V/T}$ a $-45^\\circ$ → restar $\\vec{v}_{A/V} = \\vec{v}_{A/T} - \\vec{v}_{V/T}$ y hallar módulo y ángulo.',
+    },
     initialData: [
       {
         label: 'Distancia al Este respecto del punto de partida',
@@ -8067,8 +8214,8 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
             stepNumber: 1,
             title: 'Velocidad Respecto de Tierra Requerida',
             explanation: 'Para recorrer $\\Delta x = 780\\text{ km}$ hacia el Este en $\\Delta t = 3\\text{ h}$, la velocidad terrestre (velocidad del avión respecto de la Tierra) debe ser constante y puramente horizontal hacia el Este:',
-            formulaKatex: '\\vec{v}_{A/T} = \\frac{\\Delta \\vec{r}}{\\Delta t} = \\frac{780\\text{ km}}{3\\text{ h}} \\hat{i} = \\mathbf{\\textcolor{#10b981}{260\\text{ km/h} \\,\\hat{i}}}',
-            resultKatex: '\\vec{v}_{A/T} = 260\\text{ km/h} \\,\\hat{i}',
+            formulaKatex: '\\vec{v}_{A/T} = \\frac{\\Delta \\vec{r}}{\\Delta t} = \\frac{780\\text{ km}}{3\\text{ h}} \\check{i} = \\mathbf{\\textcolor{#10b981}{260\\text{ km/h} \\,\\check{i}}}',
+            resultKatex: '\\vec{v}_{A/T} = 260\\text{ km/h} \\,\\check{i}',
             didacticNotes: [
               'En el sistema cartesiano: eje X hacia el Este (+X), eje Y hacia el Norte (+Y).',
               'La componente vertical respecto de Tierra debe ser estrictamente cero: $v_{y, A/T} = 0$.'
@@ -8079,9 +8226,9 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
             stepNumber: 2,
             title: 'Descomposición del Vector Viento del Noroeste',
             explanation: 'Un viento que sopla "del Noroeste" significa que proviene del NO y se desplaza hacia el Sureste ($45^\\circ$ por debajo del Este, es decir, $-45^\\circ$ respecto a $+X$):',
-            formulaKatex: '\\vec{v}_{V/T} = 60 \\cos(-45^\\circ) \\hat{i} + 60 \\sin(-45^\\circ) \\hat{j} = 60 \\frac{\\sqrt{2}}{2} \\hat{i} - 60 \\frac{\\sqrt{2}}{2} \\hat{j}',
-            substitutionKatex: '\\vec{v}_{V/T} = 30\\sqrt{2} \\hat{i} - 30\\sqrt{2} \\hat{j} \\approx \\mathbf{\\textcolor{#38bdf8}{42{,}426 \\hat{i} - 42{,}426 \\hat{j}\\text{ km/h}}}',
-            resultKatex: '\\vec{v}_{V/T} = (42{,}43 \\hat{i} - 42{,}43 \\hat{j})\\text{ km/h}',
+            formulaKatex: '\\vec{v}_{V/T} = 60 \\cos(-45^\\circ) \\check{i} + 60 \\sin(-45^\\circ) \\check{j} = 60 \\frac{\\sqrt{2}}{2} \\check{i} - 60 \\frac{\\sqrt{2}}{2} \\check{j}',
+            substitutionKatex: '\\vec{v}_{V/T} = 30\\sqrt{2} \\check{i} - 30\\sqrt{2} \\check{j} \\approx \\mathbf{\\textcolor{#38bdf8}{42{,}426 \\check{i} - 42{,}426 \\check{j}\\text{ km/h}}}',
+            resultKatex: '\\vec{v}_{V/T} = (42{,}43 \\check{i} - 42{,}43 \\check{j})\\text{ km/h}',
             didacticNotes: [
               '¡Atención a la terminología meteorológica! Decir que el viento viene DEL Noroeste implica que empuja HACIA el Sureste.',
               'El viento empuja al avión $42{,}43\\text{ km/h}$ hacia el Este y $42{,}43\\text{ km/h}$ hacia el Sur.'
@@ -8100,8 +8247,8 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
             title: 'Ley de Composición de Velocidades de Galileo',
             explanation: 'La velocidad del avión respecto de Tierra es la suma de la velocidad del avión respecto del aire más la del viento: $\\vec{v}_{A/T} = \\vec{v}_{A/V} + \\vec{v}_{V/T}$. Despejamos la velocidad respecto del aire:',
             formulaKatex: '\\vec{v}_{A/V} = \\vec{v}_{A/T} - \\vec{v}_{V/T}',
-            substitutionKatex: '\\vec{v}_{A/V} = (260 - 42{,}426)\\hat{i} + (0 - (-42{,}426))\\hat{j} = \\mathbf{\\textcolor{#fbbf24}{217{,}574 \\hat{i} + 42{,}426 \\hat{j}\\text{ km/h}}}',
-            resultKatex: '\\vec{v}_{A/V} = (217{,}57 \\hat{i} + 42{,}43 \\hat{j})\\text{ km/h}',
+            substitutionKatex: '\\vec{v}_{A/V} = (260 - 42{,}426)\\check{i} + (0 - (-42{,}426))\\check{j} = \\mathbf{\\textcolor{#fbbf24}{217{,}574 \\check{i} + 42{,}426 \\check{j}\\text{ km/h}}}',
+            resultKatex: '\\vec{v}_{A/V} = (217{,}57 \\check{i} + 42{,}43 \\check{j})\\text{ km/h}',
             didacticNotes: [
               'Para compensar el viento que lo empuja al Sur, el piloto debe apuntar hacia el Norte (+Y).',
               'Como el viento ya colabora empujando hacia el Este, la componente de motor en X necesaria es menor a 260 km/h (217,57 km/h).'
@@ -8205,6 +8352,11 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
     difficulty: 'Intermedio',
     tags: ['Movimiento Relativo', 'Lluvia y Ventanilla', 'Trigonometría', 'Vectores Relativos', 'Tren'],
     statement: `Un pasajero de un tren detenido en la estación se encuentra sentado junto a una ventanilla y observa que las gotas de lluvia dejan trazas verticales sobre el vidrio. Cuando el tren avanza a una velocidad de 50 km/h las trazas de las gotas forman un ángulo de 40° con la vertical. ¿Con qué velocidad llegan las gotas de lluvia a la ventanilla?`,
+    strategy: {
+      phenomenon: 'Velocidad relativa 2D por transformación de Galileo ($\\vec{v}_{L/T} = \\vec{v}_{L/0} - \\vec{v}_{T/0}$): con el tren quieto la lluvia es puramente vertical, y al avanzar aparece una componente horizontal $-v_T\\check{i}$.',
+      referenceSystem: 'Eje $+X$ en el sentido de avance del tren ($\\vec{v}_{T/0} = 50\\text{ km/h}\\,\\check{i}$) y eje $+Y$ vertical hacia arriba; $\\theta = 40^\\circ$ medido respecto de la vertical.',
+      roadmap: 'Identificar $\\vec{v}_{L/0} = -v_L\\check{j}$ → restar $\\vec{v}_{T/0}$ → usar $\\tan 40^\\circ = v_T/v_L$ para la velocidad de caída $v_L$ y Pitágoras para $v_{\\text{rel}}$.',
+    },
     initialData: [
       {
         label: 'Orientación de las trazas con el tren detenido',
@@ -8267,8 +8419,8 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
             stepNumber: 1,
             title: 'Interpretación Física del Tren Detenido (Condición de Reposo)',
             explanation: 'Cuando el tren está detenido ($v_T = 0$), el observador en la ventanilla comparte el sistema de referencia de la Tierra. Dado que las gotas dejan trazas perfectamente verticales, su velocidad respecto de la Tierra no tiene componente horizontal:',
-            formulaKatex: '\\vec{v}_{L/0} = -v_L \\hat{j}',
-            resultKatex: '\\vec{v}_{L/0} = -v_L \\hat{j}',
+            formulaKatex: '\\vec{v}_{L/0} = -v_L \\check{j}',
+            resultKatex: '\\vec{v}_{L/0} = -v_L \\check{j}',
             didacticNotes: [
               'No hay viento horizontal apreciable en la atmósfera exterior.',
               'Las gotas caen verticalmente con velocidad constante $v_L$ (velocidad terminal).'
@@ -8278,9 +8430,9 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
           {
             stepNumber: 2,
             title: 'Transformación de Galileo al Sistema del Tren en Marcha',
-            explanation: 'Cuando el tren avanza horizontalmente a $\\vec{v}_{T/0} = 50\\text{ km/h} \\,\\hat{i}$, la velocidad de las gotas respecto del tren es la resta vectorial:',
-            formulaKatex: '\\vec{v}_{L/T} = \\vec{v}_{L/0} - \\vec{v}_{T/0} = -v_T \\hat{i} - v_L \\hat{j} = -50 \\hat{i} - v_L \\hat{j}',
-            resultKatex: '\\vec{v}_{L/T} = -50 \\hat{i} - v_L \\hat{j}',
+            explanation: 'Cuando el tren avanza horizontalmente a $\\vec{v}_{T/0} = 50\\text{ km/h} \\,\\check{i}$, la velocidad de las gotas respecto del tren es la resta vectorial:',
+            formulaKatex: '\\vec{v}_{L/T} = \\vec{v}_{L/0} - \\vec{v}_{T/0} = -v_T \\check{i} - v_L \\check{j} = -50 \\check{i} - v_L \\check{j}',
+            resultKatex: '\\vec{v}_{L/T} = -50 \\check{i} - v_L \\check{j}',
             didacticNotes: [
               'Para el pasajero en la ventanilla, el aire y la lluvia parecen venirle de frente con componente horizontal $-50\\text{ km/h}$.',
               'El vector forma un ángulo $\\theta = 40^\\circ$ con la vertical.'
@@ -8387,6 +8539,11 @@ f) Muestre que el módulo de la velocidad del bote debe ser mayor que la de la c
 a) Escriba las ecuaciones de posición $x_1(t)$ y $x_2(t)$ adoptando como origen la estación A.
 b) Calcule el instante de encuentro $t_e$ de ambos trenes.
 c) Determine la posición respecto de la estación A en la que se cruzan.`,
+    strategy: {
+      phenomenon: 'Encuentro rectilíneo en sentidos opuestos de un tren en MRUV desde el reposo contra otro en MRU: la condición $x_1(t_e) = x_2(t_e)$ conduce a una ecuación cuadrática.',
+      referenceSystem: 'Origen $x = 0$ en la Estación $A$, eje $+x$ hacia la Estación $B$ ($x_{02} = 1200\\text{ m}$, $v_2 = -25\\text{ m/s}$) y $t_0 = 0$ simultáneo.',
+      roadmap: 'Escribir $x_1(t)$ (MRUV) y $x_2(t)$ (MRU) → igualar $x_1(t_e) = x_2(t_e)$ y resolver la cuadrática tomando $t_e > 0$ → evaluar $x_1(t_e)$.',
+    },
     initialData: [
       {
         label: 'Distancia entre estaciones',

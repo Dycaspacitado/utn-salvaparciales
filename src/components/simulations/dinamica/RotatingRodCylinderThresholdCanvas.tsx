@@ -15,7 +15,7 @@ export const RotatingRodCylinderThresholdCanvas: React.FC<Props> = ({ config }) 
   const theme = isDark ? 'dark' : 'light';
 
   // States
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [angle, setAngle] = useState<number>(0); // radians
   const [showHud, setShowHud] = useState<boolean>(true);
   const [viewMode, setViewMode] = useState<'physical' | 'dcl'>('physical');
@@ -77,14 +77,28 @@ export const RotatingRodCylinderThresholdCanvas: React.FC<Props> = ({ config }) 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
-    const centerX = width / 2 - (viewMode === 'physical' ? 30 : 0);
-    const centerY = height / 2;
-    const radiusPx = 160;
+    const sceneBottom = isCompact && showHud ? height - 130 : height;
+    const centerX = isCompact ? width / 2 : width / 2 - (viewMode === 'physical' ? 30 : 0);
+    const centerY = isCompact ? sceneBottom / 2 : height / 2;
+    const radiusPx = isCompact ? Math.min(115, Math.min(width - 64, sceneBottom - 64) / 2) : 160;
 
     if (viewMode === 'physical') {
       // Circular trajectory
@@ -160,100 +174,113 @@ export const RotatingRodCylinderThresholdCanvas: React.FC<Props> = ({ config }) 
         labelOffset: 14,
       });
     } else {
-      // DCL VIEW: Isolated Points A and B side by side
-      const leftX = width / 2 - 160;
-      const rightX = width / 2 + 160;
-      const cy = showHud ? Math.max(height * 0.61, 315) : height / 2 - 20;
+      // DCL VIEW: Isolated Points A and B
+      const leftX = isCompact ? width / 2 : width / 2 - 160;
+      const rightX = isCompact ? width / 2 : width / 2 + 160;
+      const cyA = isCompact ? sceneBottom * 0.23 : showHud ? Math.max(height * 0.61, 315) : height / 2 - 20;
+      const cyB = isCompact ? sceneBottom * 0.68 : cyA;
 
       // Point A (Zenith, top)
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = isCompact ? 'bold 11.5px sans-serif' : 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Punto A (Cénit - Varilla Vertical Hacia Arriba)', leftX, cy - 136);
+      ctx.fillText('Punto A (Cénit - Arriba)', leftX, isCompact ? cyA - 42 : cyA - 136);
 
       // Cylinder body
       ctx.fillStyle = isDark ? 'rgba(245, 158, 11, 0.3)' : 'rgba(245, 158, 11, 0.2)';
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 2;
-      ctx.fillRect(leftX - 30, cy - 15, 60, 30);
-      ctx.strokeRect(leftX - 30, cy - 15, 60, 30);
+      ctx.beginPath();
+      ctx.rect(leftX - 30, cyA - 14, 60, 28);
+      ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-      ctx.font = 'bold 11px sans-serif';
-      ctx.fillText('m = 2.25 kg', leftX, cy + 4);
+      ctx.font = 'bold 10.5px sans-serif';
+      ctx.fillText('m = 2.25 kg', leftX, cyA + 4);
 
-      // Forces at A:
-      // Weight P = 22.5 N downward (toward center)
-      drawVectorArrow(ctx, leftX - 12, cy + 15, leftX - 12, cy + 15 + 45, '#f87171', 'P = 22.5 N', {
+      drawVectorArrow(ctx, leftX - 12, cyA + 14, leftX - 12, cyA + 14 + (isCompact ? 32 : 45), '#f87171', 'P = 22.5 N', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
-      // Stopper force TA = 50 N downward (toward center)
-      drawVectorArrow(ctx, leftX + 12, cy + 15, leftX + 12, cy + 15 + 75, '#38bdf8', 'TA = 50 N', {
+      drawVectorArrow(ctx, leftX + 12, cyA + 14, leftX + 12, cyA + 14 + (isCompact ? 50 : 75), '#38bdf8', 'TA = 50 N', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
 
-      // External kinematic lane for ac
-      drawVectorArrow(ctx, leftX - 65, cy - 25, leftX - 65, cy + 65, '#ef4444', 'ac = ω²·R = 32.2 m/s²', {
-        labelPosition: 'end',
-        labelOffset: 16,
-      });
+      drawVectorArrow(
+        ctx,
+        leftX - (isCompact ? 52 : 65),
+        cyA - 20,
+        leftX - (isCompact ? 52 : 65),
+        cyA + (isCompact ? 38 : 65),
+        '#ef4444',
+        isCompact ? 'ac = 32.2 m/s²' : 'ac = ω²·R = 32.2 m/s²',
+        { labelPosition: 'end', labelOffset: 14 }
+      );
 
       ctx.fillStyle = isDark ? '#cbd5e1' : '#475569';
       ctx.font = '10px monospace';
-      ctx.fillText('Σ Fc = TA + m·g = m·ω²·R', leftX, cy + 115);
-      ctx.fillText('50 N + 22.5 N = 72.5 N', leftX, cy + 132);
+      ctx.fillText('Σ Fc = TA + m·g = m·ω²·R (72.5 N)', leftX, isCompact ? cyA + 90 : cyA + 115);
+      if (!isCompact) ctx.fillText('50 N + 22.5 N = 72.5 N', leftX, cyA + 132);
 
       // Point B (Nadir, bottom)
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = isCompact ? 'bold 11.5px sans-serif' : 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Punto B (Nadir - Varilla Vertical Hacia Abajo)', rightX, cy - 136);
+      ctx.fillText('Punto B (Nadir - Abajo)', rightX, isCompact ? cyB - 66 : cyB - 136);
 
       ctx.fillStyle = isDark ? 'rgba(245, 158, 11, 0.3)' : 'rgba(245, 158, 11, 0.2)';
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 2;
-      ctx.fillRect(rightX - 30, cy - 15, 60, 30);
-      ctx.strokeRect(rightX - 30, cy - 15, 60, 30);
+      ctx.beginPath();
+      ctx.rect(rightX - 30, cyB - 14, 60, 28);
+      ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-      ctx.font = 'bold 11px sans-serif';
-      ctx.fillText('m = 2.25 kg', rightX, cy + 4);
+      ctx.font = 'bold 10.5px sans-serif';
+      ctx.fillText('m = 2.25 kg', rightX, cyB + 4);
 
-      // Forces at B:
-      // Weight P = 22.5 N downward (away from center)
-      drawVectorArrow(ctx, rightX, cy + 15, rightX, cy + 15 + 45, '#f87171', 'P = 22.5 N', {
+      drawVectorArrow(ctx, rightX, cyB + 14, rightX, cyB + 14 + (isCompact ? 32 : 45), '#f87171', 'P = 22.5 N', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
-      // Stopper force TB = 95 N upward (toward center)
-      drawVectorArrow(ctx, rightX, cy - 15, rightX, cy - 15 - 85, '#38bdf8', 'TB = 95 N', {
+      drawVectorArrow(ctx, rightX, cyB - 14, rightX, cyB - 14 - (isCompact ? 42 : 85), '#38bdf8', 'TB = 95 N', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
 
-      // External kinematic lane for ac
-      drawVectorArrow(ctx, rightX + 65, cy + 30, rightX + 65, cy - 55, '#ef4444', 'ac = ω²·R = 32.2 m/s²', {
-        labelPosition: 'end',
-        labelOffset: 16,
-      });
+      drawVectorArrow(
+        ctx,
+        rightX + (isCompact ? 52 : 65),
+        cyB + 22,
+        rightX + (isCompact ? 52 : 65),
+        cyB - (isCompact ? 35 : 55),
+        '#ef4444',
+        isCompact ? 'ac = 32.2 m/s²' : 'ac = ω²·R = 32.2 m/s²',
+        { labelPosition: 'end', labelOffset: 14 }
+      );
 
       ctx.fillStyle = isDark ? '#cbd5e1' : '#475569';
       ctx.font = '10px monospace';
-      ctx.fillText('Σ Fc = TB - m·g = m·ω²·R', rightX, cy + 115);
-      ctx.fillText('95 N - 22.5 N = 72.5 N', rightX, cy + 132);
+      ctx.fillText('Σ Fc = TB - m·g = m·ω²·R (72.5 N)', rightX, isCompact ? cyB + 74 : cyB + 115);
+      if (!isCompact) ctx.fillText('95 N - 22.5 N = 72.5 N', rightX, cyB + 132);
 
       // Central deduction banner
       ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-      ctx.font = 'bold 11px monospace';
-      ctx.fillText('TB - TA = 2·m·g  ⇒  45 N = 20·m  ⇒  m = 2.25 kg  |  R = 0.82 m', width / 2, cy + 160);
+      ctx.font = isCompact ? 'bold 10px monospace' : 'bold 11px monospace';
+      ctx.fillText(
+        isCompact ? 'TB - TA = 2mg ⇒ m = 2.25 kg | R = 0.82 m' : 'TB - TA = 2·m·g  ⇒  45 N = 20·m  ⇒  m = 2.25 kg  |  R = 0.82 m',
+        width / 2,
+        isCompact ? sceneBottom - 14 : cyB + 160
+      );
     }
 
     // Telemetry HUD
     if (showHud) {
-      const hudW = 240;
-      const hudH = 135;
-      const hudX = width - hudW - 15;
-      const hudY = 15;
+      const hudW = isCompact ? width - 20 : 240;
+      const hudH = isCompact ? 114 : 135;
+      const hudX = isCompact ? 10 : width - hudW - 15;
+      const hudY = isCompact ? height - hudH - 10 : 15;
 
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
@@ -266,22 +293,28 @@ export const RotatingRodCylinderThresholdCanvas: React.FC<Props> = ({ config }) 
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('TELEMETRÍA VARILLA Y TOPE', hudX + 12, hudY + 20);
+      ctx.fillText('TELEMETRÍA VARILLA Y TOPE', hudX + 12, hudY + 19);
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = '10px monospace';
-      ctx.fillText(`Frecuencia: 60 rpm (1.0 Hz)`, hudX + 12, hudY + 40);
-      ctx.fillText(`Velocidad Angular ω: 6.28 rad/s`, hudX + 12, hudY + 58);
-      ctx.fillText(`Fuerza Tope A: 50 N | B: 95 N`, hudX + 12, hudY + 76);
-      ctx.fillText(`Masa m: 2.25 kg`, hudX + 12, hudY + 94);
-      ctx.fillText(`Longitud R: 0.82 m`, hudX + 12, hudY + 112);
+      if (isCompact) {
+        ctx.fillText(`f = 60 rpm (1.0 Hz) | ω = 6.28 rad/s`, hudX + 12, hudY + 38);
+        ctx.fillText(`Tope A: 50 N | Tope B: 95 N`, hudX + 12, hudY + 56);
+        ctx.fillText(`Masa m = 2.25 kg | Longitud R = 0.82 m`, hudX + 12, hudY + 74);
+      } else {
+        ctx.fillText(`Frecuencia: 60 rpm (1.0 Hz)`, hudX + 12, hudY + 40);
+        ctx.fillText(`Velocidad Angular ω: 6.28 rad/s`, hudX + 12, hudY + 58);
+        ctx.fillText(`Fuerza Tope A: 50 N | B: 95 N`, hudX + 12, hudY + 76);
+        ctx.fillText(`Masa m: 2.25 kg`, hudX + 12, hudY + 94);
+        ctx.fillText(`Longitud R: 0.82 m`, hudX + 12, hudY + 112);
+      }
     }  }, [isDark, viewMode, showHud, angle, resizeTick]);
 
   return (
     <div className="w-full flex flex-col items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-slate-900 dark:text-white transition-colors">
       {/* Controls Bar */}
       <div className="w-full flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition"

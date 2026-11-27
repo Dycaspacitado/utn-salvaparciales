@@ -15,7 +15,7 @@ export const ConicalPendulumMotionCanvas: React.FC<Props> = ({ config }) => {
   const theme = isDark ? 'dark' : 'light';
 
   // States
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [anglePhi, setAnglePhi] = useState<number>(0);
   const [showHud, setShowHud] = useState<boolean>(true);
   const [viewMode, setViewMode] = useState<'physical' | 'dcl'>('physical');
@@ -74,15 +74,30 @@ export const ConicalPendulumMotionCanvas: React.FC<Props> = ({ config }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
-    const apexX = width / 2 - (viewMode === 'physical' ? 30 : 0);
-    const apexY = 80;
-    const hPx = 220; // vertical height of cone
-    const rPx = 130; // radius of horizontal circle in pixels
+    const hudHCompact = showHud ? 120 : 0;
+    const sceneBottom = isCompact ? height - hudHCompact - 14 : height;
+    const apexX = isCompact ? width / 2 : width / 2 - (viewMode === 'physical' ? 30 : 0);
+    const apexY = isCompact ? 34 : 80;
+    const hPx = isCompact ? Math.min(180, sceneBottom - 115) : 220; // vertical height of cone
+    const rPx = isCompact ? Math.min(108, width * 0.34) : 130; // radius of horizontal circle in pixels
     const baseCenterY = apexY + hPx;
 
     if (viewMode === 'physical') {
@@ -187,39 +202,38 @@ export const ConicalPendulumMotionCanvas: React.FC<Props> = ({ config }) => {
     } else {
       // DCL VIEW: Flat cross-section of conical pendulum (Item a requested by statement)
       const cx = width / 2;
-      const cy = height / 2;
+      const cy = isCompact ? sceneBottom * 0.44 : height / 2;
 
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = isCompact ? 'bold 11.5px sans-serif' : 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('a) Diagrama de Cuerpo Libre (DCL) de la Masa m', cx, cy - 130);
+      ctx.fillText('a) Diagrama de Cuerpo Libre (DCL) de la Masa m', cx, isCompact ? 22 : cy - 130);
 
       // Mass bob
       ctx.beginPath();
-      ctx.arc(cx, cy, 18, 0, 2 * Math.PI);
+      ctx.arc(cx, cy, isCompact ? 15 : 18, 0, 2 * Math.PI);
       ctx.fillStyle = isDark ? 'rgba(59, 130, 246, 0.3)' : 'rgba(59, 130, 246, 0.2)';
       ctx.strokeStyle = '#3b82f6';
       ctx.lineWidth = 2;
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#60a5fa';
-      ctx.font = 'bold 11px sans-serif';
+      ctx.font = isCompact ? 'bold 10px sans-serif' : 'bold 11px sans-serif';
       ctx.fillText('m = 0.4 kg', cx, cy + 4);
 
       // Tension vector T pointing up and toward rotation axis at 30 deg to vertical
-      const tLen = 115;
-      const tAngleRad = Math.PI / 2 + alphaRad;
+      const tLen = isCompact ? 82 : 115;
       const toTx = cx - tLen * Math.sin(alphaRad);
       const toTy = cy - tLen * Math.cos(alphaRad);
       drawVectorArrow(ctx, cx, cy, toTx, toTy, '#38bdf8', 'T = 4.62 N', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
 
       // Weight P downward: P = mg = 4 N
-      drawVectorArrow(ctx, cx, cy, cx, cy + 85, '#f87171', 'P = m·g = 4 N', {
+      drawVectorArrow(ctx, cx, cy, cx, cy + (isCompact ? 62 : 85), '#f87171', 'P = m·g = 4 N', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
 
       // Components of Tension
@@ -234,7 +248,8 @@ export const ConicalPendulumMotionCanvas: React.FC<Props> = ({ config }) => {
       ctx.setLineDash([]);
       ctx.fillStyle = '#38bdf8';
       ctx.font = '10px monospace';
-      ctx.fillText('Ty = T·cos(30°) = 4.0 N', cx + 65, toTy / 2 + cy / 2);
+      ctx.textAlign = 'left';
+      ctx.fillText('Ty = T·cos(30°) = 4.0 N', cx + 8, toTy / 2 + cy / 2);
 
       // Horizontal Tx = T * sin(30) = 2.31 N (Centripetal force)
       ctx.beginPath();
@@ -246,26 +261,46 @@ export const ConicalPendulumMotionCanvas: React.FC<Props> = ({ config }) => {
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = '#ef4444';
-      ctx.fillText('Tx = T·sen(30°) = m·v²/R', (cx + toTx) / 2, cy + 18);
+      ctx.textAlign = 'center';
+      ctx.fillText(isCompact ? 'Tx = T·sen(30°)' : 'Tx = T·sen(30°) = m·v²/R', (cx + toTx) / 2, cy + 16);
 
       // External kinematic acceleration lane (to the left = toward center)
-      drawVectorArrow(ctx, cx, cy - 65, cx - 75, cy - 65, '#ef4444', 'ac = 5.77 m/s² (Centrípeta)', {
-        labelPosition: 'end',
-        labelOffset: 16,
-      });
+      drawVectorArrow(
+        ctx,
+        cx,
+        cy - (isCompact ? 46 : 65),
+        cx - (isCompact ? 55 : 75),
+        cy - (isCompact ? 46 : 65),
+        '#ef4444',
+        isCompact ? 'ac = 5.77 m/s²' : 'ac = 5.77 m/s² (Centrípeta)',
+        {
+          labelPosition: 'end',
+          labelOffset: 14,
+        }
+      );
 
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-      ctx.font = '11px monospace';
-      ctx.fillText('Eje Y: T·cos(30°) - m·g = 0  ⇒  T = 4 N / 0,866 = 4,6 N', cx, cy + 120);
-      ctx.fillText('Eje X: T·sen(30°) = m·v²/R  ⇒  v = √(g·R·tan 30°) = 2,4 m/s', cx, cy + 138);
+      ctx.font = isCompact ? '10px monospace' : '11px monospace';
+      ctx.textAlign = 'center';
+      const eqY1 = isCompact ? sceneBottom - 30 : cy + 120;
+      ctx.fillText(
+        isCompact ? 'Eje Y: T·cos(30°)=mg ⇒ T = 4.6 N' : 'Eje Y: T·cos(30°) - m·g = 0  ⇒  T = 4 N / 0,866 = 4,6 N',
+        cx,
+        eqY1
+      );
+      ctx.fillText(
+        isCompact ? 'Eje X: T·sen(30°)=mv²/R ⇒ v = 2.4 m/s' : 'Eje X: T·sen(30°) = m·v²/R  ⇒  v = √(g·R·tan 30°) = 2,4 m/s',
+        cx,
+        eqY1 + 16
+      );
     }
 
     // Telemetry HUD
     if (showHud) {
-      const hudW = 240;
-      const hudH = 135;
-      const hudX = width - hudW - 15;
-      const hudY = 15;
+      const hudW = isCompact ? width - 20 : 240;
+      const hudH = isCompact ? 114 : 135;
+      const hudX = isCompact ? 10 : width - hudW - 15;
+      const hudY = isCompact ? height - hudH - 10 : 15;
 
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
@@ -278,18 +313,27 @@ export const ConicalPendulumMotionCanvas: React.FC<Props> = ({ config }) => {
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('TELEMETRÍA PÉNDULO CÓNICO', hudX + 12, hudY + 20);
+      ctx.fillText('TELEMETRÍA PÉNDULO CÓNICO', hudX + 12, hudY + 19);
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = '10px monospace';
-      ctx.fillText(`Longitud L: 2.0 m | α: 30°`, hudX + 12, hudY + 40);
-      ctx.fillText(`Radio R: L·sen(30°) = 1.0 m`, hudX + 12, hudY + 58);
-      ctx.fillText(`Velocidad v: ${v.toFixed(2)} m/s (2.4 m/s)`, hudX + 12, hudY + 76);
-      ctx.fillText(`Tensión T: ${T.toFixed(2)} N (4.6 N)`, hudX + 12, hudY + 94);
+      if (isCompact) {
+        ctx.fillText(`L = 2.0 m | α = 30° | R = 1.0 m`, hudX + 12, hudY + 38);
+        ctx.fillText(`v = ${v.toFixed(2)} m/s | T = ${T.toFixed(2)} N`, hudX + 12, hudY + 56);
+        ctx.fillText(`ac = ${ac.toFixed(2)} m/s²`, hudX + 12, hudY + 74);
+        ctx.fillStyle = '#10b981';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText(`Canon: v = 2.4 m/s | T = 4.6 N`, hudX + 12, hudY + 96);
+      } else {
+        ctx.fillText(`Longitud L: 2.0 m | α: 30°`, hudX + 12, hudY + 40);
+        ctx.fillText(`Radio R: L·sen(30°) = 1.0 m`, hudX + 12, hudY + 58);
+        ctx.fillText(`Velocidad v: ${v.toFixed(2)} m/s (2.4 m/s)`, hudX + 12, hudY + 76);
+        ctx.fillText(`Tensión T: ${T.toFixed(2)} N (4.6 N)`, hudX + 12, hudY + 94);
 
-      ctx.fillStyle = '#10b981';
-      ctx.font = 'bold 10px monospace';
-      ctx.fillText(`Canon Cátedra: v = 2.4 m/s | T = 4.6 N`, hudX + 12, hudY + 115);
+        ctx.fillStyle = '#10b981';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText(`Canon Cátedra: v = 2.4 m/s | T = 4.6 N`, hudX + 12, hudY + 115);
+      }
     }  }, [isDark, viewMode, showHud, anglePhi, v, T, R, ac, resizeTick]);
 
   return (

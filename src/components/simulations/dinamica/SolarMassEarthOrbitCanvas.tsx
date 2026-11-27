@@ -15,7 +15,7 @@ export const SolarMassEarthOrbitCanvas: React.FC<Props> = ({ config }) => {
   const theme = isDark ? 'dark' : 'light';
 
   // States
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [radiusE8Km, setRadiusE8Km] = useState<number>(1.5); // 1.5 * 10^8 km
   const [timeDays, setTimeDays] = useState<number>(0);
   const [showHud, setShowHud] = useState<boolean>(true);
@@ -45,6 +45,7 @@ export const SolarMassEarthOrbitCanvas: React.FC<Props> = ({ config }) => {
 
   const animate = useCallback(
     (timestamp: number) => {
+      if (!isPlaying) return;
       if (!lastTimeRef.current) lastTimeRef.current = timestamp;
       const dt = (timestamp - lastTimeRef.current) / 1000;
       lastTimeRef.current = timestamp;
@@ -59,11 +60,23 @@ export const SolarMassEarthOrbitCanvas: React.FC<Props> = ({ config }) => {
   );
 
   useEffect(() => {
+    if (!isPlaying) {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
+      }
+      lastTimeRef.current = null;
+      return;
+    }
+    lastTimeRef.current = null;
     animationRef.current = requestAnimationFrame(animate);
     return () => {
-      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
+      }
     };
-  }, [animate]);
+  }, [isPlaying, animate]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -71,16 +84,32 @@ export const SolarMassEarthOrbitCanvas: React.FC<Props> = ({ config }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
-    const centerX = width * 0.44;
-    const centerY = height * 0.50;
+    const sceneBottom = isCompact && showHud ? height - 162 : height;
+    const centerX = isCompact ? width / 2 : width * 0.44;
+    const centerY = isCompact ? sceneBottom * 0.50 : height * 0.50;
 
     // Visual radius
-    const orbitRadiusPx = 135 * (radiusE8Km / 1.5);
+    const orbitRadiusPx = isCompact
+      ? Math.min(width - 44, sceneBottom - 44) * 0.44 * (radiusE8Km / 2.2)
+      : 135 * (radiusE8Km / 1.5);
     const currentAngle = (timeDays * omega) % (2 * Math.PI);
 
     const earthX = centerX + Math.cos(currentAngle) * orbitRadiusPx;
@@ -169,24 +198,35 @@ export const SolarMassEarthOrbitCanvas: React.FC<Props> = ({ config }) => {
       // DCL Canónico de Cátedra
       ctx.save();
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = isCompact ? 'bold 12px sans-serif' : 'bold 14px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL Canónico de la Tierra Orbitando al Sol (Referencial Inercial)', centerX, 50);
+      ctx.fillText(
+        isCompact ? 'DCL Tierra Orbitando al Sol' : 'DCL Canónico de la Tierra Orbitando al Sol (Referencial Inercial)',
+        centerX,
+        isCompact ? 34 : 50
+      );
 
       // Axes
+      const axH = isCompact ? 115 : 160;
+      const axV = isCompact ? 115 : 150;
       ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.2)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(centerX - 160, centerY);
-      ctx.lineTo(centerX + 160, centerY);
-      ctx.moveTo(centerX, centerY - 150);
-      ctx.lineTo(centerX, centerY + 150);
+      ctx.moveTo(centerX - axH, centerY);
+      ctx.lineTo(centerX + axH, centerY);
+      ctx.moveTo(centerX, centerY - axV);
+      ctx.lineTo(centerX, centerY + axV);
       ctx.stroke();
 
-      ctx.font = '11px monospace';
+      ctx.font = isCompact ? '10px monospace' : '11px monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.fillText('Eje Radial (Centro Sol ←)', centerX - 120, centerY - 10);
-      ctx.fillText('Eje Tangencial ↑', centerX + 10, centerY - 135);
+      ctx.textAlign = 'left';
+      ctx.fillText(
+        isCompact ? 'Eje Radial (← Sol)' : 'Eje Radial (Centro Sol ←)',
+        Math.max(12, centerX - (isCompact ? 115 : 150)),
+        centerY - 10
+      );
+      ctx.fillText('Eje Tangencial ↑', centerX + 10, centerY - (isCompact ? 105 : 135));
 
       // Earth dot at center
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
@@ -199,38 +239,47 @@ export const SolarMassEarthOrbitCanvas: React.FC<Props> = ({ config }) => {
         ctx,
         centerX,
         centerY,
-        centerX - 110,
+        centerX - (isCompact ? 68 : 110),
         centerY,
         isDark ? '#ec4899' : '#be185d',
         'Fg = G·Ms·mT / r²',
-        { labelPosition: 'end', labelOffset: 18 }
+        { labelPosition: isCompact ? 'above' : 'end', labelOffset: isCompact ? 12 : 18 }
       );
 
       // Kinematic acceleration in external lane
       drawVectorArrow(
         ctx,
-        centerX - 30,
+        centerX - (isCompact ? 20 : 30),
         centerY + 45,
-        centerX - 95,
+        centerX - (isCompact ? 68 : 95),
         centerY + 45,
         isDark ? '#10b981' : '#059669',
-        'ac = v²/r = ω²·r ≈ 5,9·10⁻³ m/s²',
-        { labelPosition: 'end', labelOffset: 14 }
+        isCompact ? 'ac ≈ 5,9·10⁻³ m/s²' : 'ac = v²/r = ω²·r ≈ 5,9·10⁻³ m/s²',
+        { labelPosition: isCompact ? 'below' : 'end', labelOffset: isCompact ? 12 : 14 }
       );
 
       ctx.fillStyle = isDark ? '#fbbf24' : '#d97706';
-      ctx.font = '11px sans-serif';
-      ctx.fillText('Segunda Ley: G·Ms·mT / r² = mT · (4π² / T²) · r', centerX, centerY + 95);
-      ctx.fillText('Despeje canónico de la masa del Sol: Ms = (4π² · r³) / (G · T²)', centerX, centerY + 115);
+      ctx.textAlign = 'center';
+      ctx.font = isCompact ? '9.5px sans-serif' : '11px sans-serif';
+      ctx.fillText(
+        isCompact ? 'G·Ms·mT / r² = mT · (4π² / T²) · r' : 'Segunda Ley: G·Ms·mT / r² = mT · (4π² / T²) · r',
+        centerX,
+        centerY + 95
+      );
+      ctx.fillText(
+        isCompact ? 'Ms = (4π² · r³) / (G · T²)' : 'Despeje canónico de la masa del Sol: Ms = (4π² · r³) / (G · T²)',
+        centerX,
+        centerY + 115
+      );
       ctx.restore();
     }
 
     // Telemetry HUD
     if (showHud) {
-      const hudW = 285;
-      const hudH = 175;
-      const hudX = width - hudW - 20;
-      const hudY = 20;
+      const hudW = isCompact ? width - 20 : 285;
+      const hudH = isCompact ? 142 : 175;
+      const hudX = isCompact ? 10 : width - hudW - 20;
+      const hudY = isCompact ? height - hudH - 10 : 20;
 
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.92)';
@@ -242,33 +291,41 @@ export const SolarMassEarthOrbitCanvas: React.FC<Props> = ({ config }) => {
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 12px sans-serif';
+      ctx.font = isCompact ? 'bold 11px sans-serif' : 'bold 12px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('Determinación de la Masa del Sol', hudX + 14, hudY + 22);
+      ctx.fillText('Determinación de la Masa del Sol', hudX + 12, hudY + 20);
 
-      ctx.font = '11px monospace';
+      ctx.font = isCompact ? '10px monospace' : '11px monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.fillText(`Radio orbital r: ${radiusE8Km.toFixed(2)} · 10⁸ km`, hudX + 14, hudY + 44);
-      ctx.fillText(`Período terrestre T: 1 año (365,25 d)`, hudX + 14, hudY + 64);
-      ctx.fillText(`Velocidad orbital v: ${v_kms.toFixed(1)} km/s`, hudX + 14, hudY + 84);
+      if (isCompact) {
+        ctx.fillText(`Radio r: ${radiusE8Km.toFixed(2)}·10⁸ km | T: 1 año`, hudX + 12, hudY + 40);
+        ctx.fillText(`Velocidad orbital v: ${v_kms.toFixed(1)} km/s`, hudX + 12, hudY + 58);
+        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText(`Ms = ${(M_sun / 1e30).toFixed(2)} · 10³⁰ kg`, hudX + 12, hudY + 84);
+        ctx.fillStyle = isDark ? '#10b981' : '#059669';
+        ctx.font = '9.5px sans-serif';
+        ctx.fillText('Canon: Ms ≈ 2·10³⁰ kg | Problema 70 UTN FRBA', hudX + 12, hudY + 112);
+      } else {
+        ctx.fillText(`Radio orbital r: ${radiusE8Km.toFixed(2)} · 10⁸ km`, hudX + 14, hudY + 44);
+        ctx.fillText(`Período terrestre T: 1 año (365,25 d)`, hudX + 14, hudY + 64);
+        ctx.fillText(`Velocidad orbital v: ${v_kms.toFixed(1)} km/s`, hudX + 14, hudY + 84);
 
-      ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-      ctx.font = 'bold 12px monospace';
-      ctx.fillText(`Ms = ${(M_sun / 1e30).toFixed(2)} · 10³⁰ kg`, hudX + 14, hudY + 112);
+        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+        ctx.font = 'bold 12px monospace';
+        ctx.fillText(`Ms = ${(M_sun / 1e30).toFixed(2)} · 10³⁰ kg`, hudX + 14, hudY + 112);
 
-      ctx.fillStyle = isDark ? '#10b981' : '#059669';
-      ctx.font = '10px sans-serif';
-      ctx.fillText('Respuesta oficial de cátedra: Ms ≈ 2 · 10³⁰ kg', hudX + 14, hudY + 136);
-      ctx.fillText('Guía UTN FRBA: Pág. 18 y 42 (Problema 70)', hudX + 14, hudY + 152);
+        ctx.fillStyle = isDark ? '#10b981' : '#059669';
+        ctx.font = '10px sans-serif';
+        ctx.fillText('Respuesta oficial de cátedra: Ms ≈ 2 · 10³⁰ kg', hudX + 14, hudY + 136);
+        ctx.fillText('Guía UTN FRBA: Pág. 18 y 42 (Problema 70)', hudX + 14, hudY + 152);
+      }
       ctx.restore();
     }  }, [theme, isDark, radiusE8Km, timeDays, omega, v_kms, M_sun, showHud, viewMode, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        <div className="absolute top-3 left-3 flex gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <button
             onClick={() => setViewMode((prev) => (prev === 'physical' ? 'dcl' : 'physical'))}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/90 dark:bg-neutral-800/90 text-slate-800 dark:text-neutral-100 shadow border border-slate-200 dark:border-neutral-700 hover:bg-slate-100 dark:hover:bg-neutral-700 transition-colors"
@@ -284,6 +341,10 @@ export const SolarMassEarthOrbitCanvas: React.FC<Props> = ({ config }) => {
             {showHud ? 'Ocultar Telemetría' : 'Mostrar Telemetría'}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
+
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl">

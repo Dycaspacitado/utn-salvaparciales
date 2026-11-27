@@ -357,7 +357,7 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
         ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
         ctx.font = 'bold 10px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('a_B = 0 m/s²', trackBX, trackY + 18);
+        ctx.fillText('aB = 0 m/s²', trackBX, trackY + 18);
         ctx.beginPath();
         ctx.arc(trackBX, trackY, 4, 0, Math.PI * 2);
         ctx.fillStyle = '#9333ea';
@@ -576,7 +576,7 @@ export const CoupledCartsSpringCanvas: React.FC<CoupledCartsSpringCanvasProps> =
         ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
         ctx.font = 'bold 10px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('a_B = 0 m/s²', dclBX, dclTrackY + 18);
+        ctx.fillText('aB = 0 m/s²', dclBX, dclTrackY + 18);
       }
       ctx.restore();
     }

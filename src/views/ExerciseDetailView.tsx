@@ -1,4 +1,4 @@
-import React, { useState, useMemo, Suspense, type ComponentType } from 'react';
+import React, { useState, useMemo, useEffect, useRef, Suspense, type ComponentType } from 'react';
 import { getExerciseById, getExercisesByUnit } from '@/data/exercises';
 import { UNITS } from '@/data/units';
 import {
@@ -7,12 +7,9 @@ import {
   Layers,
   ChevronRight,
   ChevronLeft,
-  Download,
+  Printer,
   Share2,
   Check,
-  ShieldCheck,
-  Database,
-  Award,
   Zap,
   Flame,
   CheckCircle2,
@@ -21,12 +18,19 @@ import {
   Sparkles,
   CheckCircle,
   Play,
-  RotateCcw,
+  ArrowUp,
+  ListChecks,
+  FileSpreadsheet,
+  BrainCircuit,
+  Eye,
+  Lock,
 } from 'lucide-react';
 import { KaTeXMath } from '@/components/common/KaTeXMath';
 import { FormattedMathText } from '@/components/common/FormattedMathText';
 import { InitialDataCards } from '@/components/exercise/InitialDataCards';
-import { StepCard } from '@/components/exercise/StepCard';
+import { GlossaryCompanion } from '@/components/exercise/GlossaryCompanion';
+import { AttackPlanCard } from '@/components/exercise/AttackPlanCard';
+import { StepCard, type StudyMode } from '@/components/exercise/StepCard';
 import { SectionBlock } from '@/components/exercise/SectionBlock';
 import { InteractiveStatement } from '@/components/exercise/InteractiveStatement';
 import { CatedraAdviceCard } from '@/components/exercise/CatedraAdviceCard';
@@ -68,19 +72,54 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
   const [downloadNotice, setDownloadNotice] = useState(false);
   const [sidebarSearch, setSidebarSearch] = useState('');
 
+  // 3 Study Modes: 'guided' (default), 'compact', 'practice'
+  const [studyMode, setStudyMode] = useState<StudyMode>('guided');
+  const [practiceShowPlan, setPracticeShowPlan] = useState(false);
+  const [practiceMinLevel, setPracticeMinLevel] = useState(0);
+  const [practiceShowFinal, setPracticeShowFinal] = useState(false);
+  const [showCompactQa, setShowCompactQa] = useState(false);
+
+  // Back-to-simulator floating button observer
+  const simContainerRef = useRef<HTMLDivElement | null>(null);
+  const [showBackToSim, setShowBackToSim] = useState(false);
+
+  useEffect(() => {
+    setPracticeShowPlan(false);
+    setPracticeMinLevel(0);
+    setPracticeShowFinal(false);
+    setShowCompactQa(false);
+  }, [exerciseId]);
+
+  useEffect(() => {
+    const el = simContainerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setShowBackToSim(false);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setShowBackToSim(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [exerciseId]);
+
   const unitExercises = useMemo(() => getExercisesByUnit(unitId), [unitId]);
   const currentIndex = unitExercises.findIndex((ex) => ex.id === exerciseId);
   const prevExercise = currentIndex > 0 ? unitExercises[currentIndex - 1] : null;
-  const nextExercise = currentIndex >= 0 && currentIndex < unitExercises.length - 1 ? unitExercises[currentIndex + 1] : null;
+  const nextExercise =
+    currentIndex >= 0 && currentIndex < unitExercises.length - 1 ? unitExercises[currentIndex + 1] : null;
 
-  // Filtered exercises for the lateral index
   const filteredSidebarExercises = useMemo(() => {
     return unitExercises.filter((ex) => {
-      const matchSearch =
-        ex.title.toLowerCase().includes(sidebarSearch.toLowerCase()) ||
-        ex.officialExerciseRef.toLowerCase().includes(sidebarSearch.toLowerCase()) ||
-        ex.number.toString().includes(sidebarSearch);
-      return matchSearch;
+      const q = sidebarSearch.toLowerCase();
+      return (
+        ex.title.toLowerCase().includes(q) ||
+        ex.officialExerciseRef.toLowerCase().includes(q) ||
+        ex.number.toString().includes(q)
+      );
     });
   }, [unitExercises, sidebarSearch]);
 
@@ -90,7 +129,9 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
     return (
       <div className="py-24 text-center">
         <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 mb-2">Ejercicio no encontrado</h2>
-        <p className="text-slate-500 dark:text-[#a08e7a] text-sm mb-6">El ejercicio solicitado no existe o fue reubicado.</p>
+        <p className="text-slate-500 dark:text-[#a08e7a] text-sm mb-6">
+          El ejercicio solicitado no existe o fue reubicado.
+        </p>
         <button
           onClick={() => onNavigateUnit(unitId)}
           className="px-5 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm shadow-md"
@@ -101,7 +142,6 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
     );
   }
 
-  // El registro está tipado por tipo de simulación; acá el tipo concreto se conoce recién en runtime.
   const Simulation = SIMULATIONS[exercise.simulation.type] as ComponentType<{ config: SimulationConfig }>;
 
   const handleShare = () => {
@@ -110,7 +150,7 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleDownloadPDF = () => {
+  const handlePrint = () => {
     setDownloadNotice(true);
     setTimeout(() => {
       window.print();
@@ -118,43 +158,55 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
     }, 400);
   };
 
-  // Fallbacks for catedra advice and canonical reference formula
   const activeAdvice = exercise.cátedraAdvice || exercise.catedraAdvice || {
     professor: unitId === 'optica' ? 'Prof. Dr. Ricardo Roitman' : 'Ing. Martín Menéndez',
     role: 'JTP Cátedra de Física I — UTN FRBA',
-    text: unitId === 'optica'
-      ? 'Atención extrema a la convención de signos de la cátedra: $X^+$ hacia la izquierda para la luz incidente, foco $F > 0$ en cóncavos y $F < 0$ en convexos. El 80% de los exámenes corregidos es desaprobado por error de signo en la ecuación de Gauss.'
-      : 'Siempre explicitar el Sistema de Referencia (SR) elegido antes de escribir las ecuaciones horarias. Indicar el origen $x=0$, el sentido positivo y el instante inicial $t_0$. Sin SR declarado, el ejercicio no se considera válido en el examen.',
+    text:
+      unitId === 'optica'
+        ? 'Atención extrema a la convención de signos de la cátedra: $X^+$ hacia la izquierda para la luz incidente, foco $F > 0$ en cóncavos y $F < 0$ en convexos. El 80% de los exámenes corregidos es desaprobado por error de signo en la ecuación de Gauss.'
+        : 'Siempre explicitar el Sistema de Referencia (SR) elegido antes de escribir las ecuaciones horarias. Indicar el origen $x=0$, el sentido positivo y el instante inicial $t_0$. Sin SR declarado, el ejercicio no se considera válido en el examen.',
   };
 
   const activeFormula = exercise.referenceFormula || {
-    title: unitId === 'optica' ? 'Fórmula de Descartes / Gauss para Dioptrios y Espejos' : 'Ecuación Horaria General de Posición (MRUV)',
-    formula: unitId === 'optica' ? '\\frac{1}{x} + \\frac{1}{x\'} = \\frac{1}{F}' : 'x(t) = x_0 + v_0(t - t_0) + \\frac{1}{2}a(t - t_0)^2',
+    title:
+      unitId === 'optica'
+        ? 'Fórmula de Descartes / Gauss para Dioptrios y Espejos'
+        : 'Ecuación Horaria General de Posición (MRUV)',
+    formula:
+      unitId === 'optica'
+        ? '\\frac{1}{x} + \\frac{1}{x\'} = \\frac{1}{F}'
+        : 'x(t) = x_0 + v_0(t - t_0) + \\frac{1}{2}a(t - t_0)^2',
     canonPage: unitId === 'optica' ? 'Pág. 3' : 'Pág. 5',
     canonDoc: 'Resumen Oficial Física I — UTN FRBA',
   };
 
-  const activeTraps = exercise.examTraps && exercise.examTraps.length > 0 ? exercise.examTraps : [
-    {
-      title: unitId === 'optica' ? 'Inversión de signos en Gauss' : 'Signo Opuesto en la Gravedad',
-      mistakeType: 'Error Conceptual Crítico',
-      explanation: unitId === 'optica'
-        ? 'Olvidar que la distancia objeto $x > 0$ si el objeto es real, pero la distancia imagen $x\' < 0$ si la imagen es virtual (detrás del espejo o delante de la lente).'
-        : 'Si el eje vertical se orienta positivo hacia arriba ($Y^+$ hacia el cielo), la aceleración gravitatoria debe entrar con signo negativo: $a_y = -g = -9{,}8\\text{ m/s}^2$.',
-    },
-    {
-      title: unitId === 'optica' ? 'Confundir imagen virtual con real' : 'Desfase Temporal en Encuentros',
-      mistakeType: 'Criterio de Anulación',
-      explanation: unitId === 'optica'
-        ? 'Afirmar que una imagen virtual se puede proyectar en una pantalla física. Una imagen virtual sólo es visible a través del sistema óptico para el ojo observador.'
-        : 'Cuando un móvil parte $t_0$ segundos después, su ecuación horaria debe evaluarse en $(t - t_0)$ y no en $t$, de lo contrario el encuentro se calcula en un tiempo físico irreal.',
-    },
-    {
-      title: 'Omisión de unidades del Sistema Internacional',
-      mistakeType: 'Descuento de Puntaje',
-      explanation: 'Escribir la respuesta final como un escalar puro sin unidades (ej: escribir 25 en vez de $25\\text{ m}$ o $25\\text{ cm}$). La cátedra penaliza severamente la falta de unidades SI.',
-    },
-  ];
+  const activeTraps =
+    exercise.examTraps && exercise.examTraps.length > 0
+      ? exercise.examTraps
+      : [
+          {
+            title: unitId === 'optica' ? 'Inversión de signos en Gauss' : 'Signo Opuesto en la Gravedad',
+            mistakeType: 'Error Conceptual Crítico',
+            explanation:
+              unitId === 'optica'
+                ? 'Olvidar que la distancia objeto $x > 0$ si el objeto es real, pero la distancia imagen $x\' < 0$ si la imagen es virtual (detrás del espejo o delante de la lente).'
+                : 'Si el eje vertical se orienta positivo hacia arriba ($Y^+$ hacia el cielo), la aceleración gravitatoria debe entrar con signo negativo: $a_y = -g = -10\\text{ m/s}^2$.',
+          },
+          {
+            title: unitId === 'optica' ? 'Confundir imagen virtual con real' : 'Desfase Temporal en Encuentros',
+            mistakeType: 'Criterio de Anulación',
+            explanation:
+              unitId === 'optica'
+                ? 'Afirmar que una imagen virtual se puede proyectar en una pantalla física. Una imagen virtual sólo es visible a través del sistema óptico para el ojo observador.'
+                : 'Cuando un móvil parte $t_0$ segundos después, su ecuación horaria debe evaluarse en $(t - t_0)$ y no en $t$, de lo contrario el encuentro se calcula en un tiempo físico irreal.',
+          },
+          {
+            title: 'Omisión de unidades del Sistema Internacional',
+            mistakeType: 'Descuento de Puntaje',
+            explanation:
+              'Escribir la respuesta final como un escalar puro sin unidades (ej: escribir 25 en vez de $25\\text{ m}$ o $25\\text{ cm}$). La cátedra penaliza severamente la falta de unidades SI.',
+          },
+        ];
 
   const totalExerciseSteps =
     exercise.sections && exercise.sections.length > 0
@@ -164,149 +216,148 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
     exercise.sections?.some((sec) => sec.steps.some((st) => st.stepNumber > sec.steps.length))
   );
 
+  const isPractice = studyMode === 'practice';
+  const showAttackPlan = !isPractice || practiceShowPlan || practiceMinLevel >= 1 || practiceShowFinal;
+  const showFinalAnswer = !isPractice || practiceShowFinal;
+
   return (
     <div className="space-y-6 w-full pb-16 transition-colors duration-200">
-      
       {/* =========================================================================
-          1. HEADER & CONTEXT BAR (Figma Frame 9:5249 & 1:7440)
+          1. UNIFIED HEADER BAR (Breadcrumbs + Metadata + Quick Nav + Actions)
          ========================================================================= */}
-      <div className="rounded-2xl p-3.5 sm:p-4 bg-white dark:bg-[#100e0c] border border-slate-200 dark:border-[#2c2a27] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-        {/* Navigation Breadcrumb with Icons: Inicio / [Materia] / [Guía] / [Ejercicio Ref] */}
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-[#a08e7a]">
-          <button
-            onClick={onNavigateHome}
-            className="inline-flex items-center gap-1 hover:text-[#0066cc] dark:hover:text-amber-400 font-semibold transition-colors cursor-pointer"
+      <div className="rounded-2xl p-3.5 sm:p-4 bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] shadow-xs flex flex-col gap-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          {/* Breadcrumbs: Inicio / Física I / {unit.shortTitle} / Problema {exercise.number} */}
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-[#a08e7a] min-w-0"
           >
-            <Home className="w-3.5 h-3.5 text-slate-400 dark:text-[#a08e7a]" />
-            <span>Inicio</span>
-          </button>
-          <span className="text-slate-300 dark:text-[#373432]">/</span>
-          <button
-            onClick={() => onNavigateUnit(unit.id)}
-            className="inline-flex items-center gap-1 hover:text-[#0066cc] dark:hover:text-amber-400 font-semibold transition-colors cursor-pointer"
-          >
-            <BookOpen className="w-3.5 h-3.5 text-slate-400 dark:text-[#a08e7a]" />
-            <span>Física I (UTN / FIUBA)</span>
-          </button>
-          <span className="text-slate-300 dark:text-[#373432]">/</span>
-          <button
-            onClick={() => onNavigateUnit(unit.id)}
-            className="inline-flex items-center gap-1 hover:text-[#0066cc] dark:hover:text-amber-400 font-medium transition-colors cursor-pointer"
-          >
-            <Layers className="w-3.5 h-3.5 text-slate-400 dark:text-[#a08e7a]" />
-            <span>{unit.title}</span>
-          </button>
-          <span className="text-slate-300 dark:text-[#373432]">/</span>
-          <span className="text-slate-900 dark:text-[#e7e1de] font-mono font-bold">
-            {exercise.officialExerciseRef}
-          </span>
-        </nav>
+            <button
+              onClick={onNavigateHome}
+              className="inline-flex items-center gap-1 hover:text-[#0066cc] dark:hover:text-amber-400 font-semibold transition-colors cursor-pointer"
+            >
+              <Home className="w-3.5 h-3.5 text-slate-400 dark:text-[#a08e7a]" />
+              <span>Inicio</span>
+            </button>
+            <span className="text-slate-300 dark:text-[#373432]">/</span>
+            <button
+              onClick={() => onNavigateUnit(unit.id)}
+              className="inline-flex items-center gap-1 hover:text-[#0066cc] dark:hover:text-amber-400 font-semibold transition-colors cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-slate-400 dark:text-[#a08e7a]" />
+              <span>Física I</span>
+            </button>
+            <span className="text-slate-300 dark:text-[#373432]">/</span>
+            <button
+              onClick={() => onNavigateUnit(unit.id)}
+              className="inline-flex items-center gap-1 hover:text-[#0066cc] dark:hover:text-amber-400 font-medium transition-colors cursor-pointer"
+            >
+              <Layers className="w-3.5 h-3.5 text-slate-400 dark:text-[#a08e7a]" />
+              <span>{unit.shortTitle}</span>
+            </button>
+            <span className="text-slate-300 dark:text-[#373432]">/</span>
+            <span className="text-slate-900 dark:text-[#e7e1de] font-mono font-bold">
+              Problema {exercise.number}
+            </span>
+          </nav>
 
-        {/* Global Verification Badges: "Base de Datos: 1.480+ Guías Verificadas" | "Norma ISO 80000-2:2019" */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] text-[11px] font-mono text-slate-600 dark:text-[#a08e7a]">
-            <Database className="w-3 h-3 text-[#0066cc] dark:text-amber-400" />
-            <span>Base de Datos: 1.480+ Guías Verificadas</span>
-          </div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] text-[11px] font-mono text-slate-600 dark:text-[#a08e7a]">
-            <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-            <span>Norma ISO 80000-2:2019</span>
+          {/* Discreet Badges + Quick Prev/Next + Print & Share */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-50 dark:bg-[#100e0c] border border-slate-200 dark:border-[#373432] text-slate-700 dark:text-[#e7e1de] font-semibold text-[11px]">
+              <Flame className="w-3 h-3 text-rose-500" />
+              <span>{exercise.difficulty}</span>
+            </div>
+
+            {exercise.examFrequency !== '' && (
+              <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#eff6ff] dark:bg-[#2c2a27] border border-[#bfdbfe] dark:border-amber-500/30 text-[#0066cc] dark:text-[#ffc640] font-semibold font-mono text-[11px]">
+                <Zap className="w-3 h-3 text-amber-500" />
+                <span>{exercise.examFrequency || '85% Alta'}</span>
+              </div>
+            )}
+
+            <div className="flex items-center gap-1.5">
+              {prevExercise && onSelectExercise && (
+                <button
+                  onClick={() => onSelectExercise(unit.id, prevExercise.id)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-[#2c2a27] hover:bg-slate-200 dark:hover:bg-[#373432] border border-slate-200 dark:border-[#373432] text-slate-700 dark:text-[#e7e1de] text-xs font-bold transition-colors cursor-pointer"
+                  title={`Ir al Problema ${prevExercise.number}`}
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>Ant.</span>
+                </button>
+              )}
+              {nextExercise && onSelectExercise && (
+                <button
+                  onClick={() => onSelectExercise(unit.id, nextExercise.id)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-[#2c2a27] hover:bg-slate-200 dark:hover:bg-[#373432] border border-slate-200 dark:border-[#373432] text-slate-700 dark:text-[#e7e1de] text-xs font-bold transition-colors cursor-pointer"
+                  title={`Ir al Problema ${nextExercise.number}`}
+                >
+                  <span>Sig.</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+
+              <button
+                onClick={handlePrint}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-black dark:bg-[#2c2a27] hover:bg-neutral-800 dark:hover:bg-[#373432] border border-transparent dark:border-[#373432] text-white dark:text-[#e7e1de] text-xs font-bold transition-colors cursor-pointer"
+                title="Imprimir o guardar vista de estudio"
+              >
+                <Printer className="w-3.5 h-3.5 text-white dark:text-amber-400" />
+                <span>Imprimir</span>
+              </button>
+
+              <button
+                onClick={handleShare}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white dark:bg-[#100e0c] border border-slate-200 dark:border-[#373432] hover:bg-slate-50 dark:hover:bg-[#2c2a27] text-slate-700 dark:text-[#e7e1de] text-xs font-semibold transition-colors cursor-pointer"
+                title="Compartir enlace al ejercicio"
+              >
+                {copied ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-500" />
+                ) : (
+                  <Share2 className="w-3.5 h-3.5 text-slate-500 dark:text-[#a08e7a]" />
+                )}
+                <span>{copied ? '¡Copiado!' : 'Compartir'}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* =========================================================================
-          2. QUALITY ASSURANCE & STATUS BANNER (Franja superior de estado, Figma 9:5271 & 1:7474)
-         ========================================================================= */}
-      <div className="rounded-2xl p-3.5 sm:p-4 bg-[#e5eeff] dark:bg-[#1d1b19] border border-[#bfdbfe] dark:border-[#373432] flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-          {/* Sello "Validado por Cátedra (UTN FRBA / FIUBA)". validatedBy: '' lo oculta (ejercicios que no son de la guía) */}
-          {exercise.validatedBy !== '' && (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ddf8ec] dark:bg-[#2c2a27] border border-[#a7f3d0] dark:border-emerald-500/30 text-[#0aa875] dark:text-[#34d399] font-bold">
-              <span className="w-2 h-2 rounded-full bg-[#0aa875] dark:bg-[#34d399] animate-pulse" />
-              <Award className="w-3.5 h-3.5" />
-              <span>{exercise.validatedBy || 'Validado por Cátedra (UTN FRBA / FIUBA)'}</span>
-            </div>
-          )}
-
-          {/* Badge "Frecuencia en Exámenes: 85% Alta". examFrequency: '' lo oculta */}
-          {exercise.examFrequency !== '' && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#eff6ff] dark:bg-[#2c2a27] border border-[#bfdbfe] dark:border-amber-500/30 text-[#0066cc] dark:text-[#ffc640] font-semibold font-mono text-[11px]">
-              <Zap className="w-3 h-3 text-amber-500" />
-              <span>Frecuencia en Exámenes: {exercise.examFrequency || '85% Alta'}</span>
-            </div>
-          )}
-
-          {/* Badge "Dificultad: Media / Avanzada" */}
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-[#100e0c] border border-slate-200 dark:border-[#373432] text-slate-800 dark:text-[#e7e1de] font-semibold text-[11px]">
-            <Flame className="w-3 h-3 text-rose-500" />
-            <span>Dificultad: {exercise.difficulty}</span>
-          </div>
-        </div>
-
-        {/* Action Buttons: Botón "Descargar PDF Certificado" y botón "Compartir" */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handleDownloadPDF}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-black dark:bg-[#2c2a27] hover:bg-neutral-800 dark:hover:bg-[#373432] border border-transparent dark:border-[#373432] text-white dark:text-[#e7e1de] text-xs font-bold shadow-xs transition-all cursor-pointer"
-            title="Descargar o imprimir solución certificada en PDF"
-          >
-            <Download className="w-3.5 h-3.5 text-white dark:text-amber-400" />
-            <span>Descargar PDF Certificado</span>
-          </button>
-
-          <button
-            onClick={handleShare}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#211f1d] border border-slate-200 dark:border-[#373432] hover:bg-slate-50 dark:hover:bg-[#2c2a27] text-slate-700 dark:text-[#e7e1de] text-xs font-semibold shadow-xs transition-all cursor-pointer"
-            title="Compartir enlace al ejercicio"
-          >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Share2 className="w-3.5 h-3.5 text-slate-500 dark:text-[#a08e7a]" />}
-            <span>{copied ? '¡Copiado!' : 'Compartir'}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Download Alert Toast */}
+      {/* Print Alert Toast */}
       {downloadNotice && (
         <div className="p-3 rounded-2xl bg-amber-50 dark:bg-[#2c2a27] border border-amber-200 dark:border-amber-500/40 text-amber-900 dark:text-[#ffc174] text-xs font-medium flex items-center justify-between animate-in fade-in">
           <span className="flex items-center gap-2">
-            <Download className="w-4 h-4 text-amber-500 animate-bounce" />
-            Preparando documento PDF certificado bajo norma ISO 80000-2 para impresión o guardado...
+            <Printer className="w-4 h-4 text-amber-500 animate-pulse" />
+            Preparando vista de impresión...
           </span>
         </div>
       )}
 
       {/* =========================================================================
-          3. LAYOUT EN 2 COLUMNAS DE FIGMA (ASIDE IZQUIERDO 280px + WORKSPACE DERECHO)
+          2. LAYOUT EN 2 COLUMNAS (ASIDE IZQUIERDO + WORKSPACE DERECHO)
          ========================================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)] gap-8 items-start">
-        
-        {/* -----------------------------------------------------------------------
-            A) ASIDE IZQUIERDO (280px nominales)
-           ----------------------------------------------------------------------- */}
+        {/* A) ASIDE IZQUIERDO */}
         <aside className="w-full space-y-6 lg:sticky lg:top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pr-1">
-          
-          {/* "Índice de la Guía" (Guide Index Box, Figma 9:5283 & 1:7501) */}
           <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] shadow-xs space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-[#373432]">
               <div>
                 <span className="text-[10px] font-mono uppercase font-bold text-[#0066cc] dark:text-amber-400">
                   {unit.shortTitle}
                 </span>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-[#f8fafc]">
-                  Índice de la Guía
-                </h3>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-[#f8fafc]">Índice de la Guía</h3>
               </div>
               <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-[#eff6ff] dark:bg-[#2c2a27] text-[#0066cc] dark:text-[#ffc640] border border-[#bfdbfe] dark:border-[#373432]">
                 {currentIndex + 1} / {unitExercises.length}
               </span>
             </div>
 
-            {/* Guide Progression Bar */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-[#a08e7a]">
                 <span>Ejercicios resueltos</span>
-                <span className="font-bold text-[#0066cc] dark:text-amber-400 font-mono">{progressPercentage}%</span>
+                <span className="font-bold text-[#0066cc] dark:text-amber-400 font-mono">
+                  {progressPercentage}%
+                </span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-[#2c2a27] overflow-hidden">
                 <div
@@ -316,7 +367,6 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
               </div>
             </div>
 
-            {/* Quick search input inside index */}
             <div className="relative">
               <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#a08e7a]" />
               <input
@@ -328,7 +378,6 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
               />
             </div>
 
-            {/* Scrolleable Exercise List */}
             <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
               {filteredSidebarExercises.map((ex) => {
                 const isActive = ex.id === exerciseId;
@@ -366,41 +415,28 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
             </div>
           </div>
 
-          {/* "Consejo de Cátedra" (Teaching Note, Figma 9:5336 & 1:7579) */}
+          {/* "Consejo de Cátedra" */}
           <CatedraAdviceCard key={`advice-${exercise.id}`} advice={activeAdvice} />
 
-          {/* "Fórmula de Referencia" (Formula Reference, Figma 9:5342 & 1:7598) */}
+          {/* "Fórmula de Referencia" */}
           <ReferenceFormulaCard key={`formula-${exercise.id}`} referenceFormula={activeFormula} />
         </aside>
 
-        {/* -----------------------------------------------------------------------
-            B) WORKSPACE PRINCIPAL DERECHO (Right Main Workspace, Figma 9:5346 & 1:7610)
-           ----------------------------------------------------------------------- */}
+        {/* B) WORKSPACE PRINCIPAL DERECHO */}
         <main key={exercise.id} className="space-y-8 min-w-0">
-          
-          {/* =====================================================================
-              STATEMENT CARD (Enunciado Oficial, Figma 9:5347 & 1:7611)
-             ===================================================================== */}
-          <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] shadow-xs space-y-6">
+          {/* STATEMENT CARD */}
+          <div className="p-5 sm:p-8 rounded-3xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] shadow-xs space-y-6">
             <div>
-              {/* Metadata Badges */}
               <div className="flex flex-wrap items-center gap-2 mb-2.5">
                 <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-[#eff6ff] dark:bg-amber-500/15 text-[#0066cc] dark:text-amber-400 border border-[#bfdbfe] dark:border-amber-500/30">
                   {exercise.officialExerciseRef}
                 </span>
-                {exercise.tags && exercise.tags[0] && (
-                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[#2c2a27] text-slate-700 dark:text-[#e7e1de] border border-slate-200 dark:border-[#373432]">
-                    #{exercise.tags[0].toUpperCase()}
-                  </span>
-                )}
               </div>
 
-              {/* Title */}
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-[#f8fafc] tracking-tight leading-snug">
                 {exercise.title}
               </h1>
 
-              {/* Tags Row */}
               <div className="flex flex-wrap items-center gap-1.5 mt-3">
                 {exercise.tags.map((tag, idx) => (
                   <span
@@ -413,7 +449,6 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
               </div>
             </div>
 
-            {/* Formal Statement Box (Enunciado Oficial Transcripto) */}
             <div className="p-5 sm:p-6 rounded-2xl bg-[#eff4ff] dark:bg-[#100e0c] border border-blue-200/80 dark:border-[#373432] space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-blue-200/60 dark:border-[#373432]">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#0066cc] dark:text-amber-400 flex items-center gap-1.5">
@@ -424,15 +459,16 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
                 </span>
               </div>
 
-              {/* Verbatim statement text with interactive variable chips */}
-              <InteractiveStatement
-                statement={exercise.statement}
-                initialData={exercise.initialData}
-              />
+              <InteractiveStatement statement={exercise.statement} initialData={exercise.initialData} />
             </div>
 
-            {/* Initial Data Chips / Cards */}
+            {/* Initial Data Cards */}
             <InitialDataCards data={exercise.initialData} />
+
+            {/* Glossary Companion (Accordion collapsed by default) */}
+            {exercise.glossary && exercise.glossary.length > 0 && (
+              <GlossaryCompanion items={exercise.glossary} />
+            )}
           </div>
 
           {/* Mobile Catedra Advice & Formula Cards */}
@@ -441,13 +477,9 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
             <CatedraAdviceCard key={`m-advice-${exercise.id}`} advice={activeAdvice} />
           </div>
 
-          {/* =====================================================================
-              GEOMETRY PANEL / VISUALIZADOR FÍSICO 1:1 (Figma 9:5364 & 1:7662)
-             ===================================================================== */}
+          {/* GEOMETRY PANEL / VISUALIZADOR FÍSICO 1:1 */}
           <section className="space-y-3">
             <div className="rounded-3xl border border-slate-200 dark:border-[#373432] bg-white dark:bg-[#1d1b19] p-5 sm:p-6 shadow-xs space-y-4">
-              
-              {/* Geometry panel heading with view controls toolbar */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-[#373432]">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-blue-500/10 dark:bg-amber-500/15 border border-blue-500/20 dark:border-amber-500/30 flex items-center justify-center text-[#0066cc] dark:text-amber-400 shrink-0">
@@ -463,8 +495,7 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
                   </div>
                 </div>
 
-                {/* Technical badges toolbar */}
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#eff6ff] dark:bg-[#2c2a27] text-[#0066cc] dark:text-amber-400 border border-[#bfdbfe] dark:border-[#373432]">
                     CANVAS 1:1
                   </span>
@@ -477,8 +508,8 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
                 </div>
               </div>
 
-              {/* Simulation Canvas Container */}
               <div
+                ref={simContainerRef}
                 data-sim-container="true"
                 className="rounded-2xl border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#100e0c] p-2 overflow-hidden shadow-inner"
               >
@@ -487,10 +518,8 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
                 </Suspense>
               </div>
 
-              {/* Explicación didáctica de fuerzas y subíndices DCL (F_AB, N_A, N_AB, N'_AB, etc.) */}
               <DclNomenclatureCard exercise={exercise} />
 
-              {/* Geometry Panel Legend Footer */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-slate-500 dark:text-[#a08e7a]">
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-1.5">
@@ -503,17 +532,17 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
                   </div>
                 </div>
                 <span className="text-[11px] italic">
-                  💡 Arrastrá el control temporal o pulsá Play para simular la evolución física
+                  Arrastrá el control temporal o pulsá Play para simular la evolución física
                 </span>
               </div>
             </div>
           </section>
 
           {/* =====================================================================
-              METHOD RESOLUTION (Desarrollo Metodológico Paso a Paso, Figma 9:5397 & 1:7746)
+              METHOD RESOLUTION + 3-MODE STUDY SELECTOR BAR + ATTACK PLAN
              ===================================================================== */}
-          <section className="space-y-6">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-[#373432]">
+          <section className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-[#373432]">
               <div>
                 <span className="text-[10px] font-mono uppercase font-bold tracking-wider text-[#0066cc] dark:text-amber-400">
                   RESOLUCIÓN ACADÉMICA VERIFICADA
@@ -527,7 +556,119 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
               </span>
             </div>
 
-            {/* Steps execution: section by section or sequential cards */}
+            {/* 3-Mode Study Selector Bar */}
+            <div className="p-2 rounded-2xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] shadow-xs flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setStudyMode('guided')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                    studyMode === 'guided'
+                      ? 'bg-[#0066cc] text-white dark:bg-amber-500 dark:text-slate-950 shadow-xs'
+                      : 'bg-slate-50 dark:bg-[#100e0c] text-slate-600 dark:text-[#d8c3ad] hover:bg-slate-100 dark:hover:bg-[#2c2a27]'
+                  }`}
+                >
+                  <ListChecks className="w-3.5 h-3.5" />
+                  <span>Paso a Paso</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setStudyMode('compact')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                    studyMode === 'compact'
+                      ? 'bg-[#0066cc] text-white dark:bg-amber-500 dark:text-slate-950 shadow-xs'
+                      : 'bg-slate-50 dark:bg-[#100e0c] text-slate-600 dark:text-[#d8c3ad] hover:bg-slate-100 dark:hover:bg-[#2c2a27]'
+                  }`}
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  <span>Hoja de Parcial</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setStudyMode('practice')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                    studyMode === 'practice'
+                      ? 'bg-[#0066cc] text-white dark:bg-amber-500 dark:text-slate-950 shadow-xs'
+                      : 'bg-slate-50 dark:bg-[#100e0c] text-slate-600 dark:text-[#d8c3ad] hover:bg-slate-100 dark:hover:bg-[#2c2a27]'
+                  }`}
+                >
+                  <BrainCircuit className="w-3.5 h-3.5" />
+                  <span>Lo intento yo</span>
+                </button>
+              </div>
+
+              <span className="text-[11px] text-slate-500 dark:text-[#a08e7a] px-2">
+                {studyMode === 'guided' && 'Explicación completa paso a paso'}
+                {studyMode === 'compact' && 'Ecuaciones y resultados directos'}
+                {studyMode === 'practice' && 'Modo práctica sin spoilers'}
+              </span>
+            </div>
+
+            {/* Practice Mode Progressive Hint Controls */}
+            {isPractice && (
+              <div className="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-[#2c2a27]/70 border border-amber-200 dark:border-amber-500/30 flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5 mr-1">
+                  <Lock className="w-3.5 h-3.5" />
+                  Pistas progresivas:
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setPracticeShowPlan(true)}
+                  disabled={showAttackPlan}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold border transition-colors ${
+                    showAttackPlan
+                      ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300 cursor-default'
+                      : 'bg-white dark:bg-[#1d1b19] border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-[#373432] cursor-pointer'
+                  }`}
+                >
+                  <Eye className="w-3 h-3" />
+                  <span>1. Ver Plan de Ataque y Fórmula</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPracticeShowPlan(true);
+                    setPracticeMinLevel((lvl) => Math.max(lvl, 1));
+                  }}
+                  disabled={practiceMinLevel >= 1}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold border transition-colors ${
+                    practiceMinLevel >= 1
+                      ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300 cursor-default'
+                      : 'bg-white dark:bg-[#1d1b19] border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-[#373432] cursor-pointer'
+                  }`}
+                >
+                  <Eye className="w-3 h-3" />
+                  <span>2. Destapar Planteos</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPracticeShowPlan(true);
+                    setPracticeMinLevel(2);
+                    setPracticeShowFinal(true);
+                  }}
+                  disabled={practiceShowFinal && practiceMinLevel >= 2}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold border transition-colors ${
+                    practiceShowFinal && practiceMinLevel >= 2
+                      ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300 cursor-default'
+                      : 'bg-white dark:bg-[#1d1b19] border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-[#373432] cursor-pointer'
+                  }`}
+                >
+                  <Eye className="w-3 h-3" />
+                  <span>3. Revelar Resultado Final</span>
+                </button>
+              </div>
+            )}
+
+            {/* Attack Plan Card right before the steps */}
+            {showAttackPlan && <AttackPlanCard exercise={exercise} />}
+
+            {/* Steps execution */}
             {exercise.sections && exercise.sections.length > 0 ? (
               <div>
                 {exercise.sections.map((section, idx) => (
@@ -536,6 +677,8 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
                     section={section}
                     sectionIndex={idx}
                     totalSteps={hasGlobalSectionStepNumbers ? totalExerciseSteps : section.steps.length}
+                    studyMode={studyMode}
+                    practiceMinLevel={practiceMinLevel}
                   />
                 ))}
               </div>
@@ -546,58 +689,81 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
                     key={step.stepNumber}
                     step={step}
                     totalSteps={exercise.steps?.length || 0}
+                    studyMode={studyMode}
+                    practiceMinLevel={practiceMinLevel}
                   />
                 ))}
               </div>
             )}
           </section>
 
-          {/* =====================================================================
-              GRAND FINAL STEP RESULT BOX / CONCLUSION SEAL (Caja dorada/azul de resultado)
-             ===================================================================== */}
-          <section className="p-6 sm:p-7 rounded-3xl bg-[#eff6ff] dark:bg-[#2c2a27] border-2 border-[#bfdbfe] dark:border-amber-500/50 shadow-md space-y-3 relative overflow-hidden transition-colors">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#0051d5]/15 dark:bg-amber-500/20 border border-[#0051d5]/30 dark:border-amber-500/40 flex items-center justify-center text-[#0051d5] dark:text-amber-400 shrink-0 shadow-inner">
-                <CheckCircle className="w-7 h-7" />
+          {/* GRAND FINAL STEP RESULT BOX */}
+          {showFinalAnswer ? (
+            <section className="p-6 sm:p-7 rounded-3xl bg-[#eff6ff] dark:bg-[#2c2a27] border-2 border-[#bfdbfe] dark:border-amber-500/50 shadow-md space-y-3 relative overflow-hidden transition-colors">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-[#0051d5]/15 dark:bg-amber-500/20 border border-[#0051d5]/30 dark:border-amber-500/40 flex items-center justify-center text-[#0051d5] dark:text-amber-400 shrink-0 shadow-inner">
+                  <CheckCircle className="w-7 h-7" />
+                </div>
+                <div className="space-y-2 flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-[#ffc640]">
+                      Comprobación Exitosa y Resultado Final Formal
+                    </h3>
+                    <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-white dark:bg-[#100e0c] text-[#0051d5] dark:text-amber-300 border border-[#bfdbfe] dark:border-amber-500/30 shadow-xs">
+                      Conclusión de Cátedra
+                    </span>
+                  </div>
+
+                  <div className="text-sm text-slate-700 dark:text-[#e7e1de] leading-relaxed">
+                    <FormattedMathText text={exercise.finalAnswer.text} className="whitespace-pre-line" />
+                  </div>
+
+                  <div className="pt-2 py-3 px-4 rounded-xl bg-white dark:bg-[#100e0c] border border-[#bfdbfe] dark:border-amber-500/40 text-center font-mono text-base sm:text-xl font-extrabold text-[#0051d5] dark:text-[#ffc640] shadow-xs overflow-x-auto">
+                    <KaTeXMath math={exercise.finalAnswer.katex} block />
+                  </div>
+                </div>
               </div>
-              <div className="space-y-2 flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-[#ffc640]">
-                    Comprobación Exitosa y Resultado Final Formal
-                  </h3>
-                  <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-white dark:bg-[#100e0c] text-[#0051d5] dark:text-amber-300 border border-[#bfdbfe] dark:border-amber-500/30 shadow-xs">
-                    Conclusión de Cátedra
-                  </span>
-                </div>
-
-                <div className="text-sm text-slate-700 dark:text-[#e7e1de] leading-relaxed">
-                  <FormattedMathText text={exercise.finalAnswer.text} className="whitespace-pre-line" />
-                </div>
-
-                {/* Big KaTeX Highlight formula */}
-                <div className="pt-2 py-3 px-4 rounded-xl bg-white dark:bg-[#100e0c] border border-[#bfdbfe] dark:border-amber-500/40 text-center font-mono text-base sm:text-xl font-extrabold text-[#0051d5] dark:text-[#ffc640] shadow-xs overflow-x-auto">
-                  <KaTeXMath math={exercise.finalAnswer.katex} block />
-                </div>
+            </section>
+          ) : (
+            <section className="p-5 rounded-3xl bg-slate-50 dark:bg-[#1d1b19] border border-dashed border-slate-300 dark:border-[#373432] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 text-sm text-slate-600 dark:text-[#d8c3ad]">
+                <Lock className="w-4 h-4 text-amber-500 shrink-0" />
+                <span>Resultado final oculto en modo «Lo intento yo».</span>
               </div>
-            </div>
-          </section>
+              <button
+                type="button"
+                onClick={() => setPracticeShowFinal(true)}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0066cc] dark:bg-amber-500 text-white dark:text-slate-950 text-xs font-bold transition-colors cursor-pointer shrink-0"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>Revelar Resultado Final</span>
+              </button>
+            </section>
+          )}
 
-          {/* =====================================================================
-              COMMON MISTAKES & TRAPS (Trampas de Parcial, Figma 9:5489 & 1:7956)
-             ===================================================================== */}
+          {/* COMMON MISTAKES & TRAPS */}
           <ExamTrapsCard traps={activeTraps} />
 
-          {/* =====================================================================
-              ACADEMIC DISCUSSION (Foro de Discusión de Cátedra, Figma 9:5503 & 1:7995)
-             ===================================================================== */}
-          <QADiscussionSection key={`qa-${exercise.id}`} qaList={exercise.qaDiscussion} />
+          {/* ACADEMIC DISCUSSION (Collapsed behind toggle only in 'compact' mode) */}
+          {studyMode === 'compact' && !showCompactQa ? (
+            <div className="p-4 rounded-2xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] flex items-center justify-between gap-3">
+              <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-[#d8c3ad]">
+                Consultas y discusión de cátedra ({exercise.qaDiscussion?.length || 0})
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowCompactQa(true)}
+                className="px-3 py-1.5 rounded-xl bg-[#eff6ff] dark:bg-[#2c2a27] border border-[#bfdbfe] dark:border-amber-500/30 text-[#0066cc] dark:text-amber-400 text-xs font-bold cursor-pointer"
+              >
+                Ver consultas
+              </button>
+            </div>
+          ) : (
+            <QADiscussionSection key={`qa-${exercise.id}`} qaList={exercise.qaDiscussion} />
+          )}
 
-          {/* =====================================================================
-              EXERCISE NAVIGATION BOTTOM BAR (Figma 9:5527 & 1:8090)
-             ===================================================================== */}
+          {/* EXERCISE NAVIGATION BOTTOM BAR */}
           <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
-            
-            {/* Prev Exercise Button */}
             {prevExercise && onSelectExercise ? (
               <button
                 onClick={() => onSelectExercise(unit.id, prevExercise.id)}
@@ -609,18 +775,16 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
                 </span>
               </button>
             ) : (
-              <div className="text-xs text-slate-400 dark:text-[#a08e7a] font-mono">
-                Inicio de la guía
-              </div>
+              <div className="text-xs text-slate-400 dark:text-[#a08e7a] font-mono">Inicio de la guía</div>
             )}
 
-            {/* Navigation Status Center */}
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-[#100e0c] border border-slate-200 dark:border-[#373432] text-xs font-mono font-semibold text-slate-700 dark:text-[#a08e7a]">
               <BookOpen className="w-3.5 h-3.5 text-[#0066cc] dark:text-amber-400" />
-              <span>{unit.shortTitle.toUpperCase()} • EJERCICIO {currentIndex + 1} DE {unitExercises.length}</span>
+              <span>
+                {unit.shortTitle.toUpperCase()} • EJERCICIO {currentIndex + 1} DE {unitExercises.length}
+              </span>
             </div>
 
-            {/* Next Exercise Button */}
             {nextExercise && onSelectExercise ? (
               <button
                 onClick={() => onSelectExercise(unit.id, nextExercise.id)}
@@ -632,15 +796,23 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
                 <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </button>
             ) : (
-              <div className="text-xs text-slate-400 dark:text-[#a08e7a] font-mono">
-                Fin de la guía
-              </div>
+              <div className="text-xs text-slate-400 dark:text-[#a08e7a] font-mono">Fin de la guía</div>
             )}
           </div>
-
         </main>
       </div>
 
+      {/* Floating "↑ Ver Simulador 1:1" button when scrolled past Canvas */}
+      {showBackToSim && (
+        <button
+          type="button"
+          onClick={() => simContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+          className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0066cc] hover:bg-[#0052a3] dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 text-xs font-bold shadow-lg transition-all cursor-pointer"
+        >
+          <ArrowUp className="w-3.5 h-3.5" />
+          <span>Ver Simulador 1:1</span>
+        </button>
+      )}
     </div>
   );
 };

@@ -15,7 +15,7 @@ export const TimeVaryingForceImpulseCanvas: React.FC<Props> = ({ config }) => {
   const theme = isDark ? 'dark' : 'light';
 
   // States
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [timeS, setTimeS] = useState<number>(1.0); // from t = 1s to t = 3s
   const [showHud, setShowHud] = useState<boolean>(true);
 
@@ -66,6 +66,7 @@ export const TimeVaryingForceImpulseCanvas: React.FC<Props> = ({ config }) => {
 
   const animate = useCallback(
     (timestamp: number) => {
+      if (!isPlaying) return;
       if (!lastTimeRef.current) lastTimeRef.current = timestamp;
       const dt = (timestamp - lastTimeRef.current) / 1000;
       lastTimeRef.current = timestamp;
@@ -82,11 +83,23 @@ export const TimeVaryingForceImpulseCanvas: React.FC<Props> = ({ config }) => {
   );
 
   useEffect(() => {
+    if (!isPlaying) {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
+      }
+      lastTimeRef.current = null;
+      return;
+    }
+    lastTimeRef.current = null;
     animationRef.current = requestAnimationFrame(animate);
     return () => {
-      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
+      }
     };
-  }, [animate]);
+  }, [isPlaying, animate]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -94,34 +107,49 @@ export const TimeVaryingForceImpulseCanvas: React.FC<Props> = ({ config }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
     // Plane Layout
-    const originX = width * 0.44;
+    const originX = isCompact ? width / 2 : width * 0.44;
     const originY = height * 0.52;
+    const axisLeftX = isCompact ? 24 : 40;
+    const axisRightX = isCompact ? width - 48 : width * 0.72;
 
     // Coordinate Axes
     ctx.save();
     ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.25)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(40, originY);
-    ctx.lineTo(width * 0.72, originY);
+    ctx.moveTo(axisLeftX, originY);
+    ctx.lineTo(axisRightX, originY);
     ctx.moveTo(originX, 50);
     ctx.lineTo(originX, height - 60);
     ctx.stroke();
 
     ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
     ctx.font = '10px monospace';
-    ctx.fillText('+X (î)', width * 0.72 + 10, originY + 4);
+    ctx.fillText('+X (î)', axisRightX + 8, originY + 4);
     ctx.fillText('+Y (ĵ)', originX + 6, 60);
     ctx.restore();
 
     // Map velocity trajectory on screen (scale px per m/s)
-    const scaleV = 45;
+    const scaleV = isCompact ? Math.min(34, (width - 96) / 5) : 45;
     const posX = originX + vx * scaleV;
     const posY = originY - vy * scaleV;
 
@@ -146,7 +174,7 @@ export const TimeVaryingForceImpulseCanvas: React.FC<Props> = ({ config }) => {
 
     // Vectors anchored outside circle edge (r = 16) so stems never cross '10 kg' label
     const bodyR = 16;
-    const fScale = 2.5;
+    const fScale = isCompact ? 1.8 : 2.5;
     const fMag = Math.hypot(Fx * fScale, -Fy * fScale) || 1;
     drawVectorArrow(
       ctx,
@@ -159,13 +187,14 @@ export const TimeVaryingForceImpulseCanvas: React.FC<Props> = ({ config }) => {
       { labelPosition: 'end', labelOffset: 16 }
     );
 
-    const vMag = Math.hypot(vx * 25, -vy * 25) || 1;
+    const vArrowScale = isCompact ? 18 : 25;
+    const vMag = Math.hypot(vx * vArrowScale, -vy * vArrowScale) || 1;
     drawVectorArrow(
       ctx,
-      posX + ((vx * 25) / vMag) * bodyR,
-      posY + ((-vy * 25) / vMag) * bodyR,
-      posX + vx * 25,
-      posY - vy * 25,
+      posX + ((vx * vArrowScale) / vMag) * bodyR,
+      posY + ((-vy * vArrowScale) / vMag) * bodyR,
+      posX + vx * vArrowScale,
+      posY - vy * vArrowScale,
       isDark ? '#10b981' : '#059669',
       `v = (${vx.toFixed(1)}î + ${vy.toFixed(1)}ĵ) m/s`,
       { labelPosition: 'end', labelOffset: 14 }
@@ -192,10 +221,7 @@ export const TimeVaryingForceImpulseCanvas: React.FC<Props> = ({ config }) => {
 
   return (
     <div className="flex flex-col gap-3 w-full">
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        <div className="absolute top-3 left-3 flex gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <button
             onClick={() => setShowHud((prev) => !prev)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/90 dark:bg-neutral-800/90 text-slate-800 dark:text-neutral-100 shadow border border-slate-200 dark:border-neutral-700 hover:bg-slate-100 dark:hover:bg-neutral-700 transition-colors"
@@ -204,6 +230,10 @@ export const TimeVaryingForceImpulseCanvas: React.FC<Props> = ({ config }) => {
             {showHud ? 'Ocultar Telemetría' : 'Mostrar Telemetría'}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
+
       </div>
 
       {showHud && (

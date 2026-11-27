@@ -89,6 +89,7 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
 
     const width = rect.width;
     const height = rect.height;
+    const isCompact = width < 620;
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -100,12 +101,13 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
       // MODO 1: MONTAJE FÍSICO 1:1 - PLANO HORIZONTAL CON ROZAMIENTO, BLOQUE Y FUERZAS
       // =======================================================================
       const groundY = height * 0.65;
-      const blockW = 86;
+      const blockW = isCompact ? 72 : 86;
       const blockH = 64;
 
       // Posición del bloque
-      const startX = width * 0.2;
-      const currentBlockX = startX + posX;
+      const startX = isCompact ? width * 0.15 : width * 0.2;
+      const maxTravel = Math.max(0, width - startX - blockW - (isCompact ? 34 : 60));
+      const currentBlockX = startX + (isCompact ? Math.min(posX, maxTravel) : posX);
 
       // 1. Superficie con rayado inferior
       drawSurfaceWithHatching(
@@ -114,7 +116,7 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
         groundY,
         width - 20,
         isDark,
-        'Superficie Horizontal Rugosa (f_r = 10 N constante)'
+        isCompact ? 'Superficie Rugosa (fᵣ = 10 N)' : 'Superficie Horizontal Rugosa (fᵣ = 10 N constante)'
       );
 
       // 2. Bloque de 40 kg
@@ -183,7 +185,11 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('CARRIL CINEMÁTICO DEDICADO EXTERIOR (ACELERACIÓN Y VELOCIDAD)', 35, trackY - 18);
+      ctx.fillText(
+        isCompact ? 'CARRIL CINEMÁTICO EXTERIOR' : 'CARRIL CINEMÁTICO DEDICADO EXTERIOR (ACELERACIÓN Y VELOCIDAD)',
+        isCompact ? 16 : 35,
+        trackY - 18
+      );
 
       // Vector Aceleración a sobre el bloque en el carril superior
       const trackBlockCenterX = currentBlockX + blockW / 2;
@@ -232,8 +238,8 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
       // =======================================================================
       const dclCenterX = width * 0.48;
       const dclCenterY = height * 0.54;
-      const blockW = 80;
-      const blockH = 60;
+      const blockW = isCompact ? 68 : 80;
+      const blockH = isCompact ? 52 : 60;
 
       // Ejes canónicos
       ctx.save();
@@ -242,8 +248,8 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
       ctx.setLineDash([2, 3]);
       // Eje X
       ctx.beginPath();
-      ctx.moveTo(dclCenterX - 140, dclCenterY);
-      ctx.lineTo(dclCenterX + 160, dclCenterY);
+      ctx.moveTo(Math.max(12, dclCenterX - (isCompact ? 115 : 140)), dclCenterY);
+      ctx.lineTo(Math.min(width - 12, dclCenterX + (isCompact ? 115 : 160)), dclCenterY);
       ctx.stroke();
       // Eje Y
       ctx.beginPath();
@@ -255,14 +261,23 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
       ctx.fillText('+Y (Normal)', dclCenterX + 10, dclCenterY - 110);
-      ctx.fillText('+X (Movimiento)', dclCenterX + 130, dclCenterY - 8);
+      if (isCompact) {
+        ctx.textAlign = 'right';
+        ctx.fillText('+X', Math.min(width - 12, dclCenterX + 115), dclCenterY - 8);
+      } else {
+        ctx.fillText('+X (Movimiento)', dclCenterX + 130, dclCenterY - 8);
+      }
       ctx.restore();
 
       // Título DCL
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 13px "JetBrains Mono", monospace';
+      ctx.font = `bold ${isCompact ? 11.5 : 13}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
-      ctx.fillText('DCL Canónico: Bloque Aislado (m = 40 kg)', dclCenterX, dclCenterY - 160);
+      ctx.fillText(
+        isCompact ? 'DCL: Bloque Aislado (40 kg)' : 'DCL Canónico: Bloque Aislado (m = 40 kg)',
+        isCompact ? width / 2 : dclCenterX,
+        dclCenterY - 150
+      );
 
       // Bloque aislado central
       ctx.save();
@@ -309,7 +324,7 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
 
       // 3. Fuerza Aplicada F horizontal derecha
       if (appliedForceN > 0) {
-        const forceLen = Math.min(130, Math.max(25, appliedForceN * 1.6));
+        const forceLen = Math.min(isCompact ? 62 : 130, Math.max(25, appliedForceN * 1.6));
         drawVectorArrow(
           ctx,
           dclCenterX + blockW / 2,
@@ -318,13 +333,13 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
           dclCenterY,
           '#0066cc',
           `F = ${appliedForceN} N`,
-          { labelPosition: 'end', labelOffset: 16 }
+          { labelPosition: isCompact ? 'above' : 'end', labelOffset: isCompact ? 10 : 16 }
         );
       }
 
       // 4. Fuerza de Rozamiento f_r horizontal izquierda
       if (frictionN > 0) {
-        const frLen = Math.min(80, Math.max(25, frictionN * 3.5));
+        const frLen = Math.min(isCompact ? 50 : 80, Math.max(25, frictionN * 3.5));
         drawVectorArrow(
           ctx,
           dclCenterX - blockW / 2,
@@ -333,7 +348,7 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
           dclCenterY,
           '#ef4444',
           `f_r = ${frictionN} N`,
-          { labelPosition: 'end', labelOffset: 16 }
+          { labelPosition: isCompact ? 'below' : 'end', labelOffset: isCompact ? 10 : 16 }
         );
       }
 
@@ -344,14 +359,18 @@ export const HorizontalBlockFrictionCanvas: React.FC<HorizontalBlockFrictionCanv
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(40, dclTrackY);
-      ctx.lineTo(width - 40, dclTrackY);
+      ctx.moveTo(isCompact ? 16 : 40, dclTrackY);
+      ctx.lineTo(width - (isCompact ? 16 : 40), dclTrackY);
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('CARRIL EXTERIOR: ACELERACIÓN CINEMÁTICA RESULTANTE (CERO VECTOR EN EL CUERPO)', 45, dclTrackY - 18);
+      ctx.fillText(
+        isCompact ? 'CARRIL EXTERIOR (ACELERACIÓN)' : 'CARRIL EXTERIOR: ACELERACIÓN CINEMÁTICA RESULTANTE (CERO VECTOR EN EL CUERPO)',
+        isCompact ? 16 : 45,
+        dclTrackY - 18
+      );
 
       if (Math.abs(accelMs2) > 0.05) {
         const dclALen = Math.min(110, Math.max(20, Math.abs(accelMs2) * 55));

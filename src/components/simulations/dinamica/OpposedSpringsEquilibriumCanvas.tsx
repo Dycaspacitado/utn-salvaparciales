@@ -69,12 +69,14 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
 
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
+    const isCompact = width < 620;
+
     if (viewMode === 'real') {
       // =======================================================================
       // MODO 1: MONTAJE FÍSICO 1:1 - DOS PAREDES, RESORTES OPUESTOS Y NUDO
       // =======================================================================
-      const leftWallX = width * 0.12;
-      const rightWallX = width * 0.88;
+      const leftWallX = isCompact ? 22 : width * 0.12;
+      const rightWallX = isCompact ? width - 22 : width * 0.88;
       const trackWidthPx = rightWallX - leftWallX;
       const centerY = height * 0.52;
       const groundY = centerY + 45;
@@ -104,9 +106,9 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
       }
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.font = 'bold 10px "JetBrains Mono", monospace';
-      ctx.textAlign = 'right';
-      ctx.fillText('Pared Izquierda (x = 0)', leftWallX - 14, centerY - 50);
+      ctx.font = isCompact ? 'bold 9px "JetBrains Mono", monospace' : 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(isCompact ? 'Pared (0)' : 'Pared Izquierda (x = 0)', leftWallX + 8, centerY - 64);
 
       // 3. Pared derecha fija (x = 70 cm)
       ctx.beginPath();
@@ -122,8 +124,8 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
         ctx.stroke();
       }
 
-      ctx.textAlign = 'left';
-      ctx.fillText(`Pared Derecha (${wallDistCm} cm)`, rightWallX + 14, centerY - 50);
+      ctx.textAlign = 'right';
+      ctx.fillText(isCompact ? `Pared (${wallDistCm}cm)` : `Pared Derecha (${wallDistCm} cm)`, rightWallX - 8, centerY - 64);
       ctx.restore();
 
       // 4. Línea de referencia de la posición de equilibrio x = 27.5 cm
@@ -140,7 +142,7 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
       ctx.fillStyle = '#10b981';
       ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`x_eq = ${equilibriumXCm.toFixed(1)} cm`, eqXPx, centerY - 102);
+      ctx.fillText(`x(eq) = ${equilibriumXCm.toFixed(1)} cm`, eqXPx, centerY - 102);
 
       // 5. Resorte 1 (Izquierdo, de leftWallX a nodeXPx)
       const r1LengthPx = nodeXPx - leftWallX;
@@ -166,10 +168,18 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+      ctx.font = isCompact ? 'bold 8.5px "JetBrains Mono", monospace' : 'bold 9.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`Resorte 1 (l₁ = ${l1Cm} cm, k₁ = ${k1NCm} N/cm)`, (leftWallX + nodeXPx) / 2, centerY - 25);
-      ctx.fillText(`Δx₁ = ${deltaX1Cm.toFixed(1)} cm  ·  Fe₁ = ${force1N.toFixed(0)} N`, (leftWallX + nodeXPx) / 2, centerY + 30);
+      ctx.fillText(
+        isCompact ? `R₁: k₁=${k1NCm}` : `Resorte 1 (l₁ = ${l1Cm} cm, k₁ = ${k1NCm} N/cm)`,
+        (leftWallX + nodeXPx) / 2,
+        centerY - 25
+      );
+      ctx.fillText(
+        isCompact ? `Fe₁=${force1N.toFixed(0)}N` : `Δx₁ = ${deltaX1Cm.toFixed(1)} cm  ·  Fe₁ = ${force1N.toFixed(0)} N`,
+        (leftWallX + nodeXPx) / 2,
+        centerY + 30
+      );
       ctx.restore();
 
       // 6. Resorte 2 (Derecho, de nodeXPx a rightWallX)
@@ -195,10 +205,18 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
       ctx.stroke();
 
       ctx.fillStyle = '#f59e0b';
-      ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+      ctx.font = isCompact ? 'bold 8.5px "JetBrains Mono", monospace' : 'bold 9.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`Resorte 2 (l₂ = ${l2Cm} cm, k₂ = ${k2NCm} N/cm)`, (nodeXPx + rightWallX) / 2, centerY - 25);
-      ctx.fillText(`Δx₂ = ${deltaX2Cm.toFixed(1)} cm  ·  Fe₂ = ${force2N.toFixed(0)} N`, (nodeXPx + rightWallX) / 2, centerY + 30);
+      ctx.fillText(
+        isCompact ? `R₂: k₂=${k2NCm}` : `Resorte 2 (l₂ = ${l2Cm} cm, k₂ = ${k2NCm} N/cm)`,
+        (nodeXPx + rightWallX) / 2,
+        centerY - 25
+      );
+      ctx.fillText(
+        isCompact ? `Fe₂=${force2N.toFixed(0)}N` : `Δx₂ = ${deltaX2Cm.toFixed(1)} cm  ·  Fe₂ = ${force2N.toFixed(0)} N`,
+        (nodeXPx + rightWallX) / 2,
+        centerY + 30
+      );
       ctx.restore();
 
       // 7. Nudo o Anillo Conector en la unión
@@ -214,7 +232,7 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`x = ${nodeXCm.toFixed(1)} cm`, nodeXPx, centerY - 14);
+      ctx.fillText(`x = ${nodeXCm.toFixed(1)} cm`, nodeXPx, Math.abs(netForceN) > 5 ? centerY - 72 : centerY - 46);
       ctx.restore();
 
       // 8. Vector de fuerza neta restauradora en carril superior si fuera del equilibrio
@@ -228,7 +246,7 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
           nodeXPx + netDir * netVecLen,
           centerY - 50,
           '#ef4444',
-          `F_neta = ${Math.abs(netForceN).toFixed(0)} N (Restauradora)`,
+          `F(neta) = ${Math.abs(netForceN).toFixed(0)} N (Restauradora)`,
           { labelPosition: 'end', labelOffset: 14 }
         );
       }
@@ -240,24 +258,25 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
       const dclCenterY = height * 0.5;
 
       // 1. Eje Canónico Horizontal X
+      const axisHalf = isCompact ? Math.max(100, width * 0.42) : 220;
       ctx.save();
       ctx.strokeStyle = isDark ? '#64748b' : '#94a3b8';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(dclCenterX - 220, dclCenterY);
-      ctx.lineTo(dclCenterX + 220, dclCenterY);
+      ctx.moveTo(dclCenterX - axisHalf, dclCenterY);
+      ctx.lineTo(dclCenterX + axisHalf, dclCenterY);
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.moveTo(dclCenterX + 214, dclCenterY - 4);
-      ctx.lineTo(dclCenterX + 220, dclCenterY);
-      ctx.lineTo(dclCenterX + 214, dclCenterY + 4);
+      ctx.moveTo(dclCenterX + axisHalf - 6, dclCenterY - 4);
+      ctx.lineTo(dclCenterX + axisHalf, dclCenterY);
+      ctx.lineTo(dclCenterX + axisHalf - 6, dclCenterY + 4);
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.font = 'bold 11px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('+X (Hacia Pared Derecha)', dclCenterX + 160, dclCenterY - 14);
+      ctx.font = isCompact ? 'bold 10px "JetBrains Mono", monospace' : 'bold 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(isCompact ? '+X' : '+X (Hacia Pared Derecha)', dclCenterX + axisHalf - 4, dclCenterY - 14);
       ctx.restore();
 
       // 2. Anillo / Nudo central aislado
@@ -273,13 +292,13 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
       ctx.font = 'bold 11px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`NUDO EN x = ${nodeXCm.toFixed(1)} cm`, dclCenterX, dclCenterY - 18);
+      ctx.fillText(`NUDO EN x = ${nodeXCm.toFixed(1)} cm`, dclCenterX, dclCenterY - 22);
       ctx.restore();
 
       // 3. Fuerzas Elásticas Opuestas
-      // Vector Fe1 hacia la izquierda (tira resorte 1 hacia pared izquierda)
-      const scaleF = 0.28; // px por Newton
-      const lenF1 = Math.min(180, Math.max(30, force1N * scaleF));
+      const maxVec = isCompact ? width * 0.34 : 180;
+      const scaleF = isCompact ? 0.16 : 0.28; // px por Newton
+      const lenF1 = Math.min(maxVec, Math.max(28, force1N * scaleF));
       drawVectorArrow(
         ctx,
         dclCenterX,
@@ -287,12 +306,11 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
         dclCenterX - lenF1,
         dclCenterY,
         '#0284c7',
-        `F_e1 = ${force1N.toFixed(0)} N (Resorte 1)`,
-        { labelPosition: 'end', labelOffset: 16 }
+        isCompact ? `Fₑ₁=${force1N.toFixed(0)}N` : `Fe₁ = ${force1N.toFixed(0)} N (Resorte 1)`,
+        { labelPosition: 'below', labelOffset: 16 }
       );
 
-      // Vector Fe2 hacia la derecha (tira resorte 2 hacia pared derecha)
-      const lenF2 = Math.min(180, Math.max(30, force2N * scaleF));
+      const lenF2 = Math.min(maxVec, Math.max(28, force2N * scaleF));
       drawVectorArrow(
         ctx,
         dclCenterX,
@@ -300,21 +318,31 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
         dclCenterX + lenF2,
         dclCenterY,
         '#f59e0b',
-        `F_e2 = ${force2N.toFixed(0)} N (Resorte 2)`,
-        { labelPosition: 'end', labelOffset: 16 }
+        isCompact ? `Fₑ₂=${force2N.toFixed(0)}N` : `Fe₂ = ${force2N.toFixed(0)} N (Resorte 2)`,
+        { labelPosition: 'below', labelOffset: 16 }
       );
 
       // Estado de balance
       ctx.save();
-      const statusY = dclCenterY + 80;
-      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      const statusY = dclCenterY + 88;
+      ctx.font = isCompact ? 'bold 10px "JetBrains Mono", monospace' : 'bold 12px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       if (Math.abs(netForceN) < 1) {
         ctx.fillStyle = '#10b981';
-        ctx.fillText('¡EQUILIBRIO ESTÁTICO PERFECTO! (Fe1 = Fe2 = 375 N, ΣFx = 0)', dclCenterX, statusY);
+        ctx.fillText(
+          isCompact ? '¡EQUILIBRIO! Fe₁ = Fe₂ = 375 N (ΣFx = 0)' : '¡EQUILIBRIO ESTÁTICO PERFECTO! (Fe1 = Fe2 = 375 N, ΣFx = 0)',
+          dclCenterX,
+          statusY
+        );
       } else {
         ctx.fillStyle = '#ef4444';
-        ctx.fillText(`FUERZA NETA: F_neta = ${netForceN.toFixed(0)} N (Hacia ${netForceN > 0 ? 'la derecha' : 'la izquierda'})`, dclCenterX, statusY);
+        ctx.fillText(
+          isCompact
+            ? `F(neta) = ${netForceN.toFixed(0)} N (${netForceN > 0 ? '→' : '←'})`
+            : `FUERZA NETA: F(neta) = ${netForceN.toFixed(0)} N (Hacia ${netForceN > 0 ? 'la derecha' : 'la izquierda'})`,
+          dclCenterX,
+          statusY
+        );
       }
       ctx.restore();
     }
@@ -323,11 +351,7 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        {/* Toolbar Superior */}
-        <div className="absolute top-3 right-3 flex items-center gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <div className="flex rounded-xl bg-white/90 dark:bg-[#181614]/90 p-0.5 border border-slate-200 dark:border-[#373432] shadow-sm backdrop-blur-xs">
             <button
               onClick={() => setViewMode('real')}
@@ -361,6 +385,9 @@ export const OpposedSpringsEquilibriumCanvas: React.FC<OpposedSpringsEquilibrium
             {showHud ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD Telemetría Problema 34 */}
       </div>

@@ -103,19 +103,32 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
     if (viewMode === 'physical') {
       // Geometry of ramp and horizontal floor
-      const groundY = height - 90;
-      const rampLen = 220;
-      const rampH = rampLen * Math.sin(thetaRad); // ~132 px
-      const rampW = rampLen * Math.cos(thetaRad); // ~176 px
-      const cornerX = 80 + rampW;
-      const rampStartX = 80;
+      const groundY = isCompact ? height * 0.68 : height - 90;
+      const rampLen = isCompact ? Math.min(130, (width - 60) * 0.42) : 220;
+      const rampH = rampLen * Math.sin(thetaRad);
+      const rampW = rampLen * Math.cos(thetaRad);
+      const rampStartX = isCompact ? 24 : 80;
+      const cornerX = rampStartX + rampW;
       const rampStartY = groundY - rampH;
 
       // Draw ramp
@@ -159,10 +172,10 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
       }
 
       // Box dimensions
-      const boxW = 55;
-      const boxH = 40;
-      const innerW = 32;
-      const innerH = 26;
+      const boxW = isCompact ? 46 : 55;
+      const boxH = isCompact ? 34 : 40;
+      const innerW = isCompact ? 28 : 32;
+      const innerH = isCompact ? 22 : 26;
 
       let boxX = 0;
       let boxY = 0;
@@ -179,7 +192,7 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
         boxY = cy - (boxH / 2) * Math.cos(thetaRad);
       } else {
         // Sliding horizontally
-        const pxPerM = 160;
+        const pxPerM = isCompact ? Math.max(55, (width - cornerX - 38) / 1.75) : 160;
         const currentPx = cornerX + horizDist * pxPerM;
         boxAngle = 0;
         boxX = currentPx;
@@ -194,8 +207,10 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
       ctx.fillStyle = isDark ? 'rgba(59, 130, 246, 0.35)' : 'rgba(59, 130, 246, 0.2)';
       ctx.strokeStyle = '#3b82f6';
       ctx.lineWidth = 2.5;
-      ctx.fillRect(-boxW / 2, -boxH / 2, boxW, boxH);
-      ctx.strokeRect(-boxW / 2, -boxH / 2, boxW, boxH);
+      ctx.beginPath();
+      ctx.rect(-boxW / 2, -boxH / 2, boxW, boxH);
+      ctx.fill();
+      ctx.stroke();
 
       // Outer box label
       ctx.fillStyle = '#60a5fa';
@@ -207,8 +222,10 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
       ctx.fillStyle = isDark ? 'rgba(245, 158, 11, 0.45)' : 'rgba(245, 158, 11, 0.3)';
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 2;
-      ctx.fillRect(-innerW / 2, -innerH / 2 + 5, innerW, innerH);
-      ctx.strokeRect(-innerW / 2, -innerH / 2 + 5, innerW, innerH);
+      ctx.beginPath();
+      ctx.rect(-innerW / 2, -innerH / 2 + 5, innerW, innerH);
+      ctx.fill();
+      ctx.stroke();
 
       ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
       ctx.font = 'bold 9px sans-serif';
@@ -313,7 +330,7 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
       ctx.font = '10px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('f_ext->int = (-75 î + 100 ĵ) N', leftX, height - 22);
+      ctx.fillText('f(ext→int) = (-75 î + 100 ĵ) N', leftX, height - 22);
 
       // Outer box DCL (Right)
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
@@ -369,7 +386,7 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
     <div className="w-full flex flex-col items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-slate-900 dark:text-white transition-colors">
       {/* Top Controls Bar */}
       <div className="w-full flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition"
@@ -392,9 +409,9 @@ export const NestedBoxInclineDecelerationCanvas: React.FC<Props> = ({ config }) 
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Multi-view toggle */}
-          <div className="flex bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5 border border-slate-200 dark:border-slate-700">
+          <div className="flex flex-wrap bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5 border border-slate-200 dark:border-slate-700">
             <button
               onClick={() => setViewMode('physical')}
               className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium transition ${

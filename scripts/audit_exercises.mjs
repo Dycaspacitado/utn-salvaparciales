@@ -6,17 +6,44 @@ async function runAudit() {
   
   const { OPTICA_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/optica.ts');
   const { CINEMATICA_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/cinematica.ts');
+  const { DINAMICA_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/dinamica.ts');
+  const { CINEMATICA_RIGIDO_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/cinematica_rigido.ts');
+  const { DINAMICA_RIGIDO_1_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/dinamica_rigido_1.ts');
+  const { DINAMICA_RIGIDO_2_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/dinamica_rigido_2.ts');
+  const { MOA_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/moa.ts');
+  const { FLUIDOS_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/fluidos.ts');
   
   console.log('='.repeat(80));
   console.log('AUDITORÍA MATEMÁTICA Y DE CÁTEDRA - SALVAPARCIALES (REGLA #0 & REGLA #2)');
   console.log('='.repeat(80));
   console.log(`Óptica Geométrica: ${OPTICA_EXERCISES.length} ejercicios.`);
   console.log(`Cinemática del Punto Material: ${CINEMATICA_EXERCISES.length} ejercicios.`);
-  console.log(`Total a auditar: ${OPTICA_EXERCISES.length + CINEMATICA_EXERCISES.length} ejercicios.\n`);
+  console.log(`Dinámica del Punto Material: ${DINAMICA_EXERCISES.length} ejercicios.`);
+  console.log(`Cinemática del Cuerpo Rígido: ${CINEMATICA_RIGIDO_EXERCISES.length} ejercicios.`);
+  console.log(`Dinámica del Cuerpo Rígido I: ${DINAMICA_RIGIDO_1_EXERCISES.length} ejercicios.`);
+  console.log(`Dinámica del Cuerpo Rígido II: ${DINAMICA_RIGIDO_2_EXERCISES.length} ejercicios.`);
+  console.log(`Movimiento Oscilatorio Armónico (MOA): ${MOA_EXERCISES.length} ejercicios.`);
+  console.log(`Fluidos (Hidrostática e Hidrodinámica): ${FLUIDOS_EXERCISES.length} ejercicios.`);
+  const totalExercises =
+    OPTICA_EXERCISES.length +
+    CINEMATICA_EXERCISES.length +
+    DINAMICA_EXERCISES.length +
+    CINEMATICA_RIGIDO_EXERCISES.length +
+    DINAMICA_RIGIDO_1_EXERCISES.length +
+    DINAMICA_RIGIDO_2_EXERCISES.length +
+    MOA_EXERCISES.length +
+    FLUIDOS_EXERCISES.length;
+  console.log(`Total a auditar: ${totalExercises} ejercicios.\n`);
 
   const allExercises = [
     ...OPTICA_EXERCISES.map(e => ({ ...e, unit: 'optica' })),
-    ...CINEMATICA_EXERCISES.map(e => ({ ...e, unit: 'cinematica' }))
+    ...CINEMATICA_EXERCISES.map(e => ({ ...e, unit: 'cinematica' })),
+    ...DINAMICA_EXERCISES.map(e => ({ ...e, unit: 'dinamica-punto' })),
+    ...CINEMATICA_RIGIDO_EXERCISES.map(e => ({ ...e, unit: 'cinematica-rigido' })),
+    ...DINAMICA_RIGIDO_1_EXERCISES.map(e => ({ ...e, unit: 'dinamica-rigido-1' })),
+    ...DINAMICA_RIGIDO_2_EXERCISES.map(e => ({ ...e, unit: 'dinamica-rigido-2' })),
+    ...MOA_EXERCISES.map(e => ({ ...e, unit: 'moa' })),
+    ...FLUIDOS_EXERCISES.map(e => ({ ...e, unit: 'fluidos' })),
   ];
 
   let katexErrors = [];
@@ -178,6 +205,195 @@ async function runAudit() {
         canonErrors.push(`${prefix}: La configuración de simulación no tiene propiedad 'type'.`);
       }
     }
+
+    // 8b. Validate Strategy (Plan de Ataque)
+    if (!ex.strategy) {
+      canonErrors.push(`${prefix} (${id}): Falta objeto obligatorio 'strategy'.`);
+    } else {
+      for (const sf of ['phenomenon', 'referenceSystem', 'roadmap']) {
+        const sval = ex.strategy[sf];
+        if (typeof sval !== 'string' || !sval.trim()) {
+          canonErrors.push(`${prefix} (${id}): Falta strategy.${sf} no vacío.`);
+        } else {
+          checkTextKatex(sval, `${prefix} strategy.${sf}`);
+        }
+      }
+    }
+
+    // 9. Regla #0 — Canon estricto de simbología y fórmulas del Resumen UTN FRBA
+    const textEntries = [];
+    const pushStr = (field, val) => {
+      if (typeof val === 'string' && val.trim()) textEntries.push({ field, val });
+    };
+    pushStr('statement', ex.statement);
+    if (ex.referenceFormula) {
+      pushStr('referenceFormula.title', ex.referenceFormula.title);
+      pushStr('referenceFormula.formula', ex.referenceFormula.formula);
+      pushStr('referenceFormula.canonPage', ex.referenceFormula.canonPage);
+    }
+    if (ex.finalAnswer) {
+      pushStr('finalAnswer.text', ex.finalAnswer.text);
+      pushStr('finalAnswer.katex', ex.finalAnswer.katex);
+    }
+    for (const d of (ex.initialData || [])) {
+      pushStr(`initialData[${d.label}].symbol`, d.symbol);
+      pushStr(`initialData[${d.label}].value`, d.value);
+      pushStr(`initialData[${d.label}].whyThisData`, d.whyThisData);
+    }
+    for (const sec of sections) {
+      pushStr(`sec[${sec.letter}].questionPrompt`, sec.questionPrompt);
+      for (const st of (sec.steps || [])) {
+        const sp = `sec[${sec.letter}].step[${st.stepNumber}]`;
+        pushStr(`${sp}.title`, st.title);
+        pushStr(`${sp}.explanation`, st.explanation);
+        pushStr(`${sp}.formulaKatex`, st.formulaKatex);
+        pushStr(`${sp}.substitutionKatex`, st.substitutionKatex);
+        pushStr(`${sp}.resultKatex`, st.resultKatex);
+        pushStr(`${sp}.keyTakeaway`, st.keyTakeaway);
+        for (const note of (st.didacticNotes || [])) pushStr(`${sp}.didacticNote`, note);
+      }
+    }
+    for (const st of (ex.steps || [])) {
+      const sp = `step[${st.stepNumber}]`;
+      pushStr(`${sp}.title`, st.title);
+      pushStr(`${sp}.explanation`, st.explanation);
+      pushStr(`${sp}.formulaKatex`, st.formulaKatex);
+      pushStr(`${sp}.substitutionKatex`, st.substitutionKatex);
+      pushStr(`${sp}.resultKatex`, st.resultKatex);
+      pushStr(`${sp}.keyTakeaway`, st.keyTakeaway);
+      for (const note of (st.didacticNotes || [])) pushStr(`${sp}.didacticNote`, note);
+    }
+    for (const g of (ex.glossary || [])) {
+      pushStr(`glossary[${g.name}].symbol`, g.symbol);
+      pushStr(`glossary[${g.name}].description`, g.description);
+      pushStr(`glossary[${g.name}].value`, g.value);
+    }
+    for (const tr of (ex.examTraps || [])) {
+      pushStr('examTrap.title', tr.title);
+      pushStr('examTrap.explanation', tr.explanation);
+    }
+    if (advice) pushStr('catedraAdvice.text', advice.text);
+    for (const qa of (ex.qaDiscussion || [])) {
+      pushStr('qa.question', qa.question);
+      for (const ans of (qa.answers || [])) pushStr('qa.answer', ans.text);
+    }
+    if (ex.strategy) {
+      pushStr('strategy.phenomenon', ex.strategy.phenomenon);
+      pushStr('strategy.referenceSystem', ex.strategy.referenceSystem);
+      pushStr('strategy.roadmap', ex.strategy.roadmap);
+    }
+
+    const extractMathChunks = (field, val) => {
+      if (
+        field.endsWith('.formula') ||
+        field.endsWith('.katex') ||
+        field.endsWith('.symbol') ||
+        field.endsWith('.formulaKatex') ||
+        field.endsWith('.substitutionKatex') ||
+        field.endsWith('.resultKatex')
+      ) {
+        return [val];
+      }
+      return extractMath(val).map(m => m.math);
+    };
+
+    // Pre-evaluar si el ejercicio de fluidos define explícitamente peso específico ρ = δ·g
+    const exerciseFullText = textEntries.map(t => t.val).join('\n');
+    const fluidosClarifiesPesoEsp =
+      ex.unitId === 'fluidos' && /peso\s+espec[ií]fico[^.\n]*\\rho|\\rho\s*=\s*\\delta\\,?g/i.test(exerciseFullText);
+
+    for (const { field, val } of textEntries) {
+      // 9a. \tau prohibido (solo versor tangente intrínseco \hat{\tau} en cinematica-22/23 por pág. 7 del Resumen)
+      const hasForbiddenTau = (id === 'cinematica-22' || id === 'cinematica-23')
+        ? /(?<!\\hat\{)\\tau(?![a-zA-Z])/.test(val)
+        : /\\tau(?![a-zA-Z])/.test(val);
+      if (hasForbiddenTau) {
+        canonErrors.push(`${prefix} (${id}) ${field}: Uso no canónico de \\tau (usar M_F; \\hat{\\tau} permitido solo en cinematica-22/23).`);
+      }
+
+      // 9b. \hat{i}, \hat{j}, \hat{k} prohibidos -> usar \check{i}, \check{j}, \check{k}
+      if (/\\hat\{\s*(?:i|j|k|\\imath|\\jmath)\s*\}/.test(val)) {
+        canonErrors.push(`${prefix} (${id}) ${field}: Versor cartesiano con \\hat{...} (unificar a \\check{i}, \\check{j}, \\check{k}).`);
+      }
+
+      // 9c. \alpha usado como aceleración angular (excluir ángulos y desplazamientos angulares \Delta\alpha)
+      if (/\\alpha(?![a-zA-Z])/.test(val)) {
+        const valSinAngulos = val
+          .replace(/\\Delta\s*\\alpha/g, '')
+          .replace(/\\alpha_(?:c|1|2|m[aá]x)/g, '')
+          .replace(/\\alpha\s*=\s*-?\d+(?:[.,]|\{,\})?\d*\s*\^\\circ/g, '')
+          .replace(/(?:\\sin|\\sen|\\cos|\\tan|\\arctan)\s*\(?\\alpha\)?/g, '')
+          .replace(/[áa]ngulo\s*\$?\\alpha/gi, '');
+        if (
+          /\\alpha(?![a-zA-Z])/.test(valSinAngulos) &&
+          (
+            /aceleraci[oó]n\s+angular[^.\n]*\\alpha|\\alpha[^.\n]*(?:s\^\{?-2\}?|rad\/s\^2)/i.test(valSinAngulos) ||
+            /I_?\{?[^}\s]*\}?\s*(?:\\cdot|·|\*)?\s*\\alpha|\\alpha\s*=\s*\\frac\{[^}]*(?:M|F)/.test(valSinAngulos)
+          )
+        ) {
+          canonErrors.push(`${prefix} (${id}) ${field}: Posible uso de \\alpha como aceleración angular (usar \\gamma).`);
+        }
+      }
+
+      // 9d. \rho como densidad de masa en fluidos (solo \delta, o \rho = \delta g si se aclara peso específico)
+      if (ex.unitId === 'fluidos' && /\\rho(?![a-zA-Z])/.test(val) && !fluidosClarifiesPesoEsp) {
+        canonErrors.push(`${prefix} (${id}) ${field}: Uso de \\rho como densidad en Fluidos (usar \\delta).`);
+      }
+
+      // 9e. W (trabajo), K (energía cinética), U (energía potencial) en expresiones matemáticas
+      for (const mth of extractMathChunks(field, val)) {
+        const stripped = mth
+          .replace(/\\text\{[^}]*\}/g, ' ')
+          .replace(/\\mathrm\{[^}]*\}/g, ' ');
+        // W de trabajo: W_{...} o W solo como variable física (excluyendo unidad Watt tras número y ángulo/frecuencia)
+        if (/(?<![a-zA-Z\\])W(?:_\{?[^}\s]+\}?|\s*(?:=|[+\-]|\\ge|\\le|<|>))/.test(stripped)) {
+          if (!/\d(?:\s*|\\,)*W(?![a-zA-Z_])/.test(stripped)) {
+            canonErrors.push(`${prefix} (${id}) ${field}: Posible W para trabajo mecánico en '${mth}' (usar L).`);
+          }
+        }
+        // K de energía cinética: K_0, K_f, K_1, K_{...}, o K = ... (excluyendo \text{K} Kelvin, k constante)
+        if (/(?<![a-zA-Z\\])K(?:_\{?[0-9a-zA-Z,]+\}?|\s*(?:=|[+\-]))/.test(stripped)) {
+          canonErrors.push(`${prefix} (${id}) ${field}: Posible K para energía cinética en '${mth}' (usar E_c).`);
+        }
+        // U de energía potencial: U_0, U_g, U_e, U_p, U_{...}, o U = ...
+        if (/(?<![a-zA-Z\\])U(?:_\{?[0-9a-zA-Z,]+\}?|\s*(?:=|[+\-]))/.test(stripped)) {
+          canonErrors.push(`${prefix} (${id}) ${field}: Posible U para energía potencial en '${mth}' (usar E_p / E_{PG} / E_{PE}).`);
+        }
+      }
+
+      // 9g. Sin '_' literales fuera de $...$ ni nombres '.pdf' en ex.strategy
+      if (field.startsWith('strategy.')) {
+        const outsideMath = val
+          .replace(/\$\$[\s\S]*?\$\$/g, ' ')
+          .replace(/(?<!\$)\$([^\$\n]+?)\$(?!\$)/g, ' ');
+        if (/_/.test(outsideMath)) {
+          canonErrors.push(`${prefix} (${id}) ${field}: Guión bajo '_' literal fuera de $...$ -> "${outsideMath.trim()}"`);
+        }
+        if (/\.pdf\b/i.test(val)) {
+          canonErrors.push(`${prefix} (${id}) ${field}: Referencia a archivo '.pdf' prohibida en strategy.`);
+        }
+      }
+    }
+
+    // 9f. Fórmulas atajo sin deducir en referenceFormula
+    if (ex.referenceFormula && ex.referenceFormula.formula) {
+      const rf = `${ex.referenceFormula.title || ''} || ${ex.referenceFormula.formula}`;
+      const shortcutRules = [
+        ['Torricelli lineal', /v_?f?\^2\s*[-=]\s*v_?0\^2\s*[=+]\s*2\s*[ag]|v\^2\s*=\s*v_0\^2\s*[+\-]\s*2\s*[ag]/i],
+        ['Torricelli angular', /\\omega_?f?\^2\s*-\s*\\omega_?0\^2\s*=\s*2\s*\\gamma/],
+        ['Choque elástico 1D pre-despejado', /\(m_1\s*-\s*m_2\)\s*\/\s*\(m_1\s*\+\s*m_2\)|\\frac\{m_1\s*-\s*m_2\}\{m_1\s*\+\s*m_2\}|\\frac\{2\s*m_1\}\{m_1\s*\+\s*m_2\}/],
+        ['Masa reducida', /\\mu\s*=\s*\\frac\{m_1\s*m_2\}\{m_1\s*\+\s*m_2\}|m_A\s*m_B\s*\/\s*\(m_A\s*\+\s*m_B\)|masa\s+reducida/i],
+        ['Teorema de König relativo', /K[oö]nig|v_i\s*-\s*v_\{?CM\}?/i],
+        ['Rodadura pre-despejada', /\\frac\{g\s*\\?(?:sin|sen)\s*\\?alpha\}\{1\s*\+|g\s*\\?(?:sin|sen)\s*\\?alpha\s*\/\s*\(1\s*\+/],
+        ['Venturi cerrado', /1\s*-\s*\(\s*(?:A_2\/A_1|D_2\/D_1|\\frac\{A_2\}\{A_1\}|\\frac\{D_2\}\{D_1\})\s*\)\s*\^[24]/],
+        ['Alcance cerrado', /v_0\^2\s*\\?(?:sin|sen)\s*\(\s*2\s*\\?(?:theta|alpha)/],
+      ];
+      for (const [label, rx] of shortcutRules) {
+        if (rx.test(rf)) {
+          canonErrors.push(`${prefix} (${id}) referenceFormula: Fórmula atajo prohibida (${label}) -> ${ex.referenceFormula.formula}`);
+        }
+      }
+    }
   }
 
   console.log(`Auditoría de sintaxis KaTeX: ${katexErrors.length} errores encontrados.`);
@@ -204,6 +420,9 @@ async function runAudit() {
   }
 
   await server.close();
+  if (katexErrors.length > 0 || canonErrors.length > 0) {
+    process.exitCode = 1;
+  }
 }
 
 runAudit().catch(console.error);

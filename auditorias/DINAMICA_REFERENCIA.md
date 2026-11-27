@@ -126,6 +126,79 @@ Se transcriben tal como figuran, incluidas las rarezas, que se marcan con ⚠️
 | 77 | a) 250 N, en sentido contrario a v · b) 4·10³ N, hacia arriba · c) 10 N, hacia la izquierda |
 | 78 | b) F = −2·10⁻³ N; F = 0 (el inciso a, el gráfico, no tiene respuesta) |
 | 79 | a) **I** = −20 N·s **j** · b) **p** = −20 N·s **i** + 10 N·s **j** · c) **v**(3 s) = −2 m/s **i** + 1 m/s **j** |
+| 80 | L_P = 0 J · L_N = 0 J · L_fr = −800 J |
+| 81 | a) L_F = 3 J · b) L_F = a·d + ½·b·d² |
+| 82 | a) v(3 s) = 11 m/s, v(6 s) = 14 m/s · b) v(5 m) ≈ 12,58 m/s, v(10 m) = 15 m/s |
+| 83 | a) L_AB > 0 (+) · b) L_BC = 0 · c) L_CD < 0 (−) · d) L_DE > 0 (+) |
+| 84 | L_Fe = 3,4·10⁻¹³ J |
+| 85 | a) F_x = 0 [0,1], +2 N [1,2], −0,75 N [2,5] · b) v(0)=1, v(1)=1, v(2)=3, v(5)=0 m/s · c) **I** = −0,5 kg·m/s **i** |
+| 86 | a) I = 1000 N·s · b) v = 10 m/s · c) L_F = 5000 J = 5 kJ |
+| 87 | a) p₁ = 1,5·10⁵ kg·m/s · b) I) v₂ = 30 m/s · II) v₂ = 10√5 m/s ≈ 22,36 m/s |
+| 88 | a) L_R = 0 J · b) T = 640 N · c) L_T = 64 kJ · d) L_fr = −16 kJ |
+| 89 | a) L_R = 240 J · b) v = 8 m/s |
+| 90 | a) E_c(suelo) = 2 kJ · b) v = 20 m/s · c) v₁ = 10 m/s |
+| 91 | h = 20 m |
+| 92 | L_F = 2430 J |
+| 93 | a) L_F = −10·d² J · b) d = 3 m |
+| 94 | a) h_máx = 31,25 m > 20 m (sí alcanza) · b) d = 31,25 m |
+| 95 | a) v_C = √(v₀² + g·h) · b) μ_c = (v₀² + 2gh)/(2·d_DE·g) |
+| 96 | a) f_r = 3,5 N · b) d_BC = 24 m |
+| 97 | f_r = 4375 N |
+| 98 | a) v_B = √20 m/s · b) v_C = √12 m/s · c) T_B = 15 N, T_C = 9 N · d) a_A = 10 m/s², a_B = 20 m/s², a_C ≈ 14,4 m/s² |
+| 99 | a) α ≈ 45° · b) v_37° ≈ 0,96 m/s |
+| 100 | d ≥ (3/5)l = 0,6 l (nota: v_clavo mínima implica v_C = √(gr); la guía imprime v = 1,41 m/s para l=1 m por errata de enunciado/redondeo) |
+| 101 | h_mín = 2,5 R |
+| 102 | Δx = 0,10 m = 10 cm |
+| 103 | a) d = 3 m · b) v ≈ 5,37 m/s · c) d' ≈ 2,73 m (nota sobre 2,775 m con roce despreciado en compresión) |
+| 104 | h_máx = 5000 m |
+| 105 | Δx = 1 m |
+| 106 | No llega al resorte (se detiene antes) |
+| 107 | v₀ = 4 m/s |
+| 108 | h = 19,9 m |
+| 109 | a) h_máx = 11,52 m (la guía imprime 11,96 m) · b) v_piso = 16 m/s |
+| 110 | a) L_fr = −750 J · b) v_C = 25 m/s · c) L_P = 7000 J |
+| 111 | d ≈ 2,1 m por debajo de la posición inicial |
+| 112 | a) \|f_r\| = 0,3 N · b) v_B = 5 m/s · c) L_fe = −0,36 J |
+| 113 | a) E_p,máx = 2 kJ · b) x = 15 m |
+| 114 | a) m = 2/9 kg ≈ 0,22 kg |
+| 115 | h = 5/13 m ≈ 0,385 m |
+| 116 | a) I) k = 100 N/m · II) k = 100/3 ≈ 33,33 N/m · b) I) h' = 0,5 m, v_máx ≈ 1,67 m/s · II) h' = 0,5 m, v_máx ≈ 0,745 m/s (nota sobre convención de la guía) |
+| 117 | P_motor ≈ 0,43 HP |
+| 118 | P = 8,4 kW |
+| 119 | P_mín = 125000/745 HP ≈ 168 HP |
+| 120 | x_CM = 0,514·10⁻⁸ cm (la guía redondea a 0,5·10⁻⁸ cm) |
+| 121 | r_CM ≈ 4900 km (desde el centro de la Tierra) |
+| 122 | a) El CM permanece en reposo · b) Δx_A = 0,8 m |
+| 123 | x_CM = 4 m |
+| 124 | **r**_CM = (1,5 m; 2 m) |
+| 125 | a) **v**_CM(0) = (0,6; 0,36) m/s, **a**_CM = 0 · b) **r**_CM(4 s) = (2,4; 1,04) m · c) E_c,CM = 1,224 J (la guía imprime 1,244 J por errata) |
+| 126 | a) x_CM = 1,2 m a la derecha de A · b) AC' = 7,5 m |
+| 127 | a) El CM del sistema perro-bote no se desplaza respecto al agua · b) d = 4,4 m de la orilla |
+| 128 | a) F₁ = 2 N · b) v₂ = 4 m/s · c) L_F = 1,2 J |
+| 129 | v_A ≈ 22413 km/h · v_B = 29740 km/h |
+| 130 | a) v_B = 6 m/s · b) L_F = 810 J |
+| 131 | I) x_CM = 2 + 1,33t m · II) x_CM = 2 + 1,33t m (v_CM = cte) / caso opuesto x_CM = 2 − 1,33t y reposo en 2 m |
+| 132 | v_f ≈ 1,59 m/s (la guía imprime 1,58 m/s por redondeo intermedio) |
+| 133 | a) v'_A = −2 m/s, v'_B = 8 m/s · b) I_A = −1200 N·s, I_B = 1200 N·s |
+| 134 | a) \|**I**\| = 16 N·s · b) \|**I**\| = 8 N·s · c) \|**I**\| = 8√3 N·s ≈ 13,86 N·s |
+| 135 | E₁ = 2,5 J · E₂ = 1 J |
+| 136 | v₂ = √1,5 ≈ 1,225 m/s · v₁ = 4·v₂ ≈ 4,9 m/s |
+| 137 | Δx = 16 m |
+| 138 | a) **v**_B = −1 m/s **j** · b) **v**_f = (1,2 **i** − 0,9 **j**) m/s |
+| 139 | a) d = 0,64 m = 64 cm · b) t = 0,8 s |
+| 140 | a) v_p ≈ 83,5 m/s · b) m' ≈ 92,5 g |
+| 141 | d = 5 m |
+| 142 | a) m = 50 kg · b) μ_c = 0,8 |
+| 143 | v₁ = 3 m/s · v₂ = −1 m/s |
+| 144 | μ_c = 0,53 |
+| 145 | v_f = 25 km/h · α = 37° al Norte del Este |
+| 146 | a) v'₁ = −28 m/s, v'₂ = 2 m/s · b) v'₂ = 0, ΔE_c = −1000 J · c) v'₁ = −22 m/s, ΔE_c = −787,5 J |
+| 147 | m₂ = 3 g |
+| 148 | E_c1 = 400 J · E_c2 = 1300 J |
+| 149 | n = 4 rebotes en total (3 adicionales tras el 1°) |
+| 150 | d = 19440 m (con g = 10 m/s²; la guía imprime 19437 m por truncado/g) |
+| 151 | √[Fl(2M+m)/(Mm)] < v₀ < √[Fl(4M+3m)/(Mm)] (≈ √2·v₁) |
+| 152 | a) \|**v**₃\| ≈ 67,27 m/s, α ≈ −132° · b) ΔE_c = 3225 J ≈ 3,23 kJ (nota sobre 67,25 m/s) |
 
 ## Qué revisar en cada ejercicio (patrones que aparecieron en Óptica y Cinemática)
 

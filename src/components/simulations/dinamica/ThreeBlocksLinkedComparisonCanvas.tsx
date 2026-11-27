@@ -155,8 +155,8 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
         tableCornerX,
         isDark,
         activeFigure === 'I'
-          ? 'Mesa Horizontal con Fricción (μ_d = 0,20)'
-          : 'Mesa Horizontal (μ_d = 0,20 · Bloque 1 solo)'
+          ? 'Mesa Horizontal con Fricción (μd = 0,20)'
+          : 'Mesa Horizontal (μd = 0,20 · Bloque 1 solo)'
       );
 
       // Pata o soporte de la mesa
@@ -308,7 +308,7 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
         ctx.fillStyle = '#38bdf8';
         ctx.font = 'bold 9px "JetBrains Mono", monospace';
         ctx.textAlign = 'left';
-        ctx.fillText('T_A = 3,2 N', hangX + 6, ropeHangStartY + 25);
+        ctx.fillText('TA = 3,2 N', hangX + 6, ropeHangStartY + 25);
         ctx.restore();
 
         // Bloque m2
@@ -345,7 +345,7 @@ export const ThreeBlocksLinkedComparisonCanvas: React.FC<ThreeBlocksLinkedCompar
         ctx.fillStyle = '#a855f7';
         ctx.font = 'bold 9px "JetBrains Mono", monospace';
         ctx.textAlign = 'left';
-        ctx.fillText('T_B = 1,6 N', hangX + 6, b2HangY + b2H + 22);
+        ctx.fillText('TB = 1,6 N', hangX + 6, b2HangY + b2H + 22);
         ctx.restore();
 
         // Bloque m3

@@ -43,7 +43,9 @@ export const ClassicAtwoodMachineCanvas: React.FC<ClassicAtwoodMachineCanvasProp
   const currentVel = Math.abs(accel) * simTime;
 
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -61,11 +63,14 @@ export const ClassicAtwoodMachineCanvas: React.FC<ClassicAtwoodMachineCanvasProp
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, maxSimTime]);
 
   const handleReset = () => {
@@ -365,12 +370,20 @@ export const ClassicAtwoodMachineCanvas: React.FC<ClassicAtwoodMachineCanvasProp
       // =======================================================================
       // MODO 2: DCL CUERPOS AISLADOS / EJES CANÓNICOS (A, B y Polea)
       // =======================================================================
-      const dclAY = height * 0.52;
-      const dclAX = width * 0.22;
-      const dclBY = height * 0.52;
-      const dclBX = width * 0.54;
-      const dclPY = height * 0.52;
-      const dclPX = width * 0.83;
+      const isCompact = width < 620;
+      const panelW = isCompact ? Math.floor((width - 30) / 2) : Math.min(155, Math.floor((width - 48) / 3));
+      const dclAY = isCompact ? 148 : height * 0.52;
+      const dclAX = isCompact ? 10 + panelW / 2 : width * 0.22;
+      const dclBY = isCompact ? 148 : height * 0.52;
+      const dclBX = isCompact ? width - 10 - panelW / 2 : width * 0.54;
+      const dclPY = isCompact ? 395 : height * 0.52;
+      const dclPX = isCompact ? width * 0.5 : width * 0.83;
+      const panelH = isCompact ? 260 : 360;
+      const panelTopAB = isCompact ? 12 : dclAY - 180;
+      const panelTopP = isCompact ? 284 : dclPY - 180;
+      const panelHP = isCompact ? height - panelTopP - 12 : 360;
+      const vecScale = isCompact ? 0.38 : 0.8;
+      const vecScaleP = isCompact ? 0.3 : 0.6;
 
       // -------------------------------------------------------------
       // PANEL 1: DCL CUERPO A (Sube)
@@ -380,62 +393,64 @@ export const ClassicAtwoodMachineCanvas: React.FC<ClassicAtwoodMachineCanvasProp
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(dclAX - 70, dclAY - 180, 140, 360, 12);
+      ctx.roundRect(dclAX - panelW / 2, panelTopAB, panelW, panelH, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
       ctx.font = 'bold 11px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL CUERPO A', dclAX, dclAY - 150);
+      ctx.fillText('DCL CUERPO A', dclAX, panelTopAB + 22);
       ctx.font = '10px ui-monospace, monospace';
-      ctx.fillText(`m_A = ${ma} kg`, dclAX, dclAY - 132);
+      ctx.fillText(`mA = ${ma} kg`, dclAX, panelTopAB + 38);
 
       // Eje Y canónico
       ctx.strokeStyle = isDark ? '#475569' : '#94a3b8';
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
-      ctx.moveTo(dclAX, dclAY - 110);
-      ctx.lineTo(dclAX, dclAY + 110);
+      ctx.moveTo(dclAX, dclAY - (isCompact ? 76 : 110));
+      ctx.lineTo(dclAX, dclAY + (isCompact ? 76 : 110));
       ctx.stroke();
       ctx.restore();
 
       // Bloque puntual A
       ctx.fillStyle = '#0284c7';
-      ctx.fillRect(dclAX - 16, dclAY - 16, 32, 32);
+      ctx.beginPath();
+      ctx.rect(dclAX - 14, dclAY - 14, 28, 28);
+      ctx.fill();
 
       // Fuerzas de A
       drawVectorArrow(
         ctx,
         dclAX,
-        dclAY - 16,
+        dclAY - 14,
         dclAX,
-        dclAY - 16 - tension * 0.8,
+        dclAY - 14 - Math.min(60, tension * vecScale),
         '#0284c7',
-        `T = ${tension.toFixed(0)} N`,
-        { labelPosition: 'right', labelOffset: 16 }
+        `T=${tension.toFixed(0)}N`,
+        { labelPosition: 'right', labelOffset: 10 }
       );
       drawVectorArrow(
         ctx,
         dclAX,
-        dclAY + 16,
+        dclAY + 14,
         dclAX,
-        dclAY + 16 + pa * 0.8,
+        dclAY + 14 + Math.min(60, pa * vecScale),
         '#ef4444',
-        `P_A = ${pa.toFixed(0)} N`,
-        { labelPosition: 'right', labelOffset: 16 }
+        `PA=${pa.toFixed(0)}N`,
+        { labelPosition: 'right', labelOffset: 10 }
       );
 
       // Carril exterior a
       drawVectorArrow(
         ctx,
-        dclAX - 45,
+        dclAX - (isCompact ? 28 : 45),
         dclAY + 10,
-        dclAX - 45,
-        dclAY - 35,
+        dclAX - (isCompact ? 28 : 45),
+        dclAY - 28,
         '#eab308',
-        `a = ${Math.abs(accel).toFixed(1)} m/s² ↑`,
-        { labelPosition: 'left', labelOffset: 10 }
+        `a=${Math.abs(accel).toFixed(1)}↑`,
+        { labelPosition: 'left', labelOffset: 6 }
       );
 
       // -------------------------------------------------------------
@@ -446,89 +461,92 @@ export const ClassicAtwoodMachineCanvas: React.FC<ClassicAtwoodMachineCanvasProp
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(dclBX - 70, dclAY - 180, 140, 360, 12);
+      ctx.roundRect(dclBX - panelW / 2, panelTopAB, panelW, panelH, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
       ctx.font = 'bold 11px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL CUERPO B', dclBX, dclBY - 150);
+      ctx.fillText('DCL CUERPO B', dclBX, panelTopAB + 22);
       ctx.font = '10px ui-monospace, monospace';
-      ctx.fillText(`m_B = ${mb} kg`, dclBX, dclBY - 132);
+      ctx.fillText(`mB = ${mb} kg`, dclBX, panelTopAB + 38);
 
       // Eje Y canónico
       ctx.strokeStyle = isDark ? '#475569' : '#94a3b8';
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
-      ctx.moveTo(dclBX, dclBY - 110);
-      ctx.lineTo(dclBX, dclBY + 110);
+      ctx.moveTo(dclBX, dclBY - (isCompact ? 76 : 110));
+      ctx.lineTo(dclBX, dclBY + (isCompact ? 76 : 110));
       ctx.stroke();
       ctx.restore();
 
       // Bloque puntual B
       ctx.fillStyle = '#e11d48';
-      ctx.fillRect(dclBX - 18, dclBY - 18, 36, 36);
+      ctx.beginPath();
+      ctx.rect(dclBX - 16, dclBY - 16, 32, 32);
+      ctx.fill();
 
       // Fuerzas de B
       drawVectorArrow(
         ctx,
         dclBX,
-        dclBY - 18,
+        dclBY - 16,
         dclBX,
-        dclBY - 18 - tension * 0.8,
+        dclBY - 16 - Math.min(60, tension * vecScale),
         '#0284c7',
-        `T = ${tension.toFixed(0)} N`,
-        { labelPosition: 'right', labelOffset: 16 }
+        `T=${tension.toFixed(0)}N`,
+        { labelPosition: 'right', labelOffset: 10 }
       );
       drawVectorArrow(
         ctx,
         dclBX,
-        dclBY + 18,
+        dclBY + 16,
         dclBX,
-        dclBY + 18 + pb * 0.8,
+        dclBY + 16 + Math.min(60, pb * vecScale),
         '#ef4444',
-        `P_B = ${pb.toFixed(0)} N`,
-        { labelPosition: 'right', labelOffset: 16 }
+        `PB=${pb.toFixed(0)}N`,
+        { labelPosition: 'right', labelOffset: 10 }
       );
 
       // Carril exterior a
       drawVectorArrow(
         ctx,
-        dclBX - 45,
-        dclBY - 35,
-        dclBX - 45,
+        dclBX - (isCompact ? 28 : 45),
+        dclBY - 28,
+        dclBX - (isCompact ? 28 : 45),
         dclBY + 10,
         '#eab308',
-        `a = ${Math.abs(accel).toFixed(1)} m/s² ↓`,
-        { labelPosition: 'left', labelOffset: 10 }
+        `a=${Math.abs(accel).toFixed(1)}↓`,
+        { labelPosition: 'left', labelOffset: 6 }
       );
 
       // -------------------------------------------------------------
       // PANEL 3: DCL POLEA IDEAL (Sin Masa)
       // -------------------------------------------------------------
+      const pBoxW = isCompact ? width - 20 : Math.min(140, panelW);
       ctx.save();
       ctx.fillStyle = isDark ? '#1e293b' : '#f1f5f9';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(dclPX - 65, dclAY - 180, 130, 360, 12);
+      ctx.roundRect(dclPX - pBoxW / 2, panelTopP, pBoxW, panelHP, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
       ctx.font = 'bold 11px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL POLEA IDEAL', dclPX, dclPY - 150);
+      ctx.fillText('DCL POLEA IDEAL', dclPX, panelTopP + 22);
       ctx.font = '10px ui-monospace, monospace';
-      ctx.fillText('m_p = 0 ⇒ ΣF = 0', dclPX, dclPY - 132);
+      ctx.fillText('mp = 0 ⇒ ΣF = 0', dclPX, panelTopP + 38);
       ctx.restore();
 
       // Círculo de la polea en DCL
       ctx.save();
       ctx.fillStyle = isDark ? '#475569' : '#cbd5e1';
       ctx.beginPath();
-      ctx.arc(dclPX, dclPY, 18, 0, Math.PI * 2);
+      ctx.arc(dclPX, dclPY, 16, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
@@ -536,12 +554,12 @@ export const ClassicAtwoodMachineCanvas: React.FC<ClassicAtwoodMachineCanvasProp
       drawVectorArrow(
         ctx,
         dclPX,
-        dclPY - 18,
+        dclPY - 16,
         dclPX,
-        dclPY - 18 - tensionCeiling * 0.6,
+        dclPY - 16 - Math.min(54, tensionCeiling * vecScaleP),
         '#f59e0b',
         `T' = ${tensionCeiling.toFixed(0)} N`,
-        { labelPosition: 'right', labelOffset: 16 }
+        { labelPosition: 'right', labelOffset: 12 }
       );
 
       // Dos fuerzas T hacia abajo (cuerdas de los bloques)
@@ -550,7 +568,7 @@ export const ClassicAtwoodMachineCanvas: React.FC<ClassicAtwoodMachineCanvasProp
         dclPX - 12,
         dclPY + 14,
         dclPX - 12,
-        dclPY + 14 + tension * 0.6,
+        dclPY + 14 + Math.min(48, tension * vecScaleP),
         '#0284c7',
         `T`,
         { labelPosition: 'left', labelOffset: 10 }
@@ -560,7 +578,7 @@ export const ClassicAtwoodMachineCanvas: React.FC<ClassicAtwoodMachineCanvasProp
         dclPX + 12,
         dclPY + 14,
         dclPX + 12,
-        dclPY + 14 + tension * 0.6,
+        dclPY + 14 + Math.min(48, tension * vecScaleP),
         '#0284c7',
         `T`,
         { labelPosition: 'right', labelOffset: 10 }
@@ -571,11 +589,7 @@ export const ClassicAtwoodMachineCanvas: React.FC<ClassicAtwoodMachineCanvasProp
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        {/* Toolbar Superior: Selector de Modo y Toggle HUD */}
-        <div className="absolute top-3 right-3 flex items-center gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <div className="flex rounded-xl bg-white/90 dark:bg-[#181614]/90 p-0.5 border border-slate-200 dark:border-[#373432] shadow-sm backdrop-blur-xs">
             <button
               onClick={() => setViewMode('real')}
@@ -610,57 +624,59 @@ export const ClassicAtwoodMachineCanvas: React.FC<ClassicAtwoodMachineCanvasProp
           </button>
         </div>
 
-        {/* HUD Telemetría Dinámica */}
-        {showHud && (
-          <div className="absolute top-3 left-3 p-3 rounded-xl bg-white/95 dark:bg-[#181614]/95 border border-slate-200 dark:border-[#373432] shadow-md backdrop-blur-xs max-w-xs space-y-1.5 pointer-events-none">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
-              <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">Máquina de Atwood Canónica</span>
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">
-                g = 10 m/s²
-              </span>
-            </div>
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
+      </div>
 
-            <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-              <div>
-                <span className="text-[10px] text-slate-400 block">Masa m_A:</span>
-                <span className="font-bold text-sky-600 dark:text-sky-400">{ma} kg</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-400 block">Masa m_B:</span>
-                <span className="font-bold text-rose-600 dark:text-rose-400">{mb} kg</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-400 block">Aceleración a:</span>
-                <span className="font-bold text-yellow-600 dark:text-yellow-400">{accel.toFixed(2)} m/s²</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-400 block">Tensión Bloques T:</span>
-                <span className="font-bold text-sky-600 dark:text-sky-400">{tension.toFixed(1)} N</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-400 block">Tensión Techo T':</span>
-                <span className="font-bold text-amber-600 dark:text-amber-400">{tensionCeiling.toFixed(1)} N</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-400 block">Suma Pesos PA + PB:</span>
-                <span className="font-bold text-slate-600 dark:text-slate-300">{(pa + pb).toFixed(0)} N</span>
-              </div>
-            </div>
+      {showHud && (
+        <div data-audit-card="sim-telemetry" className="p-3 rounded-xl bg-slate-50 dark:bg-[#181614] border border-slate-200 dark:border-[#373432] shadow-xs space-y-1.5">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2c2a27] pb-1">
+            <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">Máquina de Atwood Canónica</span>
+            <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">
+              g = 10 m/s²
+            </span>
+          </div>
 
-            <div className="mt-1 pt-1 border-t border-slate-100 dark:border-[#2c2a27] text-[9.5px] font-mono">
-              {isSymmetric ? (
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" /> Condición estática: T' = PA + PB = {(pa + pb).toFixed(0)} N
-                </span>
-              ) : (
-                <span className="text-amber-600 dark:text-amber-400">
-                  T' = {tensionCeiling.toFixed(0)} N &lt; PA+PB = {(pa + pb).toFixed(0)} N (el centro de masa acelera).
-                </span>
-              )}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs font-mono">
+            <div>
+              <span className="text-[10px] text-slate-400 block">Masa mₐ:</span>
+              <span className="font-bold text-sky-600 dark:text-sky-400">{ma} kg</span>
+            </div>
+            <div>
+              <span className="text-[10px] text-slate-400 block">Masa mᵦ:</span>
+              <span className="font-bold text-rose-600 dark:text-rose-400">{mb} kg</span>
+            </div>
+            <div>
+              <span className="text-[10px] text-slate-400 block">Aceleración a:</span>
+              <span className="font-bold text-yellow-600 dark:text-yellow-400">{accel.toFixed(2)} m/s²</span>
+            </div>
+            <div>
+              <span className="text-[10px] text-slate-400 block">Tensión Bloques T:</span>
+              <span className="font-bold text-sky-600 dark:text-sky-400">{tension.toFixed(1)} N</span>
+            </div>
+            <div>
+              <span className="text-[10px] text-slate-400 block">Tensión Techo T':</span>
+              <span className="font-bold text-amber-600 dark:text-amber-400">{tensionCeiling.toFixed(1)} N</span>
+            </div>
+            <div>
+              <span className="text-[10px] text-slate-400 block">Suma Pesos PA + PB:</span>
+              <span className="font-bold text-slate-600 dark:text-slate-300">{(pa + pb).toFixed(0)} N</span>
             </div>
           </div>
-        )}
-      </div>
+
+          <div className="mt-1 pt-1 border-t border-slate-100 dark:border-[#2c2a27] text-[9.5px] font-mono">
+            {isSymmetric ? (
+              <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
+                <CheckCircle2 className="w-3 h-3" /> Condición estática: T' = PA + PB = {(pa + pb).toFixed(0)} N
+              </span>
+            ) : (
+              <span className="text-amber-600 dark:text-amber-400">
+                T' = {tensionCeiling.toFixed(0)} N &lt; PA+PB = {(pa + pb).toFixed(0)} N (el centro de masa acelera).
+              </span>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Controles de Simulación y Configuración de Parámetros */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">

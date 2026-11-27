@@ -101,6 +101,7 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
 
     const width = rect.width;
     const height = rect.height;
+    const isCompact = width < 620;
 
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
     ctx.fillRect(0, 0, width, height);
@@ -112,8 +113,8 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
       // MODO 1: MONTAJE FÍSICO 1:1 - TECHO, REGLA GRADUADA, RESORTE Y CUERPO
       // =======================================================================
       const ceilingY = 55;
-      const springCenterX = width * 0.38;
-      const rulerX = width * 0.16;
+      const springCenterX = isCompact ? width * 0.42 : width * 0.38;
+      const rulerX = isCompact ? width * 0.22 : width * 0.16;
 
       // Escala métrica vertical: 1.0 m = 320 px => 320 px/m
       const pxPerM = 320;
@@ -176,20 +177,28 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
         ctx.moveTo(rulerX, yPos);
-        ctx.lineTo(springCenterX + 70, yPos);
+        ctx.lineTo(springCenterX + (isCompact ? 30 : 70), yPos);
         ctx.stroke();
 
         ctx.fillStyle = color;
-        ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+        ctx.font = `bold ${isCompact ? 9 : 9.5}px "JetBrains Mono", monospace`;
         ctx.textAlign = 'left';
-        ctx.fillText(label, springCenterX + 75, yPos + 3);
+        ctx.fillText(label, springCenterX + (isCompact ? 34 : 75), yPos + 3);
         ctx.restore();
       };
 
       // Línea L0 (40 cm)
-      drawRefLine(ceilingY + l0Px, 'L₀ = 40 cm (longitud natural)', isDark ? '#38bdf8' : '#0284c7');
+      drawRefLine(
+        ceilingY + l0Px,
+        isCompact ? 'L₀ = 40 cm' : 'L₀ = 40 cm (longitud natural)',
+        isDark ? '#38bdf8' : '#0284c7'
+      );
       // Línea Leq (70 cm)
-      drawRefLine(ceilingY + lEquilPx, 'L_eq = 70 cm (equilibrio estático)', isDark ? '#10b981' : '#059669');
+      drawRefLine(
+        ceilingY + lEquilPx,
+        isCompact ? 'L(eq) = 70 cm' : 'L(eq) = 70 cm (equilibrio estático)',
+        isDark ? '#10b981' : '#059669'
+      );
 
       // 3. Resorte Helicoidal Vertical (de ceilingY a bodyY)
       const springLengthPx = bodyY - ceilingY;
@@ -262,7 +271,7 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
       // =======================================================================
       // CARRIL CINEMÁTICO LATERAL EXTERIOR (REGLA DE ORO #5: DESACOPLADO)
       // =======================================================================
-      const lateralTrackX = width * 0.78;
+      const lateralTrackX = isCompact ? width * 0.85 : width * 0.78;
       ctx.save();
       ctx.setLineDash([3, 3]);
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
@@ -274,8 +283,13 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('CARRIL CINEMÁTICO EXTERIOR', lateralTrackX, ceilingY - 14);
+      if (isCompact) {
+        ctx.textAlign = 'right';
+        ctx.fillText('CARRIL a', width - 10, ceilingY - 14);
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillText('CARRIL CINEMÁTICO EXTERIOR', lateralTrackX, ceilingY - 14);
+      }
 
       // Vector Aceleración resultante en carril lateral
       const trackBodyY = bodyY + bodyRadius;
@@ -283,8 +297,8 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
         const accelArrowLen = Math.min(90, Math.max(18, Math.abs(accelUpMs2) * 7));
         const targetTrackY = accelUpMs2 > 0 ? trackBodyY - accelArrowLen : trackBodyY + accelArrowLen;
         const labelText = accelUpMs2 > 0
-          ? `a = ${accelUpMs2.toFixed(2)} m/s² (↑)`
-          : `a = ${accelDownMs2.toFixed(2)} m/s² (↓)`;
+          ? (isCompact ? `a=${accelUpMs2.toFixed(1)}↑` : `a = ${accelUpMs2.toFixed(2)} m/s² (↑)`)
+          : (isCompact ? `a=${accelDownMs2.toFixed(1)}↓` : `a = ${accelDownMs2.toFixed(2)} m/s² (↓)`);
         const accelColor = accelUpMs2 > 0 ? '#10b981' : '#f97316';
 
         drawVectorArrow(
@@ -295,13 +309,18 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
           targetTrackY,
           accelColor,
           labelText,
-          { labelPosition: 'right', labelOffset: 14 }
+          { labelPosition: isCompact ? 'left' : 'right', labelOffset: isCompact ? 10 : 14 }
         );
       } else {
         ctx.fillStyle = '#10b981';
         ctx.font = 'bold 10px "JetBrains Mono", monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText('a = 0 m/s² (Equilibrio)', lateralTrackX + 10, trackBodyY + 4);
+        if (isCompact) {
+          ctx.textAlign = 'right';
+          ctx.fillText('a = 0 (Eq.)', lateralTrackX - 8, trackBodyY + 4);
+        } else {
+          ctx.textAlign = 'left';
+          ctx.fillText('a = 0 m/s² (Equilibrio)', lateralTrackX + 10, trackBodyY + 4);
+        }
         ctx.beginPath();
         ctx.arc(lateralTrackX, trackBodyY, 5, 0, Math.PI * 2);
         ctx.fill();
@@ -311,7 +330,7 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
       // =======================================================================
       // MODO 2: DCL DESACOPLADO CON EJES CANÓNICOS
       // =======================================================================
-      const dclCenterX = width * 0.45;
+      const dclCenterX = isCompact ? width * 0.36 : width * 0.45;
       const dclCenterY = height * 0.52;
       const bodyRadius = 28;
 
@@ -322,8 +341,8 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
       ctx.setLineDash([2, 3]);
       // Eje X
       ctx.beginPath();
-      ctx.moveTo(dclCenterX - 110, dclCenterY);
-      ctx.lineTo(dclCenterX + 110, dclCenterY);
+      ctx.moveTo(Math.max(12, dclCenterX - (isCompact ? 85 : 110)), dclCenterY);
+      ctx.lineTo(Math.min(width - 12, dclCenterX + (isCompact ? 85 : 110)), dclCenterY);
       ctx.stroke();
       // Eje Y
       ctx.beginPath();
@@ -335,7 +354,7 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
       ctx.fillText('+Y (arriba)', dclCenterX + 10, dclCenterY - 142);
-      ctx.fillText('+X', dclCenterX + 100, dclCenterY - 8);
+      ctx.fillText('+X', dclCenterX + (isCompact ? 68 : 100), dclCenterY - 8);
       ctx.restore();
 
       // Título DCL arriba del diagrama
@@ -391,7 +410,7 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
       );
 
       // Carril lateral cinemático exterior en DCL (adaptado a móvil)
-      const dclTrackX = width < 440 ? width * 0.72 : width * 0.78;
+      const dclTrackX = isCompact ? width * 0.80 : width * 0.78;
       ctx.save();
       ctx.setLineDash([3, 3]);
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
@@ -403,8 +422,13 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('CARRIL EXTERIOR', dclTrackX, dclCenterY - 142);
+      if (isCompact) {
+        ctx.textAlign = 'right';
+        ctx.fillText('CARRIL a', width - 10, dclCenterY - 142);
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillText('CARRIL EXTERIOR', dclTrackX, dclCenterY - 142);
+      }
 
       if (Math.abs(accelUpMs2) > 0.1) {
         const aLen = Math.min(90, Math.max(20, Math.abs(accelUpMs2) * 8));
@@ -419,13 +443,18 @@ export const VerticalSpringReleaseCanvas: React.FC<VerticalSpringReleaseCanvasPr
           aTargetY,
           aColor,
           aText,
-          { labelPosition: 'end', labelOffset: 14 }
+          { labelPosition: isCompact ? 'left' : 'end', labelOffset: isCompact ? 10 : 14 }
         );
       } else {
         ctx.fillStyle = '#10b981';
         ctx.font = 'bold 10px "JetBrains Mono", monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText('a = 0 (Equilibrio)', dclTrackX + 10, dclCenterY + 4);
+        if (isCompact) {
+          ctx.textAlign = 'right';
+          ctx.fillText('a = 0 (Eq.)', width - 10, dclCenterY + 4);
+        } else {
+          ctx.textAlign = 'left';
+          ctx.fillText('a = 0 (Equilibrio)', dclTrackX + 10, dclCenterY + 4);
+        }
       }
       ctx.restore();
     }

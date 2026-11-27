@@ -68,15 +68,16 @@ export const VerticalHangingSpringMassCanvas: React.FC<VerticalHangingSpringMass
       // 3) Con masa + fuerza hacia abajo (Δx = 20 cm, F = 2 N)
       // =======================================================================
       const ceilingY = height * 0.16;
-      const naturalLengthPx = 130;
-      const pxPerCm = 7.5; // 1 cm = 7.5 px -> 20 cm = 150 px
+      const isCompact = width < 500;
+      const naturalLengthPx = isCompact ? 105 : 130;
+      const pxPerCm = isCompact ? 6.0 : 7.5; // 1 cm = 7.5 px -> 20 cm = 150 px
 
       // Techo rígido superior
-      drawSurfaceWithHatching(ctx, 40, ceilingY, width - 40, isDark, 'Techo Rígido de Suspensión');
+      drawSurfaceWithHatching(ctx, isCompact ? 16 : 40, ceilingY, width - (isCompact ? 16 : 40), isDark, isCompact ? 'Techo Rígido' : 'Techo Rígido de Suspensión');
 
-      const col1X = width * 0.20; // Estado Libre
+      const col1X = isCompact ? width * 0.18 : width * 0.20; // Estado Libre
       const col2X = width * 0.50; // Estado Sólo Masa (12 cm)
-      const col3X = width * 0.80; // Estado Masa + Fuerza (20 cm)
+      const col3X = isCompact ? width * 0.80 : width * 0.80; // Estado Masa + Fuerza (20 cm)
 
       // Función auxiliar para dibujar un resorte vertical helicoidal
       const drawHangingSpring = (
@@ -238,7 +239,7 @@ export const VerticalHangingSpringMassCanvas: React.FC<VerticalHangingSpringMass
       );
 
       // Cota de estiramiento total meta = 20 cm
-      const cotaCX = col3X + 35;
+      const cotaCX = isCompact ? col3X - 32 : col3X + 35;
       ctx.strokeStyle = '#10b981';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -256,9 +257,13 @@ export const VerticalHangingSpringMassCanvas: React.FC<VerticalHangingSpringMass
       ctx.stroke();
 
       ctx.fillStyle = '#10b981';
-      ctx.font = 'bold 10px "JetBrains Mono", monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText(`Δx₂ = ${targetStretchCm.toFixed(1)} cm`, cotaCX + 6, (botYA + botYC) / 2 + 3);
+      ctx.font = isCompact ? 'bold 9px "JetBrains Mono", monospace' : 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = isCompact ? 'right' : 'left';
+      ctx.fillText(
+        isCompact ? `Δx₂=${targetStretchCm.toFixed(0)}cm` : `Δx₂ = ${targetStretchCm.toFixed(1)} cm`,
+        isCompact ? cotaCX - 5 : cotaCX + 6,
+        (botYA + botYC) / 2 + 3
+      );
       ctx.restore();
     } else {
       // =======================================================================
@@ -410,11 +415,7 @@ export const VerticalHangingSpringMassCanvas: React.FC<VerticalHangingSpringMass
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        {/* Toolbar Superior */}
-        <div className="absolute top-3 right-3 flex items-center gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <div className="flex rounded-xl bg-white/90 dark:bg-[#181614]/90 p-0.5 border border-slate-200 dark:border-[#373432] shadow-sm backdrop-blur-xs">
             <button
               onClick={() => setViewMode('real')}
@@ -448,6 +449,9 @@ export const VerticalHangingSpringMassCanvas: React.FC<VerticalHangingSpringMass
             {showHud ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD Telemetría Problema 33 */}
       </div>

@@ -55,7 +55,8 @@ export const HookeSpringCompressionCanvas: React.FC<HookeSpringCompressionCanvas
       // =======================================================================
       // MONTAJE FÍSICO 1:1: PARED RÍGIDA, RESORTE COMPRIMIDO, PISTÓN Y REGLA
       // =======================================================================
-      const wallX = 80;
+      const isCompact = width < 500;
+      const wallX = isCompact ? 26 : 80;
       const groundY = height * 0.62;
       const springCenterY = groundY - 45;
 
@@ -79,11 +80,11 @@ export const HookeSpringCompressionCanvas: React.FC<HookeSpringCompressionCanvas
       }
 
       // Guía / Superficie horizontal lisa de apoyo
-      drawSurfaceWithHatching(ctx, wallX, groundY, width - 40, isDark, 'Mesa Horizontal Sin Fricción');
+      drawSurfaceWithHatching(ctx, wallX, groundY, width - (isCompact ? 16 : 40), isDark, isCompact ? 'Mesa Sin Fricción' : 'Mesa Horizontal Sin Fricción');
 
       // 2. Parámetros del resorte
       // Longitud natural: L0 = 15 cm
-      const cmToPx = 14; // 1 cm = 14 px
+      const cmToPx = isCompact ? 9.5 : 14; // 1 cm = 14 px
       const naturalLengthCm = 15;
       const naturalLengthPx = naturalLengthCm * cmToPx; // 210 px
       const compressionPx = deltaXCm * cmToPx;
@@ -206,7 +207,8 @@ export const HookeSpringCompressionCanvas: React.FC<HookeSpringCompressionCanvas
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 9px "JetBrains Mono", monospace';
-      ctx.fillText('L₀ (sin comprimir)', naturalEndPx, springCenterY - 40);
+      ctx.textAlign = 'center';
+      ctx.fillText(isCompact ? 'L₀' : 'L₀ (sin comprimir)', Math.min(width - 14, naturalEndPx), springCenterY - 40);
 
       // B) Cota de compresión Δx (entre posición actual y posición natural)
       if (compressionPx > 4) {
@@ -393,11 +395,7 @@ export const HookeSpringCompressionCanvas: React.FC<HookeSpringCompressionCanvas
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        {/* Toolbar Superior */}
-        <div className="absolute top-3 right-3 flex items-center gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <div className="flex rounded-xl bg-white/90 dark:bg-[#181614]/90 p-0.5 border border-slate-200 dark:border-[#373432] shadow-sm backdrop-blur-xs">
             <button
               onClick={() => setViewMode('real')}
@@ -431,6 +429,9 @@ export const HookeSpringCompressionCanvas: React.FC<HookeSpringCompressionCanvas
             {showHud ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD Telemetría Ley de Hooke */}
       </div>

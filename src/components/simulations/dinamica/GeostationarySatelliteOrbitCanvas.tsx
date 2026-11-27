@@ -15,7 +15,7 @@ export const GeostationarySatelliteOrbitCanvas: React.FC<Props> = ({ config }) =
   const theme = isDark ? 'dark' : 'light';
 
   // States
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [timeHours, setTimeHours] = useState<number>(0);
   const [showHud, setShowHud] = useState<boolean>(true);
   const [viewMode, setViewMode] = useState<'physical' | 'dcl'>('physical');
@@ -40,6 +40,7 @@ export const GeostationarySatelliteOrbitCanvas: React.FC<Props> = ({ config }) =
 
   const animate = useCallback(
     (timestamp: number) => {
+      if (!isPlaying) return;
       if (!lastTimeRef.current) lastTimeRef.current = timestamp;
       const dt = (timestamp - lastTimeRef.current) / 1000;
       lastTimeRef.current = timestamp;
@@ -54,11 +55,23 @@ export const GeostationarySatelliteOrbitCanvas: React.FC<Props> = ({ config }) =
   );
 
   useEffect(() => {
+    if (!isPlaying) {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
+      }
+      lastTimeRef.current = null;
+      return;
+    }
+    lastTimeRef.current = null;
     animationRef.current = requestAnimationFrame(animate);
     return () => {
-      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
+      }
     };
-  }, [animate]);
+  }, [isPlaying, animate]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -66,17 +79,31 @@ export const GeostationarySatelliteOrbitCanvas: React.FC<Props> = ({ config }) =
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
-    const centerX = width * 0.44;
-    const centerY = height * 0.50;
+    const sceneBottom = isCompact && showHud ? height - 162 : height;
+    const centerX = isCompact ? width / 2 : width * 0.44;
+    const centerY = isCompact ? sceneBottom * 0.50 : height * 0.50;
 
-    const earthRadiusPx = 36;
-    const geoRadiusPx = 150;
-    const leoRadiusPx = 60;
+    const earthRadiusPx = isCompact ? 26 : 36;
+    const geoRadiusPx = isCompact ? Math.min(115, Math.min(width - 40, sceneBottom - 40) * 0.42) : 150;
+    const leoRadiusPx = isCompact ? 46 : 60;
     const satRadiusPx = orbitMode === 'geo' ? geoRadiusPx : leoRadiusPx;
 
     const earthAngle = (timeHours * omegaEarth) % (2 * Math.PI);
@@ -199,24 +226,35 @@ export const GeostationarySatelliteOrbitCanvas: React.FC<Props> = ({ config }) =
       // DCL Canónico de Cátedra
       ctx.save();
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = isCompact ? 'bold 12px sans-serif' : 'bold 14px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL Canónico del Satélite Geoestacionario (Referencial Inercial)', centerX, 50);
+      ctx.fillText(
+        isCompact ? 'DCL Satélite Geoestacionario' : 'DCL Canónico del Satélite Geoestacionario (Referencial Inercial)',
+        centerX,
+        isCompact ? 34 : 50
+      );
 
       // Axes
+      const axH = isCompact ? 115 : 160;
+      const axV = isCompact ? 115 : 150;
       ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.2)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(centerX - 160, centerY);
-      ctx.lineTo(centerX + 160, centerY);
-      ctx.moveTo(centerX, centerY - 150);
-      ctx.lineTo(centerX, centerY + 150);
+      ctx.moveTo(centerX - axH, centerY);
+      ctx.lineTo(centerX + axH, centerY);
+      ctx.moveTo(centerX, centerY - axV);
+      ctx.lineTo(centerX, centerY + axV);
       ctx.stroke();
 
-      ctx.font = '11px monospace';
+      ctx.font = isCompact ? '10px monospace' : '11px monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.fillText('Eje Radial (Centro Tierra ←)', centerX - 120, centerY - 10);
-      ctx.fillText('Eje Tangencial ↑', centerX + 10, centerY - 135);
+      ctx.textAlign = 'left';
+      ctx.fillText(
+        isCompact ? 'Eje Radial (← Tierra)' : 'Eje Radial (Centro Tierra ←)',
+        Math.max(12, centerX - (isCompact ? 115 : 150)),
+        centerY - 10
+      );
+      ctx.fillText('Eje Tangencial ↑', centerX + 10, centerY - (isCompact ? 105 : 135));
 
       // Satellite dot at center
       ctx.fillStyle = isDark ? '#fbbf24' : '#d97706';
@@ -229,38 +267,47 @@ export const GeostationarySatelliteOrbitCanvas: React.FC<Props> = ({ config }) =
         ctx,
         centerX,
         centerY,
-        centerX - 110,
+        centerX - (isCompact ? 68 : 110),
         centerY,
         isDark ? '#ec4899' : '#be185d',
         'Fg = G·MT·m / r²',
-        { labelPosition: 'end', labelOffset: 18 }
+        { labelPosition: isCompact ? 'above' : 'end', labelOffset: isCompact ? 12 : 18 }
       );
 
       // Centripetal acceleration in decoupled kinematic lane
       drawVectorArrow(
         ctx,
-        centerX - 30,
+        centerX - (isCompact ? 20 : 30),
         centerY + 45,
-        centerX - 95,
+        centerX - (isCompact ? 68 : 95),
         centerY + 45,
         isDark ? '#10b981' : '#059669',
-        'ac = ω²·r = 0,223 m/s²',
-        { labelPosition: 'end', labelOffset: 14 }
+        isCompact ? 'ac = 0,223 m/s²' : 'ac = ω²·r = 0,223 m/s²',
+        { labelPosition: isCompact ? 'below' : 'end', labelOffset: isCompact ? 12 : 14 }
       );
 
       ctx.fillStyle = isDark ? '#fbbf24' : '#d97706';
-      ctx.font = '11px sans-serif';
-      ctx.fillText('Condición Sincrónica: Período orbital T = 24 h = 86.400 s (igual al de rotación terrestre)', centerX, centerY + 95);
-      ctx.fillText('r = ³√( (G·MT·T²) / (4π²) ) ≈ 4,22·10⁷ m  |  v = 2πr / T ≈ 11.113 km/h', centerX, centerY + 115);
+      ctx.textAlign = 'center';
+      ctx.font = isCompact ? '9.5px monospace' : '11px monospace';
+      ctx.fillText(
+        isCompact ? 'Condición Sincrónica: T = 24 h = 86.400 s' : 'Condición Sincrónica: Período orbital T = 24 h = 86.400 s (igual al de rotación terrestre)',
+        centerX,
+        centerY + 95
+      );
+      ctx.fillText(
+        isCompact ? 'r ≈ 4,22·10⁷ m  |  v ≈ 11.113 km/h' : 'r = ³√( (G·MT·T²) / (4π²) ) ≈ 4,22·10⁷ m  |  v = 2πr / T ≈ 11.113 km/h',
+        centerX,
+        centerY + 115
+      );
       ctx.restore();
     }
 
     // Telemetry HUD
     if (showHud) {
-      const hudW = 285;
-      const hudH = 175;
-      const hudX = width - hudW - 20;
-      const hudY = 20;
+      const hudW = isCompact ? width - 20 : 285;
+      const hudH = isCompact ? 144 : 175;
+      const hudX = isCompact ? 10 : width - hudW - 20;
+      const hudY = isCompact ? height - hudH - 10 : 20;
 
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.92)';
@@ -272,33 +319,41 @@ export const GeostationarySatelliteOrbitCanvas: React.FC<Props> = ({ config }) =
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 12px sans-serif';
+      ctx.font = isCompact ? 'bold 11px sans-serif' : 'bold 12px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('Telemetría Orbital Sincrónica', hudX + 14, hudY + 22);
+      ctx.fillText('Telemetría Orbital Sincrónica', hudX + 12, hudY + 20);
 
-      ctx.font = '11px monospace';
+      ctx.font = isCompact ? '10px monospace' : '11px monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.fillText(`Radio orbital r: ${orbitMode === 'geo' ? '4,22 · 10⁷ m (42.200 km)' : '7.030 km (LEO)'}`, hudX + 14, hudY + 44);
-      ctx.fillText(`Período orbital T: ${T_orbit.toFixed(1)} h`, hudX + 14, hudY + 64);
-      ctx.fillText(`Velocidad v: ${orbitMode === 'geo' ? '11.113 km/h (3.087 m/s)' : '27.144 km/h (7.540 m/s)'}`, hudX + 14, hudY + 84);
+      if (isCompact) {
+        ctx.fillText(`Radio r: ${orbitMode === 'geo' ? '4,22·10⁷ m' : '7.030 km (LEO)'} | T: ${T_orbit.toFixed(1)} h`, hudX + 12, hudY + 40);
+        ctx.fillText(`v: ${orbitMode === 'geo' ? '11.113 km/h (3.087 m/s)' : '27.144 km/h (7.540 m/s)'}`, hudX + 12, hudY + 58);
+        ctx.fillStyle = orbitMode === 'geo' ? (isDark ? '#22c55e' : '#15803d') : (isDark ? '#f43f5e' : '#e11d48');
+        ctx.font = 'bold 10.5px monospace';
+        ctx.fillText(orbitMode === 'geo' ? 'Sincronismo: FIJO sobre estación' : 'Asincrónico: Rápido pase LEO', hudX + 12, hudY + 82);
+        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+        ctx.font = '9.5px sans-serif';
+        ctx.fillText('Canon: r ≈ 4,2·10⁷ m | v = 11.113 km/h (P.67)', hudX + 12, hudY + 110);
+      } else {
+        ctx.fillText(`Radio orbital r: ${orbitMode === 'geo' ? '4,22 · 10⁷ m (42.200 km)' : '7.030 km (LEO)'}`, hudX + 14, hudY + 44);
+        ctx.fillText(`Período orbital T: ${T_orbit.toFixed(1)} h`, hudX + 14, hudY + 64);
+        ctx.fillText(`Velocidad v: ${orbitMode === 'geo' ? '11.113 km/h (3.087 m/s)' : '27.144 km/h (7.540 m/s)'}`, hudX + 14, hudY + 84);
 
-      ctx.fillStyle = orbitMode === 'geo' ? (isDark ? '#22c55e' : '#15803d') : (isDark ? '#f43f5e' : '#e11d48');
-      ctx.font = 'bold 11px monospace';
-      ctx.fillText(orbitMode === 'geo' ? 'Sincronismo: FIJO sobre estación' : 'Asincrónico: Rápido pase LEO', hudX + 14, hudY + 110);
+        ctx.fillStyle = orbitMode === 'geo' ? (isDark ? '#22c55e' : '#15803d') : (isDark ? '#f43f5e' : '#e11d48');
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText(orbitMode === 'geo' ? 'Sincronismo: FIJO sobre estación' : 'Asincrónico: Rápido pase LEO', hudX + 14, hudY + 110);
 
-      ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-      ctx.font = '10px sans-serif';
-      ctx.fillText('Respuesta oficial: r ≈ 4,2·10⁷ m ; v = 11113 km/h', hudX + 14, hudY + 134);
-      ctx.fillText('Guía UTN FRBA: Pág. 17 y 42 (Problema 67)', hudX + 14, hudY + 152);
+        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+        ctx.font = '10px sans-serif';
+        ctx.fillText('Respuesta oficial: r ≈ 4,2·10⁷ m ; v = 11113 km/h', hudX + 14, hudY + 134);
+        ctx.fillText('Guía UTN FRBA: Pág. 17 y 42 (Problema 67)', hudX + 14, hudY + 152);
+      }
       ctx.restore();
     }  }, [theme, isDark, timeHours, omegaEarth, omegaSat, showHud, viewMode, orbitMode, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        <div className="absolute top-3 left-3 flex gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <button
             onClick={() => setViewMode((prev) => (prev === 'physical' ? 'dcl' : 'physical'))}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/90 dark:bg-neutral-800/90 text-slate-800 dark:text-neutral-100 shadow border border-slate-200 dark:border-neutral-700 hover:bg-slate-100 dark:hover:bg-neutral-700 transition-colors"
@@ -314,6 +369,10 @@ export const GeostationarySatelliteOrbitCanvas: React.FC<Props> = ({ config }) =
             {showHud ? 'Ocultar Telemetría' : 'Mostrar Telemetría'}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
+
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl">
@@ -335,7 +394,7 @@ export const GeostationarySatelliteOrbitCanvas: React.FC<Props> = ({ config }) =
         </div>
 
         {/* Orbit Mode Selector */}
-        <div className="flex items-center gap-2 bg-slate-100 dark:bg-neutral-800 p-1 rounded-lg">
+        <div className="flex flex-wrap items-center gap-2 bg-slate-100 dark:bg-neutral-800 p-1 rounded-lg">
           <button
             onClick={() => setOrbitMode('geo')}
             className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${
