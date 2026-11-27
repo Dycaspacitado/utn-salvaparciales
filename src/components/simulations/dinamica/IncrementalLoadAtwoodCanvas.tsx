@@ -40,7 +40,9 @@ export const IncrementalLoadAtwoodCanvas: React.FC<IncrementalLoadAtwoodCanvasPr
   const currentVel = accel * simTime;
 
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -58,11 +60,14 @@ export const IncrementalLoadAtwoodCanvas: React.FC<IncrementalLoadAtwoodCanvasPr
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, maxSimTime]);
 
   const handleReset = () => {
@@ -358,9 +363,14 @@ export const IncrementalLoadAtwoodCanvas: React.FC<IncrementalLoadAtwoodCanvasPr
       // =======================================================================
       // MODO 2: DCL CUERPOS AISLADOS DESACOPLADOS
       // =======================================================================
-      const dclY = height * 0.52;
-      const dcl1X = width * 0.26;
-      const dcl2X = width * 0.74;
+      const isCompact = width < 520;
+      const dclY = height * 0.50;
+      const panelW = isCompact ? Math.floor((width - 20) / 2) : 180;
+      const panelH = isCompact ? 340 : 360;
+      const dcl1X = isCompact ? 6 + panelW / 2 : width * 0.26;
+      const dcl2X = isCompact ? width - 6 - panelW / 2 : width * 0.74;
+      const boxHalfH = panelH / 2;
+      const vecScale = isCompact ? 2.6 : 5;
 
       // Panel 1: DCL Masa Izquierda M (1 kg)
       ctx.save();
@@ -368,61 +378,68 @@ export const IncrementalLoadAtwoodCanvas: React.FC<IncrementalLoadAtwoodCanvasPr
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(dcl1X - 90, dclY - 180, 180, 360, 12);
+      ctx.roundRect(dcl1X - panelW / 2, dclY - boxHalfH, panelW, panelH, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.font = `bold ${isCompact ? 10 : 11}px ui-monospace, monospace`;
       ctx.textAlign = 'center';
-      ctx.fillText('DCL M (Izquierda)', dcl1X, dclY - 150);
-      ctx.font = '10px ui-monospace, monospace';
-      ctx.fillText(`M = ${baseM} kg (asciende)`, dcl1X, dclY - 132);
+      ctx.fillText(isCompact ? 'DCL M (Izq)' : 'DCL M (Izquierda)', dcl1X, dclY - boxHalfH + 24);
+      ctx.font = `${isCompact ? 9 : 10}px ui-monospace, monospace`;
+      ctx.fillText(`M = ${baseM} kg (asciende)`, dcl1X, dclY - boxHalfH + 42);
 
       // Eje Y
       ctx.strokeStyle = isDark ? '#475569' : '#94a3b8';
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
-      ctx.moveTo(dcl1X, dclY - 110);
-      ctx.lineTo(dcl1X, dclY + 110);
+      ctx.moveTo(dcl1X, dclY - 105);
+      ctx.lineTo(dcl1X, dclY + 105);
       ctx.stroke();
       ctx.restore();
 
       // Bloque puntual M
       ctx.fillStyle = '#0284c7';
-      ctx.fillRect(dcl1X - 16, dclY - 16, 32, 32);
+      ctx.fillRect(dcl1X - 15, dclY - 15, 30, 30);
 
       // Fuerzas sobre M
       drawVectorArrow(
         ctx,
         dcl1X,
-        dclY - 16,
+        dclY - 15,
         dcl1X,
-        dclY - 16 - tension * 5,
+        dclY - 15 - tension * vecScale,
         '#0284c7',
         `T = ${tension.toFixed(2)} N`,
-        { labelPosition: 'right', labelOffset: 16 }
+        { labelPosition: 'end', labelOffset: 10 }
       );
       drawVectorArrow(
         ctx,
         dcl1X,
-        dclY + 16,
+        dclY + 15,
         dcl1X,
-        dclY + 16 + pLeft * 5,
+        dclY + 15 + pLeft * vecScale,
         '#ef4444',
         `P_M = ${pLeft.toFixed(1)} N`,
-        { labelPosition: 'right', labelOffset: 16 }
+        { labelPosition: 'end', labelOffset: 10 }
       );
-      drawVectorArrow(
-        ctx,
-        dcl1X - 50,
-        dclY + 15,
-        dcl1X - 50,
-        dclY - 35,
-        '#eab308',
-        `a = ${accel.toFixed(2)} m/s² ↑`,
-        { labelPosition: 'left', labelOffset: 10 }
-      );
+      if (isCompact) {
+        ctx.fillStyle = '#eab308';
+        ctx.font = 'bold 9.5px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`a = ${accel.toFixed(2)} m/s² ↑`, dcl1X, dclY + boxHalfH - 18);
+      } else {
+        drawVectorArrow(
+          ctx,
+          dcl1X - 50,
+          dclY + 15,
+          dcl1X - 50,
+          dclY - 35,
+          '#eab308',
+          `a = ${accel.toFixed(2)} m/s² ↑`,
+          { labelPosition: 'left', labelOffset: 10 }
+        );
+      }
 
       // Panel 2: DCL Rama Derecha (M + m)
       ctx.save();
@@ -430,72 +447,75 @@ export const IncrementalLoadAtwoodCanvas: React.FC<IncrementalLoadAtwoodCanvasPr
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(dcl2X - 90, dclY - 180, 180, 360, 12);
+      ctx.roundRect(dcl2X - panelW / 2, dclY - boxHalfH, panelW, panelH, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.font = `bold ${isCompact ? 10 : 11}px ui-monospace, monospace`;
       ctx.textAlign = 'center';
-      ctx.fillText('DCL (M + m) (Derecha)', dcl2X, dclY - 150);
-      ctx.font = '10px ui-monospace, monospace';
-      ctx.fillText(`M + m = ${(baseM + addedM).toFixed(3)} kg`, dcl2X, dclY - 132);
+      ctx.fillText(isCompact ? 'DCL (M+m)' : 'DCL (M + m) (Derecha)', dcl2X, dclY - boxHalfH + 24);
+      ctx.font = `${isCompact ? 9 : 10}px ui-monospace, monospace`;
+      ctx.fillText(`M + m = ${(baseM + addedM).toFixed(3)} kg`, dcl2X, dclY - boxHalfH + 42);
 
       // Eje Y
       ctx.strokeStyle = isDark ? '#475569' : '#94a3b8';
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
-      ctx.moveTo(dcl2X, dclY - 110);
-      ctx.lineTo(dcl2X, dclY + 110);
+      ctx.moveTo(dcl2X, dclY - 105);
+      ctx.lineTo(dcl2X, dclY + 105);
       ctx.stroke();
       ctx.restore();
 
       // Bloque puntual combinado
       ctx.fillStyle = '#e11d48';
-      ctx.fillRect(dcl2X - 18, dclY - 18, 36, 36);
+      ctx.fillRect(dcl2X - 16, dclY - 16, 32, 32);
 
       // Fuerzas sobre M + m
       drawVectorArrow(
         ctx,
         dcl2X,
-        dclY - 18,
+        dclY - 16,
         dcl2X,
-        dclY - 18 - tension * 5,
+        dclY - 16 - tension * vecScale,
         '#0284c7',
         `T = ${tension.toFixed(2)} N`,
-        { labelPosition: 'right', labelOffset: 16 }
+        { labelPosition: 'end', labelOffset: 10 }
       );
       drawVectorArrow(
         ctx,
         dcl2X,
-        dclY + 18,
+        dclY + 16,
         dcl2X,
-        dclY + 18 + pRight * 5,
+        dclY + 16 + pRight * vecScale,
         '#ef4444',
-        `P_tot = ${pRight.toFixed(2)} N`,
-        { labelPosition: 'right', labelOffset: 16 }
+        isCompact ? `P = ${pRight.toFixed(1)} N` : `P_tot = ${pRight.toFixed(2)} N`,
+        { labelPosition: 'end', labelOffset: 10 }
       );
-      drawVectorArrow(
-        ctx,
-        dcl2X - 50,
-        dclY - 35,
-        dcl2X - 50,
-        dclY + 15,
-        '#eab308',
-        `a = ${accel.toFixed(2)} m/s² ↓`,
-        { labelPosition: 'left', labelOffset: 10 }
-      );
+      if (isCompact) {
+        ctx.fillStyle = '#eab308';
+        ctx.font = 'bold 9.5px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`a = ${accel.toFixed(2)} m/s² ↓`, dcl2X, dclY + boxHalfH - 18);
+      } else {
+        drawVectorArrow(
+          ctx,
+          dcl2X - 50,
+          dclY - 35,
+          dcl2X - 50,
+          dclY + 15,
+          '#eab308',
+          `a = ${accel.toFixed(2)} m/s² ↓`,
+          { labelPosition: 'left', labelOffset: 10 }
+        );
+      }
     }
   }, [viewMode, baseM, addedM, g, accel, tension, pLeft, pRight, currentDisp, simTime, isDark, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        {/* Toolbar Superior */}
-        <div className="absolute top-3 right-3 flex items-center gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <div className="flex rounded-xl bg-white/90 dark:bg-[#181614]/90 p-0.5 border border-slate-200 dark:border-[#373432] shadow-sm backdrop-blur-xs">
             <button
               onClick={() => setViewMode('real')}
@@ -529,6 +549,9 @@ export const IncrementalLoadAtwoodCanvas: React.FC<IncrementalLoadAtwoodCanvasPr
             {showHud ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD Telemetría Dinámica */}
       </div>

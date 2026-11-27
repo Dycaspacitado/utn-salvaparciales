@@ -45,7 +45,9 @@ export const InclinePulleyLinkedCanvas: React.FC<InclinePulleyLinkedCanvasProps>
 
   // Animación loop
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -63,11 +65,14 @@ export const InclinePulleyLinkedCanvas: React.FC<InclinePulleyLinkedCanvasProps>
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, maxSimTime]);
 
   const handleReset = () => {
@@ -296,10 +301,11 @@ export const InclinePulleyLinkedCanvas: React.FC<InclinePulleyLinkedCanvasProps>
       // =======================================================================
       // MODO 2: DCL EJES CANÓNICOS ROTADOS & VERTICAL (REGLA DE ORO #5)
       // =======================================================================
-      const center1X = width * 0.32;
-      const center1Y = height * 0.50;
-      const center2X = width * 0.74;
-      const center2Y = height * 0.50;
+      const isCompact = width < 520;
+      const center1X = isCompact ? width * 0.50 : width * 0.32;
+      const center1Y = isCompact ? height * 0.27 : height * 0.50;
+      const center2X = isCompact ? width * 0.50 : width * 0.74;
+      const center2Y = isCompact ? height * 0.75 : height * 0.50;
 
       // --- DCL BLOQUE 1: Ejes X'-Y' rotados a 37° ---
       ctx.save();
@@ -381,12 +387,16 @@ export const InclinePulleyLinkedCanvas: React.FC<InclinePulleyLinkedCanvasProps>
       // Título DCL 1
       ctx.save();
       ctx.fillStyle = isDark ? '#93c5fd' : '#1d4ed8';
-      ctx.font = 'bold 12.5px monospace';
+      ctx.font = isCompact ? 'bold 11px monospace' : 'bold 12.5px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText("DCL Bloque 1 (Ejes X'-Y' a 37°)", center1X, 36);
-      ctx.font = '10px monospace';
+      ctx.fillText("DCL Bloque 1 (Ejes X'-Y' a 37°)", center1X, isCompact ? 18 : 36);
+      ctx.font = isCompact ? '9.5px monospace' : '10px monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.fillText('Σ Fx\' = P₁_paralelo - T = m₁·a ⇒ 240 - 128 = 40·2,80', center1X, height - 32);
+      ctx.fillText(
+        isCompact ? "Σ Fx' = P₁∥ - T = m₁·a = 112 N" : "Σ Fx' = P₁(paralelo) - T = m₁·a ⇒ 240 - 128 = 40·2,80",
+        center1X,
+        isCompact ? height * 0.48 : height - 32
+      );
       ctx.restore();
 
       // --- DCL BLOQUE 2: Eje vertical Y ---
@@ -460,12 +470,16 @@ export const InclinePulleyLinkedCanvas: React.FC<InclinePulleyLinkedCanvasProps>
       // Título DCL 2
       ctx.save();
       ctx.fillStyle = isDark ? '#6ee7b7' : '#047857';
-      ctx.font = 'bold 12.5px monospace';
+      ctx.font = isCompact ? 'bold 11px monospace' : 'bold 12.5px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL Bloque 2 (Eje Vertical Y)', center2X, 36);
-      ctx.font = '10px monospace';
+      ctx.fillText('DCL Bloque 2 (Eje Vertical Y)', center2X, isCompact ? height * 0.54 : 36);
+      ctx.font = isCompact ? '9.5px monospace' : '10px monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.fillText('Σ Fy = T - P₂ = m₂·a ⇒ 128 - 100 = 10·2,80', center2X, height - 32);
+      ctx.fillText(
+        isCompact ? 'Σ Fy = T - P₂ = m₂·a = 28 N' : 'Σ Fy = T - P₂ = m₂·a ⇒ 128 - 100 = 10·2,80',
+        center2X,
+        isCompact ? height - 16 : height - 32
+      );
       ctx.restore();
     }
   }, [viewMode, angleRad, currentDispM, currentVelMs, accel, tension, normalRN, p1Parallel, p2, isDark, resizeTick]);

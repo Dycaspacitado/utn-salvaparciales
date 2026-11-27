@@ -92,7 +92,7 @@ const CHEATSHEETS_DATA: CheatsheetItem[] = [
     formulaCount: 31,
     format: 'PDF · A4',
     statusText: 'GUARDADO',
-    formulaLatex: '\\Sigma \\vec{F} = m\\vec{a}, \\quad \\vec{L} = \\vec{r} \\times \\vec{p}, \\quad \\vec{\\tau} = \\frac{d\\vec{L}}{dt} = I \\vec{\\alpha}',
+    formulaLatex: '\\Sigma \\vec{F} = m\\vec{a}, \\quad \\vec{L} = \\vec{r} \\times \\vec{p}, \\quad \\sum \\vec{M}_F^{\\text{eje}} = I_{\\text{eje}} \\vec{\\gamma}',
     category: 'fisica',
     pageCount: 6,
     downloadsCount: 3950,

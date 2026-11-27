@@ -39,7 +39,9 @@ export const InvertedMotionAtwoodCanvas: React.FC<InvertedMotionAtwoodCanvasProp
 
   // Loop de simulación
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -57,11 +59,14 @@ export const InvertedMotionAtwoodCanvas: React.FC<InvertedMotionAtwoodCanvasProp
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, maxSimTime]);
 
   const handleReset = () => {

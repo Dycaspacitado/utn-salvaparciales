@@ -54,7 +54,9 @@ export const MovablePulleyLiftCanvas: React.FC<MovablePulleyLiftCanvasProps> = (
   const disp2 = 0.5 * a2 * simTime * simTime;
 
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -72,11 +74,14 @@ export const MovablePulleyLiftCanvas: React.FC<MovablePulleyLiftCanvasProps> = (
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, maxSimTime]);
 
   const handleReset = () => {
@@ -349,8 +354,8 @@ export const MovablePulleyLiftCanvas: React.FC<MovablePulleyLiftCanvasProps> = (
       } else {
         ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
         ctx.font = 'bold 9.5px ui-monospace, monospace';
-        ctx.textAlign = 'right';
-        ctx.fillText('a₁ = 0 (en suelo)', tr1X - 6, groundY - 14);
+        ctx.textAlign = width < 440 ? 'left' : 'right';
+        ctx.fillText(width < 440 ? 'a₁ = 0' : 'a₁ = 0 (en suelo)', width < 440 ? 12 : tr1X - 6, groundY - 14);
       }
 
       // Carril m2 (extremo derecho)
@@ -378,8 +383,8 @@ export const MovablePulleyLiftCanvas: React.FC<MovablePulleyLiftCanvasProps> = (
       } else {
         ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
         ctx.font = 'bold 9.5px ui-monospace, monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText('a₂ = 0 (en suelo)', tr2X + 6, groundY - 14);
+        ctx.textAlign = width < 440 ? 'right' : 'left';
+        ctx.fillText(width < 440 ? 'a₂ = 0' : 'a₂ = 0 (en suelo)', width < 440 ? width - 12 : tr2X + 6, groundY - 14);
       }
     } else {
       // =======================================================================
@@ -413,7 +418,7 @@ export const MovablePulleyLiftCanvas: React.FC<MovablePulleyLiftCanvasProps> = (
       ctx.textAlign = 'center';
       ctx.fillText(isCompact ? 'POLEA MÓVIL' : 'DCL POLEA MÓVIL', dclPX, panelTop + 22);
       ctx.font = `${isCompact ? 8.5 : 10}px ui-monospace, monospace`;
-      ctx.fillText('m_p=0 ⇒ F=2T', dclPX, panelTop + 38);
+      ctx.fillText('mp=0 ⇒ F=2T', dclPX, panelTop + 38);
 
       // Círculo de la polea
       ctx.fillStyle = isDark ? '#475569' : '#cbd5e1';
@@ -521,7 +526,7 @@ export const MovablePulleyLiftCanvas: React.FC<MovablePulleyLiftCanvasProps> = (
         ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
         ctx.font = `bold ${isCompact ? 8.5 : 9.5}px ui-monospace, monospace`;
         ctx.textAlign = 'center';
-        ctx.fillText('a₁ = 0 (en suelo)', dcl1X, band1Y);
+        ctx.fillText(isCompact ? 'a₁ = 0' : 'a₁ = 0 (en suelo)', dcl1X, band1Y);
       }
       ctx.restore();
 
@@ -591,7 +596,7 @@ export const MovablePulleyLiftCanvas: React.FC<MovablePulleyLiftCanvasProps> = (
         ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
         ctx.font = `bold ${isCompact ? 8.5 : 9.5}px ui-monospace, monospace`;
         ctx.textAlign = 'center';
-        ctx.fillText('a₂ = 0 (en suelo)', dcl2X, band2Y);
+        ctx.fillText(isCompact ? 'a₂ = 0' : 'a₂ = 0 (en suelo)', dcl2X, band2Y);
       }
       ctx.restore();
     }
@@ -600,11 +605,7 @@ export const MovablePulleyLiftCanvas: React.FC<MovablePulleyLiftCanvasProps> = (
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-slate-900 shadow-inner transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        {/* Toolbar Superior */}
-        <div className="absolute top-3 right-3 flex items-center gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <div className="flex rounded-xl bg-white/90 dark:bg-[#181614]/90 p-0.5 border border-slate-200 dark:border-[#373432] shadow-sm backdrop-blur-xs">
             <button
               onClick={() => setViewMode('real')}
@@ -638,6 +639,9 @@ export const MovablePulleyLiftCanvas: React.FC<MovablePulleyLiftCanvasProps> = (
             {showHud ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-slate-900 shadow-inner transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
       </div>
 
       {/* Telemetría Dinámica debajo del lienzo (cero obstrucción de DCL o montaje) */}

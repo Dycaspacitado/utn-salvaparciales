@@ -39,7 +39,9 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
   const currentVel = accel * simTime;
 
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -57,11 +59,14 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, maxSimTime]);
 
   const handleReset = () => {
@@ -93,19 +98,28 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
 
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
+    const isCompact = width < 620;
+
     if (viewMode === 'real') {
       // =======================================================================
       // MODO 1: MONTAJE FÍSICO 1:1 CON POLEA EN ESQUINA
       // =======================================================================
-      const tableLeft = 40;
-      const tableRight = width * 0.72;
+      const tableLeft = isCompact ? 16 : 40;
+      const tableRight = isCompact ? width * 0.68 : width * 0.72;
       const tableTopY = height * 0.45;
-      const pulleyRadius = 14;
+      const pulleyRadius = isCompact ? 11 : 14;
       const pulleyCenterX = tableRight;
       const pulleyCenterY = tableTopY - pulleyRadius;
 
       // Superficie horizontal de la mesa
-      drawSurfaceWithHatching(ctx, tableLeft, tableTopY, tableRight, isDark, 'Mesa Horizontal Lisa (μ = 0)');
+      drawSurfaceWithHatching(
+        ctx,
+        tableLeft,
+        tableTopY,
+        tableRight,
+        isDark,
+        isCompact ? 'Mesa Lisa (μ = 0)' : 'Mesa Horizontal Lisa (μ = 0)'
+      );
 
       // Borde vertical de la mesa
       ctx.save();
@@ -143,11 +157,11 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
       ctx.restore();
 
       // Posición del Bloque m1 sobre la mesa
-      const m1W = 70;
-      const m1H = 46;
-      const scaleDisp = 18; // px / metro
-      const m1InitX = 110;
-      const m1CurrX = Math.min(tableRight - pulleyRadius - m1W - 20, m1InitX + currentDisp * scaleDisp);
+      const m1W = isCompact ? 54 : 70;
+      const m1H = isCompact ? 38 : 46;
+      const scaleDisp = isCompact ? 10 : 18; // px / metro
+      const m1InitX = isCompact ? 30 : 110;
+      const m1CurrX = Math.min(tableRight - pulleyRadius - m1W - 16, m1InitX + currentDisp * scaleDisp);
       const m1CurrY = tableTopY - m1H;
 
       // Dibujar Bloque m1
@@ -160,7 +174,7 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
       ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.font = isCompact ? 'bold 9.5px ui-monospace, monospace' : 'bold 11px ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(`m₁=${m1}kg`, m1CurrX + m1W / 2, m1CurrY + m1H / 2);
@@ -182,12 +196,12 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
       ctx.stroke();
 
       // Posición del Bloque m2 colgante
-      const m2W = 50;
-      const m2H = 40;
+      const m2W = isCompact ? 44 : 50;
+      const m2H = isCompact ? 34 : 40;
       const ropeDownX = pulleyCenterX + pulleyRadius;
       const m2InitY = tableTopY + 40;
       const m2CurrY = Math.min(height - 70, m2InitY + currentDisp * scaleDisp);
-      const m2CurrX = ropeDownX - m2W / 2;
+      const m2CurrX = Math.min(width - m2W - 10, ropeDownX - m2W / 2);
 
       // Cuerda vertical: desde polea hasta m2
       ctx.beginPath();
@@ -206,7 +220,7 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
       ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 10.5px ui-monospace, monospace';
+      ctx.font = isCompact ? 'bold 9.5px ui-monospace, monospace' : 'bold 10.5px ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(`m₂=${m2}kg`, m2CurrX + m2W / 2, m2CurrY + m2H / 2);
@@ -219,7 +233,7 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
       const m2CenterX = m2CurrX + m2W / 2;
       const m2CenterY = m2CurrY + m2H / 2;
 
-      const fScale = 0.45; // px / N
+      const fScale = isCompact ? 0.32 : 0.45; // px / N
 
       // Fuerzas sobre m1:
       // 1. Tensión T hacia la derecha
@@ -227,7 +241,7 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
         ctx,
         m1CurrX + m1W,
         m1CenterY,
-        m1CurrX + m1W + tension * fScale,
+        m1CurrX + m1W + Math.min(isCompact ? 55 : 90, Math.max(22, tension * fScale)),
         m1CenterY,
         '#6366f1',
         `T = ${tension.toFixed(0)} N`,
@@ -240,7 +254,7 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
         m1CenterX,
         m1CurrY,
         m1CenterX,
-        m1CurrY - Math.min(90, normalM1 * 0.2),
+        m1CurrY - Math.min(isCompact ? 68 : 90, normalM1 * 0.2),
         '#10b981',
         `N₁ = ${normalM1.toFixed(0)} N`,
         { labelPosition: 'end', labelOffset: 16 }
@@ -252,7 +266,7 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
         m1CenterX,
         tableTopY,
         m1CenterX,
-        tableTopY + Math.min(90, p1 * 0.2),
+        tableTopY + Math.min(isCompact ? 68 : 90, p1 * 0.2),
         '#ef4444',
         `P₁ = ${p1.toFixed(0)} N`,
         { labelPosition: 'end', labelOffset: 16 }
@@ -265,10 +279,10 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
         m2CenterX,
         m2CurrY,
         m2CenterX,
-        m2CurrY - tension * fScale,
+        m2CurrY - Math.min(isCompact ? 45 : 70, Math.max(22, tension * fScale)),
         '#6366f1',
         `T = ${tension.toFixed(0)} N`,
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: isCompact ? 'left' : 'end', labelOffset: 12 }
       );
 
       // 2. Peso P2 hacia abajo
@@ -277,7 +291,7 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
         m2CenterX,
         m2CurrY + m2H,
         m2CenterX,
-        m2CurrY + m2H + p2 * fScale,
+        m2CurrY + m2H + Math.min(isCompact ? 52 : 75, Math.max(24, p2 * fScale)),
         '#ef4444',
         `P₂ = ${p2.toFixed(0)} N`,
         { labelPosition: 'end', labelOffset: 16 }
@@ -287,29 +301,29 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
       // REGLA DE ORO #5: CARRILES CINEMÁTICOS AISLADOS PARA a
       // =======================================================================
       // Carril cinemático de m1 (horizontal superior)
-      const aLane1Y = m1CurrY - 45;
+      const aLane1Y = m1CurrY - (isCompact ? 98 : 45);
       ctx.save();
       ctx.strokeStyle = isDark ? '#475569' : '#cbd5e1';
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
-      ctx.moveTo(m1CurrX - 20, aLane1Y);
+      ctx.moveTo(Math.max(12, m1CurrX - 16), aLane1Y);
       ctx.lineTo(m1CurrX + m1W + 40, aLane1Y);
       ctx.stroke();
       ctx.restore();
 
       drawVectorArrow(
         ctx,
-        m1CenterX - 20,
+        m1CenterX - (isCompact ? 10 : 20),
         aLane1Y,
-        m1CenterX - 20 + accel * 22,
+        m1CenterX - (isCompact ? 10 : 20) + Math.min(60, accel * 22),
         aLane1Y,
         '#eab308',
         `a = ${accel.toFixed(1)} m/s² →`,
         { labelPosition: 'above', labelOffset: 14 }
       );
 
-      // Carril cinemático de m2 (vertical a la derecha)
-      const aLane2X = m2CurrX + m2W + 35;
+      // Carril cinemático de m2 (vertical)
+      const aLane2X = isCompact ? Math.max(26, m2CurrX - 24) : m2CurrX + m2W + 35;
       ctx.save();
       ctx.strokeStyle = isDark ? '#475569' : '#cbd5e1';
       ctx.setLineDash([3, 3]);
@@ -324,18 +338,21 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
         aLane2X,
         m2CenterY - 15,
         aLane2X,
-        m2CenterY - 15 + accel * 22,
+        m2CenterY - 15 + Math.min(50, accel * 22),
         '#eab308',
         `a = ${accel.toFixed(1)} m/s² ↓`,
-        { labelPosition: 'right', labelOffset: 14 }
+        { labelPosition: isCompact ? 'left' : 'right', labelOffset: 14 }
       );
     } else {
       // =======================================================================
       // MODO 2: DCL CUERPOS AISLADOS DESACOPLADOS (m1 y m2)
       // =======================================================================
-      const dcl1X = width * 0.28;
-      const dcl2X = width * 0.72;
-      const dclY = height * 0.5;
+      const panelW = isCompact ? width - 20 : 240;
+      const panelH = isCompact ? Math.floor((height - 32) / 2) : 360;
+      const dcl1X = isCompact ? width / 2 : width * 0.28;
+      const dcl2X = isCompact ? width / 2 : width * 0.72;
+      const dcl1Y = isCompact ? 10 + panelH / 2 : height * 0.5;
+      const dcl2Y = isCompact ? 22 + panelH + panelH / 2 : height * 0.5;
 
       // ---------------------------------------------------------
       // Panel 1: DCL de m1 (40 kg)
@@ -345,24 +362,26 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(dcl1X - 120, dclY - 180, 240, 360, 12);
+      ctx.roundRect(dcl1X - panelW / 2, dcl1Y - panelH / 2, panelW, panelH, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = 'bold 12px ui-monospace, monospace';
+      ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL CUERPO 1 (Mesa)', dcl1X, dclY - 150);
-      ctx.fillText(`m₁ = ${m1} kg`, dcl1X, dclY - 132);
+      ctx.fillText('DCL CUERPO 1 (Mesa)', dcl1X, dcl1Y - panelH / 2 + (isCompact ? 18 : 30));
+      ctx.fillText(`m₁ = ${m1} kg`, dcl1X, dcl1Y - panelH / 2 + (isCompact ? 34 : 48));
 
       // Ejes X1 - Y1
+      const axSpanX = isCompact ? 62 : 80;
+      const axSpanY = isCompact ? 54 : 100;
       ctx.strokeStyle = isDark ? '#475569' : '#94a3b8';
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
-      ctx.moveTo(dcl1X - 80, dclY);
-      ctx.lineTo(dcl1X + 80, dclY);
-      ctx.moveTo(dcl1X, dclY - 100);
-      ctx.lineTo(dcl1X, dclY + 100);
+      ctx.moveTo(dcl1X - axSpanX, dcl1Y);
+      ctx.lineTo(dcl1X + axSpanX, dcl1Y);
+      ctx.moveTo(dcl1X, dcl1Y - axSpanY);
+      ctx.lineTo(dcl1X, dcl1Y + axSpanY);
       ctx.stroke();
       ctx.setLineDash([]);
 
@@ -371,30 +390,32 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(dcl1X, dclY, 12, 0, Math.PI * 2);
+      ctx.arc(dcl1X, dcl1Y, isCompact ? 9 : 12, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
       // Vectores de m1
-      const scaleDcl = 0.65;
-      drawVectorArrow(ctx, dcl1X, dclY, dcl1X + tension * scaleDcl, dclY, '#6366f1', `T = ${tension.toFixed(0)} N`, {
-        labelPosition: 'end',
-        labelOffset: 16,
+      const scaleDcl = isCompact ? 0.55 : 0.65;
+      const tArrow1 = Math.min(isCompact ? 62 : 95, Math.max(24, tension * scaleDcl));
+      const vertLen1 = isCompact ? 50 : 80;
+      drawVectorArrow(ctx, dcl1X, dcl1Y, dcl1X + tArrow1, dcl1Y, '#6366f1', `T = ${tension.toFixed(0)} N`, {
+        labelPosition: isCompact ? 'above' : 'end',
+        labelOffset: isCompact ? 12 : 16,
       });
-      drawVectorArrow(ctx, dcl1X, dclY, dcl1X, dclY - 80, '#10b981', `N₁ = ${normalM1.toFixed(0)} N`, {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, dcl1X, dcl1Y, dcl1X, dcl1Y - vertLen1, '#10b981', `N₁ = ${normalM1.toFixed(0)} N`, {
+        labelPosition: isCompact ? 'left' : 'end',
+        labelOffset: isCompact ? 10 : 16,
       });
-      drawVectorArrow(ctx, dcl1X, dclY, dcl1X, dclY + 80, '#ef4444', `P₁ = ${p1.toFixed(0)} N`, {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, dcl1X, dcl1Y, dcl1X, dcl1Y + vertLen1, '#ef4444', `P₁ = ${p1.toFixed(0)} N`, {
+        labelPosition: isCompact ? 'left' : 'end',
+        labelOffset: isCompact ? 10 : 16,
       });
 
       // Ecuación de Newton para m1
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-      ctx.font = 'bold 10px ui-monospace, monospace';
-      ctx.fillText('Σ Fx = T = m₁ · a', dcl1X, dclY + 130);
-      ctx.fillText('Σ Fy = N₁ - P₁ = 0', dcl1X, dclY + 148);
+      ctx.font = isCompact ? 'bold 9.5px ui-monospace, monospace' : 'bold 10px ui-monospace, monospace';
+      ctx.fillText('Σ Fx = T = m₁ · a', dcl1X, dcl1Y + panelH / 2 - (isCompact ? 32 : 50));
+      ctx.fillText('Σ Fy = N₁ - P₁ = 0', dcl1X, dcl1Y + panelH / 2 - (isCompact ? 16 : 32));
       ctx.restore();
 
       // ---------------------------------------------------------
@@ -405,24 +426,24 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(dcl2X - 120, dclY - 180, 240, 360, 12);
+      ctx.roundRect(dcl2X - panelW / 2, dcl2Y - panelH / 2, panelW, panelH, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = 'bold 12px ui-monospace, monospace';
+      ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL CUERPO 2 (Suspendido)', dcl2X, dclY - 150);
-      ctx.fillText(`m₂ = ${m2} kg`, dcl2X, dclY - 132);
+      ctx.fillText('DCL CUERPO 2 (Suspendido)', dcl2X, dcl2Y - panelH / 2 + (isCompact ? 18 : 30));
+      ctx.fillText(`m₂ = ${m2} kg`, dcl2X, dcl2Y - panelH / 2 + (isCompact ? 34 : 48));
 
       // Eje Y2
       ctx.strokeStyle = isDark ? '#475569' : '#94a3b8';
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
-      ctx.moveTo(dcl2X - 40, dclY);
-      ctx.lineTo(dcl2X + 40, dclY);
-      ctx.moveTo(dcl2X, dclY - 100);
-      ctx.lineTo(dcl2X, dclY + 100);
+      ctx.moveTo(dcl2X - 40, dcl2Y);
+      ctx.lineTo(dcl2X + 40, dcl2Y);
+      ctx.moveTo(dcl2X, dcl2Y - axSpanY);
+      ctx.lineTo(dcl2X, dcl2Y + axSpanY);
       ctx.stroke();
       ctx.setLineDash([]);
 
@@ -431,25 +452,30 @@ export const CornerAtwoodMachineCanvas: React.FC<CornerAtwoodMachineCanvasProps>
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(dcl2X, dclY, 12, 0, Math.PI * 2);
+      ctx.arc(dcl2X, dcl2Y, isCompact ? 9 : 12, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
       // Vectores de m2
-      drawVectorArrow(ctx, dcl2X, dclY, dcl2X, dclY - tension * scaleDcl, '#6366f1', `T = ${tension.toFixed(0)} N`, {
-        labelPosition: 'end',
-        labelOffset: 16,
+      const tArrow2 = Math.min(isCompact ? 50 : 90, Math.max(24, tension * scaleDcl));
+      const pArrow2 = Math.min(isCompact ? 54 : 90, Math.max(26, p2 * scaleDcl));
+      drawVectorArrow(ctx, dcl2X, dcl2Y, dcl2X, dcl2Y - tArrow2, '#6366f1', `T = ${tension.toFixed(0)} N`, {
+        labelPosition: isCompact ? 'right' : 'end',
+        labelOffset: isCompact ? 10 : 16,
       });
-      drawVectorArrow(ctx, dcl2X, dclY, dcl2X, dclY + p2 * scaleDcl, '#ef4444', `P₂ = ${p2.toFixed(0)} N`, {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, dcl2X, dcl2Y, dcl2X, dcl2Y + pArrow2, '#ef4444', `P₂ = ${p2.toFixed(0)} N`, {
+        labelPosition: isCompact ? 'right' : 'end',
+        labelOffset: isCompact ? 10 : 16,
       });
 
       // Ecuación de Newton para m2
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-      ctx.font = 'bold 10px ui-monospace, monospace';
-      ctx.fillText('Σ Fy = P₂ - T = m₂ · a', dcl2X, dclY + 130);
-      ctx.fillText(`P₂ - m₁·a = m₂·a => a = ${accel.toFixed(2)} m/s²`, dcl2X, dclY + 148);
+      ctx.font = isCompact ? 'bold 9.5px ui-monospace, monospace' : 'bold 10px ui-monospace, monospace';
+      ctx.fillText('Σ Fy = P₂ - T = m₂ · a', dcl2X, dcl2Y + panelH / 2 - (isCompact ? 32 : 50));
+      const eq2Text = isCompact
+        ? `a = P₂/(m₁+m₂) = ${accel.toFixed(2)} m/s²`
+        : `P₂ - m₁·a = m₂·a => a = ${accel.toFixed(2)} m/s²`;
+      ctx.fillText(eq2Text, dcl2X, dcl2Y + panelH / 2 - (isCompact ? 16 : 32));
       ctx.restore();
     }
   }, [viewMode, m1, m2, accel, tension, p1, p2, normalM1, currentDisp, isDark, resizeTick]);

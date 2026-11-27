@@ -7,6 +7,9 @@ interface KaTeXMathProps {
   className?: string;
 }
 
+const MAX_CACHE = 2500;
+const katexCache = new Map<string, string>();
+
 export const KaTeXMath: React.FC<KaTeXMathProps> = ({ math, block = false, className = '' }) => {
   const cleanMath = useMemo(() => {
     if (!math) return '';
@@ -16,13 +19,26 @@ export const KaTeXMath: React.FC<KaTeXMathProps> = ({ math, block = false, class
 
   const html = useMemo(() => {
     if (!cleanMath) return '';
+    const cacheKey = `${block ? '1' : '0'}:${cleanMath}`;
+    const cached = katexCache.get(cacheKey);
+    if (cached !== undefined) {
+      return cached;
+    }
     try {
-      return katex.renderToString(cleanMath, {
+      const rendered = katex.renderToString(cleanMath, {
         displayMode: block,
         throwOnError: false,
         strict: false,
         trust: true,
       });
+      if (katexCache.size >= MAX_CACHE) {
+        const oldestKey = katexCache.keys().next().value;
+        if (oldestKey !== undefined) {
+          katexCache.delete(oldestKey);
+        }
+      }
+      katexCache.set(cacheKey, rendered);
+      return rendered;
     } catch (error) {
       console.error('Error rendering KaTeX:', error, cleanMath);
       return `<span class="text-rose-400 font-mono text-xs">[Error KaTeX: ${cleanMath}]</span>`;

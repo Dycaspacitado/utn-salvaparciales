@@ -47,7 +47,9 @@ export const VectorForce2DCanvas: React.FC<VectorForce2DCanvasProps> = ({ config
 
   // Animación loop
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -65,11 +67,14 @@ export const VectorForce2DCanvas: React.FC<VectorForce2DCanvasProps> = ({ config
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, totalDuration]);
 
   const handleReset = () => {

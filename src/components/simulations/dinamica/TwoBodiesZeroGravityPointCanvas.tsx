@@ -48,14 +48,28 @@ export const TwoBodiesZeroGravityPointCanvas: React.FC<Props> = ({ config }) => 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
-    const axisY = height * 0.52;
-    const axisStartX = 90;
-    const axisEndX = width - 110;
+    const sceneBottom = isCompact && showHud ? height - 158 : height;
+    const axisY = isCompact ? sceneBottom * 0.52 : height * 0.52;
+    const axisStartX = isCompact ? 38 : 90;
+    const axisEndX = isCompact ? width - 38 : width - 110;
     const axisLengthPx = axisEndX - axisStartX;
 
     // Scale: 12 m = axisLengthPx
@@ -197,9 +211,13 @@ export const TwoBodiesZeroGravityPointCanvas: React.FC<Props> = ({ config }) => 
       // Net acceleration indicator
       if (isAtEquilibrium) {
         ctx.fillStyle = '#22c55e';
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = isCompact ? 'bold 10.5px sans-serif' : 'bold 12px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('🎯 ¡EQUILIBRIO EXACTO: g₁ = g₂ ⇒ g_neta = 0!', pX, axisY + 70);
+        ctx.fillText(
+          isCompact ? '🎯 EQUILIBRIO: g₁ = g₂ (g neta = 0)' : '🎯 ¡EQUILIBRIO EXACTO: g₁ = g₂ ⇒ g(neta) = 0!',
+          isCompact ? width / 2 : pX,
+          axisY + 70
+        );
       } else {
         const netDir = gNet_norm > 0 ? 1 : -1;
         const netLen = Math.min(65, Math.abs(gNet_norm) * scaleVector);
@@ -218,9 +236,13 @@ export const TwoBodiesZeroGravityPointCanvas: React.FC<Props> = ({ config }) => 
       // Curves View: Gravitational Fields g1(x) and g2(x)
       ctx.save();
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = isCompact ? 'bold 11.5px sans-serif' : 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Curvas de Intensidad de Campo Gravitatorio g₁(x) y g₂(x)', width * 0.44, 45);
+      ctx.fillText(
+        isCompact ? 'Curvas Campo Gravitatorio g₁ y g₂' : 'Curvas de Intensidad de Campo Gravitatorio g₁(x) y g₂(x)',
+        isCompact ? width / 2 : width * 0.44,
+        45
+      );
 
       // Draw Curves g1(x) and g2(x)
       const graphBottom = axisY + 60;
@@ -263,10 +285,16 @@ export const TwoBodiesZeroGravityPointCanvas: React.FC<Props> = ({ config }) => 
       ctx.arc(eqScreenX, eqScreenY, 6, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.font = 'bold 11px sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('Intersección: d = 7,2 m (g₁ = g₂ = 1,74·G)', eqScreenX + 12, eqScreenY - 6);
+      ctx.font = isCompact ? 'bold 10px sans-serif' : 'bold 11px sans-serif';
+      if (isCompact) {
+        ctx.textAlign = 'center';
+        ctx.fillText('Intersección: d = 7,2 m (g₁ = g₂)', Math.min(width - 96, Math.max(96, eqScreenX)), eqScreenY - 12);
+      } else {
+        ctx.textAlign = 'left';
+        ctx.fillText('Intersección: d = 7,2 m (g₁ = g₂ = 1,74·G)', eqScreenX + 12, eqScreenY - 6);
+      }
 
+      ctx.textAlign = 'left';
       ctx.fillStyle = '#dc2626';
       ctx.fillText('— g₁(x) = 90·G / x²', axisStartX + 10, graphTop + 20);
       ctx.fillStyle = '#2563eb';
@@ -276,10 +304,10 @@ export const TwoBodiesZeroGravityPointCanvas: React.FC<Props> = ({ config }) => 
 
     // Telemetry HUD
     if (showHud) {
-      const hudW = 285;
-      const hudH = 175;
-      const hudX = width - hudW - 20;
-      const hudY = 20;
+      const hudW = isCompact ? width - 20 : 285;
+      const hudH = isCompact ? 140 : 175;
+      const hudX = isCompact ? 10 : width - hudW - 20;
+      const hudY = isCompact ? height - hudH - 10 : 20;
 
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.92)';
@@ -291,33 +319,41 @@ export const TwoBodiesZeroGravityPointCanvas: React.FC<Props> = ({ config }) => 
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 12px sans-serif';
+      ctx.font = isCompact ? 'bold 11px sans-serif' : 'bold 12px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('Telemetría de Punto Neutro Gravitatorio', hudX + 14, hudY + 22);
+      ctx.fillText('Telemetría de Punto Neutro Gravitatorio', hudX + 12, hudY + 20);
 
-      ctx.font = '11px monospace';
+      ctx.font = isCompact ? '10px monospace' : '11px monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.fillText(`Distancia a m₁ (90 kg): ${probeX.toFixed(2)} m`, hudX + 14, hudY + 44);
-      ctx.fillText(`Distancia a m₂ (40 kg): ${(L - probeX).toFixed(2)} m`, hudX + 14, hudY + 64);
-      ctx.fillText(`Campo g₁ (izq): ${g1_norm.toFixed(3)} · G`, hudX + 14, hudY + 84);
-      ctx.fillText(`Campo g₂ (der): ${g2_norm.toFixed(3)} · G`, hudX + 14, hudY + 104);
+      if (isCompact) {
+        ctx.fillText(`d(m₁=90kg): ${probeX.toFixed(2)} m | d(m₂=40kg): ${(L - probeX).toFixed(2)} m`, hudX + 12, hudY + 40);
+        ctx.fillText(`g₁ = ${g1_norm.toFixed(3)}·G | g₂ = ${g2_norm.toFixed(3)}·G`, hudX + 12, hudY + 58);
+        ctx.fillStyle = isAtEquilibrium ? (isDark ? '#22c55e' : '#15803d') : (isDark ? '#fbbf24' : '#b45309');
+        ctx.font = 'bold 10.5px monospace';
+        ctx.fillText(`g(neta) = ${Math.abs(gNet_norm).toFixed(4)} · G ${isAtEquilibrium ? '(NULA)' : ''}`, hudX + 12, hudY + 84);
+        ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+        ctx.font = '9.5px sans-serif';
+        ctx.fillText('Canon: d = 7,2 m de la masa mayor', hudX + 12, hudY + 112);
+      } else {
+        ctx.fillText(`Distancia a m₁ (90 kg): ${probeX.toFixed(2)} m`, hudX + 14, hudY + 44);
+        ctx.fillText(`Distancia a m₂ (40 kg): ${(L - probeX).toFixed(2)} m`, hudX + 14, hudY + 64);
+        ctx.fillText(`Campo g₁ (izq): ${g1_norm.toFixed(3)} · G`, hudX + 14, hudY + 84);
+        ctx.fillText(`Campo g₂ (der): ${g2_norm.toFixed(3)} · G`, hudX + 14, hudY + 104);
 
-      ctx.fillStyle = isAtEquilibrium ? (isDark ? '#22c55e' : '#15803d') : (isDark ? '#fbbf24' : '#b45309');
-      ctx.font = 'bold 11px monospace';
-      ctx.fillText(`g_neta = ${Math.abs(gNet_norm).toFixed(4)} · G ${isAtEquilibrium ? '(NULA)' : ''}`, hudX + 14, hudY + 128);
+        ctx.fillStyle = isAtEquilibrium ? (isDark ? '#22c55e' : '#15803d') : (isDark ? '#fbbf24' : '#b45309');
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText(`g(neta) = ${Math.abs(gNet_norm).toFixed(4)} · G ${isAtEquilibrium ? '(NULA)' : ''}`, hudX + 14, hudY + 128);
 
-      ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = '10px sans-serif';
-      ctx.fillText('Respuesta oficial: d = 7,2 m de la masa mayor', hudX + 14, hudY + 150);
+        ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+        ctx.font = '10px sans-serif';
+        ctx.fillText('Respuesta oficial: d = 7,2 m de la masa mayor', hudX + 14, hudY + 150);
+      }
       ctx.restore();
     }  }, [theme, isDark, probeX, g1_norm, g2_norm, gNet_norm, isAtEquilibrium, showHud, viewMode, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        <div className="absolute top-3 left-3 flex gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <button
             onClick={() => setViewMode((prev) => (prev === 'physical' ? 'curves' : 'physical'))}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/90 dark:bg-neutral-800/90 text-slate-800 dark:text-neutral-100 shadow border border-slate-200 dark:border-neutral-700 hover:bg-slate-100 dark:hover:bg-neutral-700 transition-colors"
@@ -333,10 +369,14 @@ export const TwoBodiesZeroGravityPointCanvas: React.FC<Props> = ({ config }) => 
             {showHud ? 'Ocultar Telemetría' : 'Mostrar Telemetría'}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
+
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleJumpToEquilibrium}
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 transition-colors"
@@ -354,7 +394,7 @@ export const TwoBodiesZeroGravityPointCanvas: React.FC<Props> = ({ config }) => 
         </div>
 
         {/* Position Slider */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-slate-600 dark:text-neutral-400">Posición de la Sonda x:</span>
           <input
             type="range"

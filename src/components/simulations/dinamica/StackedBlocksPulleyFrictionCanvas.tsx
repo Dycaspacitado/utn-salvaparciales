@@ -373,7 +373,7 @@ export const StackedBlocksPulleyFrictionCanvas: React.FC<StackedBlocksPulleyFric
         ctx.fillStyle = '#10b981';
         ctx.font = `${w < 380 ? 9.5 : 11}px ui-monospace, monospace`;
         ctx.textAlign = 'left';
-        ctx.fillText(w < 380 ? 'f_AB = 0' : 'f_AB = 0 (Sin aceleración relativa)', boxAW / 2 + 10, 4);
+        ctx.fillText(w < 380 ? 'f(AB) = 0' : 'f(AB) = 0 (Sin aceleración relativa)', boxAW / 2 + 10, 4);
       }
       ctx.restore();
 

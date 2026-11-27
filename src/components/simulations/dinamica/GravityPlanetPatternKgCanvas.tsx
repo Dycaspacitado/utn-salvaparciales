@@ -25,7 +25,9 @@ export const GravityPlanetPatternKgCanvas: React.FC<GravityPlanetPatternKgCanvas
 
   // Animación loop
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -43,11 +45,14 @@ export const GravityPlanetPatternKgCanvas: React.FC<GravityPlanetPatternKgCanvas
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, maxTime]);
 
   // Dibujado
@@ -72,6 +77,141 @@ export const GravityPlanetPatternKgCanvas: React.FC<GravityPlanetPatternKgCanvas
     ctx.fillRect(0, 0, width, height);
 
     drawTechnicalGrid(ctx, width, height, 30, isDark);
+
+    const isCompact = width < 620;
+
+    if (isCompact) {
+      // Layout apilado vertical (Tierra arriba, Superplaneta abajo) para pantallas angostas
+      const midY = Math.round(height * 0.49);
+      ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(12, midY);
+      ctx.lineTo(width - 12, midY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.fillStyle = '#2563eb';
+      ctx.fillText('TIERRA (g = 10 m/s²) · m = 1 kg', width / 2, 18);
+
+      ctx.fillStyle = '#d97706';
+      ctx.fillText('SUPERPLANETA (g = 60 m/s² = 6g) · m = 1 kg', width / 2, midY + 18);
+
+      if (testMode === 'free-fall') {
+        const dEarthM = 0.5 * gEarth * time * time;
+        const dPlanetM = 0.5 * gPlanet * time * time;
+        const zoneH = midY - 46;
+        const fallScale = (zoneH - 36) / (0.5 * gPlanet * maxTime * maxTime);
+        const yE = 34 + dEarthM * fallScale;
+        const yP = midY + 34 + dPlanetM * fallScale;
+        const cx = width * 0.42;
+
+        // Tierra
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.roundRect(cx - 16, yE - 14, 32, 28, 5);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px ui-monospace, monospace';
+        ctx.fillText('1 kg', cx, yE + 3);
+        drawVectorArrow(ctx, cx, yE + 14, cx, yE + 36, '#ef4444', 'P = 10 N', { labelPosition: 'right', showBgPill: true });
+        ctx.fillStyle = '#10b981';
+        ctx.font = 'bold 10px ui-monospace, monospace';
+        ctx.fillText(`y(Tierra) = ${dEarthM.toFixed(2)} m`, width / 2, midY - 10);
+
+        // Planeta 6g
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.roundRect(cx - 16, yP - 14, 32, 28, 5);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px ui-monospace, monospace';
+        ctx.fillText('1 kg', cx, yP + 3);
+        drawVectorArrow(ctx, cx, yP + 14, cx, yP + 52, '#ef4444', 'P = 60 N (6×)', { labelPosition: 'right', showBgPill: true });
+        ctx.fillStyle = '#10b981';
+        ctx.font = 'bold 10px ui-monospace, monospace';
+        ctx.fillText(`y(Planeta) = ${dPlanetM.toFixed(2)} m (6×)`, width / 2, height - 10);
+      } else if (testMode === 'horizontal-push') {
+        const aHoriz = fPushN / mPattern;
+        const xDist = 0.5 * aHoriz * time * time;
+        const trackLen = width - 80;
+        const scaleX = (trackLen - 70) / (0.5 * aHoriz * maxTime * maxTime);
+        const t1Y = midY - 42;
+        const t2Y = height - 44;
+
+        drawSurfaceWithHatching(ctx, 20, t1Y, width - 20, isDark, '');
+        drawSurfaceWithHatching(ctx, 20, t2Y, width - 20, isDark, '');
+
+        const bx = 28 + xDist * scaleX;
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.roundRect(bx, t1Y - 34, 40, 34, 5);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9.5px ui-monospace, monospace';
+        ctx.fillText('1 kg', bx + 20, t1Y - 14);
+        drawVectorArrow(ctx, bx + 40, t1Y - 17, bx + 84, t1Y - 17, '#ef4444', 'F = 10 N', { labelPosition: 'above', showBgPill: true });
+        ctx.fillStyle = '#06b6d4';
+        ctx.font = 'bold 10.5px ui-monospace, monospace';
+        ctx.fillText('aₓ = F/m = 10 m/s² = 1g', width / 2, t1Y - 62);
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.roundRect(bx, t2Y - 34, 40, 34, 5);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9.5px ui-monospace, monospace';
+        ctx.fillText('1 kg', bx + 20, t2Y - 14);
+        drawVectorArrow(ctx, bx + 40, t2Y - 17, bx + 84, t2Y - 17, '#ef4444', 'F = 10 N', { labelPosition: 'above', showBgPill: true });
+        ctx.fillStyle = '#06b6d4';
+        ctx.font = 'bold 10.5px ui-monospace, monospace';
+        ctx.fillText('aₓ = 10 m/s² = 1g (¡NO 6g!)', width / 2, t2Y - 62);
+      } else {
+        const s1Y = midY - 56;
+        const s2Y = height - 66;
+        // Balanza Tierra
+        ctx.fillStyle = isDark ? '#1e293b' : '#e2e8f0';
+        ctx.beginPath();
+        ctx.roundRect(width / 2 - 65, s1Y, 130, 28, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = isDark ? '#38bdf8' : '#0369a1';
+        ctx.font = 'bold 12px ui-monospace, monospace';
+        ctx.fillText('PESO: 10 N (1 kgf)', width / 2, s1Y + 19);
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.roundRect(width / 2 - 22, s1Y - 44, 44, 44, 6);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10.5px ui-monospace, monospace';
+        ctx.fillText('1 kg', width / 2, s1Y - 18);
+
+        // Balanza Planeta
+        ctx.fillStyle = isDark ? '#1e293b' : '#e2e8f0';
+        ctx.beginPath();
+        ctx.roundRect(width / 2 - 65, s2Y, 130, 28, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#d97706';
+        ctx.font = 'bold 12px ui-monospace, monospace';
+        ctx.fillText('PESO: 60 N (6 kgf)', width / 2, s2Y + 19);
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.roundRect(width / 2 - 22, s2Y - 44, 44, 44, 6);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10.5px ui-monospace, monospace';
+        ctx.fillText('1 kg', width / 2, s2Y - 18);
+
+        ctx.fillStyle = '#10b981';
+        ctx.font = 'bold 10px ui-monospace, monospace';
+        ctx.fillText('Cambia el PESO (60 N); la MASA sigue siendo 1 kg.', width / 2, height - 14);
+      }
+      return;
+    }
 
     // Divisor vertical central entre Tierra y Superplaneta (6g)
     const midX = width / 2;
@@ -249,8 +389,8 @@ export const GravityPlanetPatternKgCanvas: React.FC<GravityPlanetPatternKgCanvas
       ctx.font = 'bold 11px ui-monospace, monospace';
       ctx.fillStyle = '#06b6d4';
       ctx.textAlign = 'center';
-      ctx.fillText(`a_x = F / m = 10 m/s² = 1g`, midX / 2, tableY - 70);
-      ctx.fillText(`a_x = F / m = 10 m/s² = 1g  (¡NO ES 6g!)`, midX + midX / 2, tableY - 70);
+      ctx.fillText(`aₓ = F / m = 10 m/s² = 1g`, midX / 2, tableY - 70);
+      ctx.fillText(`aₓ = F / m = 10 m/s² = 1g  (¡NO ES 6g!)`, midX + midX / 2, tableY - 70);
 
       ctx.font = '10px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';

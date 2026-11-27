@@ -35,7 +35,9 @@ export const EarthMoonMassWeightCanvas: React.FC<EarthMoonMassWeightCanvasProps>
 
   // Animación loop
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -53,11 +55,14 @@ export const EarthMoonMassWeightCanvas: React.FC<EarthMoonMassWeightCanvasProps>
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, targetTimeS]);
 
   // Dibujado en Canvas
@@ -87,10 +92,11 @@ export const EarthMoonMassWeightCanvas: React.FC<EarthMoonMassWeightCanvasProps>
     // 1. HUD FIJO EN POSICIÓN ESTÁTICA (Esquina Superior Izquierda)
     //    Para que velocidad y aceleración queden fijas y no sigan al móvil
     // =========================================================================
-    const hudX = 20;
-    const hudY = 18;
-    const hudW = 215;
-    const hudH = 105;
+    const isCompact = width < 620;
+    const hudX = isCompact ? 12 : 20;
+    const hudY = isCompact ? 10 : 18;
+    const hudW = isCompact ? Math.min(210, width - 24) : 215;
+    const hudH = isCompact ? 86 : 105;
 
     ctx.save();
     ctx.fillStyle = isDark ? 'rgba(22, 27, 34, 0.92)' : 'rgba(255, 255, 255, 0.95)';
@@ -102,56 +108,74 @@ export const EarthMoonMassWeightCanvas: React.FC<EarthMoonMassWeightCanvasProps>
     ctx.stroke();
 
     // Título HUD
-    ctx.font = 'bold 10px ui-monospace, monospace';
+    ctx.font = isCompact ? 'bold 9.5px ui-monospace, monospace' : 'bold 10px ui-monospace, monospace';
     ctx.fillStyle = world === 'earth' ? '#2563eb' : '#d97706';
     ctx.textAlign = 'left';
     ctx.fillText(
-      world === 'earth' ? 'LABORATORIO TIERRA (g = 10 m/s²)' : 'SUPERFICIE LUNAR (g = 1.67 m/s²)',
+      world === 'earth'
+        ? (isCompact ? 'TIERRA (g = 10 m/s²)' : 'LABORATORIO TIERRA (g = 10 m/s²)')
+        : (isCompact ? 'LUNA (g = 1.67 m/s²)' : 'SUPERFICIE LUNAR (g = 1.67 m/s²)'),
       hudX + 12,
-      hudY + 18
+      hudY + (isCompact ? 16 : 18)
     );
 
     ctx.strokeStyle = isDark ? '#334155' : '#e2e8f0';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(hudX + 10, hudY + 25);
-    ctx.lineTo(hudX + hudW - 10, hudY + 25);
+    ctx.moveTo(hudX + 10, hudY + (isCompact ? 22 : 25));
+    ctx.lineTo(hudX + hudW - 10, hudY + (isCompact ? 22 : 25));
     ctx.stroke();
 
     // Métricas fijas
-    ctx.font = '11px ui-monospace, monospace';
+    const r1Y = hudY + (isCompact ? 38 : 44);
+    const r2Y = hudY + (isCompact ? 56 : 64);
+    const r3Y = hudY + (isCompact ? 74 : 84);
+    const valX = hudX + hudW - 12;
+
+    ctx.font = isCompact ? '10px ui-monospace, monospace' : '11px ui-monospace, monospace';
     ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-    ctx.fillText('Velocidad v(t):', hudX + 12, hudY + 44);
-    ctx.font = 'bold 12px ui-monospace, monospace';
+    ctx.fillText('Velocidad v(t):', hudX + 12, r1Y);
+    ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
     ctx.fillStyle = '#06b6d4';
-    ctx.fillText(`${currentVel.toFixed(2)} m/s`, hudX + 130, hudY + 44);
+    ctx.textAlign = 'right';
+    ctx.fillText(`${currentVel.toFixed(2)} m/s`, valX, r1Y);
 
-    ctx.font = '11px ui-monospace, monospace';
+    ctx.textAlign = 'left';
+    ctx.font = isCompact ? '10px ui-monospace, monospace' : '11px ui-monospace, monospace';
     ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-    ctx.fillText('Aceleración a:', hudX + 12, hudY + 64);
-    ctx.font = 'bold 12px ui-monospace, monospace';
+    ctx.fillText('Aceleración a:', hudX + 12, r2Y);
+    ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
     ctx.fillStyle = '#10b981';
-    ctx.fillText(`${acceleration.toFixed(2)} m/s²`, hudX + 130, hudY + 64);
+    ctx.textAlign = 'right';
+    ctx.fillText(`${acceleration.toFixed(2)} m/s²`, valX, r2Y);
 
-    ctx.font = '11px ui-monospace, monospace';
+    ctx.textAlign = 'left';
+    ctx.font = isCompact ? '10px ui-monospace, monospace' : '11px ui-monospace, monospace';
     ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-    ctx.fillText('Fuerza Neta F:', hudX + 12, hudY + 84);
-    ctx.font = 'bold 12px ui-monospace, monospace';
+    ctx.fillText('Fuerza Neta F:', hudX + 12, r3Y);
+    ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
     ctx.fillStyle = '#ef4444';
-    ctx.fillText(`${forceN} N`, hudX + 130, hudY + 84);
+    ctx.textAlign = 'right';
+    ctx.fillText(`${forceN} N`, valX, r3Y);
     ctx.restore();
 
     // =========================================================================
     // 2. PISTA FÍSICA Y REGLA MÉTRICA
     // =========================================================================
-    const fbdWidth = showFbdDetails ? 260 : 0;
-    const marginX = 35;
-    const trackWidth = width - marginX - fbdWidth - (showFbdDetails ? 30 : 35);
-    const groundY = height * 0.72;
+    const blockW = isCompact ? 50 : 60;
+    const blockH = isCompact ? 34 : 42;
+    const fbdWidth = isCompact ? width - 16 : (showFbdDetails ? (width < 760 ? 236 : 260) : 0);
+    const marginX = isCompact ? 28 : 35;
+    const trackWidth = isCompact
+      ? Math.max(120, width - marginX - blockW - 20)
+      : width - marginX - fbdWidth - (showFbdDetails ? 30 : 35);
+    const groundY = isCompact
+      ? Math.round(height * (showFbdDetails ? 0.39 : 0.68))
+      : height * 0.72;
 
-    drawSurfaceWithHatching(ctx, marginX - 15, groundY, marginX + trackWidth + 20, isDark, '');
+    drawSurfaceWithHatching(ctx, isCompact ? 14 : marginX - 15, groundY, isCompact ? width - 14 : marginX + trackWidth + 20, isDark, '');
 
-    // Marcas de distancia: 0m, 10m, 25m, 40m, 50m
+    // Marcas de distancia
     const scalePxPerMeter = trackWidth / targetDistanceM;
 
     ctx.strokeStyle = isDark ? '#475569' : '#cbd5e1';
@@ -160,7 +184,8 @@ export const EarthMoonMassWeightCanvas: React.FC<EarthMoonMassWeightCanvasProps>
     ctx.font = '10px ui-monospace, monospace';
     ctx.textAlign = 'center';
 
-    [0, 10, 25, 40, 50].forEach((dist) => {
+    const ticks = isCompact ? [0, 25, 50] : [0, 10, 25, 40, 50];
+    ticks.forEach((dist) => {
       const px = marginX + dist * scalePxPerMeter;
       ctx.beginPath();
       ctx.moveTo(px, groundY);
@@ -169,16 +194,19 @@ export const EarthMoonMassWeightCanvas: React.FC<EarthMoonMassWeightCanvasProps>
       ctx.fillText(`${dist}m`, px, groundY + 20);
     });
 
-    ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
-    ctx.font = '9.5px ui-monospace, monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('Pista horizontal lisa (μ = 0) · Fuerza horizontal constante', marginX, groundY + 36);
+    if (!isCompact) {
+      ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+      ctx.font = '9.5px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      const subTxt = 'Pista horizontal lisa (μ = 0) · Fuerza horizontal constante';
+      if (ctx.measureText(subTxt).width <= trackWidth + 10) {
+        ctx.fillText(subTxt, marginX, groundY + 36);
+      }
+    }
 
     // =========================================================================
     // 3. BLOQUE MÓVIL (Con vectores nítidos)
     // =========================================================================
-    const blockW = 60;
-    const blockH = 42;
     const blockX = marginX + currentPos * scalePxPerMeter;
     const blockY = groundY - blockH;
 
@@ -244,10 +272,10 @@ export const EarthMoonMassWeightCanvas: React.FC<EarthMoonMassWeightCanvasProps>
     // 4. PANEL DEDICADO DCL ESPACIOSO Y LEGIBLE
     // =========================================================================
     if (showFbdDetails) {
-      const fbdX = width - fbdWidth / 2 - 15;
       const fbdBoxW = fbdWidth;
-      const fbdBoxH = height - 24;
-      const fbdTopY = 12;
+      const fbdX = isCompact ? width / 2 : width - fbdBoxW / 2 - 15;
+      const fbdTopY = isCompact ? Math.round(height * 0.45) : 12;
+      const fbdBoxH = isCompact ? height - fbdTopY - 8 : height - 24;
 
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(22, 27, 34, 0.95)' : 'rgba(255, 255, 255, 0.98)';
@@ -259,46 +287,48 @@ export const EarthMoonMassWeightCanvas: React.FC<EarthMoonMassWeightCanvasProps>
       ctx.stroke();
 
       // Título DCL
-      ctx.font = 'bold 12px ui-monospace, monospace';
+      ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
       ctx.textAlign = 'center';
-      ctx.fillText('DIAGRAMA DCL', fbdX, fbdTopY + 22);
+      ctx.fillText('DIAGRAMA DCL', fbdX, fbdTopY + (isCompact ? 18 : 22));
 
       ctx.font = '9.5px ui-monospace, monospace';
       ctx.fillStyle = world === 'earth' ? '#2563eb' : '#d97706';
-      ctx.fillText(world === 'earth' ? 'Contexto: Tierra (g = 10 m/s²)' : 'Contexto: Luna (g = 1.67 m/s²)', fbdX, fbdTopY + 37);
+      ctx.fillText(world === 'earth' ? 'Contexto: Tierra (g = 10 m/s²)' : 'Contexto: Luna (g = 1.67 m/s²)', fbdX, fbdTopY + (isCompact ? 32 : 37));
 
       // -----------------------------------------------------------------------
       // TARJETA DE ECUACIONES COMPACTA AL PIE (Ajustada a su contenido exacto)
       // -----------------------------------------------------------------------
-      const eqCardH = 126;
-      const eqCardY = fbdTopY + fbdBoxH - eqCardH - 12;
-      const eqCardW = fbdBoxW - 16;
+      const eqCardH = isCompact ? 90 : 126;
+      const eqCardY = fbdTopY + fbdBoxH - eqCardH - (isCompact ? 8 : 12);
+      const eqCardW = fbdBoxW - (isCompact ? 14 : 16);
       const eqCardX = fbdX - eqCardW / 2;
 
       // Origen del DCL centrado en el amplio espacio superior
-      const originY = Math.round((fbdTopY + 48 + eqCardY) / 2);
+      const originY = Math.round((fbdTopY + (isCompact ? 38 : 48) + eqCardY) / 2);
+      const axisHalfW = isCompact ? 64 : 100;
+      const axisHalfH = isCompact ? 48 : 85;
 
       // Ejes auxiliares amplios y elegantes
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.setLineDash([2, 4]);
       ctx.beginPath();
-      ctx.moveTo(fbdX - 100, originY);
-      ctx.lineTo(fbdX + 100, originY);
-      ctx.moveTo(fbdX, originY - 85);
-      ctx.lineTo(fbdX, originY + 85);
+      ctx.moveTo(fbdX - axisHalfW, originY);
+      ctx.lineTo(fbdX + axisHalfW, originY);
+      ctx.moveTo(fbdX, originY - axisHalfH);
+      ctx.lineTo(fbdX, originY + axisHalfH);
       ctx.stroke();
       ctx.setLineDash([]);
 
       ctx.font = 'bold 10px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
-      ctx.fillText('+y', fbdX, originY - 92);
-      ctx.fillText('+x', fbdX + 108, originY + 3);
+      ctx.fillText('+y', fbdX, originY - axisHalfH - 6);
+      ctx.fillText('+x', fbdX + axisHalfW + 8, originY + 3);
 
       // Partícula puntual prominente
       ctx.beginPath();
-      ctx.arc(fbdX, originY, 8, 0, Math.PI * 2);
+      ctx.arc(fbdX, originY, isCompact ? 6 : 8, 0, Math.PI * 2);
       ctx.fillStyle = '#06b6d4';
       ctx.fill();
       ctx.strokeStyle = isDark ? '#f8fafc' : '#0f172a';
@@ -306,19 +336,20 @@ export const EarthMoonMassWeightCanvas: React.FC<EarthMoonMassWeightCanvasProps>
       ctx.stroke();
 
       // =======================================================================
-      // VECTORES EN DCL GRANDES Y VISIBLES (Longitud 75px / 45px)
+      // VECTORES EN DCL GRANDES Y VISIBLES
       // =======================================================================
-      // 1. Fuerza F (horizontal hacia la derecha - 78px)
-      drawVectorArrow(ctx, fbdX, originY, fbdX + 78, originY, '#ef4444', 'F', {
+      const fLen = isCompact ? 46 : 78;
+      drawVectorArrow(ctx, fbdX, originY, fbdX + fLen, originY, '#ef4444', 'F', {
         labelPosition: 'above',
         subLabel: '1800 N',
         showBgPill: true,
         lineWidth: 3,
-        arrowHeadSize: 11,
+        arrowHeadSize: isCompact ? 9 : 11,
       });
 
-      // 2. Normal N y Peso P (longitud visual según planeta - Etiquetas a la IZQUIERDA en cuadrantes libres)
-      const arrowLen = world === 'earth' ? 72 : 44;
+      const arrowLen = isCompact
+        ? (world === 'earth' ? 42 : 28)
+        : (world === 'earth' ? 72 : 44);
       const weightLabel = world === 'earth' ? '72 kN' : '12 kN';
 
       drawVectorArrow(ctx, fbdX, originY, fbdX, originY - arrowLen, '#10b981', 'N', {
@@ -326,7 +357,7 @@ export const EarthMoonMassWeightCanvas: React.FC<EarthMoonMassWeightCanvasProps>
         subLabel: weightLabel,
         showBgPill: true,
         lineWidth: 3,
-        arrowHeadSize: 11,
+        arrowHeadSize: isCompact ? 9 : 11,
       });
 
       drawVectorArrow(ctx, fbdX, originY, fbdX, originY + arrowLen, '#f59e0b', 'P', {
@@ -334,7 +365,7 @@ export const EarthMoonMassWeightCanvas: React.FC<EarthMoonMassWeightCanvasProps>
         subLabel: weightLabel,
         showBgPill: true,
         lineWidth: 3,
-        arrowHeadSize: 11,
+        arrowHeadSize: isCompact ? 9 : 11,
       });
 
       // Fondo y borde de la tarjeta de ecuaciones al pie
@@ -347,31 +378,45 @@ export const EarthMoonMassWeightCanvas: React.FC<EarthMoonMassWeightCanvasProps>
       ctx.stroke();
 
       ctx.textAlign = 'left';
-      const leftPad = eqCardX + 12;
-      let currTextY = eqCardY + 18;
+      const leftPad = eqCardX + (isCompact ? 10 : 12);
+      let currTextY = eqCardY + (isCompact ? 15 : 18);
 
       ctx.font = 'bold 10px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
       ctx.fillText('LEYES DE NEWTON (DCL):', leftPad, currTextY);
 
-      currTextY += 19;
-      ctx.font = '10px ui-monospace, monospace';
-      ctx.fillStyle = '#10b981';
-      ctx.fillText('• Eje Y (Equilibrio vertical):', leftPad, currTextY);
-      currTextY += 15;
-      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText(`  N - P = 0 ⇒ N = ${weightCurrent.toLocaleString()} N`, leftPad, currTextY);
+      if (isCompact) {
+        ctx.font = '9.5px ui-monospace, monospace';
+        currTextY += 17;
+        ctx.fillStyle = '#10b981';
+        ctx.fillText(`• Y: N = P = ${weightCurrent.toLocaleString()} N`, leftPad, currTextY);
+        currTextY += 17;
+        ctx.fillStyle = '#ef4444';
+        ctx.fillText('• X: F = m·a ⇒ a = F / m', leftPad, currTextY);
+        currTextY += 17;
+        ctx.font = 'bold 10px ui-monospace, monospace';
+        ctx.fillStyle = '#10b981';
+        ctx.fillText('  a = 1800 / 7200 = 0.25 m/s²', leftPad, currTextY);
+      } else {
+        currTextY += 19;
+        ctx.font = '10px ui-monospace, monospace';
+        ctx.fillStyle = '#10b981';
+        ctx.fillText('• Eje Y (Equilibrio vertical):', leftPad, currTextY);
+        currTextY += 15;
+        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+        ctx.fillText(`  N - P = 0 ⇒ N = ${weightCurrent.toLocaleString()} N`, leftPad, currTextY);
 
-      currTextY += 19;
-      ctx.fillStyle = '#ef4444';
-      ctx.fillText('• Eje X (Dinámica 2da Ley):', leftPad, currTextY);
-      currTextY += 15;
-      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText('  F = m · a  ⇒  a = F / m', leftPad, currTextY);
-      currTextY += 15;
-      ctx.font = 'bold 10.5px ui-monospace, monospace';
-      ctx.fillStyle = '#10b981';
-      ctx.fillText('  a = 1800N / 7200kg = 0.25 m/s²', leftPad, currTextY);
+        currTextY += 19;
+        ctx.fillStyle = '#ef4444';
+        ctx.fillText('• Eje X (Dinámica 2da Ley):', leftPad, currTextY);
+        currTextY += 15;
+        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+        ctx.fillText('  F = m · a  ⇒  a = F / m', leftPad, currTextY);
+        currTextY += 15;
+        ctx.font = 'bold 10.5px ui-monospace, monospace';
+        ctx.fillStyle = '#10b981';
+        ctx.fillText('  a = 1800N / 7200kg = 0.25 m/s²', leftPad, currTextY);
+      }
 
       ctx.restore();
     }

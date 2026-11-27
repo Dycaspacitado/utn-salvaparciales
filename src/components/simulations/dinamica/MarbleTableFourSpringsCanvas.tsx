@@ -427,11 +427,7 @@ export const MarbleTableFourSpringsCanvas: React.FC<MarbleTableFourSpringsCanvas
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        {/* Toolbar Superior */}
-        <div className="absolute top-3 right-3 flex items-center gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <div className="flex rounded-xl bg-white/90 dark:bg-[#181614]/90 p-0.5 border border-slate-200 dark:border-[#373432] shadow-sm backdrop-blur-xs">
             <button
               onClick={() => setViewMode('real')}
@@ -465,6 +461,9 @@ export const MarbleTableFourSpringsCanvas: React.FC<MarbleTableFourSpringsCanvas
             {showHud ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD Telemetría Problema 31 */}
       </div>

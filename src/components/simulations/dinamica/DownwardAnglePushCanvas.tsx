@@ -120,6 +120,7 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
 
     const width = rect.width;
     const height = rect.height;
+    const isCompact = width < 620;
 
     // Fondo técnico
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -133,20 +134,23 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
       // Empuje de la caja con ángulo de 30° con la vertical
       // =======================================================================
       const groundY = height * 0.74;
-      const startX = width * 0.15;
-      const boxW = 82;
-      const boxH = 58;
-      const boxX = startX + pos;
+      const startX = isCompact ? 24 : width * 0.15;
+      const boxW = isCompact ? 68 : 82;
+      const boxH = isCompact ? 48 : 58;
+      const maxTravel = Math.max(0, width - startX - boxW - (isCompact ? 48 : 80));
+      const boxX = startX + Math.min(pos, maxTravel);
       const boxY = groundY - boxH;
 
       // 1. Superficie horizontal
       drawSurfaceWithHatching(
         ctx,
-        startX - 40,
+        Math.max(12, startX - 40),
         groundY,
-        width * 0.88,
+        isCompact ? width - 16 : width * 0.88,
         isDark,
-        `Piso Horizontal Rugoso (μ_c = 0,256 · ${activeMode === 'accelerated' ? 'a = 0,5 m/s²' : 'MRU a = 0'})`
+        isCompact
+          ? `Piso Rugoso (μc = 0,256 · ${activeMode === 'accelerated' ? 'a = 0,5' : 'MRU'})`
+          : `Piso Horizontal Rugoso (μc = 0,256 · ${activeMode === 'accelerated' ? 'a = 0,5 m/s²' : 'MRU a = 0'})`
       );
 
       // 2. Caja
@@ -216,14 +220,14 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
       ctx.moveTo(startX, trackY);
-      ctx.lineTo(startX + 280, trackY);
+      ctx.lineTo(Math.min(width - 20, startX + 280), trackY);
       ctx.stroke();
       ctx.setLineDash([]);
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = '9px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('CARRIL CINEMÁTICO DEDICADO EXTERIOR', startX, trackY - 16);
+      ctx.fillText(isCompact ? 'CARRIL EXTERIOR' : 'CARRIL CINEMÁTICO DEDICADO EXTERIOR', startX, trackY - 16);
 
       if (activeMode === 'accelerated') {
         drawVectorArrow(
@@ -255,7 +259,9 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
       // Cero superposición, etiquetas periféricas con labelPosition: 'end' y labelOffset: 16
       // =======================================================================
       const dclCenterX = width * 0.50;
-      const dclCenterY = height * 0.50;
+      const dclCenterY = isCompact ? height * 0.55 : height * 0.50;
+      const axSpanX = isCompact ? 118 : 180;
+      const axSpanY = isCompact ? 132 : 160;
 
       // Ejes coordenados canónicos
       ctx.save();
@@ -265,26 +271,33 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
 
       // Eje X
       ctx.beginPath();
-      ctx.moveTo(dclCenterX - 180, dclCenterY);
-      ctx.lineTo(dclCenterX + 180, dclCenterY);
+      ctx.moveTo(Math.max(12, dclCenterX - axSpanX), dclCenterY);
+      ctx.lineTo(Math.min(width - 12, dclCenterX + axSpanX), dclCenterY);
       ctx.stroke();
 
       // Eje Y
       ctx.beginPath();
-      ctx.moveTo(dclCenterX, dclCenterY - 160);
-      ctx.lineTo(dclCenterX, dclCenterY + 160);
+      ctx.moveTo(dclCenterX, dclCenterY - axSpanY);
+      ctx.lineTo(dclCenterX, dclCenterY + axSpanY);
       ctx.stroke();
       ctx.setLineDash([]);
 
       // Rótulos de ejes
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText('+X (Movimiento)', dclCenterX + 145, dclCenterY - 8);
-      ctx.fillText('-X (Rozamiento)', dclCenterX - 180, dclCenterY - 8);
+      if (isCompact) {
+        ctx.textAlign = 'right';
+        ctx.fillText('+X', Math.min(width - 12, dclCenterX + axSpanX), dclCenterY - 8);
+        ctx.textAlign = 'left';
+        ctx.fillText('-X', Math.max(12, dclCenterX - axSpanX), dclCenterY - 8);
+      } else {
+        ctx.textAlign = 'left';
+        ctx.fillText('+X (Movimiento)', dclCenterX + 145, dclCenterY - 8);
+        ctx.fillText('-X (Rozamiento)', dclCenterX - 180, dclCenterY - 8);
+      }
       ctx.textAlign = 'center';
-      ctx.fillText('+Y (Normal)', dclCenterX, dclCenterY - 165);
-      ctx.fillText('-Y (Peso + F_y)', dclCenterX, dclCenterY + 172);
+      ctx.fillText(isCompact ? '+Y (N)' : '+Y (Normal)', dclCenterX, dclCenterY - axSpanY - 6);
+      ctx.fillText('-Y (Peso + Fᵧ)', dclCenterX, dclCenterY + axSpanY + 12);
 
       // Caja aislada
       const bw = 70;
@@ -309,7 +322,7 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
         dclCenterX,
         dclCenterY - bh / 2,
         dclCenterX,
-        dclCenterY - 145,
+        dclCenterY - (isCompact ? 115 : 145),
         '#10b981',
         `N = ${currentN.toFixed(1)} N`,
         { labelPosition: 'end', labelOffset: 16 }
@@ -321,14 +334,14 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
         dclCenterX - 14,
         dclCenterY + bh / 2,
         dclCenterX - 14,
-        dclCenterY + 115,
+        dclCenterY + (isCompact ? 95 : 115),
         '#ef4444',
         'P = 40 N',
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: isCompact ? 'left' : 'end', labelOffset: isCompact ? 10 : 16 }
       );
 
       // 3. Fuerza aplicada oblicua F con ángulo 30° con la VERTICAL
-      const fVecLen = 135;
+      const fVecLen = isCompact ? 95 : 135;
       const fEndX = dclCenterX + fVecLen * sinTheta;
       const fEndY = dclCenterY + fVecLen * cosTheta;
 
@@ -360,11 +373,11 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
         ctx,
         dclCenterX + bw / 2,
         dclCenterY,
-        dclCenterX + 95,
+        dclCenterX + (isCompact ? 76 : 95),
         dclCenterY,
         '#0284c7',
         `F_x = ${currentFx.toFixed(1)} N`,
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: isCompact ? 'above' : 'end', labelOffset: isCompact ? 10 : 16 }
       );
 
       // Componente F_y = F·cos(30°) vertical hacia abajo (descentrado a la derecha)
@@ -373,10 +386,10 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
         dclCenterX + 14,
         dclCenterY + bh / 2,
         dclCenterX + 14,
-        dclCenterY + 105,
+        dclCenterY + (isCompact ? 82 : 105),
         '#0284c7',
         `F_y = ${currentFy.toFixed(1)} N`,
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: isCompact ? 'right' : 'end', labelOffset: isCompact ? 10 : 16 }
       );
 
       // 4. Rozamiento f_r hacia la izquierda
@@ -384,16 +397,16 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
         ctx,
         dclCenterX - bw / 2,
         dclCenterY,
-        dclCenterX - 110,
+        dclCenterX - (isCompact ? 78 : 110),
         dclCenterY,
         '#f59e0b',
         `f_r = ${currentFr.toFixed(1)} N`,
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: isCompact ? 'above' : 'end', labelOffset: isCompact ? 10 : 16 }
       );
 
       // Carril exterior de aceleración
-      const carrilX = width * 0.82;
-      const carrilY = 55;
+      const carrilX = isCompact ? width * 0.76 : width * 0.82;
+      const carrilY = isCompact ? 28 : 55;
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
@@ -407,7 +420,7 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
           carrilY + 20,
           '#ef4444',
           'a = 0,5 m/s²',
-          { labelPosition: 'end', labelOffset: 16 }
+          { labelPosition: isCompact ? 'below' : 'end', labelOffset: isCompact ? 12 : 16 }
         );
       } else {
         drawVectorArrow(
@@ -418,7 +431,7 @@ export const DownwardAnglePushCanvas: React.FC<DownwardAnglePushCanvasProps> = (
           carrilY + 20,
           '#10b981',
           'v = cte (a = 0)',
-          { labelPosition: 'end', labelOffset: 16 }
+          { labelPosition: isCompact ? 'below' : 'end', labelOffset: isCompact ? 12 : 16 }
         );
       }
       ctx.restore();

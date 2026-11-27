@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { Search, X, BookOpen, ArrowRight, Tag } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Search, X, ArrowRight, Tag } from 'lucide-react';
 import { searchExercises } from '@/data/exercises';
-import { Exercise } from '@/types/exercise';
 import { UNITS } from '@/data/units';
+
+const MAX_VISIBLE_RESULTS = 24;
+const UNIT_BY_ID = new Map(UNITS.map((u) => [u.id, u]));
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -12,11 +14,9 @@ interface SearchModalProps {
 
 export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectExercise }) => {
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<Exercise[]>([]);
 
-  useEffect(() => {
-    setResults(searchExercises(query));
-  }, [query]);
+  const results = useMemo(() => searchExercises(query), [query]);
+  const visibleResults = useMemo(() => results.slice(0, MAX_VISIBLE_RESULTS), [results]);
 
   // Manejo de tecla Escape
   useEffect(() => {
@@ -72,43 +72,50 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
               No se encontraron ejercicios con "{query}".
             </div>
           ) : (
-            results.map((ex) => {
-              const unit = UNITS.find((u) => u.id === ex.unitId);
-              return (
-                <div
-                  key={ex.id}
-                  onClick={() => {
-                    onSelectExercise(ex.unitId, ex.id);
-                    onClose();
-                  }}
-                  className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#0d0f12] hover:bg-slate-100 dark:hover:bg-neutral-800/80 border border-slate-200 dark:border-neutral-800/80 hover:border-[#0066cc]/50 dark:hover:border-amber-500/50 cursor-pointer transition-all flex items-center justify-between group"
-                >
-                  <div className="space-y-1 pr-4">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-[#eff6ff] text-[#0066cc] border border-[#bfdbfe] dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20">
-                        {ex.officialExerciseRef}
-                      </span>
-                      <span className="text-[11px] text-slate-500 dark:text-neutral-400">
-                        {unit?.shortTitle}
-                      </span>
-                    </div>
-                    <h5 className="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-[#0066cc] dark:group-hover:text-amber-400 transition-colors">
-                      {ex.title}
-                    </h5>
-                    <div className="flex items-center gap-2 pt-0.5">
-                      {ex.tags.map((tag, tIdx) => (
-                        <span key={tIdx} className="text-[10px] text-slate-400 dark:text-neutral-500 flex items-center gap-1 font-mono">
-                          <Tag className="w-2.5 h-2.5 text-slate-400 dark:text-neutral-500" />
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#0066cc] dark:group-hover:text-amber-500 group-hover:translate-x-1 transition-all shrink-0" />
+            <>
+              {results.length > MAX_VISIBLE_RESULTS && (
+                <div className="px-2 py-1 text-[11px] font-medium text-slate-500 dark:text-neutral-400">
+                  Mostrando {MAX_VISIBLE_RESULTS} de {results.length} resultados — escribí para filtrar
                 </div>
-              );
-            })
+              )}
+              {visibleResults.map((ex) => {
+                const unit = UNIT_BY_ID.get(ex.unitId);
+                return (
+                  <div
+                    key={ex.id}
+                    onClick={() => {
+                      onSelectExercise(ex.unitId, ex.id);
+                      onClose();
+                    }}
+                    className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#0d0f12] hover:bg-slate-100 dark:hover:bg-neutral-800/80 border border-slate-200 dark:border-neutral-800/80 hover:border-[#0066cc]/50 dark:hover:border-amber-500/50 cursor-pointer transition-all flex items-center justify-between group"
+                  >
+                    <div className="space-y-1 pr-4 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap min-w-0">
+                        <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-[#eff6ff] text-[#0066cc] border border-[#bfdbfe] dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20">
+                          {ex.officialExerciseRef}
+                        </span>
+                        <span className="text-[11px] text-slate-500 dark:text-neutral-400">
+                          {unit?.shortTitle}
+                        </span>
+                      </div>
+                      <h5 className="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-[#0066cc] dark:group-hover:text-amber-400 transition-colors">
+                        {ex.title}
+                      </h5>
+                      <div className="flex flex-wrap items-center gap-2 pt-0.5 min-w-0">
+                        {ex.tags.map((tag, tIdx) => (
+                          <span key={tIdx} className="text-[10px] text-slate-400 dark:text-neutral-500 flex items-center gap-1 font-mono">
+                            <Tag className="w-2.5 h-2.5 text-slate-400 dark:text-neutral-500 shrink-0" />
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#0066cc] dark:group-hover:text-amber-500 group-hover:translate-x-1 transition-all shrink-0" />
+                  </div>
+                );
+              })}
+            </>
           )}
         </div>
       </div>

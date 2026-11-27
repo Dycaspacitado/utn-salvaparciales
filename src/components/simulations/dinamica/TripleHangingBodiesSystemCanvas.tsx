@@ -49,7 +49,9 @@ export const TripleHangingBodiesSystemCanvas: React.FC<TripleHangingBodiesSystem
   const currentVel = Math.abs(accel) * simTime;
 
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -67,11 +69,14 @@ export const TripleHangingBodiesSystemCanvas: React.FC<TripleHangingBodiesSystem
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, maxSimTime]);
 
   const handleReset = () => {
@@ -393,10 +398,19 @@ export const TripleHangingBodiesSystemCanvas: React.FC<TripleHangingBodiesSystem
       // =======================================================================
       // MODO 2: DCL CUERPOS AISLADOS DESACOPLADOS (m1, m2 y m3)
       // =======================================================================
-      const dclY = height * 0.52;
-      const dcl1X = width * 0.20;
-      const dcl2X = width * 0.50;
-      const dcl3X = width * 0.80;
+      const isCompact = width < 520;
+      const panelW = isCompact ? Math.floor((width - 24) / 2) : Math.min(130, Math.floor((width - 40) / 3));
+      const panelH = isCompact ? 245 : 360;
+      const dcl1X = isCompact ? 8 + panelW / 2 : width * 0.20;
+      const dcl1Y = isCompact ? 132 : height * 0.52;
+      const dcl2X = isCompact ? width - 8 - panelW / 2 : width * 0.50;
+      const dcl2Y = isCompact ? 132 : height * 0.52;
+      const dcl3X = isCompact ? width * 0.50 : width * 0.80;
+      const dcl3Y = isCompact ? 395 : height * 0.52;
+      const boxHalfH = panelH / 2;
+      const headerTopOff = isCompact ? boxHalfH - 22 : 150;
+      const subTopOff = isCompact ? boxHalfH - 38 : 132;
+      const vScale = isCompact ? 0.52 : 0.9;
 
       // -------------------------------------------------------------
       // PANEL 1: DCL CUERPO 1 (3 kg)
@@ -406,51 +420,44 @@ export const TripleHangingBodiesSystemCanvas: React.FC<TripleHangingBodiesSystem
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(dcl1X - 65, dclY - 180, 130, 360, 12);
+      ctx.roundRect(dcl1X - panelW / 2, dcl1Y - boxHalfH, panelW, panelH, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.font = `bold ${isCompact ? 10 : 11}px ui-monospace, monospace`;
       ctx.textAlign = 'center';
-      ctx.fillText('DCL CUERPO 1', dcl1X, dclY - 150);
-      ctx.font = '10px ui-monospace, monospace';
-      ctx.fillText(`m₁ = ${m1} kg (inferior izq)`, dcl1X, dclY - 132);
+      ctx.fillText('DCL CUERPO 1', dcl1X, dcl1Y - headerTopOff);
+      ctx.font = `${isCompact ? 9 : 10}px ui-monospace, monospace`;
+      ctx.fillText(isCompact ? `m₁=${m1}kg (inf izq)` : `m₁ = ${m1} kg (inferior izq)`, dcl1X, dcl1Y - subTopOff);
 
       // Bloque 1
       ctx.fillStyle = '#9333ea';
-      ctx.fillRect(dcl1X - 16, dclY - 16, 32, 32);
+      ctx.fillRect(dcl1X - 14, dcl1Y - 14, 28, 28);
 
       drawVectorArrow(
         ctx,
         dcl1X,
-        dclY - 16,
+        dcl1Y - 14,
         dcl1X,
-        dclY - 16 - t1 * 0.9,
+        dcl1Y - 14 - t1 * vScale,
         '#9333ea',
-        `T₁ = ${t1.toFixed(0)} N`,
-        { labelPosition: 'right', labelOffset: 14 }
+        isCompact ? `T₁=${t1.toFixed(0)}N` : `T₁ = ${t1.toFixed(0)} N`,
+        { labelPosition: 'end', labelOffset: 10 }
       );
       drawVectorArrow(
         ctx,
         dcl1X,
-        dclY + 16,
+        dcl1Y + 14,
         dcl1X,
-        dclY + 16 + p1 * 0.9,
+        dcl1Y + 14 + p1 * vScale,
         '#ef4444',
-        `P₁ = ${p1.toFixed(0)} N`,
-        { labelPosition: 'right', labelOffset: 14 }
+        isCompact ? `P₁=${p1.toFixed(0)}N` : `P₁ = ${p1.toFixed(0)} N`,
+        { labelPosition: 'end', labelOffset: 10 }
       );
-      drawVectorArrow(
-        ctx,
-        dcl1X - 45,
-        dclY + 15,
-        dcl1X - 45,
-        dclY - 25,
-        '#eab308',
-        `a = ${accel.toFixed(1)} m/s² ↑`,
-        { labelPosition: 'left', labelOffset: 10 }
-      );
+      ctx.fillStyle = '#eab308';
+      ctx.font = `bold ${isCompact ? 9 : 9.5}px ui-monospace, monospace`;
+      ctx.fillText(`a = ${accel.toFixed(1)} m/s² ↑`, dcl1X, dcl1Y + boxHalfH - 16);
 
       // -------------------------------------------------------------
       // PANEL 2: DCL CUERPO 2 (1 kg)
@@ -458,62 +465,55 @@ export const TripleHangingBodiesSystemCanvas: React.FC<TripleHangingBodiesSystem
       ctx.fillStyle = isDark ? '#1e293b' : '#f1f5f9';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.beginPath();
-      ctx.roundRect(dcl2X - 65, dclY - 180, 130, 360, 12);
+      ctx.roundRect(dcl2X - panelW / 2, dcl2Y - boxHalfH, panelW, panelH, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = 'bold 11px ui-monospace, monospace';
-      ctx.fillText('DCL CUERPO 2', dcl2X, dclY - 150);
-      ctx.font = '10px ui-monospace, monospace';
-      ctx.fillText(`m₂ = ${m2} kg (superior izq)`, dcl2X, dclY - 132);
+      ctx.font = `bold ${isCompact ? 10 : 11}px ui-monospace, monospace`;
+      ctx.fillText('DCL CUERPO 2', dcl2X, dcl2Y - headerTopOff);
+      ctx.font = `${isCompact ? 9 : 10}px ui-monospace, monospace`;
+      ctx.fillText(isCompact ? `m₂=${m2}kg (sup izq)` : `m₂ = ${m2} kg (superior izq)`, dcl2X, dcl2Y - subTopOff);
 
       // Bloque 2
       ctx.fillStyle = '#0284c7';
-      ctx.fillRect(dcl2X - 14, dclY - 14, 28, 28);
+      ctx.fillRect(dcl2X - 13, dcl2Y - 13, 26, 26);
 
       // T2 arriba
       drawVectorArrow(
         ctx,
         dcl2X,
-        dclY - 14,
+        dcl2Y - 13,
         dcl2X,
-        dclY - 14 - t2 * 0.9,
+        dcl2Y - 13 - t2 * vScale,
         '#0284c7',
-        `T₂ = ${t2.toFixed(0)} N`,
-        { labelPosition: 'right', labelOffset: 14 }
+        isCompact ? `T₂=${t2.toFixed(0)}N` : `T₂ = ${t2.toFixed(0)} N`,
+        { labelPosition: 'end', labelOffset: 10 }
       );
       // T1 y P2 abajo
       drawVectorArrow(
         ctx,
         dcl2X - 10,
-        dclY + 14,
+        dcl2Y + 13,
         dcl2X - 10,
-        dclY + 14 + t1 * 0.9,
+        dcl2Y + 13 + t1 * vScale,
         '#9333ea',
         `T₁`,
-        { labelPosition: 'left', labelOffset: 10 }
+        { labelPosition: 'left', labelOffset: 8 }
       );
       drawVectorArrow(
         ctx,
         dcl2X + 10,
-        dclY + 14,
+        dcl2Y + 13,
         dcl2X + 10,
-        dclY + 14 + p2 * 0.9,
+        dcl2Y + 13 + p2 * vScale,
         '#ef4444',
         `P₂`,
-        { labelPosition: 'right', labelOffset: 10 }
+        { labelPosition: 'right', labelOffset: 8 }
       );
-      drawVectorArrow(
-        ctx,
-        dcl2X - 45,
-        dclY + 15,
-        dcl2X - 45,
-        dclY - 25,
-        '#eab308',
-        `a = ${accel.toFixed(1)} m/s² ↑`,
-        { labelPosition: 'left', labelOffset: 10 }
-      );
+      ctx.fillStyle = '#eab308';
+      ctx.font = `bold ${isCompact ? 9 : 9.5}px ui-monospace, monospace`;
+      ctx.fillText(`a = ${accel.toFixed(1)} m/s² ↑`, dcl2X, dcl2Y + boxHalfH - 16);
 
       // -------------------------------------------------------------
       // PANEL 3: DCL CUERPO 3 (6 kg)
@@ -521,51 +521,44 @@ export const TripleHangingBodiesSystemCanvas: React.FC<TripleHangingBodiesSystem
       ctx.fillStyle = isDark ? '#1e293b' : '#f1f5f9';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.beginPath();
-      ctx.roundRect(dcl3X - 65, dclY - 180, 130, 360, 12);
+      ctx.roundRect(dcl3X - panelW / 2, dcl3Y - boxHalfH, panelW, panelH, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = 'bold 11px ui-monospace, monospace';
-      ctx.fillText('DCL CUERPO 3', dcl3X, dclY - 150);
-      ctx.font = '10px ui-monospace, monospace';
-      ctx.fillText(`m₃ = ${m3} kg (rama der)`, dcl3X, dclY - 132);
+      ctx.font = `bold ${isCompact ? 10 : 11}px ui-monospace, monospace`;
+      ctx.fillText('DCL CUERPO 3', dcl3X, dcl3Y - headerTopOff);
+      ctx.font = `${isCompact ? 9 : 10}px ui-monospace, monospace`;
+      ctx.fillText(`m₃ = ${m3} kg (rama der)`, dcl3X, dcl3Y - subTopOff);
 
       // Bloque 3
       ctx.fillStyle = '#e11d48';
-      ctx.fillRect(dcl3X - 18, dclY - 18, 36, 36);
+      ctx.fillRect(dcl3X - 16, dcl3Y - 16, 32, 32);
 
       // T2 arriba y P3 abajo
       drawVectorArrow(
         ctx,
         dcl3X,
-        dclY - 18,
+        dcl3Y - 16,
         dcl3X,
-        dclY - 18 - t2 * 0.9,
+        dcl3Y - 16 - t2 * vScale,
         '#0284c7',
-        `T₂ = ${t2.toFixed(0)} N`,
-        { labelPosition: 'right', labelOffset: 14 }
+        isCompact ? `T₂=${t2.toFixed(0)}N` : `T₂ = ${t2.toFixed(0)} N`,
+        { labelPosition: 'end', labelOffset: 10 }
       );
       drawVectorArrow(
         ctx,
         dcl3X,
-        dclY + 18,
+        dcl3Y + 16,
         dcl3X,
-        dclY + 18 + p3 * 0.9,
+        dcl3Y + 16 + p3 * vScale,
         '#ef4444',
-        `P₃ = ${p3.toFixed(0)} N`,
-        { labelPosition: 'right', labelOffset: 14 }
+        isCompact ? `P₃=${p3.toFixed(0)}N` : `P₃ = ${p3.toFixed(0)} N`,
+        { labelPosition: 'end', labelOffset: 10 }
       );
-      drawVectorArrow(
-        ctx,
-        dcl3X - 45,
-        dclY - 25,
-        dcl3X - 45,
-        dclY + 15,
-        '#eab308',
-        `a = ${accel.toFixed(1)} m/s² ↓`,
-        { labelPosition: 'left', labelOffset: 10 }
-      );
+      ctx.fillStyle = '#eab308';
+      ctx.font = `bold ${isCompact ? 9 : 9.5}px ui-monospace, monospace`;
+      ctx.fillText(`a = ${accel.toFixed(1)} m/s² ↓`, dcl3X, dcl3Y + boxHalfH - 16);
       ctx.restore();
     }
   }, [viewMode, m1, m2, m3, g, accel, t1, t2, p1, p2, p3, currentDisp, simTime, isDark, resizeTick]);
@@ -573,11 +566,7 @@ export const TripleHangingBodiesSystemCanvas: React.FC<TripleHangingBodiesSystem
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        {/* Toolbar Superior */}
-        <div className="absolute top-3 right-3 flex items-center gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <div className="flex rounded-xl bg-white/90 dark:bg-[#181614]/90 p-0.5 border border-slate-200 dark:border-[#373432] shadow-sm backdrop-blur-xs">
             <button
               onClick={() => setViewMode('real')}
@@ -611,6 +600,9 @@ export const TripleHangingBodiesSystemCanvas: React.FC<TripleHangingBodiesSystem
             {showHud ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD Telemetría Dinámica */}
       </div>

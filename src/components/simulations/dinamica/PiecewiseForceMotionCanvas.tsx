@@ -68,7 +68,9 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
 
   // Animación loop
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -86,11 +88,14 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, tFinal]);
 
   // Dibujado
@@ -116,6 +121,8 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
 
     drawTechnicalGrid(ctx, width, height, 30, isDark);
 
+    const isCompact = width < 620;
+
     // =========================================================================
     // MODO 1: PISTA FÍSICA Y DCL POR TRAMOS
     // =========================================================================
@@ -123,10 +130,11 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
       // =========================================================================
       // 1. HUD FIJO DE TELEMETRÍA (Esquina superior izquierda - Estacionario)
       // =========================================================================
-      const hudX = 20;
-      const hudY = 18;
-      const hudW = 210;
-      const hudH = 115;
+      const hudX = isCompact ? 12 : 20;
+      const hudY = isCompact ? 10 : 18;
+      const hudW = isCompact ? Math.min(205, width - 24) : 210;
+      const hudH = isCompact ? 98 : 115;
+      const valX = hudX + hudW - 12;
 
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(22, 27, 34, 0.92)' : 'rgba(255, 255, 255, 0.95)';
@@ -137,7 +145,7 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
       ctx.fill();
       ctx.stroke();
 
-      ctx.font = 'bold 10px ui-monospace, monospace';
+      ctx.font = isCompact ? 'bold 9.5px ui-monospace, monospace' : 'bold 10px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.textAlign = 'left';
       ctx.fillText(`TELEMETRÍA TRAMO ${currentSection} (t=${time.toFixed(1)}s)`, hudX + 12, hudY + 18);
@@ -149,50 +157,57 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
       ctx.lineTo(hudX + hudW - 10, hudY + 25);
       ctx.stroke();
 
-      ctx.font = '11px ui-monospace, monospace';
+      ctx.font = isCompact ? '10px ui-monospace, monospace' : '11px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText('Velocidad v(t):', hudX + 12, hudY + 44);
-      ctx.font = 'bold 12px ui-monospace, monospace';
+      ctx.fillText('Velocidad v(t):', hudX + 12, hudY + (isCompact ? 41 : 44));
+      ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
       ctx.fillStyle = '#06b6d4';
-      ctx.fillText(`${(currentVel * 100).toFixed(1)} cm/s`, hudX + 125, hudY + 44);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${(currentVel * 100).toFixed(1)} cm/s`, valX, hudY + (isCompact ? 41 : 44));
 
-      ctx.font = '11px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.font = isCompact ? '10px ui-monospace, monospace' : '11px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText('Fuerza F_act:', hudX + 12, hudY + 64);
-      ctx.font = 'bold 12px ui-monospace, monospace';
+      ctx.fillText('Fuerza F(act):', hudX + 12, hudY + (isCompact ? 58 : 64));
+      ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
       ctx.fillStyle = currentForce > 0 ? '#2563eb' : currentForce < 0 ? '#ef4444' : '#10b981';
+      ctx.textAlign = 'right';
       ctx.fillText(
         currentForce === 0 ? '0.000 N (MRU)' : `${currentForce > 0 ? '+' : ''}${currentForce.toFixed(3)} N`,
-        hudX + 125,
-        hudY + 64
+        valX,
+        hudY + (isCompact ? 58 : 64)
       );
 
-      ctx.font = '11px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.font = isCompact ? '10px ui-monospace, monospace' : '11px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText('Posición x(t):', hudX + 12, hudY + 84);
-      ctx.font = 'bold 12px ui-monospace, monospace';
+      ctx.fillText('Posición x(t):', hudX + 12, hudY + (isCompact ? 75 : 84));
+      ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
       ctx.fillStyle = '#8b5cf6';
-      ctx.fillText(`${(currentPos * 100).toFixed(1)} cm`, hudX + 125, hudY + 84);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${(currentPos * 100).toFixed(1)} cm`, valX, hudY + (isCompact ? 75 : 84));
 
+      ctx.textAlign = 'left';
       ctx.font = '10px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.fillText('Aceleración a:', hudX + 12, hudY + 103);
-      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.fillText('Aceleración a:', hudX + 12, hudY + (isCompact ? 91 : 103));
+      ctx.font = isCompact ? 'bold 10.5px ui-monospace, monospace' : 'bold 11px ui-monospace, monospace';
       ctx.fillStyle = currentAcc > 0 ? '#2563eb' : currentAcc < 0 ? '#ef4444' : '#10b981';
+      ctx.textAlign = 'right';
       ctx.fillText(
         `${currentAcc > 0 ? '+' : ''}${(currentAcc * 100).toFixed(2)} cm/s²`,
-        hudX + 125,
-        hudY + 103
+        valX,
+        hudY + (isCompact ? 91 : 103)
       );
       ctx.restore();
 
       // =========================================================================
       // 2. PISTA FÍSICA Y TRAMOS
       // =========================================================================
-      const fbdWidth = 260;
-      const marginX = 40;
-      const trackWidth = width - marginX - fbdWidth - 35;
-      const groundY = height * 0.72;
+      const fbdWidth = isCompact ? width - 16 : (width < 760 ? 225 : 260);
+      const marginX = isCompact ? 32 : 40;
+      const trackWidth = isCompact ? Math.max(140, width - marginX * 2) : width - marginX - fbdWidth - 35;
+      const groundY = isCompact ? Math.round(height * 0.37) : height * 0.72;
 
       // 3 secciones de la pista marcadas visualmente
       const pxPerMeter = trackWidth / totalDistM;
@@ -202,55 +217,90 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
       const xSec3 = marginX + totalDistM * pxPerMeter; // 250 cm
 
       // Fondo coloreado sutil por tramo
-      // Tramo 1 (Aceleración)
       ctx.fillStyle = isDark ? 'rgba(59, 130, 246, 0.08)' : 'rgba(239, 246, 255, 0.8)';
-      ctx.fillRect(xSec0, groundY - 60, xSec1 - xSec0, 60);
+      ctx.fillRect(xSec0, groundY - 56, xSec1 - xSec0, 56);
 
-      // Tramo 2 (MRU F = 0)
       ctx.fillStyle = isDark ? 'rgba(16, 185, 129, 0.08)' : 'rgba(240, 253, 244, 0.8)';
-      ctx.fillRect(xSec1, groundY - 60, xSec2 - xSec1, 60);
+      ctx.fillRect(xSec1, groundY - 56, xSec2 - xSec1, 56);
 
-      // Tramo 3 (Frenado opuesto)
       ctx.fillStyle = isDark ? 'rgba(239, 68, 68, 0.08)' : 'rgba(254, 242, 242, 0.8)';
-      ctx.fillRect(xSec2, groundY - 60, xSec3 - xSec2, 60);
+      ctx.fillRect(xSec2, groundY - 56, xSec3 - xSec2, 56);
 
-      drawSurfaceWithHatching(ctx, marginX - 15, groundY, xSec3 + 25, isDark, '');
+      drawSurfaceWithHatching(ctx, isCompact ? 12 : marginX - 15, groundY, isCompact ? width - 12 : xSec3 + 25, isDark, '');
 
       // Marcas métricas en cm
-      ctx.font = '10px ui-monospace, monospace';
+      ctx.font = isCompact ? '9px ui-monospace, monospace' : '10px ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
 
-      [
-        { m: 0, label: '0 cm (t=0)' },
-        { m: 0.5, label: '50 cm (t=10s)' },
-        { m: 1.5, label: '150 cm (t=20s)' },
-        { m: 2.5, label: '250 cm (t=40s)' },
-      ].forEach((mk) => {
+      const pickFit = (candidates: string[], maxW: number) => {
+        for (const c of candidates) {
+          if (ctx.measureText(c).width <= maxW) return c;
+        }
+        return candidates[candidates.length - 1];
+      };
+
+      const marks = isCompact
+        ? [
+            { m: 0, label: '0' },
+            { m: 0.5, label: '50cm' },
+            { m: 1.5, label: '150cm' },
+            { m: 2.5, label: '250cm' },
+          ]
+        : (xSec1 - xSec0) < 110
+          ? [
+              { m: 0, label: '0 cm' },
+              { m: 0.5, label: '50 cm' },
+              { m: 1.5, label: '150 cm' },
+              { m: 2.5, label: '250 cm' },
+            ]
+          : [
+              { m: 0, label: '0 cm (t=0)' },
+              { m: 0.5, label: '50 cm (t=10s)' },
+              { m: 1.5, label: '150 cm (t=20s)' },
+              { m: 2.5, label: '250 cm (t=40s)' },
+            ];
+      marks.forEach((mk) => {
         const px = marginX + mk.m * pxPerMeter;
         ctx.strokeStyle = isDark ? '#475569' : '#94a3b8';
         ctx.beginPath();
         ctx.moveTo(px, groundY);
         ctx.lineTo(px, groundY + 7);
         ctx.stroke();
-        ctx.fillText(mk.label, px, groundY + 20);
+        ctx.fillText(mk.label, px, groundY + 19);
       });
 
-      // Subtítulo técnico debajo de la regla
-      ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
-      ctx.font = '9.5px ui-monospace, monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText('Superficie horizontal lisa · Sin rozamiento (μ = 0) · 3 regímenes de fuerza', marginX, groundY + 36);
+      if (!isCompact) {
+        ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+        ctx.font = '9.5px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        const sub = 'Superficie horizontal lisa · Sin rozamiento (μ = 0) · 3 regímenes de fuerza';
+        if (ctx.measureText(sub).width <= trackWidth + 10) {
+          ctx.fillText(sub, marginX, groundY + 36);
+        }
+      }
 
-      // Rótulos de tramos
-      ctx.font = 'bold 9.5px ui-monospace, monospace';
+      // Rótulos de tramos (ajustados al ancho real de cada tramo para evitar desbordes)
+      ctx.font = isCompact ? 'bold 8.5px ui-monospace, monospace' : 'bold 9.5px ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#2563eb';
-      ctx.fillText('Tramo 1: F1 = 0.05 N', (xSec0 + xSec1) / 2, groundY - 45);
+      ctx.fillText(
+        pickFit(['Tramo 1: F1 = 0.05 N', 'T1: 0.05 N', 'F₁'], xSec1 - xSec0 - 6),
+        (xSec0 + xSec1) / 2,
+        groundY - 43
+      );
       ctx.fillStyle = '#10b981';
-      ctx.fillText('Tramo 2: F = 0 (MRU)', (xSec1 + xSec2) / 2, groundY - 45);
+      ctx.fillText(
+        pickFit(['Tramo 2: F = 0 (MRU)', 'T2: MRU', 'MRU'], xSec2 - xSec1 - 6),
+        (xSec1 + xSec2) / 2,
+        groundY - 43
+      );
       ctx.fillStyle = '#ef4444';
-      ctx.fillText('Tramo 3: F3 = -0.025 N', (xSec2 + xSec3) / 2, groundY - 45);
+      ctx.fillText(
+        pickFit(['Tramo 3: F3 = -0.025 N', 'T3: -0.025 N', 'F₃'], xSec3 - xSec2 - 6),
+        (xSec2 + xSec3) / 2,
+        groundY - 43
+      );
 
       // =========================================================================
       // 3. BLOQUE MÓVIL (Con vectores anclados y sin desvío en el aire)
@@ -324,10 +374,10 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
       // =======================================================================
       // 4. DCL ACTIVO POR TRAMO (Diseño espacioso y sin solapamientos)
       // =======================================================================
-      const fbdBoxW = Math.min(250, Math.max(190, Math.round(width * 0.3)));
-      const fbdX = width - fbdBoxW / 2 - 15;
-      const fbdBoxH = height - 30;
-      const fbdTopY = 15;
+      const fbdBoxW = isCompact ? width - 16 : Math.min(250, Math.max(190, Math.round(width * 0.3)));
+      const fbdX = isCompact ? width / 2 : width - fbdBoxW / 2 - 15;
+      const fbdTopY = isCompact ? Math.round(height * 0.47) : 15;
+      const fbdBoxH = isCompact ? height - fbdTopY - 8 : height - 30;
 
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(22, 27, 34, 0.95)' : 'rgba(255, 255, 255, 0.98)';
@@ -341,79 +391,83 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
       ctx.font = 'bold 11px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
       ctx.textAlign = 'center';
-      ctx.fillText(`DCL TRAMO ${currentSection}`, fbdX, fbdTopY + 22);
+      ctx.fillText(`DCL TRAMO ${currentSection}`, fbdX, fbdTopY + (isCompact ? 18 : 22));
 
       ctx.font = '9px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       const secRange = currentSection === 1 ? 't ∈ [0, 10] s' : currentSection === 2 ? 't ∈ [10, 20] s' : 't ∈ [20, 40] s';
-      ctx.fillText(`(${secRange})`, fbdX, fbdTopY + 36);
+      ctx.fillText(`(${secRange})`, fbdX, fbdTopY + (isCompact ? 31 : 36));
 
       // -----------------------------------------------------------------------
-      // TARJETA DE ECUACIONES EN PARTE INFERIOR DEL DCL (Ajustada y anclada al fondo)
+      // TARJETA DE ECUACIONES EN PARTE INFERIOR DEL DCL
       // -----------------------------------------------------------------------
-      const eqCardH = 126;
-      const eqCardW = fbdBoxW - 16;
+      const eqCardH = isCompact ? 96 : 126;
+      const eqCardW = fbdBoxW - (isCompact ? 14 : 16);
       const eqCardX = fbdX - eqCardW / 2;
-      const eqCardY = fbdTopY + fbdBoxH - eqCardH - 12;
+      const eqCardY = fbdTopY + fbdBoxH - eqCardH - (isCompact ? 8 : 12);
 
       // Origen de fuerzas centrado en el amplio espacio superior disponible
-      const originY = Math.round((fbdTopY + 48 + eqCardY) / 2);
+      const originY = Math.round((fbdTopY + (isCompact ? 36 : 48) + eqCardY) / 2);
+      const axHW = isCompact ? 64 : 95;
+      const axHH = isCompact ? 48 : 80;
 
       // Ejes cartesianos auxiliares amplios y elegantes
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.setLineDash([2, 4]);
       ctx.beginPath();
-      ctx.moveTo(fbdX - 95, originY);
-      ctx.lineTo(fbdX + 95, originY);
-      ctx.moveTo(fbdX, originY - 80);
-      ctx.lineTo(fbdX, originY + 80);
+      ctx.moveTo(fbdX - axHW, originY);
+      ctx.lineTo(fbdX + axHW, originY);
+      ctx.moveTo(fbdX, originY - axHH);
+      ctx.lineTo(fbdX, originY + axHH);
       ctx.stroke();
       ctx.setLineDash([]);
 
       ctx.font = 'bold 9.5px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
-      ctx.fillText('+y', fbdX, originY - 84);
-      ctx.fillText('+x', fbdX + 102, originY + 3);
+      ctx.fillText('+y', fbdX, originY - axHH - 4);
+      ctx.fillText('+x', fbdX + axHW + 7, originY + 3);
 
       // Partícula de masa prominente
       ctx.beginPath();
-      ctx.arc(fbdX, originY, 8, 0, Math.PI * 2);
+      ctx.arc(fbdX, originY, isCompact ? 6 : 8, 0, Math.PI * 2);
       ctx.fillStyle = '#3b82f6';
       ctx.fill();
       ctx.lineWidth = 2;
       ctx.strokeStyle = '#1d4ed8';
       ctx.stroke();
 
-      // Normal y Peso siempre equilibrados (Etiquetas limpias de una línea en cuadrante libre opuesto a la fuerza activa)
+      // Normal y Peso siempre equilibrados
+      const npLen = isCompact ? 42 : 72;
+      const fxLen = isCompact ? 46 : 76;
       const npLabelPos = currentSection === 1 ? 'left' : 'right';
-      drawVectorArrow(ctx, fbdX, originY, fbdX, originY - 72, '#10b981', 'N = 50 N', {
+      drawVectorArrow(ctx, fbdX, originY, fbdX, originY - npLen, '#10b981', 'N = 50 N', {
         labelPosition: npLabelPos,
         showBgPill: true,
         lineWidth: 3,
-        arrowHeadSize: 11,
+        arrowHeadSize: isCompact ? 9 : 11,
       });
-      drawVectorArrow(ctx, fbdX, originY, fbdX, originY + 72, '#f59e0b', 'P = 50 N', {
+      drawVectorArrow(ctx, fbdX, originY, fbdX, originY + npLen, '#f59e0b', 'P = 50 N', {
         labelPosition: npLabelPos,
         showBgPill: true,
         lineWidth: 3,
-        arrowHeadSize: 11,
+        arrowHeadSize: isCompact ? 9 : 11,
       });
 
       // Fuerza horizontal activa (Etiqueta ARRIBA de la flecha)
       if (currentSection === 1) {
-        drawVectorArrow(ctx, fbdX, originY, fbdX + 76, originY, '#2563eb', 'F₁ = +0.05 N', {
+        drawVectorArrow(ctx, fbdX, originY, fbdX + fxLen, originY, '#2563eb', 'F₁ = +0.05 N', {
           labelPosition: 'above',
           showBgPill: true,
           lineWidth: 3,
-          arrowHeadSize: 11,
+          arrowHeadSize: isCompact ? 9 : 11,
         });
       } else if (currentSection === 3) {
-        drawVectorArrow(ctx, fbdX, originY, fbdX - 76, originY, '#ef4444', 'F₃ = -0.025 N', {
+        drawVectorArrow(ctx, fbdX, originY, fbdX - fxLen, originY, '#ef4444', 'F₃ = -0.025 N', {
           labelPosition: 'above',
           showBgPill: true,
           lineWidth: 3,
-          arrowHeadSize: 11,
+          arrowHeadSize: isCompact ? 9 : 11,
         });
       }
 
@@ -462,7 +516,7 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
       currTextY += 20;
       ctx.fillStyle = '#8b5cf6';
       ctx.font = 'bold 10px ui-monospace, monospace';
-      ctx.fillText(`Δx_tramo: ${currentSection === 1 ? '50 cm' : currentSection === 2 ? '100 cm' : '100 cm'}`, leftPad, currTextY);
+      ctx.fillText(`Δx(tramo): ${currentSection === 1 ? '50 cm' : currentSection === 2 ? '100 cm' : '100 cm'}`, leftPad, currTextY);
 
       ctx.restore();
     }
@@ -559,9 +613,10 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
     // MODO 3: GRÁFICO F(t) - FUERZA VS TIEMPO
     // =========================================================================
     if (viewMode === 'graph-f') {
-      const gX = 75;
+      const isCompact = width < 620;
+      const gX = isCompact ? 58 : 75;
       const gY = height * 0.55; // origen central para permitir valores negativos
-      const gW = width - 130;
+      const gW = isCompact ? width - 94 : width - 130;
       const gH = height * 0.35;
 
       ctx.strokeStyle = isDark ? '#64748b' : '#334155';
@@ -650,7 +705,7 @@ export const PiecewiseForceMotionCanvas: React.FC<PiecewiseForceMotionCanvasProp
         <span className="text-xs font-mono font-bold uppercase text-slate-500 dark:text-neutral-400">
           Modo de Visualización:
         </span>
-        <div className="inline-flex rounded-xl p-1 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 shadow-xs">
+        <div className="inline-flex flex-wrap rounded-xl p-1 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 shadow-xs">
           <button
             onClick={() => setViewMode('track-fbd')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${

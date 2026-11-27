@@ -15,7 +15,7 @@ export const TurntableCoinFrictionThresholdCanvas: React.FC<Props> = ({ config }
   const theme = isDark ? 'dark' : 'light';
 
   // States
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [radiusCm, setRadiusCm] = useState<number>(9.2); // cm
   const [angle, setAngle] = useState<number>(0);
   const [slipOffset, setSlipOffset] = useState<number>(0); // how much it has slipped outward
@@ -83,15 +83,29 @@ export const TurntableCoinFrictionThresholdCanvas: React.FC<Props> = ({ config }
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
-    const centerX = width / 2 - (viewMode === 'physical' ? 30 : 0);
-    const centerY = height / 2;
-    const pxPerCm = 15;
-    const platterRadiusPx = 14 * pxPerCm; // 210 px (14 cm)
+    const sceneBottom = isCompact && showHud ? height - 130 : height;
+    const centerX = isCompact ? width / 2 : width / 2 - (viewMode === 'physical' ? 30 : 0);
+    const centerY = isCompact ? sceneBottom / 2 : height / 2;
+    const pxPerCm = isCompact ? Math.min(11.5, Math.min(width - 40, sceneBottom - 40) / 28) : 15;
+    const platterRadiusPx = 14 * pxPerCm; // (14 cm)
 
     if (viewMode === 'physical') {
       // Draw Turntable Base & Platter
@@ -146,8 +160,13 @@ export const TurntableCoinFrictionThresholdCanvas: React.FC<Props> = ({ config }
       // Label on threshold circle
       ctx.fillStyle = '#f59e0b';
       ctx.font = 'bold 10px monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText('Radio Crítico: 9.2 cm (Límite μe)', centerX + critPx + 8, centerY - 8);
+      if (isCompact) {
+        ctx.textAlign = 'center';
+        ctx.fillText('R crítico = 9,2 cm (Límite μe)', centerX, centerY - critPx - 8);
+      } else {
+        ctx.textAlign = 'left';
+        ctx.fillText('Radio Crítico: 9.2 cm (Límite μe)', centerX + critPx + 8, centerY - 8);
+      }
 
       // Rotating coin
       const currentR = radiusCm * pxPerCm + slipOffset;
@@ -202,82 +221,106 @@ export const TurntableCoinFrictionThresholdCanvas: React.FC<Props> = ({ config }
       }
     } else {
       // DCL VIEW: Side Cross-Section View of Coin on Rotating Platter
-      const cx = width / 2;
-      const cy = height / 2 - 20;
+      const cx = isCompact ? width * 0.62 : width / 2;
+      const cy = isCompact ? sceneBottom * 0.44 : height / 2 - 20;
 
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = isCompact ? 'bold 11.5px sans-serif' : 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL de la Moneda (Corte Transversal Radial)', cx, cy - 120);
+      ctx.fillText(
+        isCompact ? 'DCL Moneda (Corte Radial)' : 'DCL de la Moneda (Corte Transversal Radial)',
+        width / 2,
+        isCompact ? cy - 102 : cy - 120
+      );
 
       // Platter surface line
       ctx.beginPath();
-      ctx.moveTo(cx - 200, cy + 30);
-      ctx.lineTo(cx + 200, cy + 30);
+      ctx.moveTo(cx - (isCompact ? 115 : 200), cy + 30);
+      ctx.lineTo(cx + (isCompact ? 75 : 200), cy + 30);
       ctx.strokeStyle = isDark ? '#64748b' : '#475569';
       ctx.lineWidth = 3;
       ctx.stroke();
 
       // Axis of rotation marker on the left
+      const axisX = cx - (isCompact ? 96 : 150);
       ctx.beginPath();
       ctx.setLineDash([5, 4]);
-      ctx.moveTo(cx - 150, cy - 100);
-      ctx.lineTo(cx - 150, cy + 100);
+      ctx.moveTo(axisX, cy - (isCompact ? 75 : 100));
+      ctx.lineTo(axisX, cy + (isCompact ? 75 : 100));
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = '#f59e0b';
       ctx.font = '10px monospace';
-      ctx.fillText('Eje de Giro', cx - 150, cy - 108);
+      ctx.fillText('Eje de Giro', axisX, cy - (isCompact ? 82 : 108));
 
       // Coin box
-      const cW = 50;
+      const cW = isCompact ? 46 : 50;
       const cH = 20;
       ctx.fillStyle = '#eab308';
       ctx.strokeStyle = '#ca8a04';
       ctx.lineWidth = 2;
-      ctx.fillRect(cx - cW / 2, cy + 30 - cH, cW, cH);
-      ctx.strokeRect(cx - cW / 2, cy + 30 - cH, cW, cH);
+      ctx.beginPath();
+      ctx.rect(cx - cW / 2, cy + 30 - cH, cW, cH);
+      ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = '#78350f';
       ctx.font = 'bold 10px sans-serif';
       ctx.fillText('Moneda', cx, cy + 24);
 
       // Forces:
-      // Weight P = mg downward
-      drawVectorArrow(ctx, cx, cy + 30, cx, cy + 30 + 65, '#f87171', 'P = m·g', {
+      drawVectorArrow(ctx, cx, cy + 30, cx, cy + 30 + (isCompact ? 48 : 65), '#f87171', 'P = m·g', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
-      // Normal N = mg upward
-      drawVectorArrow(ctx, cx, cy + 30 - cH, cx, cy + 30 - cH - 65, '#38bdf8', 'N = m·g', {
+      drawVectorArrow(ctx, cx, cy + 30 - cH, cx, cy + 30 - cH - (isCompact ? 48 : 65), '#38bdf8', 'N = m·g', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
-      // Static friction fe pointing radially inward (towards the left axis)
-      drawVectorArrow(ctx, cx - cW / 2, cy + 30 - cH / 2, cx - cW / 2 - 80, cy + 30 - cH / 2, '#10b981', 'fe = m·ω²·r', {
-        labelPosition: 'end',
-        labelOffset: 16,
-      });
+      drawVectorArrow(
+        ctx,
+        cx - cW / 2,
+        cy + 30 - cH / 2,
+        cx - cW / 2 - (isCompact ? 42 : 80),
+        cy + 30 - cH / 2,
+        '#10b981',
+        'fe = m·ω²·r',
+        { labelPosition: isCompact ? 'above' : 'end', labelOffset: isCompact ? 10 : 14 }
+      );
 
-      // External kinematic lane for centripetal acceleration ac
-      drawVectorArrow(ctx, cx, cy - cH - 55, cx - 70, cy - cH - 55, '#ef4444', 'ac = ω²·r (Hacia el Eje)', {
-        labelPosition: 'end',
-        labelOffset: 16,
-      });
+      drawVectorArrow(
+        ctx,
+        cx,
+        cy - cH - (isCompact ? 42 : 55),
+        cx - (isCompact ? 55 : 70),
+        cy - cH - (isCompact ? 42 : 55),
+        '#ef4444',
+        isCompact ? 'ac = ω²·r' : 'ac = ω²·r (Hacia el Eje)',
+        { labelPosition: 'end', labelOffset: 14 }
+      );
 
       ctx.fillStyle = isDark ? '#cbd5e1' : '#475569';
-      ctx.font = '11px monospace';
-      ctx.fillText('Condición de no deslizamiento: fe = m·ω²·r ≤ fe,máx = μe·m·g', cx, cy + 120);
-      ctx.fillText('μe = (ω²·r_máx) / g = (12,185 · 0,092) / 10 = 0,11', cx, cy + 138);
+      ctx.font = isCompact ? '9.5px monospace' : '11px monospace';
+      const eqY = isCompact ? sceneBottom - 36 : cy + 120;
+      ctx.fillText(
+        isCompact ? 'fe = m·ω²·r ≤ μe·m·g' : 'Condición de no deslizamiento: fe = m·ω²·r ≤ fe,máx = μe·m·g',
+        width / 2,
+        eqY
+      );
+      ctx.fillText(
+        isCompact ? 'μe = (ω²·r(máx)) / g = 0,11' : 'μe = (ω²·r(máx)) / g = (12,185 · 0,092) / 10 = 0,11',
+        width / 2,
+        eqY + 16
+      );
     }
 
     // Telemetry HUD
     if (showHud) {
-      const hudW = 245;
-      const hudH = 135;
-      const hudX = width - hudW - 15;
-      const hudY = 15;
+      const hudW = isCompact ? width - 20 : 245;
+      const hudH = isCompact ? 114 : 135;
+      const hudX = isCompact ? 10 : width - hudW - 15;
+      const hudY = isCompact ? height - hudH - 10 : 15;
 
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
@@ -290,30 +333,43 @@ export const TurntableCoinFrictionThresholdCanvas: React.FC<Props> = ({ config }
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('TELEMETRÍA ROTACIONAL', hudX + 12, hudY + 20);
+      ctx.fillText('TELEMETRÍA ROTACIONAL', hudX + 12, hudY + 19);
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = '10px monospace';
-      ctx.fillText(`Frecuencia f: 33 1/3 rpm (0.56 Hz)`, hudX + 12, hudY + 40);
-      ctx.fillText(`Velocidad Angular ω: ${omega.toFixed(3)} rad/s`, hudX + 12, hudY + 58);
-      ctx.fillText(`Distancia al Eje r: ${radiusCm.toFixed(1)} cm`, hudX + 12, hudY + 76);
-      ctx.fillText(`Coeficiente Calculado μe: 0.11`, hudX + 12, hudY + 94);
+      if (isCompact) {
+        ctx.fillText(`f = 33 1/3 rpm | ω = ${omega.toFixed(2)} rad/s`, hudX + 12, hudY + 38);
+        ctx.fillText(`r = ${radiusCm.toFixed(1)} cm | μe = 0.11`, hudX + 12, hudY + 56);
+        const statusColor = !isSlipping ? '#10b981' : '#ef4444';
+        ctx.fillStyle = statusColor;
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText(
+          !isSlipping ? 'ESTADO: Quieta (fe ≤ fe,máx)' : 'ESTADO: ¡Desliza en el plato!',
+          hudX + 12,
+          hudY + 80
+        );
+      } else {
+        ctx.fillText(`Frecuencia f: 33 1/3 rpm (0.56 Hz)`, hudX + 12, hudY + 40);
+        ctx.fillText(`Velocidad Angular ω: ${omega.toFixed(3)} rad/s`, hudX + 12, hudY + 58);
+        ctx.fillText(`Distancia al Eje r: ${radiusCm.toFixed(1)} cm`, hudX + 12, hudY + 76);
+        ctx.fillText(`Coeficiente Calculado μe: 0.11`, hudX + 12, hudY + 94);
 
-      const statusColor = !isSlipping ? '#10b981' : '#ef4444';
-      ctx.fillStyle = statusColor;
-      ctx.font = 'bold 10px monospace';
-      ctx.fillText(
-        !isSlipping ? 'ESTADO: Quieta (fe ≤ fe,máx)' : 'ESTADO: ¡Desliza respecto al plato!',
-        hudX + 12,
-        hudY + 115
-      );
+        const statusColor = !isSlipping ? '#10b981' : '#ef4444';
+        ctx.fillStyle = statusColor;
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText(
+          !isSlipping ? 'ESTADO: Quieta (fe ≤ fe,máx)' : 'ESTADO: ¡Desliza respecto al plato!',
+          hudX + 12,
+          hudY + 115
+        );
+      }
     }  }, [isDark, viewMode, showHud, radiusCm, angle, slipOffset, isSlipping, omega, resizeTick]);
 
   return (
     <div className="w-full flex flex-col items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-slate-900 dark:text-white transition-colors">
       {/* Controls Bar */}
       <div className="w-full flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition"

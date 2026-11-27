@@ -48,14 +48,29 @@ export const EarthMoonLagrangeZeroGravityCanvas: React.FC<Props> = ({ config }) 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
-    const axisY = height * 0.52;
-    const axisStartX = 90;
-    const axisEndX = width - 110;
+    const hudHCompact = showHud ? 158 : 0;
+    const sceneBottom = isCompact ? height - hudHCompact - 14 : height;
+    const axisY = isCompact ? sceneBottom * 0.50 : height * 0.52;
+    const axisStartX = isCompact ? 38 : 90;
+    const axisEndX = isCompact ? width - 38 : width - 110;
     const axisLengthPx = axisEndX - axisStartX;
 
     const toPx = (km: number) => axisStartX + (km / dTL) * axisLengthPx;
@@ -76,15 +91,16 @@ export const EarthMoonLagrangeZeroGravityCanvas: React.FC<Props> = ({ config }) 
 
     // Scale ticks
     ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-    ctx.font = '10px monospace';
+    ctx.font = isCompact ? '9px monospace' : '10px monospace';
     ctx.textAlign = 'center';
-    for (let km = 0; km <= dTL; km += 96000) {
+    const kmStep = isCompact ? 192000 : 96000;
+    for (let km = 0; km <= dTL; km += kmStep) {
       const tickX = toPx(km);
       ctx.beginPath();
       ctx.moveTo(tickX, axisY - 5);
       ctx.lineTo(tickX, axisY + 5);
       ctx.stroke();
-      ctx.fillText(`${(km / 1000).toFixed(0)}k km`, tickX, axisY + 18);
+      ctx.fillText(`${(km / 1000).toFixed(0)}k`, tickX, axisY + 18);
     }
     ctx.restore();
 
@@ -94,20 +110,20 @@ export const EarthMoonLagrangeZeroGravityCanvas: React.FC<Props> = ({ config }) 
     ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
-    ctx.moveTo(l1X, axisY - 75);
-    ctx.lineTo(l1X, axisY + 75);
+    ctx.moveTo(l1X, axisY - 65);
+    ctx.lineTo(l1X, axisY + 65);
     ctx.stroke();
 
     ctx.fillStyle = isDark ? '#fbbf24' : '#d97706';
-    ctx.font = 'bold 11px sans-serif';
+    ctx.font = isCompact ? 'bold 10px sans-serif' : 'bold 11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Punto Neutro L₁ (d = 3,45 · 10⁵ km)', l1X, axisY - 82);
+    ctx.fillText(isCompact ? 'L₁ (3,45·10⁵ km)' : 'Punto Neutro L₁ (d = 3,45 · 10⁵ km)', Math.min(width - 60, l1X), axisY - 72);
     ctx.restore();
 
     // Earth Sphere
     ctx.save();
-    const earthRadius = 32;
-    const gradEarth = ctx.createRadialGradient(earthX - 8, axisY - 8, 4, earthX, axisY, earthRadius);
+    const earthRadius = isCompact ? 22 : 32;
+    const gradEarth = ctx.createRadialGradient(earthX - 6, axisY - 6, 3, earthX, axisY, earthRadius);
     gradEarth.addColorStop(0, '#60a5fa');
     gradEarth.addColorStop(0.7, '#2563eb');
     gradEarth.addColorStop(1, '#1e3a8a');
@@ -120,14 +136,14 @@ export const EarthMoonLagrangeZeroGravityCanvas: React.FC<Props> = ({ config }) 
     ctx.stroke();
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 11px sans-serif';
+    ctx.font = isCompact ? 'bold 9.5px sans-serif' : 'bold 11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Tierra (MT)', earthX, axisY + 4);
+    ctx.fillText(isCompact ? 'Tierra' : 'Tierra (MT)', earthX, axisY + 4);
     ctx.restore();
 
     // Moon Sphere
     ctx.save();
-    const moonRadius = 14;
+    const moonRadius = isCompact ? 11 : 14;
     const gradMoon = ctx.createRadialGradient(moonX - 3, axisY - 3, 2, moonX, axisY, moonRadius);
     gradMoon.addColorStop(0, '#e2e8f0');
     gradMoon.addColorStop(0.7, '#94a3b8');
@@ -141,31 +157,31 @@ export const EarthMoonLagrangeZeroGravityCanvas: React.FC<Props> = ({ config }) 
     ctx.stroke();
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 10px sans-serif';
+    ctx.font = isCompact ? 'bold 8.5px sans-serif' : 'bold 10px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Luna', moonX, axisY + 3);
-    ctx.fillText('0,0123 MT', moonX, axisY + 28);
+    if (!isCompact) ctx.fillText('0,0123 MT', moonX, axisY + 28);
     ctx.restore();
 
     // Test Probe at pX
     ctx.save();
     ctx.fillStyle = isAtEquilibrium ? '#22c55e' : '#f59e0b';
     ctx.beginPath();
-    ctx.arc(pX, axisY, 9, 0, Math.PI * 2);
+    ctx.arc(pX, axisY, isCompact ? 7 : 9, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-    ctx.font = 'bold 10px monospace';
+    ctx.font = 'bold 9.5px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`Sonda d = ${(probeDistKm / 1000).toFixed(0)}k km`, pX, axisY - 14);
+    ctx.fillText(`Sonda d=${(probeDistKm / 1000).toFixed(0)}k`, pX, axisY - 14);
     ctx.restore();
 
     // Gravitational Vectors on probe
-    const scaleFactor = 7000;
-    const lenT = Math.min(80, Math.max(12, gT_norm * scaleFactor));
+    const scaleFactor = isCompact ? 4200 : 7000;
+    const lenT = Math.min(isCompact ? 55 : 80, Math.max(12, gT_norm * scaleFactor));
     drawVectorArrow(
       ctx,
       pX,
@@ -174,10 +190,10 @@ export const EarthMoonLagrangeZeroGravityCanvas: React.FC<Props> = ({ config }) 
       axisY - 22,
       isDark ? '#60a5fa' : '#2563eb',
       'g_Tierra (←)',
-      { labelPosition: 'end', labelOffset: 14 }
+      { labelPosition: 'end', labelOffset: 12 }
     );
 
-    const lenL = Math.min(80, Math.max(12, gL_norm * scaleFactor));
+    const lenL = Math.min(isCompact ? 55 : 80, Math.max(12, gL_norm * scaleFactor));
     drawVectorArrow(
       ctx,
       pX,
@@ -186,22 +202,22 @@ export const EarthMoonLagrangeZeroGravityCanvas: React.FC<Props> = ({ config }) 
       axisY + 24,
       isDark ? '#cbd5e1' : '#64748b',
       'g_Luna (→)',
-      { labelPosition: 'end', labelOffset: 14 }
+      { labelPosition: 'end', labelOffset: 12 }
     );
 
     if (isAtEquilibrium) {
       ctx.fillStyle = '#22c55e';
-      ctx.font = 'bold 12px sans-serif';
+      ctx.font = isCompact ? 'bold 10px sans-serif' : 'bold 12px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('🎯 ¡EQUILIBRIO GRAVITATORIO EXACTO: g_Tierra = g_Luna!', pX, axisY + 70);
+      ctx.fillText(isCompact ? '¡EQUILIBRIO: g(Tierra) = g(Luna)!' : '🎯 ¡EQUILIBRIO GRAVITATORIO EXACTO: g(Tierra) = g(Luna)!', width / 2, axisY + 66);
     }
 
     // Telemetry HUD
     if (showHud) {
-      const hudW = 295;
-      const hudH = 185;
-      const hudX = width - hudW - 20;
-      const hudY = 20;
+      const hudW = isCompact ? width - 20 : 295;
+      const hudH = isCompact ? 152 : 185;
+      const hudX = isCompact ? 10 : width - hudW - 20;
+      const hudY = isCompact ? height - hudH - 8 : 20;
 
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.92)';
@@ -213,34 +229,29 @@ export const EarthMoonLagrangeZeroGravityCanvas: React.FC<Props> = ({ config }) 
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 12px sans-serif';
+      ctx.font = isCompact ? 'bold 11px sans-serif' : 'bold 12px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('Punto de Campo Gravitatorio Nulo', hudX + 14, hudY + 22);
+      ctx.fillText('Punto de Campo Gravitatorio Nulo', hudX + 12, hudY + 20);
 
-      ctx.font = '11px monospace';
+      ctx.font = isCompact ? '9.5px monospace' : '11px monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.fillText(`Distancia a la Tierra: ${(probeDistKm / 1000).toFixed(1)} · 10³ km`, hudX + 14, hudY + 44);
-      ctx.fillText(`Distancia a la Luna: ${((dTL - probeDistKm) / 1000).toFixed(1)} · 10³ km`, hudX + 14, hudY + 64);
-      ctx.fillText(`Razón de masas: mL / MT = 0,0123`, hudX + 14, hudY + 84);
+      ctx.fillText(`d(Tierra): ${(probeDistKm / 1000).toFixed(1)}·10³ km | d(Luna): ${((dTL - probeDistKm) / 1000).toFixed(1)}·10³ km`, hudX + 12, hudY + 40);
+      ctx.fillText(`Razón de masas: mL / MT = 0,0123`, hudX + 12, hudY + 58);
 
       ctx.fillStyle = isAtEquilibrium ? (isDark ? '#22c55e' : '#15803d') : (isDark ? '#fbbf24' : '#b45309');
-      ctx.font = 'bold 11px monospace';
-      ctx.fillText(isAtEquilibrium ? 'g_net = 0 (Punto Neutro L₁)' : `Atracción neta hacia: ${gNet > 0 ? 'Luna' : 'Tierra'}`, hudX + 14, hudY + 110);
+      ctx.font = isCompact ? 'bold 10px monospace' : 'bold 11px monospace';
+      ctx.fillText(isAtEquilibrium ? 'g(net) = 0 (Punto Neutro L₁)' : `Atracción neta hacia: ${gNet > 0 ? 'Luna' : 'Tierra'}`, hudX + 12, hudY + 80);
 
       ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-      ctx.font = '10px sans-serif';
-      ctx.fillText('Respuesta canónica: d = 3,45 · 10⁵ km de la Tierra', hudX + 14, hudY + 134);
-      ctx.fillText('No existen otros puntos (fuerzas unidireccionales fuera)', hudX + 14, hudY + 152);
-      ctx.fillText('Guía UTN FRBA: Pág. 18 y 42 (Problema 73)', hudX + 14, hudY + 170);
+      ctx.font = isCompact ? '9.5px sans-serif' : '10px sans-serif';
+      ctx.fillText('Canon: d = 3,45 · 10⁵ km de la Tierra', hudX + 12, hudY + 104);
+      ctx.fillText('Guía UTN FRBA: Pág. 18 y 42 (Problema 73)', hudX + 12, hudY + 124);
       ctx.restore();
     }  }, [theme, isDark, probeDistKm, gT_norm, gL_norm, gNet, isAtEquilibrium, showHud, viewMode, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        <div className="absolute top-3 left-3 flex gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <button
             onClick={() => setShowHud((prev) => !prev)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/90 dark:bg-neutral-800/90 text-slate-800 dark:text-neutral-100 shadow border border-slate-200 dark:border-neutral-700 hover:bg-slate-100 dark:hover:bg-neutral-700 transition-colors"
@@ -249,6 +260,10 @@ export const EarthMoonLagrangeZeroGravityCanvas: React.FC<Props> = ({ config }) 
             {showHud ? 'Ocultar Telemetría' : 'Mostrar Telemetría'}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
+
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl">

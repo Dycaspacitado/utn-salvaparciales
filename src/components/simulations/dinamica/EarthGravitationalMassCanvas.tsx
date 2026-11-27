@@ -33,14 +33,29 @@ export const EarthGravitationalMassCanvas: React.FC<Props> = ({ config }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
-    const earthCenterX = width / 2 - (viewMode === 'physical' ? 30 : 0);
-    const earthCenterY = height / 2 + 20;
-    const earthRadiusPx = 150;
+    const hudHCompact = showHud ? 128 : 0;
+    const sceneBottom = isCompact ? height - hudHCompact - 14 : height;
+    const earthCenterX = isCompact ? width / 2 : width / 2 - (viewMode === 'physical' ? 30 : 0);
+    const earthCenterY = isCompact ? sceneBottom * 0.56 : height / 2 + 20;
+    const earthRadiusPx = isCompact ? Math.min(108, Math.min(width, sceneBottom) * 0.34) : 150;
 
     if (viewMode === 'physical') {
       // Draw Earth globe
@@ -93,8 +108,9 @@ export const EarthGravitationalMassCanvas: React.FC<Props> = ({ config }) => {
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-      ctx.font = 'bold 11px monospace';
-      ctx.fillText('RT = 6.400 km', earthCenterX + 35, earthCenterY - 8);
+      ctx.font = isCompact ? 'bold 10px monospace' : 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('RT = 6.400 km', earthCenterX + earthRadiusPx * 0.5, earthCenterY - 8);
 
       // Test mass m on surface (North Pole area)
       const testMassX = earthCenterX;
@@ -119,24 +135,24 @@ export const EarthGravitationalMassCanvas: React.FC<Props> = ({ config }) => {
         testMassX,
         testMassY,
         testMassX,
-        testMassY + 70,
+        testMassY + (isCompact ? 55 : 70),
         '#ef4444',
-        `Fg = G·(MT·m)/RT² = m·g`,
-        { labelPosition: 'end', labelOffset: 16 }
+        isCompact ? 'Fg = m·g' : `Fg = G·(MT·m)/RT² = m·g`,
+        { labelPosition: 'end', labelOffset: 14 }
       );
     } else {
       // DCL & DERIVATION VIEW
       const cx = width / 2;
-      const cy = height / 2 - 20;
+      const cy = isCompact ? sceneBottom * 0.44 : height / 2 - 20;
 
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = isCompact ? 'bold 11.5px sans-serif' : 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Deducción Universal de la Masa Terrestre', cx, cy - 120);
+      ctx.fillText(isCompact ? 'Deducción de la Masa Terrestre' : 'Deducción Universal de la Masa Terrestre', cx, isCompact ? 24 : cy - 120);
 
       // Mass m isolated
       ctx.beginPath();
-      ctx.arc(cx, cy - 30, 16, 0, 2 * Math.PI);
+      ctx.arc(cx, cy - 30, 15, 0, 2 * Math.PI);
       ctx.fillStyle = '#ef4444';
       ctx.strokeStyle = '#fca5a5';
       ctx.lineWidth = 2;
@@ -147,31 +163,31 @@ export const EarthGravitationalMassCanvas: React.FC<Props> = ({ config }) => {
       ctx.fillText('m', cx, cy - 26);
 
       // Gravitational attraction towards Earth center
-      drawVectorArrow(ctx, cx, cy - 14, cx, cy + 65, '#38bdf8', 'Fg = G·MT·m / RT²', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, cx - (isCompact ? 16 : 0), cy - 14, cx - (isCompact ? 16 : 0), cy + 56, '#38bdf8', isCompact ? 'Fg = G·MT·m/RT²' : 'Fg = G·MT·m / RT²', {
+        labelPosition: isCompact ? 'left' : 'end',
+        labelOffset: 14,
       });
 
       // Equivalent weight
-      drawVectorArrow(ctx, cx + 35, cy - 14, cx + 35, cy + 65, '#f87171', 'P = m·g', {
-        labelPosition: 'end',
-        labelOffset: 16,
+      drawVectorArrow(ctx, cx + (isCompact ? 16 : 35), cy - 14, cx + (isCompact ? 16 : 35), cy + 56, '#f87171', 'P = m·g', {
+        labelPosition: isCompact ? 'right' : 'end',
+        labelOffset: 14,
       });
 
       // Deduction formulas
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-      ctx.font = '11px monospace';
-      ctx.fillText('m·g = G·(MT·m) / RT²  ⇒  g = G·MT / RT²', cx, cy + 105);
-      ctx.fillText('MT = (g · RT²) / G', cx, cy + 125);
-      ctx.fillText(`MT = (${gVal} · (6,4·10⁶)²) / (6,67·10⁻¹¹) ≈ 6·10²⁴ kg`, cx, cy + 145);
+      ctx.font = isCompact ? '9.5px monospace' : '11px monospace';
+      ctx.fillText(isCompact ? 'mg = G·MT·m/RT² ⇒ g = G·MT/RT²' : 'm·g = G·(MT·m) / RT²  ⇒  g = G·MT / RT²', cx, cy + (isCompact ? 84 : 105));
+      ctx.fillText('MT = (g · RT²) / G', cx, cy + (isCompact ? 102 : 125));
+      ctx.fillText(isCompact ? `MT = (${gVal}·(6,4·10⁶)²)/(6,67·10⁻¹¹) ≈ 6·10²⁴ kg` : `MT = (${gVal} · (6,4·10⁶)²) / (6,67·10⁻¹¹) ≈ 6·10²⁴ kg`, cx, cy + (isCompact ? 120 : 145));
     }
 
     // Telemetry HUD
     if (showHud) {
-      const hudW = 245;
-      const hudH = 135;
-      const hudX = width - hudW - 15;
-      const hudY = 15;
+      const hudW = isCompact ? width - 20 : 245;
+      const hudH = isCompact ? 122 : 135;
+      const hudX = isCompact ? 10 : width - hudW - 15;
+      const hudY = isCompact ? height - hudH - 8 : 15;
 
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
@@ -187,15 +203,14 @@ export const EarthGravitationalMassCanvas: React.FC<Props> = ({ config }) => {
       ctx.fillText('TELEMETRÍA GRAVITACIONAL', hudX + 12, hudY + 20);
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.font = '10px monospace';
-      ctx.fillText(`Radio Terrestre RT: 6.400 km`, hudX + 12, hudY + 40);
-      ctx.fillText(`Cte. Gravitación G: 6.67·10⁻¹¹`, hudX + 12, hudY + 58);
-      ctx.fillText(`Gravedad Superficial g: ${gVal} m/s²`, hudX + 12, hudY + 76);
-      ctx.fillText(`Masa Exacta: ${(M_T / 1e24).toFixed(2)}·10²⁴ kg`, hudX + 12, hudY + 94);
+      ctx.font = isCompact ? '9.5px monospace' : '10px monospace';
+      ctx.fillText(`Radio RT: 6.400 km | G: 6.67·10⁻¹¹`, hudX + 12, hudY + 38);
+      ctx.fillText(`Gravedad Superficial g: ${gVal} m/s²`, hudX + 12, hudY + 56);
+      ctx.fillText(`Masa Exacta: ${(M_T / 1e24).toFixed(2)}·10²⁴ kg`, hudX + 12, hudY + 74);
 
       ctx.fillStyle = '#10b981';
       ctx.font = 'bold 11px monospace';
-      ctx.fillText(`Canon Cátedra: mT ≈ 6·10²⁴ kg`, hudX + 12, hudY + 115);
+      ctx.fillText(`Canon Cátedra: mT ≈ 6·10²⁴ kg`, hudX + 12, hudY + 98);
     }  }, [isDark, viewMode, showHud, gVal, M_T, resizeTick]);
 
   return (

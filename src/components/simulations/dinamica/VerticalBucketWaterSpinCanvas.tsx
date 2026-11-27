@@ -15,7 +15,7 @@ export const VerticalBucketWaterSpinCanvas: React.FC<Props> = ({ config }) => {
   const theme = isDark ? 'dark' : 'light';
 
   // States
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [speedV, setSpeedV] = useState<number>(3.16); // m/s (critical speed)
   const [angle, setAngle] = useState<number>(0); // radians
   const [showHud, setShowHud] = useState<boolean>(true);
@@ -71,14 +71,28 @@ export const VerticalBucketWaterSpinCanvas: React.FC<Props> = ({ config }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
-    const centerX = width / 2 - (viewMode === 'physical' ? 30 : 0);
-    const centerY = height / 2;
-    const radiusPx = 160;
+    const sceneBottom = isCompact && showHud ? height - 130 : height;
+    const centerX = isCompact ? width / 2 : width / 2 - (viewMode === 'physical' ? 30 : 0);
+    const centerY = isCompact ? sceneBottom / 2 : height / 2;
+    const radiusPx = isCompact ? Math.min(115, Math.min(width - 64, sceneBottom - 64) / 2) : 160;
 
     if (viewMode === 'physical') {
       // Draw circular dashed trajectory
@@ -198,103 +212,128 @@ export const VerticalBucketWaterSpinCanvas: React.FC<Props> = ({ config }) => {
       ctx.fillText('CÉNIT (Punto Crítico Superior)', centerX, centerY - radiusPx - 18);
     } else {
       // DCL COMPARISON VIEW: Zenith (Left) vs Nadir (Right)
-      const leftX = width / 2 - 160;
-      const rightX = width / 2 + 160;
-      const cy = showHud ? Math.max(height * 0.62, 315) : height / 2;
+      const leftX = isCompact ? width / 2 : width / 2 - 160;
+      const rightX = isCompact ? width / 2 : width / 2 + 160;
+      const cyZ = isCompact ? sceneBottom * 0.23 : showHud ? Math.max(height * 0.62, 315) : height / 2;
+      const cyN = isCompact ? sceneBottom * 0.72 : cyZ;
 
       // 1. ZENITH (Top)
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = isCompact ? 'bold 11.5px sans-serif' : 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('CÉNIT (Punto Superior - Condición Crítica)', leftX, cy - 140);
+      ctx.fillText(isCompact ? 'CÉNIT (Condición Crítica)' : 'CÉNIT (Punto Superior - Condición Crítica)', leftX, isCompact ? cyZ - 46 : cyZ - 140);
 
       // Bucket & Water representation
+      const boxW = isCompact ? 62 : 70;
+      const boxH = isCompact ? 32 : 40;
       ctx.fillStyle = isDark ? 'rgba(56, 189, 248, 0.25)' : 'rgba(2, 132, 199, 0.15)';
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2;
-      ctx.fillRect(leftX - 35, cy - 20, 70, 40);
-      ctx.strokeRect(leftX - 35, cy - 20, 70, 40);
+      ctx.beginPath();
+      ctx.rect(leftX - boxW / 2, cyZ - boxH / 2, boxW, boxH);
+      ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 11px sans-serif';
-      ctx.fillText('Agua (m)', leftX, cy + 4);
+      ctx.font = 'bold 10.5px sans-serif';
+      ctx.fillText('Agua (m)', leftX, cyZ + 4);
 
       // Forces at Zenith:
-      // Weight P = mg downward
-      drawVectorArrow(ctx, leftX - 15, cy + 20, leftX - 15, cy + 20 + 70, '#f87171', 'P = m·g', {
+      drawVectorArrow(ctx, leftX - 14, cyZ + boxH / 2, leftX - 14, cyZ + boxH / 2 + (isCompact ? 42 : 70), '#f87171', 'P = m·g', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
 
-      // Normal N downward (if speedV > vMin)
       const normalRatio = (ac - g) / g;
       if (normalRatio > 0.05) {
-        drawVectorArrow(ctx, leftX + 15, cy + 20, leftX + 15, cy + 20 + 60 * Math.min(2, normalRatio), '#38bdf8', `N = m(v²/R - g)`, {
-          labelPosition: 'end',
-          labelOffset: 16,
-        });
+        drawVectorArrow(
+          ctx,
+          leftX + 14,
+          cyZ + boxH / 2,
+          leftX + 14,
+          cyZ + boxH / 2 + (isCompact ? 36 : 60) * Math.min(2, normalRatio),
+          '#38bdf8',
+          `N = m(v²/R - g)`,
+          { labelPosition: 'end', labelOffset: 14 }
+        );
       } else {
-        // Critical condition badge: N = 0
         ctx.fillStyle = '#10b981';
-        ctx.font = 'bold 11px monospace';
-        ctx.fillText('N = 0 (Límite Crítico de Derrame)', leftX + 30, cy + 45);
+        ctx.font = isCompact ? 'bold 10px monospace' : 'bold 11px monospace';
+        ctx.fillText(isCompact ? 'N = 0 (Límite Crítico)' : 'N = 0 (Límite Crítico de Derrame)', isCompact ? leftX + 68 : leftX + 30, cyZ + (isCompact ? 26 : 45));
       }
 
-      // External kinematic lane for ac (towards center = downward)
-      drawVectorArrow(ctx, leftX - 75, cy - 30, leftX - 75, cy + 50, '#ef4444', 'ac = v²/R', {
-        labelPosition: 'end',
-        labelOffset: 16,
-      });
+      drawVectorArrow(
+        ctx,
+        leftX - (isCompact ? 58 : 75),
+        cyZ - (isCompact ? 20 : 30),
+        leftX - (isCompact ? 58 : 75),
+        cyZ + (isCompact ? 32 : 50),
+        '#ef4444',
+        'ac = v²/R',
+        { labelPosition: 'end', labelOffset: 14 }
+      );
 
       ctx.fillStyle = isDark ? '#cbd5e1' : '#475569';
       ctx.font = '10px monospace';
-      ctx.fillText('Σ Fc = P + N = m·v²/R', leftX, cy + 120);
-      ctx.fillText('N ≥ 0  ⇒  v ≥ √(g·R) = 3,16 m/s', leftX, cy + 138);
+      ctx.fillText(
+        isCompact ? 'ΣFc = P + N = mv²/R ⇒ v ≥ √(gR) = 3,16 m/s' : 'Σ Fc = P + N = m·v²/R',
+        leftX,
+        isCompact ? cyZ + 84 : cyZ + 120
+      );
+      if (!isCompact) ctx.fillText('N ≥ 0  ⇒  v ≥ √(g·R) = 3,16 m/s', leftX, cyZ + 138);
 
       // 2. NADIR (Bottom)
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = isCompact ? 'bold 11.5px sans-serif' : 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('NADIR (Punto Inferior - Máxima Tracción)', rightX, cy - 140);
+      ctx.fillText(isCompact ? 'NADIR (Máxima Tracción)' : 'NADIR (Punto Inferior - Máxima Tracción)', rightX, isCompact ? cyN - 76 : cyN - 140);
 
       ctx.fillStyle = isDark ? 'rgba(56, 189, 248, 0.25)' : 'rgba(2, 132, 199, 0.15)';
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2;
-      ctx.fillRect(rightX - 35, cy - 20, 70, 40);
-      ctx.strokeRect(rightX - 35, cy - 20, 70, 40);
+      ctx.beginPath();
+      ctx.rect(rightX - boxW / 2, cyN - boxH / 2, boxW, boxH);
+      ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 11px sans-serif';
-      ctx.fillText('Agua (m)', rightX, cy + 4);
+      ctx.font = 'bold 10.5px sans-serif';
+      ctx.fillText('Agua (m)', rightX, cyN + 4);
 
-      // Forces at Nadir:
-      // Weight downward
-      drawVectorArrow(ctx, rightX, cy + 20, rightX, cy + 20 + 65, '#f87171', 'P = m·g', {
+      drawVectorArrow(ctx, rightX, cyN + boxH / 2, rightX, cyN + boxH / 2 + (isCompact ? 38 : 65), '#f87171', 'P = m·g', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
-      // Normal upward: N = m(g + v^2/R)
-      drawVectorArrow(ctx, rightX, cy - 20, rightX, cy - 20 - 90, '#38bdf8', 'N = m(g + v²/R)', {
+      drawVectorArrow(ctx, rightX, cyN - boxH / 2, rightX, cyN - boxH / 2 - (isCompact ? 48 : 90), '#38bdf8', 'N = m(g + v²/R)', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
 
-      // Kinematic acceleration lane (towards center = upward)
-      drawVectorArrow(ctx, rightX + 75, cy + 30, rightX + 75, cy - 50, '#ef4444', 'ac = v²/R', {
-        labelPosition: 'end',
-        labelOffset: 16,
-      });
+      drawVectorArrow(
+        ctx,
+        rightX + (isCompact ? 58 : 75),
+        cyN + (isCompact ? 20 : 30),
+        rightX + (isCompact ? 58 : 75),
+        cyN - (isCompact ? 32 : 50),
+        '#ef4444',
+        'ac = v²/R',
+        { labelPosition: 'end', labelOffset: 14 }
+      );
 
       ctx.fillStyle = isDark ? '#cbd5e1' : '#475569';
       ctx.font = '10px monospace';
-      ctx.fillText('Σ Fc = N - P = m·v²/R', rightX, cy + 120);
-      ctx.fillText('N = m·(g + v²/R) > P', rightX, cy + 138);
+      ctx.fillText(
+        isCompact ? 'ΣFc = N - P = mv²/R ⇒ N = m(g + v²/R) > P' : 'Σ Fc = N - P = m·v²/R',
+        rightX,
+        isCompact ? cyN + 78 : cyN + 120
+      );
+      if (!isCompact) ctx.fillText('N = m·(g + v²/R) > P', rightX, cyN + 138);
     }
 
     // Telemetry HUD
     if (showHud) {
-      const hudW = 240;
-      const hudH = 135;
-      const hudX = width - hudW - 15;
-      const hudY = 15;
+      const hudW = isCompact ? width - 20 : 240;
+      const hudH = isCompact ? 114 : 135;
+      const hudX = isCompact ? 10 : width - hudW - 15;
+      const hudY = isCompact ? height - hudH - 10 : 15;
 
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
@@ -307,30 +346,43 @@ export const VerticalBucketWaterSpinCanvas: React.FC<Props> = ({ config }) => {
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('TELEMETRÍA CIRCULAR VERTICAL', hudX + 12, hudY + 20);
+      ctx.fillText('TELEMETRÍA CIRCULAR VERTICAL', hudX + 12, hudY + 19);
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = '10px monospace';
-      ctx.fillText(`Radio R: 1.00 m | g: 10 m/s²`, hudX + 12, hudY + 40);
-      ctx.fillText(`Velocidad v: ${speedV.toFixed(2)} m/s`, hudX + 12, hudY + 58);
-      ctx.fillText(`Velocidad Angular ω: ${omega.toFixed(2)} rad/s`, hudX + 12, hudY + 76);
-      ctx.fillText(`Acel. Centrípeta ac: ${ac.toFixed(2)} m/s²`, hudX + 12, hudY + 94);
+      if (isCompact) {
+        ctx.fillText(`R = 1.00 m | v = ${speedV.toFixed(2)} m/s | ω = ${omega.toFixed(2)} rad/s`, hudX + 12, hudY + 38);
+        ctx.fillText(`Acel. Centrípeta ac = ${ac.toFixed(2)} m/s²`, hudX + 12, hudY + 56);
+        const statusColor = speedV >= 3.16 ? '#10b981' : '#ef4444';
+        ctx.fillStyle = statusColor;
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText(
+          speedV >= 3.16 ? 'ESTADO: Agua Confinada (Segura)' : 'ESTADO: ¡Derrame Inminente!',
+          hudX + 12,
+          hudY + 80
+        );
+      } else {
+        ctx.fillText(`Radio R: 1.00 m | g: 10 m/s²`, hudX + 12, hudY + 40);
+        ctx.fillText(`Velocidad v: ${speedV.toFixed(2)} m/s`, hudX + 12, hudY + 58);
+        ctx.fillText(`Velocidad Angular ω: ${omega.toFixed(2)} rad/s`, hudX + 12, hudY + 76);
+        ctx.fillText(`Acel. Centrípeta ac: ${ac.toFixed(2)} m/s²`, hudX + 12, hudY + 94);
 
-      const statusColor = speedV >= 3.16 ? '#10b981' : '#ef4444';
-      ctx.fillStyle = statusColor;
-      ctx.font = 'bold 10px monospace';
-      ctx.fillText(
-        speedV >= 3.16 ? 'ESTADO: Agua Confinada (Segura)' : 'ESTADO: ¡Derrame Inminente!',
-        hudX + 12,
-        hudY + 115
-      );
+        const statusColor = speedV >= 3.16 ? '#10b981' : '#ef4444';
+        ctx.fillStyle = statusColor;
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText(
+          speedV >= 3.16 ? 'ESTADO: Agua Confinada (Segura)' : 'ESTADO: ¡Derrame Inminente!',
+          hudX + 12,
+          hudY + 115
+        );
+      }
     }  }, [isDark, viewMode, showHud, speedV, angle, ac, omega, resizeTick]);
 
   return (
     <div className="w-full flex flex-col items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-slate-900 dark:text-white transition-colors">
       {/* Controls Bar */}
       <div className="w-full flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition"

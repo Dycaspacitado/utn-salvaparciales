@@ -15,7 +15,7 @@ export const VelocityGraphImpulseForceCanvas: React.FC<Props> = ({ config }) => 
   const theme = isDark ? 'dark' : 'light';
 
   // States
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [timeS, setTimeS] = useState<number>(0); // 0 to 0.9 s
   const [activeInterval, setActiveInterval] = useState<'0-0.4' | '0-0.8'>('0-0.4');
   const [showHud, setShowHud] = useState<boolean>(true);
@@ -51,6 +51,7 @@ export const VelocityGraphImpulseForceCanvas: React.FC<Props> = ({ config }) => 
 
   const animate = useCallback(
     (timestamp: number) => {
+      if (!isPlaying) return;
       if (!lastTimeRef.current) lastTimeRef.current = timestamp;
       const dt = (timestamp - lastTimeRef.current) / 1000;
       lastTimeRef.current = timestamp;
@@ -67,11 +68,23 @@ export const VelocityGraphImpulseForceCanvas: React.FC<Props> = ({ config }) => 
   );
 
   useEffect(() => {
+    if (!isPlaying) {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
+      }
+      lastTimeRef.current = null;
+      return;
+    }
+    lastTimeRef.current = null;
     animationRef.current = requestAnimationFrame(animate);
     return () => {
-      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
+      }
     };
-  }, [animate]);
+  }, [isPlaying, animate]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -79,17 +92,34 @@ export const VelocityGraphImpulseForceCanvas: React.FC<Props> = ({ config }) => 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
+    const sceneBottom = isCompact && showHud ? height - 158 : height;
+
     // Graph Layout
-    const originX = 80;
-    const originY = height * 0.50;
-    const graphW = width * 0.52;
+    const originX = isCompact ? 48 : 80;
+    const originY = isCompact ? sceneBottom * 0.50 : height * 0.50;
+    const graphW = isCompact ? width - 86 : width * 0.52;
     const scaleT = graphW / 0.9; // px per second
-    const scaleV = 160; // px per (m/s)
+    const scaleV = isCompact ? Math.min(125, (sceneBottom - 70) / 0.45) : 160; // px per (m/s)
+    const vAxisHalf = isCompact ? Math.min(95, sceneBottom * 0.36) : 120;
+    const areaHalf = isCompact ? Math.min(86, sceneBottom * 0.32) : 110;
 
     // Axes
     ctx.save();
@@ -98,15 +128,15 @@ export const VelocityGraphImpulseForceCanvas: React.FC<Props> = ({ config }) => 
     ctx.beginPath();
     ctx.moveTo(originX - 10, originY);
     ctx.lineTo(originX + graphW + 20, originY); // T axis
-    ctx.moveTo(originX, originY - 120);
-    ctx.lineTo(originX, originY + 120); // V axis
+    ctx.moveTo(originX, originY - vAxisHalf);
+    ctx.lineTo(originX, originY + vAxisHalf); // V axis
     ctx.stroke();
 
     ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
     ctx.font = '10px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('t (s)', originX + graphW + 25, originY + 14);
-    ctx.fillText('v (m/s)', originX - 10, originY - 128);
+    ctx.fillText('t (s)', originX + graphW + 16, originY + 14);
+    ctx.fillText('v (m/s)', originX - 10, originY - vAxisHalf - 8);
 
     // Grid ticks on T
     for (let t = 0.1; t <= 0.91; t += 0.1) {
@@ -135,13 +165,15 @@ export const VelocityGraphImpulseForceCanvas: React.FC<Props> = ({ config }) => 
     ctx.save();
     const intervalMaxT = activeInterval === '0-0.4' ? 0.4 : 0.8;
     ctx.fillStyle = activeInterval === '0-0.4' ? 'rgba(239, 68, 68, 0.12)' : 'rgba(56, 189, 248, 0.12)';
-    ctx.fillRect(originX, originY - 110, intervalMaxT * scaleT, 220);
+    ctx.beginPath();
+    ctx.rect(originX, originY - areaHalf, intervalMaxT * scaleT, areaHalf * 2);
+    ctx.fill();
 
     ctx.strokeStyle = activeInterval === '0-0.4' ? '#ef4444' : '#38bdf8';
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
-    ctx.moveTo(originX + intervalMaxT * scaleT, originY - 110);
-    ctx.lineTo(originX + intervalMaxT * scaleT, originY + 110);
+    ctx.moveTo(originX + intervalMaxT * scaleT, originY - areaHalf);
+    ctx.lineTo(originX + intervalMaxT * scaleT, originY + areaHalf);
     ctx.stroke();
     ctx.restore();
 
@@ -182,10 +214,10 @@ export const VelocityGraphImpulseForceCanvas: React.FC<Props> = ({ config }) => 
 
     // Telemetry HUD
     if (showHud) {
-      const hudW = 295;
-      const hudH = 185;
-      const hudX = width - hudW - 20;
-      const hudY = 20;
+      const hudW = isCompact ? width - 20 : 295;
+      const hudH = isCompact ? 140 : 185;
+      const hudX = isCompact ? 10 : width - hudW - 20;
+      const hudY = isCompact ? height - hudH - 10 : 20;
 
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.92)';
@@ -197,42 +229,58 @@ export const VelocityGraphImpulseForceCanvas: React.FC<Props> = ({ config }) => 
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 12px sans-serif';
+      ctx.font = isCompact ? 'bold 11px sans-serif' : 'bold 12px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('Impulso y Fuerza Media en Gráfica v(t)', hudX + 14, hudY + 22);
+      ctx.fillText('Impulso y Fuerza Media en Gráfica v(t)', hudX + 12, hudY + 20);
 
-      ctx.font = '11px monospace';
+      ctx.font = isCompact ? '10px monospace' : '11px monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.fillText(`Masa puntual: m = 2 g = 2 · 10⁻³ kg`, hudX + 14, hudY + 44);
-      ctx.fillText(`Tiempo actual: t = ${timeS.toFixed(2)} s`, hudX + 14, hudY + 64);
-      ctx.fillText(`v(t): ${currentV.toFixed(2)} m/s | F_inst: ${(currentF * 1000).toFixed(1)} mN`, hudX + 14, hudY + 84);
-
-      if (activeInterval === '0-0.4') {
-        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-        ctx.font = 'bold 11px monospace';
-        ctx.fillText('Intervalo [0; 0,4 s]:', hudX + 14, hudY + 110);
-        ctx.fillText('Δv = -0,2 - 0,2 = -0,4 m/s', hudX + 14, hudY + 128);
-        ctx.fillText('F_media = -2 · 10⁻³ N', hudX + 14, hudY + 146);
+      if (isCompact) {
+        ctx.fillText(`m = 2 g | t = ${timeS.toFixed(2)} s | v = ${currentV.toFixed(2)} m/s`, hudX + 12, hudY + 38);
+        ctx.fillText(`F(inst) = ${(currentF * 1000).toFixed(1)} mN`, hudX + 12, hudY + 55);
+        if (activeInterval === '0-0.4') {
+          ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+          ctx.font = 'bold 10px monospace';
+          ctx.fillText('[0; 0,4 s]: Δv = -0,4 m/s', hudX + 12, hudY + 76);
+          ctx.fillText('F(media) = -2·10⁻³ N', hudX + 12, hudY + 93);
+        } else {
+          ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+          ctx.font = 'bold 10px monospace';
+          ctx.fillText('[0; 0,8 s]: Δv = 0 m/s', hudX + 12, hudY + 76);
+          ctx.fillText('F(media) = 0 N', hudX + 12, hudY + 93);
+        }
+        ctx.fillStyle = isDark ? '#10b981' : '#059669';
+        ctx.font = '9.5px sans-serif';
+        ctx.fillText('Canon UTN FRBA: Problema 78', hudX + 12, hudY + 118);
       } else {
-        ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-        ctx.font = 'bold 11px monospace';
-        ctx.fillText('Intervalo [0; 0,8 s]:', hudX + 14, hudY + 110);
-        ctx.fillText('Δv = 0,2 - 0,2 = 0 m/s', hudX + 14, hudY + 128);
-        ctx.fillText('F_media = 0 N', hudX + 14, hudY + 146);
-      }
+        ctx.fillText(`Masa puntual: m = 2 g = 2 · 10⁻³ kg`, hudX + 14, hudY + 44);
+        ctx.fillText(`Tiempo actual: t = ${timeS.toFixed(2)} s`, hudX + 14, hudY + 64);
+        ctx.fillText(`v(t): ${currentV.toFixed(2)} m/s | F(inst): ${(currentF * 1000).toFixed(1)} mN`, hudX + 14, hudY + 84);
 
-      ctx.fillStyle = isDark ? '#10b981' : '#059669';
-      ctx.font = '10px sans-serif';
-      ctx.fillText('Canon UTN FRBA: Pág. 19 y 42 (Problema 78)', hudX + 14, hudY + 170);
+        if (activeInterval === '0-0.4') {
+          ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+          ctx.font = 'bold 11px monospace';
+          ctx.fillText('Intervalo [0; 0,4 s]:', hudX + 14, hudY + 110);
+          ctx.fillText('Δv = -0,2 - 0,2 = -0,4 m/s', hudX + 14, hudY + 128);
+          ctx.fillText('F(media) = -2 · 10⁻³ N', hudX + 14, hudY + 146);
+        } else {
+          ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+          ctx.font = 'bold 11px monospace';
+          ctx.fillText('Intervalo [0; 0,8 s]:', hudX + 14, hudY + 110);
+          ctx.fillText('Δv = 0,2 - 0,2 = 0 m/s', hudX + 14, hudY + 128);
+          ctx.fillText('F(media) = 0 N', hudX + 14, hudY + 146);
+        }
+
+        ctx.fillStyle = isDark ? '#10b981' : '#059669';
+        ctx.font = '10px sans-serif';
+        ctx.fillText('Canon UTN FRBA: Pág. 19 y 42 (Problema 78)', hudX + 14, hudY + 170);
+      }
       ctx.restore();
     }  }, [theme, isDark, timeS, currentV, currentF, activeInterval, showHud, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        <div className="absolute top-3 left-3 flex gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <button
             onClick={() => setShowHud((prev) => !prev)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/90 dark:bg-neutral-800/90 text-slate-800 dark:text-neutral-100 shadow border border-slate-200 dark:border-neutral-700 hover:bg-slate-100 dark:hover:bg-neutral-700 transition-colors"
@@ -241,10 +289,14 @@ export const VelocityGraphImpulseForceCanvas: React.FC<Props> = ({ config }) => 
             {showHud ? 'Ocultar Telemetría' : 'Mostrar Telemetría'}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
+
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setIsPlaying((p) => !p)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 transition-colors"
@@ -262,7 +314,7 @@ export const VelocityGraphImpulseForceCanvas: React.FC<Props> = ({ config }) => 
         </div>
 
         {/* Interval selector */}
-        <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-neutral-800 p-1 rounded-lg">
+        <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-neutral-800 p-1 rounded-lg">
           <button
             onClick={() => setActiveInterval('0-0.4')}
             className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${

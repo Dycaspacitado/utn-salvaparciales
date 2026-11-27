@@ -85,7 +85,7 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
   const [activeState, setActiveState] = useState<ElevatorStateKey>(config?.activeState ?? 'c');
   const [viewMode, setViewMode] = useState<'real' | 'dcl'>('real');
   const [showHud, setShowHud] = useState<boolean>(true);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [animTime, setAnimTime] = useState<number>(0);
 
   const stateData = STATES_INFO[activeState];
@@ -99,7 +99,9 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
 
   // Animación del ascensor (desplazamiento vertical sutil y cíclico para dar sensación de movimiento)
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -110,11 +112,14 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
         setAnimTime((prev) => prev + dt);
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying]);
 
   const handleReset = () => {
@@ -145,15 +150,17 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
 
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
+    const isCompact = width < 620;
+
     if (viewMode === 'real') {
       // =======================================================================
       // MODO 1: CABINA DE ASCENSOR 1:1 CON DINAMÓMETRO MECÁNICO
       // =======================================================================
-      const cabinW = 280;
-      const cabinH = 340;
-      const cabinCenterX = width * 0.44;
+      const cabinW = isCompact ? Math.min(235, width - 32) : 280;
+      const cabinH = isCompact ? 310 : 340;
+      const cabinCenterX = isCompact ? width / 2 : width * 0.44;
       // Pequeña oscilación vertical o desplazamiento según velocidad
-      const cabinY = height * 0.16 + (stateData.velMs !== 0 ? Math.sin(animTime * 3) * 6 : 0);
+      const cabinY = (isCompact ? 22 : height * 0.16) + (stateData.velMs !== 0 ? Math.sin(animTime * 3) * 6 : 0);
 
       // Guías de los rieles del hueco del ascensor a los costados
       ctx.save();
@@ -161,10 +168,10 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
       ctx.lineWidth = 3;
       ctx.setLineDash([8, 8]);
       ctx.beginPath();
-      ctx.moveTo(cabinCenterX - cabinW / 2 - 20, 10);
-      ctx.lineTo(cabinCenterX - cabinW / 2 - 20, height - 10);
-      ctx.moveTo(cabinCenterX + cabinW / 2 + 20, 10);
-      ctx.lineTo(cabinCenterX + cabinW / 2 + 20, height - 10);
+      ctx.moveTo(cabinCenterX - cabinW / 2 - (isCompact ? 10 : 20), 10);
+      ctx.lineTo(cabinCenterX - cabinW / 2 - (isCompact ? 10 : 20), isCompact ? cabinY + cabinH + 16 : height - 10);
+      ctx.moveTo(cabinCenterX + cabinW / 2 + (isCompact ? 10 : 20), 10);
+      ctx.lineTo(cabinCenterX + cabinW / 2 + (isCompact ? 10 : 20), isCompact ? cabinY + cabinH + 16 : height - 10);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
@@ -208,10 +215,10 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
       ctx.restore();
 
       // DINAMÓMETRO COLGADO DEL TECHO
-      const dynaTopX = cabinCenterX;
+      const dynaTopX = isCompact ? cabinCenterX - 36 : cabinCenterX;
       const dynaTopY = cabinY + 38;
-      const dynaCylW = 44;
-      const dynaCylH = 120;
+      const dynaCylW = isCompact ? 38 : 44;
+      const dynaCylH = isCompact ? 105 : 120;
       const dynaCylX = dynaTopX - dynaCylW / 2;
       const dynaCylY = dynaTopY + 12;
 
@@ -254,12 +261,8 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
       }
 
       // Resorte helicoidal interior
-      // Estiramiento proporcional a la tensión T:
-      // T = 0 N -> estiramiento 0
-      // T = 20 N -> estiramiento medio
-      // T = 24 N -> estiramiento extendido
-      const springRestLen = 30;
-      const springMaxExtra = 55;
+      const springRestLen = isCompact ? 24 : 30;
+      const springMaxExtra = isCompact ? 46 : 55;
       const springLen = springRestLen + (tensionT / maxScaleN) * springMaxExtra;
       const springStartY = dynaCylY + 8;
       const springEndY = springStartY + springLen;
@@ -298,8 +301,8 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
       ctx.restore();
 
       // CUERPO SUSPENDIDO (m = 2 kg, P = 20 N)
-      const blockW = 60;
-      const blockH = 50;
+      const blockW = isCompact ? 56 : 60;
+      const blockH = isCompact ? 44 : 50;
       const blockX = dynaTopX - blockW / 2;
       const blockY = dynaCylY + dynaCylH + 14;
 
@@ -313,18 +316,18 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#e0f2fe' : '#1e3a8a';
-      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.font = isCompact ? 'bold 10px "JetBrains Mono", monospace' : 'bold 11px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('m = 2 kg', dynaTopX, blockY + 22);
+      ctx.fillText('m = 2 kg', dynaTopX, blockY + (isCompact ? 19 : 22));
       ctx.font = '9.5px "JetBrains Mono", monospace';
-      ctx.fillText('P = 20 N', dynaTopX, blockY + 38);
+      ctx.fillText('P = 20 N', dynaTopX, blockY + (isCompact ? 34 : 38));
       ctx.restore();
 
       // Rótulo destacado de lectura del dinamómetro
       ctx.save();
-      const readBoxW = 100;
+      const readBoxW = isCompact ? 86 : 100;
       const readBoxH = 28;
-      const readBoxX = dynaCylX + dynaCylW + 12;
+      const readBoxX = dynaCylX + dynaCylW + (isCompact ? 8 : 12);
       const readBoxY = pointerY - 14;
 
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.95)' : 'rgba(255, 255, 255, 0.95)';
@@ -336,80 +339,137 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
       ctx.stroke();
 
       ctx.fillStyle = tensionT === 0 ? '#10b981' : isDark ? '#fbbf24' : '#d97706';
-      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      ctx.font = isCompact ? 'bold 10.5px "JetBrains Mono", monospace' : 'bold 12px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText(`T = ${tensionT.toFixed(1)} N`, readBoxX + readBoxW / 2, readBoxY + 18);
       ctx.restore();
 
       // =======================================================================
-      // CARRIL CINEMÁTICO DEDICADO EXTERIOR LATERAL (REGLA DE ORO #5)
-      // Ni la velocidad ni la aceleración compiten con el cuerpo en el interior
+      // CARRIL CINEMÁTICO DEDICADO EXTERIOR (REGLA DE ORO #5)
       // =======================================================================
-      const laneX = width * 0.84;
-      const laneY = height * 0.45;
-      const laneW = 86;
-      const laneH = 260;
+      if (isCompact) {
+        const laneW = width - 24;
+        const laneH = 118;
+        const laneLeft = 12;
+        const laneTop = height - laneH - 12;
+        const laneMidY = laneTop + 72;
 
-      ctx.save();
-      ctx.fillStyle = isDark ? 'rgba(30, 41, 59, 0.7)' : 'rgba(241, 245, 249, 0.9)';
-      ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(laneX - laneW / 2, laneY - laneH / 2, laneW, laneH, 10);
-      ctx.fill();
-      ctx.stroke();
+        ctx.save();
+        ctx.fillStyle = isDark ? 'rgba(30, 41, 59, 0.7)' : 'rgba(241, 245, 249, 0.9)';
+        ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(laneLeft, laneTop, laneW, laneH, 10);
+        ctx.fill();
+        ctx.stroke();
 
-      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('CINEMÁTICA', laneX, laneY - laneH / 2 + 18);
-      ctx.fillText('DEL ASCENSOR', laneX, laneY - laneH / 2 + 30);
-
-      // Eje vertical +Y hacia arriba
-      ctx.strokeStyle = isDark ? '#475569' : '#94a3b8';
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(laneX, laneY - laneH / 2 + 42);
-      ctx.lineTo(laneX, laneY + laneH / 2 - 15);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-
-      // Flecha de aceleración vertical ay en carril
-      if (Math.abs(stateData.accelY) > 0.05) {
-        const aLen = stateData.accelY > 0 ? -45 : 45;
-        const aColor = stateData.accelY > 0 ? '#10b981' : '#ef4444';
-        const aLabel = `a = ${Math.abs(stateData.accelY)} m/s²`;
-        drawVectorArrow(ctx, laneX - 16, laneY, laneX - 16, laneY + aLen, aColor, aLabel, {
-          lineWidth: 2.4,
-          labelPosition: 'left',
-          labelOffset: 10,
-        });
-      } else {
-        ctx.fillStyle = '#64748b';
-        ctx.font = '10px monospace';
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('a = 0 (inercial)', laneX, laneY + 5);
-      }
+        ctx.fillText('CINEMÁTICA DEL ASCENSOR', width / 2, laneTop + 18);
+        ctx.restore();
 
-      // Flecha de velocidad vertical v en carril
-      if (Math.abs(stateData.velMs) > 0.05) {
-        const vLen = stateData.velMs > 0 ? -40 : 40;
-        const vLabel = `v = ${Math.abs(stateData.velMs)} m/s`;
-        drawVectorArrow(ctx, laneX + 16, laneY, laneX + 16, laneY + vLen, '#3b82f6', vLabel, {
-          lineWidth: 2.2,
-          labelPosition: 'right',
-          labelOffset: 10,
-        });
+        const axX = laneLeft + laneW * 0.3;
+        const vxX = laneLeft + laneW * 0.7;
+
+        if (Math.abs(stateData.accelY) > 0.05) {
+          const aLen = stateData.accelY > 0 ? -34 : 34;
+          const aColor = stateData.accelY > 0 ? '#10b981' : '#ef4444';
+          const aLabel = `a = ${stateData.accelY > 0 ? '+' : ''}${stateData.accelY} m/s²`;
+          drawVectorArrow(ctx, axX, laneMidY, axX, laneMidY + aLen, aColor, aLabel, {
+            lineWidth: 2.4,
+            labelPosition: 'left',
+            labelOffset: 10,
+          });
+        } else {
+          ctx.fillStyle = '#64748b';
+          ctx.font = '10px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('a = 0 (inercial)', axX, laneMidY + 4);
+        }
+
+        if (Math.abs(stateData.velMs) > 0.05) {
+          const vLen = stateData.velMs > 0 ? -32 : 32;
+          const vLabel = `v = ${stateData.velMs > 0 ? '+' : ''}${stateData.velMs} m/s`;
+          drawVectorArrow(ctx, vxX, laneMidY, vxX, laneMidY + vLen, '#3b82f6', vLabel, {
+            lineWidth: 2.2,
+            labelPosition: 'right',
+            labelOffset: 10,
+          });
+        } else {
+          ctx.fillStyle = '#64748b';
+          ctx.font = '10px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('v = 0 m/s', vxX, laneMidY + 4);
+        }
+      } else {
+        const laneX = width * 0.84;
+        const laneY = height * 0.45;
+        const laneW = 86;
+        const laneH = 260;
+
+        ctx.save();
+        ctx.fillStyle = isDark ? 'rgba(30, 41, 59, 0.7)' : 'rgba(241, 245, 249, 0.9)';
+        ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(laneX - laneW / 2, laneY - laneH / 2, laneW, laneH, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('CINEMÁTICA', laneX, laneY - laneH / 2 + 18);
+        ctx.fillText('DEL ASCENSOR', laneX, laneY - laneH / 2 + 30);
+
+        // Eje vertical +Y hacia arriba
+        ctx.strokeStyle = isDark ? '#475569' : '#94a3b8';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(laneX, laneY - laneH / 2 + 42);
+        ctx.lineTo(laneX, laneY + laneH / 2 - 15);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Flecha de aceleración vertical ay en carril
+        if (Math.abs(stateData.accelY) > 0.05) {
+          const aLen = stateData.accelY > 0 ? -45 : 45;
+          const aColor = stateData.accelY > 0 ? '#10b981' : '#ef4444';
+          const aLabel = `a = ${Math.abs(stateData.accelY)} m/s²`;
+          drawVectorArrow(ctx, laneX - 16, laneY, laneX - 16, laneY + aLen, aColor, aLabel, {
+            lineWidth: 2.4,
+            labelPosition: 'left',
+            labelOffset: 10,
+          });
+        } else {
+          ctx.fillStyle = '#64748b';
+          ctx.font = '10px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('a = 0 (inercial)', laneX, laneY + 5);
+        }
+
+        // Flecha de velocidad vertical v en carril
+        if (Math.abs(stateData.velMs) > 0.05) {
+          const vLen = stateData.velMs > 0 ? -40 : 40;
+          const vLabel = `v = ${Math.abs(stateData.velMs)} m/s`;
+          drawVectorArrow(ctx, laneX + 16, laneY, laneX + 16, laneY + vLen, '#3b82f6', vLabel, {
+            lineWidth: 2.2,
+            labelPosition: 'right',
+            labelOffset: 10,
+          });
+        }
       }
     } else {
       // =======================================================================
       // MODO 2: DCL DESACOPLADO Y EJES CANÓNICOS (REGLA DE ORO #5)
       // =======================================================================
-      const dclCenterX = width * 0.45;
-      const dclCenterY = height * 0.50;
-      const bW = 86;
-      const bH = 65;
+      const dclCenterX = isCompact ? width / 2 : width * 0.45;
+      const dclCenterY = isCompact ? 168 : height * 0.50;
+      const bW = isCompact ? 76 : 86;
+      const bH = isCompact ? 54 : 65;
+      const axisSpan = isCompact ? 115 : 140;
 
       // Eje vertical canónico Y
       ctx.save();
@@ -417,21 +477,21 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
       ctx.lineWidth = 1.2;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.moveTo(dclCenterX, dclCenterY - 140);
-      ctx.lineTo(dclCenterX, dclCenterY + 140);
+      ctx.moveTo(dclCenterX, dclCenterY - axisSpan);
+      ctx.lineTo(dclCenterX, dclCenterY + axisSpan);
       ctx.stroke();
       ctx.setLineDash([]);
 
       // Flecha de sentido positivo +Y
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.beginPath();
-      ctx.moveTo(dclCenterX, dclCenterY - 140);
-      ctx.lineTo(dclCenterX - 5, dclCenterY - 130);
-      ctx.lineTo(dclCenterX + 5, dclCenterY - 130);
+      ctx.moveTo(dclCenterX, dclCenterY - axisSpan);
+      ctx.lineTo(dclCenterX - 5, dclCenterY - axisSpan + 10);
+      ctx.lineTo(dclCenterX + 5, dclCenterY - axisSpan + 10);
       ctx.closePath();
       ctx.fill();
       ctx.font = 'bold 11px monospace';
-      ctx.fillText('+Y (hacia arriba)', dclCenterX + 12, dclCenterY - 132);
+      ctx.fillText('+Y (hacia arriba)', dclCenterX + 12, dclCenterY - axisSpan + 8);
       ctx.restore();
 
       // Bloque aislado
@@ -445,15 +505,16 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#e0f2fe' : '#1e3a8a';
-      ctx.font = 'bold 13px "JetBrains Mono", monospace';
+      ctx.font = isCompact ? 'bold 12px "JetBrains Mono", monospace' : 'bold 13px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText('m = 2 kg', dclCenterX, dclCenterY + 4);
       ctx.restore();
 
       // Fuerzas sobre el cuerpo:
       // Tensión T ejercida por el dinamómetro hacia arriba
+      const scaleArrow = isCompact ? 52 : 75;
       if (tensionT > 0) {
-        const tLen = (tensionT / 20) * 75;
+        const tLen = (tensionT / 20) * scaleArrow;
         drawVectorArrow(
           ctx,
           dclCenterX,
@@ -462,20 +523,24 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
           dclCenterY - bH / 2 - tLen,
           '#10b981',
           `T = ${tensionT.toFixed(1)} N`,
-          { lineWidth: 2.8, labelPosition: 'end', labelOffset: 16 }
+          { lineWidth: 2.8, labelPosition: isCompact ? 'right' : 'end', labelOffset: isCompact ? 12 : 16 }
         );
       } else {
         // En caída libre T = 0
         ctx.save();
         ctx.fillStyle = '#10b981';
-        ctx.font = 'bold 11px monospace';
+        ctx.font = isCompact ? 'bold 10.5px monospace' : 'bold 11px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('T = 0 N (Cuerda floja / Ingravidez)', dclCenterX, dclCenterY - bH / 2 - 25);
+        ctx.fillText(
+          isCompact ? 'T = 0 N (Ingravidez)' : 'T = 0 N (Cuerda floja / Ingravidez)',
+          dclCenterX,
+          dclCenterY - bH / 2 - 20
+        );
         ctx.restore();
       }
 
       // Peso P = 20 N hacia abajo
-      const pLen = (weightP / 20) * 75;
+      const pLen = (weightP / 20) * scaleArrow;
       drawVectorArrow(
         ctx,
         dclCenterX,
@@ -484,31 +549,40 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
         dclCenterY + bH / 2 + pLen,
         '#ef4444',
         'P = 20,0 N',
-        { lineWidth: 2.8, labelPosition: 'end', labelOffset: 16 }
+        { lineWidth: 2.8, labelPosition: isCompact ? 'right' : 'end', labelOffset: isCompact ? 12 : 16 }
       );
 
-      // Carril cinemático exterior a la derecha
-      const dclKinLaneX = width * 0.78;
+      // Carril cinemático exterior
+      const kinW = isCompact ? width - 24 : 110;
+      const kinH = isCompact ? 132 : 220;
+      const dclKinLaneX = isCompact ? width / 2 : width * 0.78;
+      const dclKinLaneY = isCompact ? 320 + kinH / 2 : dclCenterY;
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(30, 41, 59, 0.7)' : 'rgba(241, 245, 249, 0.9)';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(dclKinLaneX - 55, dclCenterY - 110, 110, 220, 10);
+      ctx.roundRect(dclKinLaneX - kinW / 2, dclKinLaneY - kinH / 2, kinW, kinH, 10);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('ACELERACIÓN', dclKinLaneX, dclCenterY - 85);
-      ctx.fillText('DEL SISTEMA', dclKinLaneX, dclCenterY - 73);
+      ctx.fillText(
+        isCompact ? 'ACELERACIÓN DEL SISTEMA' : 'ACELERACIÓN',
+        dclKinLaneX,
+        dclKinLaneY - kinH / 2 + (isCompact ? 20 : 25)
+      );
+      if (!isCompact) {
+        ctx.fillText('DEL SISTEMA', dclKinLaneX, dclKinLaneY - kinH / 2 + 37);
+      }
 
       if (Math.abs(stateData.accelY) > 0.05) {
-        const aLen = stateData.accelY > 0 ? -55 : 55;
+        const aLen = stateData.accelY > 0 ? (isCompact ? -36 : -55) : (isCompact ? 36 : 55);
         const aColor = stateData.accelY > 0 ? '#10b981' : '#ef4444';
         const aLabel = `ay = ${stateData.accelY > 0 ? '+' : ''}${stateData.accelY} m/s²`;
-        drawVectorArrow(ctx, dclKinLaneX, dclCenterY, dclKinLaneX, dclCenterY + aLen, aColor, aLabel, {
+        drawVectorArrow(ctx, dclKinLaneX, dclKinLaneY + (isCompact ? 10 : 0), dclKinLaneX, dclKinLaneY + (isCompact ? 10 : 0) + aLen, aColor, aLabel, {
           lineWidth: 2.4,
           labelPosition: 'right',
           labelOffset: 12,
@@ -516,22 +590,22 @@ export const ElevatorDynamometerCanvas: React.FC<ElevatorDynamometerCanvasProps>
       } else {
         ctx.fillStyle = '#64748b';
         ctx.font = 'bold 11px monospace';
-        ctx.fillText('ay = 0 m/s²', dclKinLaneX, dclCenterY);
+        ctx.fillText('ay = 0 m/s²', dclKinLaneX, dclKinLaneY + (isCompact ? 8 : 0));
       }
       ctx.restore();
 
       // Ecuación dinámica de Newton explicativa
       ctx.save();
       ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
-      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      ctx.font = isCompact ? 'bold 11px "JetBrains Mono", monospace' : 'bold 12px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('Σ Fy = T - P = m · ay', dclCenterX, height - 45);
-      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillText('Σ Fy = T - P = m · ay', dclCenterX, height - 42);
+      ctx.font = isCompact ? '10px "JetBrains Mono", monospace' : '11px "JetBrains Mono", monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.fillText(
         `T = P + m·ay = 20 + 2·(${stateData.accelY}) = ${tensionT.toFixed(1)} N`,
         dclCenterX,
-        height - 26
+        height - 22
       );
       ctx.restore();
     }

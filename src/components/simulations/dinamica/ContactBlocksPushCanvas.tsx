@@ -50,7 +50,9 @@ export const ContactBlocksPushCanvas: React.FC<ContactBlocksPushCanvasProps> = (
 
   // Animación loop
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -68,11 +70,14 @@ export const ContactBlocksPushCanvas: React.FC<ContactBlocksPushCanvasProps> = (
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, maxSimTime]);
 
   const handleReset = () => {
@@ -103,28 +108,29 @@ export const ContactBlocksPushCanvas: React.FC<ContactBlocksPushCanvasProps> = (
     ctx.fillRect(0, 0, width, height);
 
     drawTechnicalGrid(ctx, width, height, 32, isDark);
+    const isCompact = width < 500;
 
     if (viewMode === 'real') {
       // =======================================================================
       // MODO 1: MONTAJE FÍSICO 1:1 EN CONTACTO
       // =======================================================================
       const groundY = height * 0.65;
-      const surfaceLeft = 40;
-      const surfaceRight = width - 40;
+      const surfaceLeft = isCompact ? 16 : 40;
+      const surfaceRight = isCompact ? width - 16 : width - 40;
 
-      drawSurfaceWithHatching(ctx, surfaceLeft, groundY, surfaceRight, isDark, 'Superficie Horizontal Lisa (μ = 0)');
+      drawSurfaceWithHatching(ctx, surfaceLeft, groundY, surfaceRight, isDark, isCompact ? 'Superficie Lisa (μ = 0)' : 'Superficie Horizontal Lisa (μ = 0)');
 
       // Escala de movimiento (px por metro)
-      const pxScale = 35;
-      const maxVisualDisp = Math.min(currentDisp * pxScale, width * 0.4);
+      const pxScale = isCompact ? 18 : 35;
+      const maxVisualDisp = Math.min(currentDisp * pxScale, isCompact ? width * 0.22 : width * 0.4);
 
       // Bloques juntos
-      const b1W = 80;
-      const b1H = 70;
-      const b2W = 100;
-      const b2H = 70;
+      const b1W = isCompact ? 54 : 80;
+      const b1H = isCompact ? 54 : 70;
+      const b2W = isCompact ? 68 : 100;
+      const b2H = isCompact ? 54 : 70;
 
-      const originX = surfaceLeft + 80;
+      const originX = isCompact ? 56 : surfaceLeft + 80;
       const currentBlock1X = originX + maxVisualDisp;
       const currentBlock2X = currentBlock1X + b1W;
       const blocksY = groundY - b1H;
@@ -253,13 +259,13 @@ export const ContactBlocksPushCanvas: React.FC<ContactBlocksPushCanvasProps> = (
       // Bloques separados 90 px para ver con nitidez el par acción-reacción
       // =======================================================================
       const dclGroundY = height * 0.65;
-      const b1W = 85;
-      const b1H = 70;
-      const b2W = 105;
-      const b2H = 70;
+      const b1W = isCompact ? 56 : 85;
+      const b1H = isCompact ? 54 : 70;
+      const b2W = isCompact ? 68 : 105;
+      const b2H = isCompact ? 54 : 70;
 
-      const gap = 110; // separación técnica para vectores de contacto
-      const center1X = width * 0.30;
+      const gap = isCompact ? 62 : 110; // separación técnica para vectores de contacto
+      const center1X = isCompact ? 14 + b1W / 2 + 24 : width * 0.30;
       const center2X = center1X + b1W / 2 + gap + b2W / 2;
 
       // Guía de suelo punteada

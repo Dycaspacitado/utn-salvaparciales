@@ -15,7 +15,7 @@ export const ConicalPendulumPeriodCanvas: React.FC<Props> = ({ config }) => {
   const theme = isDark ? 'dark' : 'light';
 
   // States
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [anglePhi, setAnglePhi] = useState<number>(0);
   const [elapsedTime, setElapsedTime] = useState<number>(0);
   const [showHud, setShowHud] = useState<boolean>(true);
@@ -79,15 +79,30 @@ export const ConicalPendulumPeriodCanvas: React.FC<Props> = ({ config }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
-    const apexX = width / 2 - (viewMode === 'physical' ? 30 : 0);
-    const apexY = 85;
-    const hPx = 200;
-    const rPx = 115;
+    const hudHCompact = showHud ? 124 : 0;
+    const sceneBottom = isCompact ? height - hudHCompact - 14 : height;
+    const apexX = isCompact ? width / 2 : width / 2 - (viewMode === 'physical' ? 30 : 0);
+    const apexY = isCompact ? 76 : 85;
+    const hPx = isCompact ? Math.min(165, sceneBottom - 135) : 200;
+    const rPx = isCompact ? Math.min(100, width * 0.32) : 115;
     const baseCenterY = apexY + hPx;
 
     if (viewMode === 'physical') {
@@ -162,10 +177,10 @@ export const ConicalPendulumPeriodCanvas: React.FC<Props> = ({ config }) => {
       ctx.stroke();
 
       // Chronometer widget in canvas
-      const chronW = 160;
-      const chronH = 45;
-      const chronX = 35;
-      const chronY = 25;
+      const chronW = isCompact ? Math.min(170, width - 24) : 160;
+      const chronH = 44;
+      const chronX = isCompact ? 12 : 35;
+      const chronY = isCompact ? 12 : 25;
       ctx.fillStyle = isDark ? 'rgba(30, 41, 59, 0.9)' : 'rgba(241, 245, 249, 0.9)';
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 1.5;
@@ -175,24 +190,25 @@ export const ConicalPendulumPeriodCanvas: React.FC<Props> = ({ config }) => {
       ctx.stroke();
 
       ctx.fillStyle = '#f59e0b';
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = 'bold 9.5px sans-serif';
+      ctx.textAlign = 'left';
       ctx.fillText('CRONÓMETRO DE REVOLUCIÓN', chronX + 10, chronY + 16);
       ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
-      ctx.font = 'bold 14px monospace';
-      ctx.fillText(`t = ${(elapsedTime % period).toFixed(2)} / ${period.toFixed(2)} s`, chronX + 10, chronY + 36);
+      ctx.font = 'bold 13px monospace';
+      ctx.fillText(`t = ${(elapsedTime % period).toFixed(2)} / ${period.toFixed(2)} s`, chronX + 10, chronY + 35);
     } else {
       // DCL VIEW
       const cx = width / 2;
-      const cy = height / 2;
+      const cy = isCompact ? sceneBottom * 0.45 : height / 2;
 
       ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = isCompact ? 'bold 11.5px sans-serif' : 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL y Deducción del Período de Revolución', cx, cy - 130);
+      ctx.fillText(isCompact ? 'DCL y Período de Revolución' : 'DCL y Deducción del Período de Revolución', cx, isCompact ? 24 : cy - 130);
 
       // Bob representation
       ctx.beginPath();
-      ctx.arc(cx, cy, 18, 0, 2 * Math.PI);
+      ctx.arc(cx, cy, isCompact ? 14 : 18, 0, 2 * Math.PI);
       ctx.fillStyle = isDark ? 'rgba(245, 158, 11, 0.3)' : 'rgba(245, 158, 11, 0.2)';
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 2;
@@ -202,35 +218,33 @@ export const ConicalPendulumPeriodCanvas: React.FC<Props> = ({ config }) => {
       ctx.font = 'bold 11px sans-serif';
       ctx.fillText('m', cx, cy + 4);
 
-      // Tension T
-      const tLen = 110;
+      const tLen = isCompact ? 80 : 110;
       const toTx = cx - tLen * Math.sin(thetaRad);
       const toTy = cy - tLen * Math.cos(thetaRad);
       drawVectorArrow(ctx, cx, cy, toTx, toTy, '#38bdf8', 'T', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
 
-      // Weight P downward
-      drawVectorArrow(ctx, cx, cy, cx, cy + 85, '#f87171', 'P = m·g', {
+      drawVectorArrow(ctx, cx, cy, cx, cy + (isCompact ? 62 : 85), '#f87171', 'P = m·g', {
         labelPosition: 'end',
-        labelOffset: 16,
+        labelOffset: 14,
       });
 
       // Deduction formulas
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-      ctx.font = '11px monospace';
-      ctx.fillText('Eje Y: T·cos(θ) = m·g  |  Eje X: T·sen(θ) = m·ω²·(l·sen θ)', cx, cy + 115);
-      ctx.fillText('ω² = g / (l·cos θ) = g / h', cx, cy + 132);
-      ctx.fillText('T_per = 2π / ω = 2π·√( (l·cos 30°) / g ) = 2π·√(0,0866) = 1,85 s', cx, cy + 150);
+      ctx.font = isCompact ? '9.5px monospace' : '11px monospace';
+      ctx.fillText(isCompact ? 'Y: T·cos θ = mg | X: T·sen θ = mω²l·sen θ' : 'Eje Y: T·cos(θ) = m·g  |  Eje X: T·sen(θ) = m·ω²·(l·sen θ)', cx, cy + (isCompact ? 92 : 115));
+      ctx.fillText('ω² = g / (l·cos θ) = g / h', cx, cy + (isCompact ? 108 : 132));
+      ctx.fillText(isCompact ? 'T(per) = 2π·√(l·cos 30° / g) = 1,85 s' : 'T(per) = 2π / ω = 2π·√( (l·cos 30°) / g ) = 2π·√(0,0866) = 1,85 s', cx, cy + (isCompact ? 124 : 150));
     }
 
     // Telemetry HUD
     if (showHud) {
-      const hudW = 240;
-      const hudH = 135;
-      const hudX = width - hudW - 15;
-      const hudY = 15;
+      const hudW = isCompact ? width - 20 : 240;
+      const hudH = isCompact ? 118 : 135;
+      const hudX = isCompact ? 10 : width - hudW - 15;
+      const hudY = isCompact ? height - hudH - 8 : 15;
 
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
@@ -246,15 +260,14 @@ export const ConicalPendulumPeriodCanvas: React.FC<Props> = ({ config }) => {
       ctx.fillText('TELEMETRÍA PERÍODO CÓNICO', hudX + 12, hudY + 20);
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.font = '10px monospace';
-      ctx.fillText(`Longitud l: 1.0 m | θ: 30°`, hudX + 12, hudY + 40);
-      ctx.fillText(`Altura Cono h: 0.866 m`, hudX + 12, hudY + 58);
-      ctx.fillText(`Frecuencia Angular ω: 3.40 rad/s`, hudX + 12, hudY + 76);
-      ctx.fillText(`Fórmula: 2π·√(l·cos θ / g)`, hudX + 12, hudY + 94);
+      ctx.font = isCompact ? '9.5px monospace' : '10px monospace';
+      ctx.fillText(`Longitud l: 1.0 m | θ: 30° | h: 0.866 m`, hudX + 12, hudY + 38);
+      ctx.fillText(`Frecuencia Angular ω: 3.40 rad/s`, hudX + 12, hudY + 56);
+      ctx.fillText(`Fórmula: 2π·√(l·cos θ / g)`, hudX + 12, hudY + 74);
 
       ctx.fillStyle = '#10b981';
       ctx.font = 'bold 11px monospace';
-      ctx.fillText(`PERÍODO: ${period.toFixed(2)} s (1.85 s)`, hudX + 12, hudY + 115);
+      ctx.fillText(`PERÍODO: ${period.toFixed(2)} s (1.85 s)`, hudX + 12, hudY + 98);
     }  }, [isDark, viewMode, showHud, anglePhi, elapsedTime, period, h, resizeTick]);
 
   return (

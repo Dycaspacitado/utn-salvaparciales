@@ -47,7 +47,9 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
 
   // Animación loop
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -65,11 +67,14 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, maxTime]);
 
   const handleReset = () => {
@@ -101,14 +106,16 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
 
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
+    const isCompact = width < 620;
+
     if (activeMode === 'race') {
       // =======================================================================
       // MODO CARRERA COMPARATIVA SIMULTÁNEA: 3 CARRILES
       // =======================================================================
-      const laneH = (height - 40) / 3;
-      const trackStartX = 140;
-      const trackEndX = width - 60;
-      const scaleTrack = 45; // px / metro
+      const laneH = (height - 44) / 3;
+      const trackStartX = isCompact ? 20 : 140;
+      const trackEndX = width - (isCompact ? 20 : 60);
+      const scaleTrack = isCompact ? 22 : 45; // px / metro
 
       const lanes = [
         {
@@ -138,37 +145,37 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
       ];
 
       lanes.forEach((lane, idx) => {
-        const laneY = 30 + idx * laneH;
-        const groundY = laneY + laneH - 24;
+        const laneY = 20 + idx * laneH;
+        const groundY = laneY + laneH - 20;
 
         // Pista de carrera
-        drawSurfaceWithHatching(ctx, trackStartX - 20, groundY, trackEndX, isDark);
+        drawSurfaceWithHatching(ctx, isCompact ? 12 : trackStartX - 20, groundY, trackEndX, isDark);
 
         // Línea de Meta (Finish Line)
-        const finishX = trackEndX - 30;
+        const finishX = trackEndX - (isCompact ? 14 : 30);
         ctx.save();
         ctx.strokeStyle = '#ef4444';
         ctx.setLineDash([4, 4]);
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(finishX, laneY + 10);
+        ctx.moveTo(finishX, laneY + (isCompact ? 42 : 10));
         ctx.lineTo(finishX, groundY);
         ctx.stroke();
         ctx.restore();
 
         // Rótulo de la pista
         ctx.fillStyle = lane.color;
-        ctx.font = 'bold 11px ui-monospace, monospace';
+        ctx.font = isCompact ? 'bold 10px ui-monospace, monospace' : 'bold 11px ui-monospace, monospace';
         ctx.textAlign = 'left';
-        ctx.fillText(lane.label, 14, laneY + 22);
+        ctx.fillText(lane.label, 14, laneY + 18);
 
         ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
         ctx.font = '9.5px ui-monospace, monospace';
-        ctx.fillText(lane.sub, 14, laneY + 38);
+        ctx.fillText(lane.sub, 14, laneY + 33);
 
         // Bloque corredor
-        const blockW = 44;
-        const blockH = 28;
+        const blockW = isCompact ? 38 : 44;
+        const blockH = isCompact ? 24 : 28;
         const currentX = Math.min(finishX - blockW, trackStartX + lane.disp * scaleTrack);
 
         ctx.fillStyle = lane.color;
@@ -199,28 +206,33 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
 
       // Indicador de resultado
       if (simTime >= 2.5) {
+        const banW = Math.min(340, width - 20);
         ctx.save();
         ctx.fillStyle = isDark ? '#1e293b' : '#ffffff';
         ctx.strokeStyle = '#3b82f6';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(width / 2 - 170, height - 36, 340, 28, 8);
+        ctx.roundRect(width / 2 - banW / 2, height - 36, banW, 28, 8);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = isDark ? '#60a5fa' : '#2563eb';
-        ctx.font = 'bold 10px ui-monospace, monospace';
+        ctx.font = isCompact ? 'bold 9px ui-monospace, monospace' : 'bold 10px ui-monospace, monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('¡Caso a se adelanta! Acelera solo 2 kg (Casos b y c aceleran 2,1 kg)', width / 2, height - 18);
+        ctx.fillText(
+          isCompact ? '¡Caso a gana! Acelera 2 kg vs 2,1 kg' : '¡Caso a se adelanta! Acelera solo 2 kg (Casos b y c aceleran 2,1 kg)',
+          width / 2,
+          height - 18
+        );
         ctx.restore();
       }
     } else {
       // =======================================================================
       // MODO CASO INDIVIDUAL CON DCL Y ESQUEMA FÍSICO 1:1
       // =======================================================================
-      const groundY = height * 0.48;
-      const tableLeft = 50;
-      const tableRight = width * 0.78 - 145; // la polea y lo que cuelga quedan a la izquierda del panel DCL
+      const groundY = isCompact ? Math.round(height * 0.29) : height * 0.48;
+      const tableLeft = isCompact ? 14 : 50;
+      const tableRight = isCompact ? width - 48 : width * 0.78 - 145; // la polea y lo que cuelga quedan a la izquierda del panel DCL
       const disp = activeMode === 'a' ? disp_a : activeMode === 'b' ? disp_b : disp_c;
       const currAccel = activeMode === 'a' ? a_a : activeMode === 'b' ? a_b : a_c;
       const currTension = activeMode === 'a' ? t_a : activeMode === 'b' ? t_b : t_c;
@@ -228,10 +240,12 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
       // 1. Mesa horizontal
       drawSurfaceWithHatching(ctx, tableLeft, groundY, tableRight, isDark, 'Mesa Lisa (μ = 0)');
 
-      const blockW1 = 64;
-      const blockH1 = 40;
-      const scalePx = 35;
-      const m1X = Math.min(tableRight - 100, 100 + disp * scalePx);
+      const blockW1 = isCompact ? 54 : 64;
+      const blockH1 = isCompact ? 34 : 40;
+      const scalePx = isCompact ? 18 : 35;
+      const m1X = isCompact
+        ? Math.min(tableRight - (activeMode === 'c' ? 116 : 74), 24 + disp * scalePx)
+        : Math.min(tableRight - 100, 100 + disp * scalePx);
       const m1Y = groundY - blockH1;
 
       // Dibujar bloque m1 (2 kg)
@@ -244,13 +258,13 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
       ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.font = isCompact ? 'bold 9.5px ui-monospace, monospace' : 'bold 11px ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.fillText('m₁ = 2 kg', m1X + blockW1 / 2, m1Y + blockH1 / 2 + 4);
 
       if (activeMode === 'a') {
         // CASO A: cuerda que pasa por la polea; de su extremo se tira hacia abajo con F = 1 N
-        const pulleyR = 12;
+        const pulleyR = isCompact ? 10 : 12;
         const pulleyX = tableRight;
         const pulleyY = groundY - pulleyR;
 
@@ -262,7 +276,7 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
         ctx.stroke();
 
         // Cuerda
-        const ropeEndY = groundY + 30 + disp * scalePx;
+        const ropeEndY = groundY + (isCompact ? 20 : 30) + disp * scalePx;
         ctx.strokeStyle = '#f59e0b';
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -278,14 +292,14 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
           pulleyX + pulleyR,
           ropeEndY,
           pulleyX + pulleyR,
-          ropeEndY + 50,
+          ropeEndY + (isCompact ? 34 : 50),
           '#6366f1',
           'F = 1,00 N',
-          { labelPosition: 'end', labelOffset: 14 }
+          { labelPosition: isCompact ? 'left' : 'end', labelOffset: isCompact ? 10 : 14 }
         );
       } else if (activeMode === 'b') {
         // CASO B: Cuerda que pasa por polea en esquina con m2 colgado
-        const pulleyR = 12;
+        const pulleyR = isCompact ? 10 : 12;
         const pulleyX = tableRight;
         const pulleyY = groundY - pulleyR;
 
@@ -306,9 +320,9 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
         ctx.stroke();
 
         // Bloque colgante m2 (0.1 kg)
-        const m2W = 36;
-        const m2H = 26;
-        const m2CurrY = groundY + 30 + disp * scalePx;
+        const m2W = isCompact ? 32 : 36;
+        const m2H = isCompact ? 22 : 26;
+        const m2CurrY = groundY + (isCompact ? 20 : 30) + disp * scalePx;
         ctx.beginPath();
         ctx.moveTo(pulleyX + pulleyR, pulleyY);
         ctx.lineTo(pulleyX + pulleyR, m2CurrY);
@@ -330,16 +344,16 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
           pulleyX + pulleyR,
           m2CurrY + m2H,
           pulleyX + pulleyR,
-          m2CurrY + m2H + 40,
+          m2CurrY + m2H + (isCompact ? 30 : 40),
           '#ef4444',
           'P₂ = 1 N',
-          { labelPosition: 'end', labelOffset: 14 }
+          { labelPosition: isCompact ? 'left' : 'end', labelOffset: isCompact ? 10 : 14 }
         );
       } else if (activeMode === 'c') {
         // CASO C: Ambos cuerpos apoyados en mesa unidos por cuerda
-        const m2W = 40;
-        const m2H = 28;
-        const ropeLen = 50;
+        const m2W = isCompact ? 36 : 40;
+        const m2H = isCompact ? 24 : 28;
+        const ropeLen = isCompact ? 26 : 50;
         const m2X = m1X + blockW1 + ropeLen;
         const m2Y = groundY - m2H;
 
@@ -367,11 +381,11 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
           ctx,
           m2X + m2W,
           m2Y + m2H / 2,
-          m2X + m2W + 60,
+          m2X + m2W + (isCompact ? 40 : 60),
           m2Y + m2H / 2,
           '#6366f1',
           'F = 1,00 N',
-          { labelPosition: 'end', labelOffset: 16 }
+          { labelPosition: isCompact ? 'above' : 'end', labelOffset: isCompact ? 12 : 16 }
         );
       }
 
@@ -379,9 +393,9 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
       drawVectorArrow(
         ctx,
         m1X + blockW1 / 2,
-        m1Y - 24,
-        m1X + blockW1 / 2 + currAccel * 55,
-        m1Y - 24,
+        m1Y - (isCompact ? 18 : 24),
+        m1X + blockW1 / 2 + currAccel * (isCompact ? 45 : 55),
+        m1Y - (isCompact ? 18 : 24),
         '#eab308',
         `a = ${currAccel.toFixed(2)} m/s²`,
         { labelPosition: 'above', labelOffset: 14 }
@@ -390,49 +404,59 @@ export const LinkedSystemsComparisonCanvas: React.FC<LinkedSystemsComparisonCanv
       // =======================================================================
       // DCL DEDICADO EN LA PARTE DERECHA / INFERIOR (Cero colisión)
       // =======================================================================
-      const dclBoxX = width * 0.78;
-      const dclBoxY = height * 0.52;
+      const dclBoxW = isCompact ? width - 24 : 190;
+      const dclBoxH = isCompact ? height - (groundY + 115) : 270;
+      const dclBoxX = isCompact ? width / 2 : width * 0.78;
+      const dclBoxY = isCompact ? groundY + 105 + dclBoxH / 2 : height * 0.52;
 
       ctx.save();
       ctx.fillStyle = isDark ? '#1e293b' : '#f1f5f9';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(dclBoxX - 95, dclBoxY - 140, 190, 270, 10);
+      ctx.roundRect(dclBoxX - dclBoxW / 2, dclBoxY - dclBoxH / 2, dclBoxW, dclBoxH, 10);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
       ctx.font = 'bold 11px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`DCL CUERPO 1 (${activeMode.toUpperCase()})`, dclBoxX, dclBoxY - 150);
+      ctx.fillText(
+        `DCL CUERPO 1 (${activeMode.toUpperCase()})`,
+        dclBoxX,
+        isCompact ? dclBoxY - dclBoxH / 2 + 20 : dclBoxY - 150
+      );
+
+      const dclOriginY = isCompact ? dclBoxY - 4 : dclBoxY - 10;
 
       // Partícula en DCL
       ctx.fillStyle = '#0284c7';
       ctx.beginPath();
-      ctx.arc(dclBoxX, dclBoxY - 10, 10, 0, Math.PI * 2);
+      ctx.arc(dclBoxX, dclOriginY, isCompact ? 8 : 10, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
       // Vectores en DCL
-      drawVectorArrow(ctx, dclBoxX, dclBoxY - 10, dclBoxX + currTension * 50, dclBoxY - 10, '#6366f1', `T = ${currTension.toFixed(2)} N`, {
-        labelPosition: 'end',
-        labelOffset: 14,
+      const dclVertLen = isCompact ? 42 : 55;
+      const dclHorizLen = currTension * (isCompact ? 42 : 50);
+      drawVectorArrow(ctx, dclBoxX, dclOriginY, dclBoxX + dclHorizLen, dclOriginY, '#6366f1', `T = ${currTension.toFixed(2)} N`, {
+        labelPosition: isCompact ? 'above' : 'end',
+        labelOffset: isCompact ? 12 : 14,
       });
-      drawVectorArrow(ctx, dclBoxX, dclBoxY - 10, dclBoxX, dclBoxY - 10 - 55, '#10b981', 'N₁ = 20 N', {
-        labelPosition: 'end',
-        labelOffset: 14,
+      drawVectorArrow(ctx, dclBoxX, dclOriginY, dclBoxX, dclOriginY - dclVertLen, '#10b981', 'N₁ = 20 N', {
+        labelPosition: isCompact ? 'left' : 'end',
+        labelOffset: isCompact ? 10 : 14,
       });
-      drawVectorArrow(ctx, dclBoxX, dclBoxY - 10, dclBoxX, dclBoxY - 10 + 55, '#ef4444', 'P₁ = 20 N', {
-        labelPosition: 'end',
-        labelOffset: 14,
+      drawVectorArrow(ctx, dclBoxX, dclOriginY, dclBoxX, dclOriginY + dclVertLen, '#ef4444', 'P₁ = 20 N', {
+        labelPosition: isCompact ? 'left' : 'end',
+        labelOffset: isCompact ? 10 : 14,
       });
 
       // Ecuación canónica
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
       ctx.font = 'bold 9.5px ui-monospace, monospace';
-      ctx.fillText(`Σ Fx = T = m₁ · a`, dclBoxX, dclBoxY + 80);
-      ctx.fillText(`a = ${currAccel.toFixed(2)} m/s²`, dclBoxX, dclBoxY + 98);
+      ctx.fillText(`Σ Fx = T = m₁ · a`, dclBoxX, isCompact ? dclBoxY + dclBoxH / 2 - 30 : dclBoxY + 80);
+      ctx.fillText(`a = ${currAccel.toFixed(2)} m/s²`, dclBoxX, isCompact ? dclBoxY + dclBoxH / 2 - 14 : dclBoxY + 98);
       ctx.restore();
     }
   }, [activeMode, disp_a, disp_b, disp_c, a_a, a_b, a_c, t_a, t_b, t_c, simTime, isDark, resizeTick]);

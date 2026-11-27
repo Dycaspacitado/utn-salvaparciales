@@ -100,6 +100,7 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
 
     const width = rect.width;
     const height = rect.height;
+    const isCompact = width < 620;
 
     // Fondo técnico
     ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
@@ -113,22 +114,22 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
       // Plano horizontal con bloque empujado oblicuamente hacia abajo
       // =======================================================================
       const groundY = height * 0.72;
-      const startX = width * 0.12;
-      const maxTravelPx = width * 0.60;
+      const startX = isCompact ? 24 : width * 0.12;
+      const maxTravelPx = isCompact ? width * 0.42 : width * 0.60;
       const currentPx = (currentPosM / totalDistanceM) * maxTravelPx;
       const blockX = startX + currentPx;
-      const blockW = 84;
+      const blockW = isCompact ? 72 : 84;
       const blockH = 56;
       const blockY = groundY - blockH;
 
       // 1. Superficie horizontal
       drawSurfaceWithHatching(
         ctx,
-        startX - 40,
+        Math.max(12, startX - 40),
         groundY,
-        width * 0.88,
+        isCompact ? width - 16 : width * 0.88,
         isDark,
-        'Superficie Horizontal Rugosa (N = P + F_y = 70 N)'
+        isCompact ? 'Mesa Rugosa (N = 70 N)' : 'Superficie Horizontal Rugosa (N = P + Fᵧ = 70 N)'
       );
 
       // Regla de distancia en el suelo
@@ -214,7 +215,7 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = '9px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('CARRIL CINEMÁTICO DEDICADO EXTERIOR', startX, trackY - 16);
+      ctx.fillText(isCompact ? 'CARRIL CINEMÁTICO EXTERIOR' : 'CARRIL CINEMÁTICO DEDICADO EXTERIOR', startX, trackY - 16);
 
       // Aceleración a = 9.5 m/s²
       drawVectorArrow(
@@ -249,7 +250,9 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
       // Cero superposición, etiquetas periféricas con labelPosition: 'end' y labelOffset: 16
       // =======================================================================
       const dclCenterX = width * 0.50;
-      const dclCenterY = height * 0.52;
+      const dclCenterY = isCompact ? height * 0.56 : height * 0.52;
+      const axSpanX = isCompact ? 118 : 180;
+      const axSpanY = isCompact ? 136 : 160;
 
       // Ejes cartesianos canónicos X e Y
       ctx.save();
@@ -259,26 +262,33 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
 
       // Eje X
       ctx.beginPath();
-      ctx.moveTo(dclCenterX - 180, dclCenterY);
-      ctx.lineTo(dclCenterX + 180, dclCenterY);
+      ctx.moveTo(Math.max(12, dclCenterX - axSpanX), dclCenterY);
+      ctx.lineTo(Math.min(width - 12, dclCenterX + axSpanX), dclCenterY);
       ctx.stroke();
 
       // Eje Y
       ctx.beginPath();
-      ctx.moveTo(dclCenterX, dclCenterY - 160);
-      ctx.lineTo(dclCenterX, dclCenterY + 160);
+      ctx.moveTo(dclCenterX, dclCenterY - axSpanY);
+      ctx.lineTo(dclCenterX, dclCenterY + axSpanY);
       ctx.stroke();
       ctx.setLineDash([]);
 
       // Rótulos de ejes
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText('+X (Movimiento)', dclCenterX + 145, dclCenterY - 8);
-      ctx.fillText('-X (Rozamiento)', dclCenterX - 180, dclCenterY - 8);
+      if (isCompact) {
+        ctx.textAlign = 'right';
+        ctx.fillText('+X', Math.min(width - 12, dclCenterX + axSpanX), dclCenterY - 8);
+        ctx.textAlign = 'left';
+        ctx.fillText('-X', Math.max(12, dclCenterX - axSpanX), dclCenterY - 8);
+      } else {
+        ctx.textAlign = 'left';
+        ctx.fillText('+X (Movimiento)', dclCenterX + 145, dclCenterY - 8);
+        ctx.fillText('-X (Rozamiento)', dclCenterX - 180, dclCenterY - 8);
+      }
       ctx.textAlign = 'center';
-      ctx.fillText('+Y (Normal)', dclCenterX, dclCenterY - 165);
-      ctx.fillText('-Y (Peso + F_y)', dclCenterX, dclCenterY + 172);
+      ctx.fillText(isCompact ? '+Y (N)' : '+Y (Normal)', dclCenterX, dclCenterY - axSpanY - 6);
+      ctx.fillText('-Y (Peso + Fᵧ)', dclCenterX, dclCenterY + axSpanY + 12);
 
       // Bloque aislado
       const bw = 70;
@@ -303,7 +313,7 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
         dclCenterX,
         dclCenterY - bh / 2,
         dclCenterX,
-        dclCenterY - 145,
+        dclCenterY - (isCompact ? 115 : 145),
         '#10b981',
         'N = 70 N (P + F_y)',
         { labelPosition: 'end', labelOffset: 16 }
@@ -315,14 +325,14 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
         dclCenterX - 14,
         dclCenterY + bh / 2,
         dclCenterX - 14,
-        dclCenterY + 115,
+        dclCenterY + (isCompact ? 95 : 115),
         '#ef4444',
         'P = 40 N',
         { labelPosition: 'left', labelOffset: 10 }
       );
 
       // 3. Fuerza aplicada F = 50 N hacia abajo a 37°
-      const fVecLen = 130;
+      const fVecLen = isCompact ? 95 : 130;
       const fEndX = dclCenterX + fVecLen * cosTheta;
       const fEndY = dclCenterY + fVecLen * sinTheta;
 
@@ -346,7 +356,8 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
       // Rótulo Fx = 40 N
       ctx.fillStyle = '#38bdf8';
       ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
-      ctx.fillText('F_x = 40 N', fEndX - 20, dclCenterY - 12);
+      ctx.textAlign = 'center';
+      ctx.fillText('Fₓ = 40 N', isCompact ? (dclCenterX + bw / 2 + fEndX) / 2 - 4 : fEndX - 20, isCompact ? dclCenterY - 24 : dclCenterY - 12);
 
       // Vector componente Fy = 30 N hacia abajo (etiqueta derecha lejos de P)
       drawVectorArrow(
@@ -354,7 +365,7 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
         dclCenterX + 14,
         dclCenterY + bh / 2,
         dclCenterX + 14,
-        dclCenterY + 85,
+        dclCenterY + (isCompact ? 75 : 85),
         '#0284c7',
         'F_y = 30 N',
         { labelPosition: 'right', labelOffset: 10 }
@@ -365,25 +376,25 @@ export const DownwardPullFrictionCanvas: React.FC<DownwardPullFrictionCanvasProp
         ctx,
         dclCenterX - bw / 2,
         dclCenterY,
-        dclCenterX - 110,
+        dclCenterX - (isCompact ? 80 : 110),
         dclCenterY,
         '#f59e0b',
         'f_r = 2 N',
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: isCompact ? 'above' : 'end', labelOffset: isCompact ? 10 : 16 }
       );
       ctx.restore();
 
       // Carril exterior de aceleración
       ctx.save();
-      const carrilX = width * 0.82;
-      const carrilY = 55;
+      const carrilX = isCompact ? width * 0.76 : width * 0.82;
+      const carrilY = isCompact ? 28 : 55;
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText('CARRIL EXTERIOR', carrilX, carrilY);
       drawVectorArrow(ctx, carrilX - 35, carrilY + 20, carrilX + 35, carrilY + 20, '#ef4444', 'a = 9,5 m/s²', {
-        labelPosition: 'end',
-        labelOffset: 16,
+        labelPosition: isCompact ? 'below' : 'end',
+        labelOffset: isCompact ? 12 : 16,
       });
       ctx.restore();
     }

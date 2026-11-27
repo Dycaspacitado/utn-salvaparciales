@@ -41,7 +41,9 @@ export const InclinedPullTakeoffCanvas: React.FC<InclinedPullTakeoffCanvasProps>
 
   // Animación loop
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -59,11 +61,14 @@ export const InclinedPullTakeoffCanvas: React.FC<InclinedPullTakeoffCanvasProps>
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying]);
 
   // Dibujado
@@ -90,18 +95,19 @@ export const InclinedPullTakeoffCanvas: React.FC<InclinedPullTakeoffCanvasProps>
 
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
+    const isCompact = width < 620;
     // Suelo horizontal
-    const groundY = height - 90;
-    drawSurfaceWithHatching(ctx, 30, groundY, width - 30, isDark);
+    const groundY = height - (isCompact ? 68 : 90);
+    drawSurfaceWithHatching(ctx, isCompact ? 14 : 30, groundY, isCompact ? width - 14 : width - 30, isDark);
 
     // Desplazamiento dinámico en base al tiempo
-    const scalePx = 14;
-    const dispX = Math.min(width - 180, 0.5 * ax * time * time * scalePx);
-    const dispY = Math.min(height - 180, 0.5 * ay * time * time * scalePx);
+    const scalePx = isCompact ? 8 : 14;
+    const dispX = Math.min(width - (isCompact ? 150 : 180), 0.5 * ax * time * time * scalePx);
+    const dispY = Math.min(height - (isCompact ? 220 : 180), 0.5 * ay * time * time * scalePx);
 
-    const blockW = 60;
-    const blockH = 50;
-    const baseBlockX = 120 + dispX;
+    const blockW = isCompact ? 52 : 60;
+    const blockH = isCompact ? 42 : 50;
+    const baseBlockX = (isCompact ? 34 : 120) + dispX;
     const baseBlockY = groundY - blockH - dispY;
 
     // =========================================================================
@@ -248,7 +254,7 @@ export const InclinedPullTakeoffCanvas: React.FC<InclinedPullTakeoffCanvasProps>
 
       ctx.font = '10px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText('Fuerza Vertical F_y:', hudX + 12, hudY + 38);
+      ctx.fillText('Fuerza Vertical Fᵧ:', hudX + 12, hudY + 38);
       ctx.fillStyle = isTakeoff ? '#ef4444' : '#7c3aed';
       ctx.fillText(`${Fy.toFixed(1)} N ${isTakeoff ? '> P (Supera peso)' : '< P'}`, hudX + 145, hudY + 38);
 
@@ -260,12 +266,12 @@ export const InclinedPullTakeoffCanvas: React.FC<InclinedPullTakeoffCanvasProps>
 
       ctx.font = '10px ui-monospace, monospace';
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText('Aceleración a_x:', hudX + 12, hudY + 74);
+      ctx.fillText('Aceleración aₓ:', hudX + 12, hudY + 74);
       ctx.fillStyle = '#10b981';
       ctx.fillText(`${ax.toFixed(2)} m/s² i`, hudX + 145, hudY + 74);
 
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.fillText('Aceleración a_y:', hudX + 12, hudY + 92);
+      ctx.fillText('Aceleración aᵧ:', hudX + 12, hudY + 92);
       ctx.fillStyle = isTakeoff ? '#10b981' : '#64748b';
       ctx.fillText(isTakeoff ? `${ay.toFixed(2)} m/s² j` : '0 m/s²', hudX + 145, hudY + 92);
 
@@ -274,7 +280,7 @@ export const InclinedPullTakeoffCanvas: React.FC<InclinedPullTakeoffCanvasProps>
       ctx.fillStyle = '#f59e0b';
       ctx.font = 'bold 10.5px ui-monospace, monospace';
       ctx.fillText(
-        isTakeoff ? `θ_a = ${angleAccDeg.toFixed(1)}° ≠ 37°` : `θ_a = 0° (Horizontal)`,
+        isTakeoff ? `θ(a) = ${angleAccDeg.toFixed(1)}° ≠ 37°` : `θ(a) = 0° (Horizontal)`,
         hudX + 145,
         hudY + 114
       );
@@ -292,14 +298,6 @@ export const InclinedPullTakeoffCanvas: React.FC<InclinedPullTakeoffCanvasProps>
     <div className="flex flex-col gap-3">
       <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
-        <button
-          onClick={() => setShowHud(!showHud)}
-          className="absolute top-3 right-3 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono bg-white/90 dark:bg-slate-900/90 hover:bg-white dark:hover:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-xs border border-slate-200 dark:border-slate-700 backdrop-blur-xs transition-all cursor-pointer"
-          title={showHud ? 'Ocultar Telemetría' : 'Mostrar Telemetría'}
-        >
-          {showHud ? <EyeOff className="w-3.5 h-3.5 text-slate-500" /> : <Eye className="w-3.5 h-3.5 text-blue-500" />}
-          <span>{showHud ? 'Ocultar HUD' : 'Ver HUD'}</span>
-        </button>
       </div>
 
       {/* Barra de Presets y Slider Continuo */}

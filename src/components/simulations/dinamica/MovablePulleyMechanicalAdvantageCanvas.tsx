@@ -45,7 +45,9 @@ export const MovablePulleyMechanicalAdvantageCanvas: React.FC<MovablePulleyMecha
   const vm = am * simTime;
 
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -63,11 +65,14 @@ export const MovablePulleyMechanicalAdvantageCanvas: React.FC<MovablePulleyMecha
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, maxTime]);
 
   const handleReset = () => {
@@ -219,7 +224,7 @@ export const MovablePulleyMechanicalAdvantageCanvas: React.FC<MovablePulleyMecha
       ctx.textAlign = 'center';
       ctx.fillText('M = 20 kg', movablePulleyCenterX, massMY + massMH / 2 - 2);
       ctx.font = '9px "JetBrains Mono", monospace';
-      ctx.fillText('(P_M = 200 N)', movablePulleyCenterX, massMY + massMH / 2 + 12);
+      ctx.fillText('(P(M) = 200 N)', movablePulleyCenterX, massMY + massMH / 2 + 12);
 
       // Bloque Ligero m (5 kg, 50 N)
       const massSmallW = 46;
@@ -237,7 +242,7 @@ export const MovablePulleyMechanicalAdvantageCanvas: React.FC<MovablePulleyMecha
       ctx.textAlign = 'center';
       ctx.fillText('m = 5 kg', ropeRightX, smallMassY + massSmallH / 2 - 2);
       ctx.font = '8.5px "JetBrains Mono", monospace';
-      ctx.fillText('(P_m = 50 N)', ropeRightX, smallMassY + massSmallH / 2 + 10);
+      ctx.fillText('(P(m) = 50 N)', ropeRightX, smallMassY + massSmallH / 2 + 10);
 
       // Carriles Cinemáticos Exteriores (Regla de Oro #5)
       // Carril para M (desciende con aM = 2.5 m/s^2) - a la izquierda de M
@@ -417,11 +422,7 @@ export const MovablePulleyMechanicalAdvantageCanvas: React.FC<MovablePulleyMecha
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        {/* Toolbar Superior */}
-        <div className="absolute top-3 right-3 flex items-center gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <div className="flex rounded-xl bg-white/90 dark:bg-[#181614]/90 p-0.5 border border-slate-200 dark:border-[#373432] shadow-sm backdrop-blur-xs">
             <button
               onClick={() => setViewMode('real')}
@@ -455,6 +456,9 @@ export const MovablePulleyMechanicalAdvantageCanvas: React.FC<MovablePulleyMecha
             {showHud ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD Telemetría Dinámica */}
       </div>

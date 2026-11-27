@@ -381,7 +381,7 @@ export const InclineContactBlocksAscentCanvas: React.FC<InclineContactBlocksAsce
       ctx.fillStyle = '#ec4899';
       ctx.font = 'bold 12px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('PAR ACCIÓN Y REACCIÓN: F_AB = -F_BA = 27 N', w / 2, h * 0.88);
+      ctx.fillText('PAR ACCIÓN Y REACCIÓN: F(AB) = -F(BA) = 27 N', w / 2, h * 0.88);
     }
   }, [viewMode, simTime, currentDist, currentSpeed, accel, contactForce, pax, pay, na, fra, pbx, pby, nb, frb, force, thetaRad, showGraph, isDark, resizeTick]);
 

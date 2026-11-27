@@ -42,7 +42,9 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
 
   // Animación loop
   useEffect(() => {
-    let animId: number;
+    if (!isPlaying) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -60,11 +62,14 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlaying, maxTime]);
 
   const handleReset = () => {
@@ -96,30 +101,41 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
 
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
+    const isCompact = width < 620;
+
     if (viewMode === 'real') {
       // =======================================================================
       // MODO 1: MONTAJE FÍSICO 1:1
       // =======================================================================
       const groundY = height * 0.55;
-      const railStartX = 40;
-      const railEndX = width - 40;
+      const railStartX = isCompact ? 14 : 40;
+      const railEndX = width - (isCompact ? 14 : 40);
 
       // Riel horizontal liso
-      drawSurfaceWithHatching(ctx, railStartX, groundY, railEndX, isDark, 'Riel Horizontal Sin Fricción');
+      drawSurfaceWithHatching(
+        ctx,
+        railStartX,
+        groundY,
+        railEndX,
+        isDark,
+        isCompact ? 'Riel Sin Fricción' : 'Riel Horizontal Sin Fricción'
+      );
 
       // Escala cinemática
-      const scaleDisp = 45; // px / metro
-      const baseCartX = 120 + Math.min(width - 380, currentDisp * scaleDisp);
+      const scaleDisp = isCompact ? 20 : 45; // px / metro
+      const baseCartX = isCompact
+        ? 20 + Math.min(width - 210, currentDisp * scaleDisp)
+        : 120 + Math.min(width - 380, currentDisp * scaleDisp);
 
       // Dimensiones del Carrito (400 g)
-      const cartW = 110;
-      const cartH = 50;
-      const wheelR = 10;
+      const cartW = isCompact ? 76 : 110;
+      const cartH = isCompact ? 40 : 50;
+      const wheelR = isCompact ? 8 : 10;
       const cartY = groundY - cartH - wheelR * 2 + 2;
 
       // Dimensiones de la Barra (50 g)
-      const barW = 60;
-      const barH = 34;
+      const barW = isCompact ? 44 : 60;
+      const barH = isCompact ? 28 : 34;
       const barX = baseCartX + cartW + 6; // unión a 6px
       const barY = groundY - barH - wheelR * 2 + 8;
 
@@ -133,8 +149,8 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
       ctx.stroke();
 
       // Ruedas del Carrito
-      const wheel1X = baseCartX + 25;
-      const wheel2X = baseCartX + cartW - 25;
+      const wheel1X = baseCartX + (isCompact ? 18 : 25);
+      const wheel2X = baseCartX + cartW - (isCompact ? 18 : 25);
       const wheelY = groundY - wheelR;
 
       [wheel1X, wheel2X].forEach((wx) => {
@@ -154,11 +170,11 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
 
       // Rótulo del Carrito
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.font = isCompact ? 'bold 10px ui-monospace, monospace' : 'bold 11px ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.fillText('Carrito', baseCartX + cartW / 2, cartY + cartH / 2 - 2);
-      ctx.font = '9.5px ui-monospace, monospace';
-      ctx.fillText('m_c = 400 g', baseCartX + cartW / 2, cartY + cartH / 2 + 12);
+      ctx.font = isCompact ? '8.5px ui-monospace, monospace' : '9.5px ui-monospace, monospace';
+      ctx.fillText('mc = 400 g', baseCartX + cartW / 2, cartY + cartH / 2 + 12);
 
       // 2. Acople / Enlace mecánico entre carrito y barra
       ctx.fillStyle = '#f59e0b';
@@ -175,17 +191,17 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
 
       // Rótulo de la Barra
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 10px ui-monospace, monospace';
+      ctx.font = isCompact ? 'bold 9px ui-monospace, monospace' : 'bold 10px ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.fillText('Barra', barX + barW / 2, barY + barH / 2 - 2);
       ctx.font = '8.5px ui-monospace, monospace';
-      ctx.fillText('m_b = 50 g', barX + barW / 2, barY + barH / 2 + 10);
+      ctx.fillText('mb = 50 g', barX + barW / 2, barY + barH / 2 + 10);
 
       // =======================================================================
       // FUERZA EXTERNA F APLICADA A LA BARRA (1 N)
       // =======================================================================
-      const forceScale = 75; // px / N
-      const fEndX = barX + barW + forceExt * forceScale;
+      const forceScale = isCompact ? 34 : 75; // px / N
+      const fEndX = Math.min(width - 14, barX + barW + forceExt * forceScale);
       drawVectorArrow(
         ctx,
         barX + barW,
@@ -194,7 +210,7 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
         barY + barH / 2,
         '#6366f1',
         `F = ${forceExt.toFixed(2)} N`,
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: isCompact ? 'above' : 'end', labelOffset: isCompact ? 12 : 16 }
       );
 
       // =======================================================================
@@ -208,7 +224,7 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
       ctx.moveTo(baseCartX, aLaneY);
-      ctx.lineTo(barX + barW + 50, aLaneY);
+      ctx.lineTo(Math.min(width - 14, barX + barW + 50), aLaneY);
       ctx.stroke();
       ctx.restore();
 
@@ -216,19 +232,25 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
         ctx,
         aCenterX - 30,
         aLaneY,
-        aCenterX - 30 + accel * 35,
+        aCenterX - 30 + Math.min(65, accel * (isCompact ? 22 : 35)),
         aLaneY,
         '#eab308',
         `a = ${accel.toFixed(2)} m/s²`,
-        { labelPosition: 'above', labelOffset: 12, subLabel: 'Aceleración del sistema' }
+        { labelPosition: 'above', labelOffset: 12, subLabel: isCompact ? undefined : 'Aceleración del sistema' }
       );
     } else {
       // =======================================================================
       // MODO 2: DCL DESACOPLADO CARRITO VS BARRA (ACCIÓN Y REACCIÓN)
       // =======================================================================
-      const dclCartX = width * 0.28;
-      const dclBarX = width * 0.72;
-      const dclCenterY = height * 0.5;
+      const bannerH = isCompact ? 34 : 36;
+      const bannerW = isCompact ? width - 20 : 250;
+      const bannerY = height - (isCompact ? 42 : 50);
+      const panelW = isCompact ? width - 20 : 240;
+      const panelH = isCompact ? Math.floor((bannerY - 24) / 2) : 350;
+      const dclCartX = isCompact ? width / 2 : width * 0.28;
+      const dclBarX = isCompact ? width / 2 : width * 0.72;
+      const dclCartY = isCompact ? 8 + panelH / 2 : height * 0.5;
+      const dclBarY = isCompact ? 16 + panelH + panelH / 2 : height * 0.5;
 
       // -------------------------------------------------------------
       // Panel 1: DCL del Carrito (m_c = 400 g)
@@ -238,59 +260,72 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(dclCartX - 120, dclCenterY - 175, 240, 350, 12);
+      ctx.roundRect(dclCartX - panelW / 2, dclCartY - panelH / 2, panelW, panelH, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = 'bold 12px ui-monospace, monospace';
+      ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL CARRITO (Aislado)', dclCartX, dclCenterY - 170);
-      ctx.fillText('m_c = 0,40 kg (400 g)', dclCartX, dclCenterY - 128);
+      ctx.fillText('DCL CARRITO (Aislado)', dclCartX, dclCartY - panelH / 2 + (isCompact ? 17 : 22));
+      ctx.fillText('mc = 0,40 kg (400 g)', dclCartX, dclCartY - panelH / 2 + (isCompact ? 32 : 42));
+
+      const originY1 = isCompact ? dclCartY - 4 : dclCartY;
 
       // Partícula Carrito
       ctx.fillStyle = '#3b82f6';
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(dclCartX, dclCenterY, 14, 0, Math.PI * 2);
+      ctx.arc(dclCartX, originY1, isCompact ? 10 : 14, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      const scaleDclF = 75;
+      const scaleDclF = isCompact ? 42 : 75;
 
       // Fuerza que la barra ejerce sobre el carrito (hacia la derecha)
       drawVectorArrow(
         ctx,
         dclCartX,
-        dclCenterY,
-        dclCartX + fUnion * scaleDclF,
-        dclCenterY,
+        originY1,
+        dclCartX + Math.min(isCompact ? 68 : 110, fUnion * scaleDclF),
+        originY1,
         '#10b981',
         `F_unión = ${fUnion.toFixed(2)} N`,
-        { labelPosition: 'end', labelOffset: 16, subLabel: '(Barra → Carrito)' }
+        {
+          labelPosition: isCompact ? 'above' : 'end',
+          labelOffset: isCompact ? 10 : 16,
+          subLabel: isCompact ? undefined : '(Barra → Carrito)',
+        }
       );
 
       // Normal (sostiene carrito y barra), peso y componente vertical de la unión
-      drawVectorArrow(ctx, dclCartX, dclCenterY, dclCartX, dclCenterY - 65, '#10b981', `N_c = ${(pCart + pBar).toFixed(1)} N`, {
-        labelPosition: 'end',
-        labelOffset: 14,
+      const ncLen = isCompact ? 42 : 65;
+      const pcLen = isCompact ? 40 : 65;
+      const vLen = isCompact ? 26 : 40;
+      const sideOffset = isCompact ? 34 : 45;
+      drawVectorArrow(ctx, dclCartX, originY1, dclCartX, originY1 - ncLen, '#10b981', `N_c = ${(pCart + pBar).toFixed(1)} N`, {
+        labelPosition: isCompact ? 'left' : 'end',
+        labelOffset: isCompact ? 10 : 14,
       });
-      drawVectorArrow(ctx, dclCartX - 45, dclCenterY + 8, dclCartX - 45, dclCenterY + 65, '#ef4444', `P_c = ${pCart.toFixed(1)} N`, {
-        labelPosition: 'end',
-        labelOffset: 14,
+      drawVectorArrow(ctx, dclCartX - sideOffset, originY1 + 8, dclCartX - sideOffset, originY1 + pcLen, '#ef4444', `P_c = ${pCart.toFixed(1)} N`, {
+        labelPosition: isCompact ? 'left' : 'end',
+        labelOffset: isCompact ? 8 : 14,
       });
-      drawVectorArrow(ctx, dclCartX + 45, dclCenterY + 8, dclCartX + 45, dclCenterY + 40, '#f59e0b', `V = ${pBar.toFixed(1)} N`, {
-        labelPosition: 'end',
-        labelOffset: 14,
-        subLabel: '(Barra → Carrito)',
+      drawVectorArrow(ctx, dclCartX + sideOffset, originY1 + 8, dclCartX + sideOffset, originY1 + vLen, '#f59e0b', `V = ${pBar.toFixed(1)} N`, {
+        labelPosition: isCompact ? 'right' : 'end',
+        labelOffset: isCompact ? 8 : 14,
+        subLabel: isCompact ? undefined : '(Barra → Carrito)',
       });
 
       // Ecuación dinámica
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-      ctx.font = 'bold 10px ui-monospace, monospace';
-      ctx.fillText('Σ Fx = F_unión = m_c · a', dclCartX, dclCenterY + 125);
-      ctx.fillText(`F_unión = ${cartMassKg.toFixed(2)} kg · ${accel.toFixed(2)} m/s² = ${fUnion.toFixed(2)} N`, dclCartX, dclCenterY + 143);
+      ctx.font = isCompact ? 'bold 9.5px ui-monospace, monospace' : 'bold 10px ui-monospace, monospace';
+      ctx.fillText('Σ Fx = F(unión) = mc · a', dclCartX, dclCartY + panelH / 2 - (isCompact ? 30 : 50));
+      const eqCart = isCompact
+        ? `F(u) = ${cartMassKg.toFixed(2)}·${accel.toFixed(2)} = ${fUnion.toFixed(2)} N`
+        : `F(unión) = ${cartMassKg.toFixed(2)} kg · ${accel.toFixed(2)} m/s² = ${fUnion.toFixed(2)} N`;
+      ctx.fillText(eqCart, dclCartX, dclCartY + panelH / 2 - (isCompact ? 14 : 32));
       ctx.restore();
 
       // -------------------------------------------------------------
@@ -301,22 +336,24 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(dclBarX - 120, dclCenterY - 175, 240, 350, 12);
+      ctx.roundRect(dclBarX - panelW / 2, dclBarY - panelH / 2, panelW, panelH, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = 'bold 12px ui-monospace, monospace';
+      ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL BARRA (Aislada)', dclBarX, dclCenterY - 170);
-      ctx.fillText('m_b = 0,05 kg (50 g)', dclBarX, dclCenterY - 128);
+      ctx.fillText('DCL BARRA (Aislada)', dclBarX, dclBarY - panelH / 2 + (isCompact ? 17 : 22));
+      ctx.fillText('mb = 0,05 kg (50 g)', dclBarX, dclBarY - panelH / 2 + (isCompact ? 32 : 42));
+
+      const originY2 = isCompact ? dclBarY - 4 : dclBarY;
 
       // Partícula Barra
       ctx.fillStyle = '#f59e0b';
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(dclBarX, dclCenterY, 12, 0, Math.PI * 2);
+      ctx.arc(dclBarX, originY2, isCompact ? 9 : 12, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
@@ -324,42 +361,50 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
       drawVectorArrow(
         ctx,
         dclBarX,
-        dclCenterY,
-        dclBarX + forceExt * scaleDclF,
-        dclCenterY,
+        originY2,
+        dclBarX + Math.min(isCompact ? 68 : 115, forceExt * scaleDclF),
+        originY2,
         '#6366f1',
         `F = ${forceExt.toFixed(2)} N`,
-        { labelPosition: 'end', labelOffset: 16 }
+        { labelPosition: isCompact ? 'above' : 'end', labelOffset: isCompact ? 10 : 16 }
       );
 
       // Reacción del carrito sobre la barra (hacia atrás -X)
       drawVectorArrow(
         ctx,
         dclBarX,
-        dclCenterY,
-        dclBarX - fUnion * scaleDclF,
-        dclCenterY,
+        originY2,
+        dclBarX - Math.min(isCompact ? 68 : 105, fUnion * scaleDclF),
+        originY2,
         '#10b981',
         `-F_unión = ${fUnion.toFixed(2)} N`,
-        { labelPosition: 'left', labelOffset: 18, subLabel: '(Carrito → Barra)' }
+        {
+          labelPosition: isCompact ? 'above' : 'left',
+          labelOffset: isCompact ? 10 : 18,
+          subLabel: isCompact ? undefined : '(Carrito → Barra)',
+        }
       );
 
       // Componente vertical de la unión (el carrito sostiene a la barra) y peso de la barra
-      drawVectorArrow(ctx, dclBarX, dclCenterY, dclBarX, dclCenterY - 45, '#f59e0b', `V = ${pBar.toFixed(1)} N`, {
-        labelPosition: 'end',
-        labelOffset: 14,
-        subLabel: '(Carrito → Barra)',
+      const vertBarLen = isCompact ? 32 : 45;
+      drawVectorArrow(ctx, dclBarX, originY2, dclBarX, originY2 - vertBarLen, '#f59e0b', `V = ${pBar.toFixed(1)} N`, {
+        labelPosition: isCompact ? 'right' : 'end',
+        labelOffset: isCompact ? 8 : 14,
+        subLabel: isCompact ? undefined : '(Carrito → Barra)',
       });
-      drawVectorArrow(ctx, dclBarX, dclCenterY, dclBarX, dclCenterY + 45, '#ef4444', `P_b = ${pBar.toFixed(1)} N`, {
-        labelPosition: 'end',
-        labelOffset: 14,
+      drawVectorArrow(ctx, dclBarX, originY2, dclBarX, originY2 + vertBarLen, '#ef4444', `P_b = ${pBar.toFixed(1)} N`, {
+        labelPosition: isCompact ? 'right' : 'end',
+        labelOffset: isCompact ? 8 : 14,
       });
 
       // Ecuación dinámica
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-      ctx.font = 'bold 10px ui-monospace, monospace';
-      ctx.fillText('Σ Fx = F - F_unión = m_b · a', dclBarX, dclCenterY + 125);
-      ctx.fillText(`${forceExt.toFixed(2)} N - ${fUnion.toFixed(2)} N = ${(forceExt - fUnion).toFixed(2)} N = ${barMassKg.toFixed(2)}·a`, dclBarX, dclCenterY + 143);
+      ctx.font = isCompact ? 'bold 9.5px ui-monospace, monospace' : 'bold 10px ui-monospace, monospace';
+      ctx.fillText('Σ Fx = F - F(unión) = mb · a', dclBarX, dclBarY + panelH / 2 - (isCompact ? 30 : 50));
+      const eqBar = isCompact
+        ? `${forceExt.toFixed(2)} - ${fUnion.toFixed(2)} = ${(forceExt - fUnion).toFixed(2)} N = ${barMassKg.toFixed(2)}·a`
+        : `${forceExt.toFixed(2)} N - ${fUnion.toFixed(2)} N = ${(forceExt - fUnion).toFixed(2)} N = ${barMassKg.toFixed(2)}·a`;
+      ctx.fillText(eqBar, dclBarX, dclBarY + panelH / 2 - (isCompact ? 14 : 32));
       ctx.restore();
 
       // Cartel central de 3ra Ley de Newton
@@ -368,15 +413,15 @@ export const CartBarSystemCanvas: React.FC<CartBarSystemCanvasProps> = ({ config
       ctx.strokeStyle = '#10b981';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(width / 2 - 125, height - 50, 250, 36, 8);
+      ctx.roundRect(width / 2 - bannerW / 2, bannerY, bannerW, bannerH, 8);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = '#10b981';
-      ctx.font = 'bold 10px ui-monospace, monospace';
+      ctx.font = isCompact ? 'bold 9px ui-monospace, monospace' : 'bold 10px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('3ra Ley de Newton (Acción-Reacción)', width / 2, height - 34);
-      ctx.fillText(`|F_c→b| = |F_b→c| = ${fUnion.toFixed(2)} N (horizontal)`, width / 2, height - 20);
+      ctx.fillText('3ra Ley de Newton (Acción-Reacción)', width / 2, bannerY + 14);
+      ctx.fillText(`|F(c→b)| = |F(b→c)| = ${fUnion.toFixed(2)} N (horizontal)`, width / 2, bannerY + 27);
       ctx.restore();
     }
   }, [viewMode, forceExt, cartMassKg, barMassKg, accel, fUnion, pCart, pBar, currentDisp, isDark, resizeTick]);

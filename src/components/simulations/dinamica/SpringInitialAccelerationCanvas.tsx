@@ -85,24 +85,25 @@ export const SpringInitialAccelerationCanvas: React.FC<SpringInitialAcceleration
     ctx.fillRect(0, 0, width, height);
 
     drawTechnicalGrid(ctx, width, height, 32, isDark);
+    const isCompact = width < 520;
 
     if (viewMode === 'real') {
       // =======================================================================
       // MODO 1: MONTAJE FÍSICO 1:1 - PARED, RESORTE ESTIRADO, BLOQUE Y CARRIL CINEMÁTICO
       // =======================================================================
-      const wallX = width * 0.12;
+      const wallX = isCompact ? 20 : width * 0.12;
       const groundY = height * 0.65;
       const centerY = groundY - 32;
 
       // Escala gráfica: 0.20 m = 130 px  =>  1 m = 650 px  =>  1 cm = 6.5 px
-      const pxPerM = 650;
-      const naturalLengthPx = 150;
+      const pxPerM = isCompact ? 220 : 650;
+      const naturalLengthPx = isCompact ? 76 : 150;
       const eqXPx = wallX + naturalLengthPx; // posición de x = 0 (equilibrio sin deformar)
       const currentStretchPx = currentStretchM * pxPerM;
       const blockXPx = eqXPx + currentStretchPx;
 
       // 1. Superficie horizontal lisa de apoyo
-      drawSurfaceWithHatching(ctx, wallX - 10, groundY, width - 40, isDark, 'Mesa Horizontal Sin Rozamiento (μ = 0)');
+      drawSurfaceWithHatching(ctx, wallX - 10, groundY, width - (isCompact ? 14 : 40), isDark, isCompact ? 'Mesa Sin Rozamiento (μ = 0)' : 'Mesa Horizontal Sin Rozamiento (μ = 0)');
 
       // 2. Pared vertical rígida a la izquierda
       ctx.save();
@@ -275,22 +276,22 @@ export const SpringInitialAccelerationCanvas: React.FC<SpringInitialAcceleration
 
       // Eje X
       ctx.beginPath();
-      ctx.moveTo(dclCenterX - 200, dclCenterY);
-      ctx.lineTo(dclCenterX + 200, dclCenterY);
+      ctx.moveTo(dclCenterX - (isCompact ? 115 : 200), dclCenterY);
+      ctx.lineTo(dclCenterX + (isCompact ? 115 : 200), dclCenterY);
       ctx.stroke();
 
       // Eje Y
       ctx.beginPath();
-      ctx.moveTo(dclCenterX, dclCenterY - 130);
-      ctx.lineTo(dclCenterX, dclCenterY + 130);
+      ctx.moveTo(dclCenterX, dclCenterY - (isCompact ? 115 : 130));
+      ctx.lineTo(dclCenterX, dclCenterY + (isCompact ? 115 : 130));
       ctx.stroke();
 
       ctx.setLineDash([]);
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('+X (Hacia la Derecha)', dclCenterX + 160, dclCenterY - 10);
-      ctx.fillText('+Y (Normal)', dclCenterX, dclCenterY - 140);
+      ctx.fillText(isCompact ? '+X' : '+X (Hacia la Derecha)', dclCenterX + (isCompact ? 105 : 160), dclCenterY - 10);
+      ctx.fillText('+Y (Normal)', dclCenterX, dclCenterY - (isCompact ? 122 : 140));
       ctx.restore();
 
       // 2. Bloque aislado
@@ -340,44 +341,47 @@ export const SpringInitialAccelerationCanvas: React.FC<SpringInitialAcceleration
         ctx,
         dclCenterX - bW / 2,
         dclCenterY,
-        dclCenterX - bW / 2 - 100,
+        dclCenterX - bW / 2 - (isCompact ? 55 : 100),
         dclCenterY,
         '#0284c7',
-        `F_e = ${requiredForceN} N (Hacia el origen)`,
-        { labelPosition: 'end', labelOffset: 16 }
+        isCompact ? `Fe = ${requiredForceN} N` : `F_e = ${requiredForceN} N (Hacia el origen)`,
+        { labelPosition: isCompact ? 'above' : 'end', labelOffset: isCompact ? 10 : 16 }
       );
 
       // 5. CARRIL CINEMÁTICO EXTERIOR PARA ACELERACIÓN (REGLA DE ORO #5)
-      const accelTrackY = height * 0.16;
+      const accelTrackY = height * 0.14;
+      const trackBoxW = isCompact ? width - 24 : 360;
+      const trackBoxX = isCompact ? 12 : dclCenterX - 180;
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(16, 185, 129, 0.08)' : '#f0fdf4';
       ctx.strokeStyle = isDark ? '#059669' : '#10b981';
       ctx.lineWidth = 1;
       ctx.setLineDash([3, 3]);
-      ctx.strokeRect(dclCenterX - 180, accelTrackY - 14, 360, 42);
-      ctx.fillRect(dclCenterX - 180, accelTrackY - 14, 360, 42);
+      ctx.strokeRect(trackBoxX, accelTrackY - 14, trackBoxW, 42);
+      ctx.fillRect(trackBoxX, accelTrackY - 14, trackBoxW, 42);
 
       drawVectorArrow(
         ctx,
         dclCenterX,
         accelTrackY + 6,
-        dclCenterX - 100,
+        dclCenterX - (isCompact ? 50 : 100),
         accelTrackY + 6,
         '#10b981',
-        `a_inicial = ${accelMs2} m/s² (Carril Cinemático Exterior)`,
-        { labelPosition: 'end', labelOffset: 14 }
+        isCompact ? `a₀ = ${accelMs2} m/s²` : `a_inicial = ${accelMs2} m/s² (Carril Cinemático Exterior)`,
+        { labelPosition: isCompact ? 'right' : 'end', labelOffset: isCompact ? 12 : 14 }
       );
       ctx.restore();
 
       // Cuadro de balance Newton
       ctx.save();
-      const newtonX = width * 0.12;
+      const newtonW = isCompact ? width - 24 : 260;
+      const newtonX = isCompact ? 22 : width * 0.12;
       const newtonY = height * 0.82;
       ctx.fillStyle = isDark ? 'rgba(30, 41, 59, 0.7)' : '#f8fafc';
       ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(newtonX - 10, newtonY - 14, 260, 60, 8);
+      ctx.roundRect(newtonX - 10, newtonY - 14, newtonW, 60, 8);
       ctx.fill();
       ctx.stroke();
 
@@ -386,9 +390,9 @@ export const SpringInitialAccelerationCanvas: React.FC<SpringInitialAcceleration
       ctx.textAlign = 'left';
       ctx.fillText('Segunda Ley de Newton en Eje X:', newtonX, newtonY);
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = '9.5px "JetBrains Mono", monospace';
-      ctx.fillText('ΣFx = m · a  =>  Fe = 12 kg · 8 m/s² = 96 N', newtonX, newtonY + 16);
-      ctx.fillText('Δx = Fe / k = 96 N / 480 N/m = 0.20 m = 20 cm', newtonX, newtonY + 30);
+      ctx.font = isCompact ? '8.5px "JetBrains Mono", monospace' : '9.5px "JetBrains Mono", monospace';
+      ctx.fillText(isCompact ? 'ΣFx = Fe = 12·8 = 96 N' : 'ΣFx = m · a  =>  Fe = 12 kg · 8 m/s² = 96 N', newtonX, newtonY + 16);
+      ctx.fillText(isCompact ? 'Δx = 96 / 480 = 0.20 m = 20 cm' : 'Δx = Fe / k = 96 N / 480 N/m = 0.20 m = 20 cm', newtonX, newtonY + 30);
       ctx.restore();
     }
   }, [massKg, accelMs2, springKNm, isPlaying, animTime, viewMode, currentStretchM, currentStretchCm, currentAccelMs2, currentForceN, requiredForceN, isDark, resizeTick]);
@@ -396,11 +400,7 @@ export const SpringInitialAccelerationCanvas: React.FC<SpringInitialAcceleration
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Contenedor Canvas */}
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        {/* Toolbar Superior */}
-        <div className="absolute top-3 right-3 flex items-center gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <div className="flex rounded-xl bg-white/90 dark:bg-[#181614]/90 p-0.5 border border-slate-200 dark:border-[#373432] shadow-sm backdrop-blur-xs">
             <button
               onClick={() => setViewMode('real')}
@@ -434,6 +434,9 @@ export const SpringInitialAccelerationCanvas: React.FC<SpringInitialAcceleration
             {showHud ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] bg-slate-50 dark:bg-[#0d1117] shadow-inner transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
 
         {/* HUD Telemetría Problema 35 */}
       </div>

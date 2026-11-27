@@ -15,7 +15,7 @@ export const ExoplanetOrbitKeplerCanvas: React.FC<Props> = ({ config }) => {
   const theme = isDark ? 'dark' : 'light';
 
   // States
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [periodYears, setPeriodYears] = useState<number>(5.0); // 5 years
   const [timeYears, setTimeYears] = useState<number>(0);
   const [showHud, setShowHud] = useState<boolean>(true);
@@ -47,6 +47,7 @@ export const ExoplanetOrbitKeplerCanvas: React.FC<Props> = ({ config }) => {
 
   const animate = useCallback(
     (timestamp: number) => {
+      if (!isPlaying) return;
       if (!lastTimeRef.current) lastTimeRef.current = timestamp;
       const dt = (timestamp - lastTimeRef.current) / 1000;
       lastTimeRef.current = timestamp;
@@ -61,11 +62,23 @@ export const ExoplanetOrbitKeplerCanvas: React.FC<Props> = ({ config }) => {
   );
 
   useEffect(() => {
+    if (!isPlaying) {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
+      }
+      lastTimeRef.current = null;
+      return;
+    }
+    lastTimeRef.current = null;
     animationRef.current = requestAnimationFrame(animate);
     return () => {
-      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
+      }
     };
-  }, [animate]);
+  }, [isPlaying, animate]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -73,16 +86,32 @@ export const ExoplanetOrbitKeplerCanvas: React.FC<Props> = ({ config }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
-    const centerX = width * 0.44;
-    const centerY = height * 0.50;
+    const hudHCompact = showHud ? 156 : 0;
+    const sceneBottom = isCompact ? height - hudHCompact - 14 : height;
+    const centerX = isCompact ? width / 2 : width * 0.44;
+    const centerY = isCompact ? sceneBottom * 0.50 : height * 0.50;
 
-    // Scale: 1 AU = 50 px -> Earth orbit at 50 px, Exoplanet at 2.93 * 50 = 146.5 px
-    const scalePx = 50;
+    // Scale: 1 AU = 50 px on desktop, adaptive on compact
+    const maxOrbitR = isCompact ? Math.min(width, sceneBottom) * 0.38 : 185;
+    const scalePx = isCompact ? maxOrbitR / Math.max(2.93, d_AU) : 50;
     const earthRadiusPx = 1.0 * scalePx;
     const planetRadiusPx = d_AU * scalePx;
 
@@ -196,24 +225,26 @@ export const ExoplanetOrbitKeplerCanvas: React.FC<Props> = ({ config }) => {
       // DCL Canónico de Cátedra
       ctx.save();
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = isCompact ? 'bold 11.5px sans-serif' : 'bold 14px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('DCL Canónico del Exoplaneta en Órbita Alrededor del Sol', centerX, 50);
+      ctx.fillText(isCompact ? 'DCL Canónico del Exoplaneta' : 'DCL Canónico del Exoplaneta en Órbita Alrededor del Sol', centerX, isCompact ? 24 : 50);
 
       // Axes
+      const axR = isCompact ? Math.min(115, width * 0.36) : 160;
+      const axV = isCompact ? 80 : 150;
       ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.2)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(centerX - 160, centerY);
-      ctx.lineTo(centerX + 160, centerY);
-      ctx.moveTo(centerX, centerY - 150);
-      ctx.lineTo(centerX, centerY + 150);
+      ctx.moveTo(centerX - axR, centerY);
+      ctx.lineTo(centerX + axR, centerY);
+      ctx.moveTo(centerX, centerY - axV);
+      ctx.lineTo(centerX, centerY + axV);
       ctx.stroke();
 
-      ctx.font = '11px monospace';
+      ctx.font = isCompact ? '9.5px monospace' : '11px monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.fillText('Eje Radial (Centro del Sol ←)', centerX - 120, centerY - 10);
-      ctx.fillText('Eje Tangencial ↑', centerX + 10, centerY - 135);
+      ctx.fillText(isCompact ? 'Radial (Sol ←)' : 'Eje Radial (Centro del Sol ←)', centerX - axR * 0.55, centerY - 10);
+      ctx.fillText('Tangencial ↑', centerX + 10, centerY - axV + 14);
 
       // Planet particle at center
       ctx.fillStyle = '#9333ea';
@@ -226,38 +257,38 @@ export const ExoplanetOrbitKeplerCanvas: React.FC<Props> = ({ config }) => {
         ctx,
         centerX,
         centerY,
-        centerX - 110,
+        centerX - (isCompact ? 78 : 110),
         centerY,
         isDark ? '#ec4899' : '#be185d',
         'Fg = G·Ms·m / d²',
-        { labelPosition: 'end', labelOffset: 18 }
+        { labelPosition: 'end', labelOffset: 16 }
       );
 
       // Kinematic acceleration in external lane
       drawVectorArrow(
         ctx,
-        centerX - 25,
-        centerY + 45,
-        centerX - 95,
-        centerY + 45,
+        centerX - 20,
+        centerY + 42,
+        centerX - (isCompact ? 76 : 95),
+        centerY + 42,
         isDark ? '#10b981' : '#059669',
-        'ac = ω²·d = 6,97·10⁻⁴ m/s²',
+        isCompact ? 'ac = 6,97·10⁻⁴ m/s²' : 'ac = ω²·d = 6,97·10⁻⁴ m/s²',
         { labelPosition: 'end', labelOffset: 14 }
       );
 
       ctx.fillStyle = isDark ? '#fbbf24' : '#d97706';
-      ctx.font = '11px sans-serif';
-      ctx.fillText('Tercera Ley de Kepler: T² = (4π² / (G·Ms)) · d³', centerX, centerY + 95);
-      ctx.fillText(`d = ³√( (G·Ms·T²) / (4π²) ) = 4,386 · 10⁸ km (2,93 UA)`, centerX, centerY + 115);
+      ctx.font = isCompact ? '9.5px sans-serif' : '11px sans-serif';
+      ctx.fillText('3ra Ley Kepler: T² = (4π²/(G·Ms))·d³', centerX, centerY + (isCompact ? 80 : 95));
+      ctx.fillText(isCompact ? 'd = 4,386·10⁸ km (2,93 UA)' : `d = ³√( (G·Ms·T²) / (4π²) ) = 4,386 · 10⁸ km (2,93 UA)`, centerX, centerY + (isCompact ? 98 : 115));
       ctx.restore();
     }
 
     // Telemetry HUD
     if (showHud) {
-      const hudW = 285;
-      const hudH = 175;
-      const hudX = width - hudW - 20;
-      const hudY = 20;
+      const hudW = isCompact ? width - 20 : 285;
+      const hudH = isCompact ? 150 : 175;
+      const hudX = isCompact ? 10 : width - hudW - 20;
+      const hudY = isCompact ? height - hudH - 8 : 20;
 
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.92)';
@@ -269,33 +300,29 @@ export const ExoplanetOrbitKeplerCanvas: React.FC<Props> = ({ config }) => {
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 12px sans-serif';
+      ctx.font = isCompact ? 'bold 11px sans-serif' : 'bold 12px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('Telemetría Orbital del Exoplaneta', hudX + 14, hudY + 22);
+      ctx.fillText('Telemetría Orbital del Exoplaneta', hudX + 12, hudY + 20);
 
-      ctx.font = '11px monospace';
+      ctx.font = isCompact ? '9.5px monospace' : '11px monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.fillText(`Período orbital T: ${periodYears.toFixed(1)} años`, hudX + 14, hudY + 44);
-      ctx.fillText(`Masa solar Ms: 2 · 10³⁰ kg`, hudX + 14, hudY + 64);
-      ctx.fillText(`Velocidad orbital: ${v_kms.toFixed(1)} km/s`, hudX + 14, hudY + 84);
+      ctx.fillText(`T: ${periodYears.toFixed(1)} años | Ms: 2·10³⁰ kg`, hudX + 12, hudY + 40);
+      ctx.fillText(`Velocidad orbital: ${v_kms.toFixed(1)} km/s`, hudX + 12, hudY + 58);
 
       ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-      ctx.font = 'bold 12px monospace';
-      ctx.fillText(`d = 4,386 · 10⁸ km (${d_AU.toFixed(2)} UA)`, hudX + 14, hudY + 112);
+      ctx.font = isCompact ? 'bold 10.5px monospace' : 'bold 12px monospace';
+      ctx.fillText(`d = 4,386 · 10⁸ km (${d_AU.toFixed(2)} UA)`, hudX + 12, hudY + 84);
 
       ctx.fillStyle = isDark ? '#10b981' : '#059669';
-      ctx.font = '10px sans-serif';
-      ctx.fillText('Respuesta canónica oficial: d = 4,386 · 10⁸ km', hudX + 14, hudY + 136);
-      ctx.fillText('Guía UTN FRBA: Pág. 18 y 42 (Problema 71)', hudX + 14, hudY + 152);
+      ctx.font = isCompact ? '9.5px sans-serif' : '10px sans-serif';
+      ctx.fillText('Respuesta oficial: d = 4,386 · 10⁸ km', hudX + 12, hudY + 108);
+      ctx.fillText('Guía UTN FRBA: Pág. 18 y 42 (Problema 71)', hudX + 12, hudY + 126);
       ctx.restore();
     }  }, [theme, isDark, periodYears, timeYears, omega, d_m, d_AU, v_kms, showHud, viewMode, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        <div className="absolute top-3 left-3 flex gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <button
             onClick={() => setViewMode((prev) => (prev === 'physical' ? 'dcl' : 'physical'))}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/90 dark:bg-neutral-800/90 text-slate-800 dark:text-neutral-100 shadow border border-slate-200 dark:border-neutral-700 hover:bg-slate-100 dark:hover:bg-neutral-700 transition-colors"
@@ -311,6 +338,10 @@ export const ExoplanetOrbitKeplerCanvas: React.FC<Props> = ({ config }) => {
             {showHud ? 'Ocultar Telemetría' : 'Mostrar Telemetría'}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
+
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl">

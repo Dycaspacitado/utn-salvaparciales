@@ -48,6 +48,11 @@ export const OPTICA_EXERCISES: Exercise[] = [
       objectDistance: 12,
       chamberDepth: 3,
     },
+    strategy: {
+      phenomenon: 'Propagación rectilínea de la luz a través de un orificio pequeño (cámara oscura); los rayos extremos forman dos triángulos semejantes con vértice en el orificio.',
+      referenceSystem: 'Eje óptico horizontal desde el árbol hacia el fondo de la cámara; objeto exterior a distancia $d = 12\\text{ m}$ y proyección interior a profundidad $d\' = 3\\text{ m}$.',
+      roadmap: 'Igualamos razones de semejanza $h\'/h = d\'/d$ $\\rightarrow$ despejamos $h\' = h\\,(d\'/d)$ $\\rightarrow$ verificamos inversión mediante $A = -d\'/d$.',
+    },
     glossary: [
       {
         symbol: 'h',
@@ -99,38 +104,34 @@ export const OPTICA_EXERCISES: Exercise[] = [
           {
             stepNumber: 1,
             title: 'Propagación Rectilínea de la Luz y Semejanza de Triángulos',
-            explanation: 'La luz emitida por cada punto del arbolito se propaga en línea recta en todas direcciones en un medio homogéneo e isótropo como el aire. Al interponer una pared opaca con un único orificio de reducidas dimensiones (cámara estenopeica), solo un cono infinitesimal de rayos proveniente de la cúspide del árbol y otro cono desde la base logran atravesarlo.',
+            explanation: 'Como la luz se propaga en línea recta, los rayos de la punta y la base del árbol se cruzan en el orificio y forman dos triángulos rectángulos semejantes (uno exterior de base $h$ y altura $d$, y otro interior de base $h\'$ y altura $d\'$):',
             formulaKatex: '\\frac{h\'}{h} = \\frac{d\'}{d}',
             didacticNotes: [
-              'El rayo que parte de la punta superior del árbol viaja en línea recta cruzando el orificio e impacta en la parte baja de la pared opuesta.',
-              'El rayo que parte de la base del árbol cruza el orificio y termina en la parte alta. Por eso, la imagen proyectada queda invertida arriba-abajo y derecha-izquierda.',
-              'Los dos triángulos formados por el objeto exterior con el vértice en el orificio y la imagen interior con el vértice en el orificio son triángulos semejantes por tener sus tres ángulos congruentes (opuestos por el vértice y rectos con el piso).'
+              'El rayo que parte de la punta superior del árbol cruza el orificio e impacta abajo en la pared opuesta; el de la base impacta arriba, invirtiendo la imagen.',
             ],
-            keyTakeaway: 'En una cámara oscura, la relación de tamaños es exactamente igual a la relación de distancias al orificio.'
+            keyTakeaway: 'En una cámara oscura, la razón de alturas iguala la razón de distancias al orificio.',
           },
           {
             stepNumber: 2,
-            title: 'Despeje y Sustitución Numérica del Tamaño de la Imagen (h\')',
-            explanation: 'Despejamos la altura proyectada h\' multiplicando la altura original del objeto por el cociente entre la profundidad de la cámara y la distancia al orificio:',
+            title: 'Despeje y Sustitución Numérica del Tamaño de la Imagen ($h\'$)',
+            explanation: 'Despejamos $h\'$ multiplicando la altura del árbol por el factor geométrico $d\'/d$:',
             formulaKatex: 'h\' = h \\cdot \\frac{d\'}{d}',
-            substitutionKatex: 'h\' = \\textcolor{#38bdf8}{1,8\\text{ m}} \\cdot \\frac{\\textcolor{#fbbf24}{3\\text{ m}}}{\\textcolor{#34d399}{12\\text{ m}}} = 1,8\\text{ m} \\cdot 0,25 = \\mathbf{\\textcolor{#38bdf8}{0,45\\text{ m}}} = \\mathbf{\\textcolor{#38bdf8}{45\\text{ cm}}}',
+            substitutionKatex: 'h\' = h \\cdot \\frac{d\'}{d} \\implies h\' = \\textcolor{#38bdf8}{1{,}8\\text{ m}} \\cdot \\frac{\\textcolor{#fbbf24}{3\\text{ m}}}{\\textcolor{#34d399}{12\\text{ m}}} = \\mathbf{\\textcolor{#38bdf8}{0{,}45\\text{ m}}} = \\mathbf{\\textcolor{#38bdf8}{45\\text{ cm}}}',
             resultKatex: 'h\' = 0,45\\text{ m} = 45\\text{ cm}',
             didacticNotes: [
-              'El factor de escala d\'/d = 3/12 = 1/4 = 0,25 indica que la imagen proyectada mide exactamente la cuarta parte del objeto original.',
-              'Si el cuarto oscuro fuese el doble de profundo (6 m), el tamaño se duplicaría a 90 cm manteniendo la misma distancia exterior.'
+              'El factor $d\'/d = 3/12 = 0{,}25$ indica que la imagen mide la cuarta parte del árbol real.',
             ],
-            keyTakeaway: 'El tamaño de la imagen formada sobre la pared opuesta es de 0,45 m (45 cm).'
+            keyTakeaway: 'El tamaño de la imagen formada sobre la pared opuesta es de 0,45 m (45 cm).',
           },
           {
             stepNumber: 3,
             title: 'Caracterización Física de la Imagen Proyectada',
-            explanation: 'Analizamos las propiedades ópticas de la imagen obtenida según la óptica geométrica (aproximación paraxial):',
-            formulaKatex: 'A = -\\frac{d\'}{d} = -\\frac{3\\text{ m}}{12\\text{ m}} = -0,25 \\implies \\text{Real, Invertida, Reducida a la cuarta parte}',
+            explanation: 'Clasificamos la imagen según la trayectoria física de los rayos que llegan a la pared:',
+            formulaKatex: 'A = -\\frac{d\'}{d} = -\\frac{3\\text{ m}}{12\\text{ m}} = -0{,}25 \\implies \\text{Real, Invertida y Reducida}',
             didacticNotes: [
-              'Es una imagen REAL porque está formada por rayos físicos de luz que efectivamente impactan e iluminan la superficie material de la pared opuesta (puede observarse directamente o fijarse fotográficamente).',
-              'Es INVERTIDA debido al cruce físico de trayectorias rectilíneas en el pequeño orificio estenopeico.'
+              'Es REAL porque los rayos físicos impactan e iluminan la pared opuesta, e INVERTIDA por el cruce rectilíneo en el orificio.',
             ],
-            keyTakeaway: 'La imagen proyectada es real, invertida y mide 45 cm.'
+            keyTakeaway: 'La imagen proyectada es real, invertida y mide 45 cm.',
           }
         ]
       }
@@ -227,6 +228,11 @@ export const OPTICA_EXERCISES: Exercise[] = [
       type: 'retro-reflector',
       initialAngleDeg: 35
     },
+    strategy: {
+      phenomenon: 'Doble reflexión especular en espejos planos ortogonales; aplicamos la ley de reflexión ($i = r$, pág. 2) en cada cara y sumamos las desviaciones angulares.',
+      referenceSystem: 'Ángulos de incidencia y reflexión medidos respecto de las normales $\\vec{N}_1$ y $\\vec{N}_2$ a los espejos $E$ y $E\'$, perpendiculares entre sí ($90^\\circ$).',
+      roadmap: 'Planteamos $\\alpha\' = \\alpha$ en $E$ $\\rightarrow$ por triángulo rectángulo hallamos $\\beta = 90^\\circ - \\alpha$ en $E\'$ $\\rightarrow$ sumamos $\\delta = \\delta_1 + \\delta_2 = 180^\\circ$.',
+    },
     glossary: [
       {
         symbol: '\\alpha',
@@ -277,50 +283,45 @@ export const OPTICA_EXERCISES: Exercise[] = [
         steps: [
           {
             stepNumber: 1,
-            title: 'Leyes de la Reflexión en el Primer Espejo (E)',
-            explanation: 'Consideremos un rayo luminoso que incide sobre el espejo horizontal E con un ángulo de incidencia $\\alpha$ respecto a la normal $\\vec{N}_1$. De acuerdo con la Primera y Segunda Ley de Snell-Descartes para la reflexión:',
+            title: 'Leyes de la Reflexión en el Primer Espejo ($E$)',
+            explanation: 'El rayo incide sobre el espejo $E$ con ángulo genérico $\\alpha$ respecto de la normal $\\vec{N}_1$. Por la ley de reflexión (pág. 2), rebota en el mismo plano con igual ángulo:',
             formulaKatex: "\\alpha' = \\alpha \\quad \\text{y el rayo reflejado yace en el mismo plano de incidencia}",
             didacticNotes: [
-              'El ángulo de reflexión α\' es idéntico al ángulo de incidencia α.',
-              'La desviación angular que sufre el rayo en este primer choque es δ₁ = 180° - 2α hacia el sentido de giro correspondiente.'
+              'El desvío angular en esta primera reflexión vale $\\delta_1 = 180^\\circ - 2\\alpha$.',
             ],
-            keyTakeaway: 'El rayo rebota en el primer espejo con un ángulo de reflexión exactamente igual a α.'
+            keyTakeaway: 'El rayo rebota en el primer espejo con ángulo exactamente igual a $\\alpha$.',
           },
           {
             stepNumber: 2,
-            title: "Geometría del Triángulo y Ángulo de Incidencia en el Segundo Espejo (E')",
-            explanation: "El espejo vertical E' es perpendicular al espejo horizontal E, lo que significa que sus rectas normales $\\vec{N}_1$ y $\\vec{N}_2$ son también mutuamente perpendiculares (forman un ángulo de 90° entre sí). Analizando el triángulo rectángulo que forman el rayo intermedio y las dos normales:",
+            title: "Ángulo de Incidencia en el Segundo Espejo ($E'$)",
+            explanation: "Como los espejos $E$ y $E'$ forman $90^\\circ$, sus normales $\\vec{N}_1$ y $\\vec{N}_2$ también son perpendiculares. En el triángulo rectángulo formado por el rayo intermedio y ambas normales:",
             formulaKatex: '\\alpha + \\beta = 90^\\circ \\implies \\beta = 90^\\circ - \\alpha',
             didacticNotes: [
-              'Al ser las normales ortogonales, el ángulo que el rayo reflejado forma con la normal del segundo espejo N₂ es el complemento exacto de α.',
-              'Por lo tanto, si α = 30°, entonces β = 60°; si α = 45°, β = 45°.'
+              'Para cualquier ángulo de entrada $\\alpha$, el ángulo de incidencia $\\beta$ en $E\'$ es su complemento exacto.',
             ],
-            keyTakeaway: 'El ángulo de incidencia en el segundo espejo es estrictamente complementario: β = 90° - α.'
+            keyTakeaway: 'El ángulo de incidencia en el segundo espejo es siempre $\\beta = 90^\\circ - \\alpha$.',
           },
           {
             stepNumber: 3,
-            title: "Leyes de la Reflexión en el Segundo Espejo (E') y Desviación Total",
-            explanation: "En el segundo espejo E', la ley de reflexión exige que el ángulo de reflexión sea $\\beta' = \\beta = 90^\\circ - \\alpha$. Calculamos ahora la desviación angular total $\\delta$ sufrida por el rayo como la suma de los desvíos angulares en cada reflexión:",
+            title: "Segunda Reflexión en $E'$ y Desviación Total",
+            explanation: "En $E'$ se repite la ley de reflexión ($\\beta' = \\beta$). Sumando las desviaciones angulares de ambos rebotes ($\\delta_1$ y $\\delta_2$) probamos el paralelismo:",
             formulaKatex: '\\delta = \\delta_1 + \\delta_2 = (180^\\circ - 2\\alpha) + (180^\\circ - 2\\beta)',
-            substitutionKatex: '\\delta = 360^\\circ - 2(\\textcolor{#38bdf8}{\\alpha} + \\textcolor{#fbbf24}{\\beta}) = 360^\\circ - 2(\\textcolor{#34d399}{90^\\circ}) = 360^\\circ - 180^\\circ = \\mathbf{\\textcolor{#c084fc}{180^\\circ}}',
+            substitutionKatex: '\\delta = 360^\\circ - 2(\\textcolor{#38bdf8}{\\alpha} + \\textcolor{#fbbf24}{\\beta}) \\implies \\delta = 360^\\circ - 2(\\textcolor{#34d399}{90^\\circ}) = \\mathbf{\\textcolor{#c084fc}{180^\\circ}}',
             resultKatex: '\\delta = 180^\\circ \\implies \\text{Rayo emergente antiparalelo}',
             didacticNotes: [
-              'Una desviación angular de 180° significa que el vector de propagación invierte exactamente su sentido: $\\vec{u}_{\\text{emergente}} = -\\vec{u}_{\\text{incidente}}$.',
-              'Al tener la misma dirección (rectas directrices paralelas) y sentido opuesto, son vectores antiparalelos, satisfaciendo formalmente la definición de paralelismo.'
+              'Una desviación neta de $180^\\circ$ invierte el sentido del rayo ($\\vec{u}_{\\text{emergente}} = -\\vec{u}_{\\text{incidente}}$), es decir, sale paralelo en sentido opuesto.',
             ],
-            keyTakeaway: 'La desviación neta es de 180° con independencia absoluta del ángulo de incidencia inicial α.'
+            keyTakeaway: 'La desviación total es $180^\\circ$ para cualquier ángulo $\\alpha$.',
           },
           {
             stepNumber: 4,
-            title: 'Demostración Vectorial Invariante (Formalismo con Coordenadas Cartesianas)',
-            explanation: "Ubicando el espejo E en el plano y = 0 (normal N₁ = (0, 1)) y el espejo E' en el plano x = 0 (normal N₂ = (1, 0)), un rayo incidente con vector unitario $\\vec{u} = (u_x, u_y)$ experimenta reflexiones sucesivas:",
+            title: 'Comprobación Vectorial en Ejes Cartesianos',
+            explanation: "Ubicando $E$ en $y = 0$ y $E'$ en $x = 0$, cada espejo invierte la componente normal de $\\vec{u} = (u_x, u_y)$:",
             formulaKatex: "\\vec{u}^{(1)} = (u_x, -u_y) \\quad \\xrightarrow{\\text{Reflexión en } E'} \\quad \\vec{u}^{(2)} = (-u_x, -u_y) = -\\vec{u}",
             didacticNotes: [
-              'La primera reflexión invierte el signo de la componente y (uy → -uy).',
-              'La segunda reflexión invierte el signo de la componente x (ux → -ux).',
-              'El vector final resultante es $\\vec{u}_{\\text{emergente}} = (-u_x, -u_y) = -\\vec{u}_{\\text{incidente}}$. Dos vectores de sentido opuesto son colineales y sus rectas soporte son rigurosamente paralelas.'
+              'La primera reflexión invierte $u_y$ y la segunda invierte $u_x$, obteniendo $-\\vec{u}$, colineal y paralelo al incidente.',
             ],
-            keyTakeaway: 'Queda demostrado rigurosamente por métodos geométrico y vectorial que el rayo emergente es paralelo al incidente.'
+            keyTakeaway: 'Queda demostrado por geometría y por vectores que el rayo emergente es paralelo al incidente.',
           }
         ]
       }
@@ -428,6 +429,11 @@ export const OPTICA_EXERCISES: Exercise[] = [
       treeDistBehindPerson: 1,
       treeHeightMeters: 3
     },
+    strategy: {
+      phenomenon: 'Reflexión en espejo plano; construimos la imagen virtual simétrica del árbol detrás del espejo ($x\' = -x$) y aplicamos semejanza de triángulos desde el ojo hasta la imagen.',
+      referenceSystem: 'Plano del espejo en $x = 0$; observador a $d_p = 2\\text{ m}$ delante y árbol de altura $H = 3\\text{ m}$ a $d_a = 3\\text{ m}$ delante (imagen virtual a $s\' = 3\\text{ m}$ detrás).',
+      roadmap: 'Ubicamos la imagen simétrica a $s\' = d_a$ $\\rightarrow$ sumamos la distancia ojo–imagen ($d_p + s\' = 5\\text{ m}$) $\\rightarrow$ despejamos $L_{\\text{mín}}$ por semejanza.',
+    },
     glossary: [
       {
         symbol: 'd_p',
@@ -486,55 +492,52 @@ export const OPTICA_EXERCISES: Exercise[] = [
         steps: [
           {
             stepNumber: 1,
-            title: 'Propiedades del Espejo Plano y Posición de la Imagen Virtual',
-            explanation: 'En un espejo plano ideal, la imagen de un objeto es virtual, derecha, del mismo tamaño y simétrica respecto al plano del espejo. Si el árbol se encuentra a una distancia total al espejo de $d_a = 2\\text{ m} + 1\\text{ m} = 3\\text{ m}$, su imagen virtual se forma a una profundidad simétrica:',
+            title: 'Posición de la Imagen Virtual en el Espejo Plano',
+            explanation: 'En un espejo plano, la imagen es virtual, derecha, de igual altura $H$ y simétrica respecto del espejo. Como el árbol está a $d_a = 2\\text{ m} + 1\\text{ m} = 3\\text{ m}$ delante, su imagen queda detrás a:',
             formulaKatex: "s' = d_a = d_p + d_{a/p} = 2\\text{ m} + 1\\text{ m} = 3\\text{ m} \\quad (\\text{detrás del espejo})",
             didacticNotes: [
-              'La imagen virtual no emite luz física, pero las prolongaciones de los rayos reflejados parecen converger desde un punto ubicado a 3 m detrás de la superficie del espejo.',
-              'La distancia total entre los ojos del observador (a 2 m delante) y la imagen virtual del árbol (a 3 m detrás) es D = 2 m + 3 m = 5 m.'
+              'La distancia total desde el ojo (a $2\\text{ m}$ delante) hasta la imagen virtual (a $3\\text{ m}$ detrás) es $D = 2\\text{ m} + 3\\text{ m} = 5\\text{ m}$.',
             ],
-            keyTakeaway: 'La imagen virtual del árbol mide 3 m de alto y se encuentra a 5 m de los ojos del observador.'
+            keyTakeaway: 'La imagen virtual mide 3 m y queda a 5 m de los ojos del observador.',
           },
           {
             stepNumber: 2,
-            title: 'Semejanza de Triángulos entre el Ojo, el Espejo y la Imagen Virtual',
-            explanation: 'Para que la persona vea simultáneamente la copa superior y la base inferior del árbol, los rayos extremos reflejados deben ingresar a la pupila del observador. Trazamos las líneas de visión desde el ojo hacia la cúspide y la base de la imagen virtual. El espejo intercepta este haz cónico visual a una distancia $d_p = 2\\text{ m}$ del ojo:',
+            title: 'Semejanza de Triángulos entre el Ojo, el Espejo y la Imagen',
+            explanation: 'Trazando las visuales desde el ojo hacia la copa y la base de la imagen virtual, el espejo intercepta el cono visual a distancia $d_p = 2\\text{ m}$:',
             formulaKatex: "\\frac{L_{\\text{mín}}}{H} = \\frac{d_p}{d_p + s'} = \\frac{d_p}{d_p + d_a}",
             didacticNotes: [
-              "Se forman dos triángulos semejantes: el triángulo pequeño con base en el espejo L_mín y altura d_p, y el triángulo grande con base en la imagen virtual H y altura total (d_p + s').",
-              'El cociente de proporcionalidad geométrica es d_p / (d_p + d_a) = 2 m / (2 m + 3 m) = 2/5 = 0,4.'
+              "Los dos triángulos semejantes tienen bases $L_{\\text{mín}}$ y $H$, y alturas $d_p$ y $d_p + s'$.",
+              'La razón de proporcionalidad vale $d_p / (d_p + d_a) = 2/5 = 0{,}4$.',
             ],
-            keyTakeaway: 'La relación entre la longitud del espejo y la altura del árbol es igual a la razón entre la distancia del ojo al espejo y la distancia del ojo a la imagen virtual.'
+            keyTakeaway: 'La razón entre espejo y árbol iguala la razón de distancias ojo–espejo y ojo–imagen.',
           },
           {
             stepNumber: 3,
-            title: 'Despeje y Sustitución Numérica de la Longitud Mínima (L_mín)',
-            explanation: 'Despejamos la longitud mínima requerida multiplicando la altura total del árbol H por la razón de semejanza:',
+            title: 'Despeje y Cálculo de la Longitud Mínima ($L_{\\text{mín}}$)',
+            explanation: 'Despejamos $L_{\\text{mín}}$ multiplicando la altura $H$ por la razón geométrica:',
             formulaKatex: 'L_{\\text{mín}} = H \\cdot \\left(\\frac{d_p}{d_p + d_a}\\right)',
-            substitutionKatex: 'L_{\\text{mín}} = (\\textcolor{#38bdf8}{3\\text{ m}}) \\cdot \\frac{\\textcolor{#fbbf24}{2\\text{ m}}}{\\textcolor{#fbbf24}{2\\text{ m}} + \\textcolor{#34d399}{3\\text{ m}}} = 3\\text{ m} \\cdot \\frac{2}{5} = 3\\text{ m} \\cdot 0,4 = \\mathbf{\\textcolor{#38bdf8}{1,2\\text{ m}}} = \\mathbf{\\textcolor{#38bdf8}{120\\text{ cm}}}',
+            substitutionKatex: 'L_{\\text{mín}} = H \\cdot \\frac{d_p}{d_p + d_a} \\implies L_{\\text{mín}} = (\\textcolor{#38bdf8}{3\\text{ m}}) \\cdot \\frac{\\textcolor{#fbbf24}{2\\text{ m}}}{\\textcolor{#fbbf24}{2\\text{ m}} + \\textcolor{#34d399}{3\\text{ m}}} = \\mathbf{\\textcolor{#38bdf8}{1{,}2\\text{ m}}}',
             resultKatex: 'L_{\\text{mín}} = 1,2\\text{ m} = 120\\text{ cm}',
             didacticNotes: [
-              'Coincide exactamente con la respuesta oficial de la cátedra UTN: h = 1,2 m.',
-              'Observe que esta longitud mínima es independiente de la altura a la que se encuentren los ojos de la persona sobre el piso; la altura de los ojos solo determina a qué altura vertical debe colgarse el espejo en la pared, pero no cuánto debe medir.'
+              'Esta longitud mínima no depende de a qué altura estén los ojos respecto del suelo (eso solo fija a qué altura colgar el espejo).',
             ],
-            keyTakeaway: 'El espejo debe medir como mínimo 1,2 m (120 cm) de longitud vertical.'
+            keyTakeaway: 'El espejo debe medir como mínimo 1,2 m (120 cm).',
           },
           {
             stepNumber: 4,
-            title: 'Ubicación Vertical del Espejo en la Pared (Cotas Inferior y Superior)',
-            explanation: 'Si consideramos que los ojos de la persona están a una altura típica $h_{\\text{ojo}} = 1{,}6\\text{ m}$ del suelo, calculamos las alturas de los bordes del espejo mediante interpolación lineal de los rayos extremos:',
-            formulaKatex: 'y_{\\text{borde superior}} = h_{\\text{ojo}} + \\frac{d_p}{d_p + d_a} (H - h_{\\text{ojo}}) = 1,6 + 0,4 \\cdot (3 - 1,6) = 2,16\\text{ m}',
+            title: 'Cotas Verticales de Montaje del Espejo (Comprobación)',
+            explanation: 'Si el ojo estuviera a $h_{\\text{ojo}} = 1{,}6\\text{ m}$ del piso, interpolamos las alturas de los bordes superior e inferior:',
+            formulaKatex: 'y_{\\text{sup}} = h_{\\text{ojo}} + \\frac{d_p}{d_p + d_a} (H - h_{\\text{ojo}}) = 1{,}6 + 0{,}4(3 - 1{,}6) = 2{,}16\\text{ m}',
             didacticNotes: [
-              'Para el borde inferior (rayo proveniente de la base del árbol y = 0): y_inf = 1,6 + 0,4 · (0 - 1,6) = 1,6 - 0,64 = 0,96 m.',
-              'La longitud vertical del espejo es entonces L = y_sup - y_inf = 2,16 m - 0,96 m = 1,20 m, comprobando la consistencia física total.'
+              'Para el borde inferior: $y_{\\text{inf}} = 1{,}6 + 0{,}4(0 - 1{,}6) = 0{,}96\\text{ m}$, verificando $y_{\\text{sup}} - y_{\\text{inf}} = 1{,}20\\text{ m}$.',
             ],
-            keyTakeaway: 'El espejo debe ubicarse entre 0,96 m y 2,16 m de altura sobre el suelo.'
+            keyTakeaway: 'El tamaño mínimo $1{,}2\\text{ m}$ se mantiene invariante cualquiera sea $h_{\\text{ojo}}$.',
           }
         ]
       }
     ],
     finalAnswer: {
-      text: 'La longitud mínima de espejo plano necesaria para que la persona pueda visualizar la imagen completa del árbol de 3 m de altura es L_mín = 1,2 m (120 cm). Esta dimensión resulta de la semejanza de triángulos entre el ojo del observador (a 2 m del espejo) y la imagen virtual del árbol (a 3 m detrás del espejo, distancia total 5 m).',
+      text: 'La longitud mínima de espejo plano necesaria para ver el árbol completo es $L_{\\text{mín}} = 1{,}2\\text{ m}$ (120 cm), obtenida por semejanza entre el ojo (a 2 m) y la imagen virtual del árbol (a 3 m detrás, total 5 m).',
       katex: 'L_{\\text{mín}} = 1,2\\text{ m} = 120\\text{ cm} \\quad \\left(h = 1,2\\text{ m}\\right)'
     },
     cátedra: "UTN FRBA - Cátedra Física I",
@@ -566,7 +569,7 @@ export const OPTICA_EXERCISES: Exercise[] = [
       {
         title: "Olvidar la posición intermedia del observador",
         mistakeType: "Error de Planteo",
-        explanation: "La distancia total del observador a la imagen del árbol es d_obs-espejo + d_árbol-espejo = 2 m + 3 m = 5 m.",
+        explanation: "La distancia total del observador a la imagen del árbol es $d_{\\text{obs-espejo}} + d_{\\text{árbol-espejo}} = 2\\text{ m} + 3\\text{ m} = 5\\text{ m}$.",
       },
     ],
     qaDiscussion: [
@@ -628,6 +631,11 @@ export const OPTICA_EXERCISES: Exercise[] = [
       objectDistance: 25,
       objectHeight: 5,
     },
+    strategy: {
+      phenomenon: 'Espejo esférico cóncavo paraxial que proyecta en pantalla; aplicamos la fórmula de Descartes $1/x + 1/x\' = 1/F$ y $F = R/2$ (págs. 2–3).',
+      referenceSystem: 'Eje $X^+$ hacia la luz incidente (zona real delante del espejo); objeto real $x = +25\\text{ cm}$ e imagen proyectada real $x\' = +100\\text{ cm}$.',
+      roadmap: 'Homogeneizamos unidades a $\\text{cm}$ $\\rightarrow$ despejamos $F$ de $1/x + 1/x\' = 1/F$ $\\rightarrow$ duplicamos $R = 2F$.',
+    },
     glossary: [
       {
         symbol: 'x',
@@ -678,46 +686,44 @@ export const OPTICA_EXERCISES: Exercise[] = [
         steps: [
           {
             stepNumber: 1,
-            title: 'Planteo de la Ecuación de los Focos Conjugados (Gauss)',
-            explanation: 'Para un espejo esférico en aproximación paraxial (pequeña abertura angular), la relación entre la posición del objeto (x), la posición de la imagen (x\') y la distancia focal (F) está dada por la ley de Descartes-Gauss:',
+            title: 'Planteo de la Ecuación de Descartes para Espejos',
+            explanation: 'En aproximación paraxial, relacionamos $x$, $x\'$ y $F$ mediante Descartes. Como la imagen se recoge en una pantalla física, es real ($x\' = +100\\text{ cm}$):',
             formulaKatex: '\\frac{1}{x} + \\frac{1}{x\'} = \\frac{1}{F}',
             didacticNotes: [
-              'Dado que la imagen se forma sobre una PANTALLA física, se trata indefectiblemente de una imagen REAL (los rayos convergen verdaderamente en ese plano). Por convención de signos, x\' = +100 cm.',
-              'El objeto es real, por lo tanto x = +25 cm.'
+              'Solo las imágenes reales ($x\' > 0$ en espejos) pueden enfocarse sobre una pantalla.',
             ],
-            keyTakeaway: 'Solo las imágenes reales pueden ser proyectadas y enfocadas en una pantalla material.'
+            keyTakeaway: 'Imagen en pantalla implica imagen real: $x\' = +100\\text{ cm}$.',
           },
           {
             stepNumber: 2,
-            title: 'Sustitución y Cálculo de la Abscisa Focal (F)',
-            explanation: 'Homogeneizamos las unidades a centímetros (1 m = 100 cm) y calculamos la suma de las inversas:',
-            formulaKatex: '\\frac{1}{F} = \\frac{1}{\\textcolor{#38bdf8}{25\\text{ cm}}} + \\frac{1}{\\textcolor{#38bdf8}{100\\text{ cm}}} = \\frac{4 + 1}{100\\text{ cm}} = \\frac{5}{100\\text{ cm}} = \\frac{1}{20\\text{ cm}}',
-            substitutionKatex: 'F = \\frac{100}{5}\\text{ cm} = \\mathbf{\\textcolor{#c084fc}{20\\text{ cm}}}',
+            title: 'Cálculo de la Distancia Focal ($F$)',
+            explanation: 'Pasamos $1\\text{ m} = 100\\text{ cm}$ para unificar unidades y despejamos $F$:',
+            formulaKatex: '\\frac{1}{F} = \\frac{1}{x} + \\frac{1}{x\'}',
+            substitutionKatex: '\\frac{1}{F} = \\frac{1}{\\textcolor{#38bdf8}{25\\text{ cm}}} + \\frac{1}{\\textcolor{#38bdf8}{100\\text{ cm}}} = \\frac{5}{100\\text{ cm}} \\implies F = \\mathbf{\\textcolor{#c084fc}{20\\text{ cm}}}',
             resultKatex: 'F = 20\\text{ cm}',
             didacticNotes: [
-              'Como F = +20 cm > 0, se ratifica algebraicamente que el espejo es CÓNCAVO (foco real situado delante del vértice).'
+              '$F = +20\\text{ cm} > 0$ confirma que el espejo es cóncavo.',
             ],
-            keyTakeaway: 'La distancia focal del espejo es de 20 cm.'
+            keyTakeaway: 'La distancia focal del espejo es de 20 cm.',
           }
         ]
       },
       {
         letter: 'b',
-        title: 'Determinación del Radio de Curvatura del Espejo (R)',
+        title: 'Determinación del Radio de Curvatura del Espejo ($R$)',
         questionPrompt: 'Determine el radio de curvatura del mismo.',
         steps: [
           {
             stepNumber: 1,
-            title: 'Relación Geométrica entre Radio de Curvatura y Distancia Focal',
-            explanation: 'Para espejos esféricos de pequeña abertura respecto a su radio (condición de Gauss o rayos paraxiales cercanos al eje óptico), el foco principal se ubica exactamente en el punto medio entre el vértice y el centro de curvatura C:',
+            title: 'Relación entre Radio de Curvatura y Foco',
+            explanation: 'Para casquetes esféricos paraxiales, el foco está a mitad de camino entre el vértice y el centro de curvatura:',
             formulaKatex: 'F = \\frac{R}{2} \\implies R = 2 \\cdot F',
-            substitutionKatex: 'R = 2 \\cdot (\\textcolor{#c084fc}{20\\text{ cm}}) = \\mathbf{\\textcolor{#c084fc}{40\\text{ cm}}}',
+            substitutionKatex: 'R = 2 \\cdot F \\implies R = 2 \\cdot (\\textcolor{#c084fc}{20\\text{ cm}}) = \\mathbf{\\textcolor{#c084fc}{40\\text{ cm}}}',
             resultKatex: 'R = 40\\text{ cm}',
             didacticNotes: [
-              'El centro de curvatura C se encuentra a 40 cm del vértice.',
-              'Nótese que la flor está a x = 25 cm, es decir, entre el foco (20 cm) y el centro de curvatura (40 cm). La teoría predice que todo objeto colocado entre F y C produce una imagen real, invertida y aumentada situada más allá de C (x\' > 40 cm), lo cual concuerda con x\' = 100 cm.'
+              'La flor ($25\\text{ cm}$) está entre $F = 20\\text{ cm}$ y $R = 40\\text{ cm}$, por eso da imagen real, invertida y aumentada en $x\' = 100\\text{ cm}$.',
             ],
-            keyTakeaway: 'El radio de curvatura del espejo cóncavo es R = 40 cm.'
+            keyTakeaway: 'El radio de curvatura del espejo cóncavo es $R = 40\\text{ cm}$.',
           }
         ]
       }
@@ -826,6 +832,11 @@ export const OPTICA_EXERCISES: Exercise[] = [
       objectDistance: 20,
       objectHeight: 3,
     },
+    strategy: {
+      phenomenon: 'Reflexión en espejo esférico cóncavo con el objeto entre el foco y el vértice ($x < F$).',
+      referenceSystem: 'Eje óptico con $X^+$ hacia la luz incidente (zona real delante del espejo): $F > 0$, $x > 0$, y $x\' < 0$ detrás del espejo.',
+      roadmap: 'Calcular $F = R/2$; despejar $x\'$ con la ecuación de Gauss; evaluar $A = -x\'/x$ para determinar aumento, orientación y carácter virtual.',
+    },
     glossary: [
       {
         symbol: 'R',
@@ -893,24 +904,24 @@ export const OPTICA_EXERCISES: Exercise[] = [
           {
             stepNumber: 1,
             title: 'Determinación de la Distancia Focal (F)',
-            explanation: 'Los espejos de aumento utilizados para tocador, afeitado o maquillaje son esféricos cóncavos, por lo que su distancia focal es positiva e igual a la mitad del radio de curvatura:',
+            explanation: 'Un espejo de aumento es cóncavo, así que su foco es real ($F > 0$) e igual a la mitad del radio de curvatura:',
             formulaKatex: 'F = \\frac{R}{2} = \\frac{60\\text{ cm}}{2} = +30\\text{ cm}',
             didacticNotes: [
-              'Como el objeto se coloca a x = 20 cm, se cumple que x < F (el objeto está entre el foco y el vértice del espejo).'
+              'Como $x = 20\\text{ cm} < F$, el objeto queda entre el foco y el vértice del espejo.'
             ],
-            keyTakeaway: 'F = +30 cm define la distancia focal del espejo cóncavo.'
+            keyTakeaway: '$F = +30\\text{ cm}$ define la distancia focal del espejo cóncavo.'
           },
           {
             stepNumber: 2,
-            title: 'Cálculo de la Posición Imagen (x\') mediante Gauss',
-            explanation: 'Aplicamos la ecuación fundamental de los espejos esféricos para despejar 1/x\':',
+            title: 'Cálculo de la Posición Imagen ($x\'$) mediante Gauss',
+            explanation: 'Despejamos $1/x\'$ de la ecuación de Gauss para ubicar la imagen:',
             formulaKatex: '\\frac{1}{x} + \\frac{1}{x\'} = \\frac{1}{F} \\implies \\frac{1}{x\'} = \\frac{1}{F} - \\frac{1}{x}',
             substitutionKatex: '\\frac{1}{x\'} = \\frac{1}{\\textcolor{#c084fc}{30\\text{ cm}}} - \\frac{1}{\\textcolor{#38bdf8}{20\\text{ cm}}} = \\frac{2 - 3}{60\\text{ cm}} = -\\frac{1}{60\\text{ cm}} \\implies \\mathbf{\\textcolor{#38bdf8}{x\' = -60\\text{ cm}}}',
             resultKatex: 'x\' = -60\\text{ cm}',
             didacticNotes: [
-              'El signo negativo (x\' = -60 cm < 0) es crucial: indica que la imagen se forma detrás del espejo. Los rayos reflejados divergen y el ojo percibe la intersección de sus prolongaciones rectilíneas.'
+              'El signo negativo ($x\' = -60\\text{ cm} < 0$) indica que la imagen se forma detrás del espejo por prolongación de los rayos reflejados divergentes.'
             ],
-            keyTakeaway: 'x\' = -60 cm demuestra que la imagen es virtual y se ubica 60 cm detrás del espejo.'
+            keyTakeaway: '$x\' = -60\\text{ cm}$ demuestra que la imagen es virtual y se ubica $60\\text{ cm}$ detrás del espejo.'
           }
         ]
       },
@@ -922,15 +933,15 @@ export const OPTICA_EXERCISES: Exercise[] = [
           {
             stepNumber: 1,
             title: 'Fórmula del Aumento Lateral Transversal',
-            explanation: 'El aumento lateral A relaciona las alturas de la imagen y del objeto con sus respectivas distancias al vértice del espejo:',
+            explanation: 'Relacionamos las distancias al vértice con el aumento lateral $A$:',
             formulaKatex: 'A = -\\frac{x\'}{x}',
             substitutionKatex: 'A = -\\frac{(\\textcolor{#38bdf8}{-60\\text{ cm}})}{\\textcolor{#38bdf8}{20\\text{ cm}}} = \\mathbf{\\textcolor{#c084fc}{+3}}',
             resultKatex: 'A = +3',
             didacticNotes: [
-              'El signo positivo (A = +3 > 0) certifica que la imagen es DERECHA (con la misma orientación vertical que el objeto).',
-              'El módulo |A| = 3 indica que todas las dimensiones visuales se triplican: h\' = A · h = 3 · (3 cm) = +9 cm.'
+              'Como $A = +3 > 0$, la imagen es DERECHA (misma orientación que el objeto).',
+              'Su módulo $|A| = 3$ triplica el tamaño: $h\' = A \\cdot h = 3 \\cdot 3\\text{ cm} = +9\\text{ cm}$.'
             ],
-            keyTakeaway: 'El aumento es A = +3, por lo que la imagen se agranda 3 veces y es derecha.'
+            keyTakeaway: 'El aumento es $A = +3$, por lo que la imagen se agranda 3 veces y es derecha.'
           }
         ]
       },
@@ -942,14 +953,14 @@ export const OPTICA_EXERCISES: Exercise[] = [
           {
             stepNumber: 1,
             title: 'Caracterización Física y Justificación Óptica',
-            explanation: 'A partir de los signos y valores calculados (x\' = -60 cm, A = +3, h\' = +9 cm), se describe la imagen:',
+            explanation: 'Interpretamos los signos de $x\' = -60\\text{ cm}$, $A = +3$ y $h\' = +9\\text{ cm}$:',
             formulaKatex: '\\begin{cases} x\' < 0 \\implies \\mathbf{\\text{Virtual}} \\\\ A > 0 \\implies \\mathbf{\\text{Derecha}} \\\\ |A| > 1 \\implies \\mathbf{\\text{Mayor (triplicada)}} \\end{cases}',
             didacticNotes: [
-              '1. VIRTUAL: No puede proyectarse sobre una pantalla porque se forma detrás del espejo por la intersección de las prolongaciones de los rayos reflejados divergentes.',
-              '2. DERECHA: No aparece cabeza abajo; mantiene la orientación erecta de la persona, indispensable para maquillarse o afeitarse.',
-              '3. DE MAYOR TAMAÑO: Triplica el tamaño de la imagen respecto del objeto (aumento lateral: de 3 cm pasa a 9 cm), facilitando la visión de detalles finos en la piel.'
+              '1. VIRTUAL ($x\' < 0$): no puede proyectarse en pantalla porque se forma detrás del espejo por prolongación de rayos divergentes.',
+              '2. DERECHA ($A > 0$): conserva la orientación vertical del rostro.',
+              '3. MAYOR ($|A| = 3$): triplica la altura del objeto (de $3\\text{ cm}$ pasa a $9\\text{ cm}$).'
             ],
-            keyTakeaway: 'La imagen es virtual, derecha, de mayor tamaño (3 veces más grande) y situada a 60 cm detrás del espejo.'
+            keyTakeaway: 'La imagen es virtual, derecha, de mayor tamaño (3 veces) y ubicada a $60\\text{ cm}$ detrás del espejo.'
           }
         ]
       }
@@ -1061,6 +1072,11 @@ c) ¿Cuál será la altura de la imagen?`,
       objectDistance: 6,
       objectHeight: 3,
     },
+    strategy: {
+      phenomenon: 'Reflexión en espejo esférico formando una imagen virtual ($x\' < 0$) más cercana al vértice que el objeto.',
+      referenceSystem: 'Eje óptico con $X^+$ delante del espejo: $x = +6\\text{ cm}$ y $x\' = -4\\text{ cm}$ detrás de la cara reflectora.',
+      roadmap: 'Hallar $F$ con Gauss para clasificar el espejo por su signo; calcular $R = 2F$ y la altura imagen $y\' = A \\cdot h$.',
+    },
     glossary: [
       {
         symbol: 'x',
@@ -1120,14 +1136,14 @@ c) ¿Cuál será la altura de la imagen?`,
           {
             stepNumber: 1,
             title: 'Cálculo de la Distancia Focal por la Ecuación de Gauss',
-            explanation: 'Aplicamos la ley de Descartes-Gauss para despejar la distancia focal F con x = +6 cm y x\' = -4 cm (detrás del espejo):',
+            explanation: 'Con $x = +6\\text{ cm}$ y $x\' = -4\\text{ cm}$ (imagen virtual detrás del espejo), despejamos $F$ de Gauss:',
             formulaKatex: '\\frac{1}{F} = \\frac{1}{x} + \\frac{1}{x\'} = \\frac{1}{6\\text{ cm}} + \\frac{1}{-4\\text{ cm}} = \\frac{2 - 3}{12\\text{ cm}} = -\\frac{1}{12\\text{ cm}}',
             resultKatex: 'F = -12\\text{ cm}',
             didacticNotes: [
-              'Al resultar la distancia focal negativa (F < 0), el foco se ubica detrás del espejo (foco virtual).',
-              'Por definición fundamental de la óptica geométrica, un espejo con foco virtual es indefectiblemente un ESPEJO CONVEXO.'
+              'Al dar $F < 0$, el foco queda detrás de la cara reflectora (foco virtual).',
+              'Todo espejo esférico con foco virtual ($F < 0$) es un ESPEJO CONVEXO.'
             ],
-            keyTakeaway: 'El espejo es CONVEXO porque su distancia focal es negativa (F = -12 cm).'
+            keyTakeaway: 'El espejo es CONVEXO porque su distancia focal resulta negativa ($F = -12\\text{ cm}$).'
           }
         ]
       },
@@ -1139,32 +1155,32 @@ c) ¿Cuál será la altura de la imagen?`,
           {
             stepNumber: 1,
             title: 'Relación entre Radio y Distancia Focal',
-            explanation: 'Para superficies esféricas en aproximación paraxial, el radio de curvatura es el doble de la distancia focal:',
+            explanation: 'En aproximación paraxial, el radio de curvatura es el doble de la distancia focal:',
             formulaKatex: 'R = 2 \\cdot F = 2 \\cdot (-12\\text{ cm}) = -24\\text{ cm}',
             resultKatex: 'R = -24\\text{ cm}',
             didacticNotes: [
-              'El signo negativo indica que el centro de curvatura C está ubicado detrás de la cara reflectora.'
+              'El signo negativo ubica al centro de curvatura $C$ detrás de la superficie reflectora.'
             ],
-            keyTakeaway: 'El radio de curvatura es R = -24 cm.'
+            keyTakeaway: 'El radio de curvatura es $R = -24\\text{ cm}$.'
           }
         ]
       },
       {
         letter: 'c',
-        title: 'Cálculo de la Altura de la Imagen (y\')',
+        title: 'Cálculo de la Altura de la Imagen ($y\'$)',
         questionPrompt: '¿Cuál será la altura de la imagen?',
         steps: [
           {
             stepNumber: 1,
             title: 'Aumento Lateral y Altura Final',
-            explanation: 'Calculamos el aumento lateral A y lo multiplicamos por la altura del objeto h = 3 cm:',
+            explanation: 'Calculamos el aumento $A = -x\'/x$ y multiplicamos por $h = 3\\text{ cm}$:',
             formulaKatex: 'A = -\\frac{x\'}{x} = -\\frac{-4\\text{ cm}}{6\\text{ cm}} = +\\frac{2}{3}',
-            substitutionKatex: 'y\' = A \\cdot h = \\left(+\\frac{2}{3}\\right) \\cdot (3\\text{ cm}) = \\mathbf{\\textcolor{#38bdf8}{+2\\text{ cm}}}',
+            substitutionKatex: 'y\' = A \\cdot h \\implies y\' = \\left(+\\frac{2}{3}\\right) \\cdot (3\\text{ cm}) = \\mathbf{\\textcolor{#38bdf8}{+2\\text{ cm}}}',
             resultKatex: 'y\' = 2\\text{ cm}',
             didacticNotes: [
-              'La imagen es DERECHA (A > 0), VIRTUAL (x\' < 0) y MENOR que el objeto (y\' = 2 cm < 3 cm), comportamiento característico de todo espejo convexo.'
+              'La imagen es DERECHA ($A > 0$), VIRTUAL ($x\' < 0$) y MENOR ($y\' = 2\\text{ cm} < 3\\text{ cm}$), rasgo típico del espejo convexo.'
             ],
-            keyTakeaway: 'La altura de la imagen es y\' = 2 cm.'
+            keyTakeaway: 'La altura de la imagen es $y\' = 2\\text{ cm}$.'
           }
         ]
       }
@@ -1263,6 +1279,11 @@ c) ¿Cuál será la altura de la imagen?`,
       cVacuum: 3.0e8,
       speedInMedium: 1.24e8,
     },
+    strategy: {
+      phenomenon: 'Propagación de la luz en un medio dieléctrico homogéneo e isótropo (diamante).',
+      referenceSystem: 'Velocidad de propagación en el vacío $c = 3{,}00 \\cdot 10^8\\text{ m/s}$ tomada como referencia adimensional para $n = c/v$.',
+      roadmap: 'Plantear la definición de índice de refracción absoluto $n = c/v$, despejar $v$ y reemplazar con $n = 2{,}42$.',
+    },
     sections: [
       {
         letter: 'a',
@@ -1272,43 +1293,43 @@ c) ¿Cuál será la altura de la imagen?`,
           {
             stepNumber: 1,
             title: 'Verificación de Hipótesis y Definición de Índice de Refracción',
-            explanation: 'De acuerdo con el Resumen Canónico de Física I de la UTN FRBA (Página 2), el índice de refracción absoluto de un medio transparente se define como el cociente entre la velocidad de la luz en el vacío ($c$) y su velocidad de fase en dicho medio ($v$):',
+            explanation: 'El índice de refracción absoluto de un medio transparente se define (definición evaluada en la guía, complementaria a la ley de Snell de la página 2 del Resumen) como el cociente entre $c$ y la velocidad de fase $v$ en el medio:',
             formulaKatex: 'n = \\frac{c}{v}',
             didacticNotes: [
-              'El índice n es una magnitud adimensional siempre mayor o igual a 1 (n >= 1) en medios pasivos ordinarios.',
-              'A mayor índice de refracción n, mayor es la refringencia del medio y menor es la velocidad de propagación v.'
+              'El índice $n$ es adimensional y siempre cumple $n \\ge 1$ en medios transparentes ordinarios.',
+              'A mayor índice $n$, mayor frenado óptico de la onda.'
             ]
           },
           {
             stepNumber: 2,
             title: 'Despeje Analítico de la Velocidad de Propagación',
-            explanation: 'Multiplicando miembro a miembro por $v$ y dividiendo por el índice $n$, obtenemos la expresión canónica para la velocidad de la luz en el seno del diamante:',
+            explanation: 'Despejamos $v$ de la definición antes de reemplazar datos:',
             formulaKatex: 'v = \\frac{c}{n}',
             didacticNotes: [
-              'En los exámenes de cátedra, siempre se debe mostrar el despeje literal antes de sustituir valores numéricos.'
+              'En parciales de cátedra conviene dejar explícito el despeje simbólico previo al reemplazo.'
             ]
           },
           {
             stepNumber: 3,
-            title: 'Técnica de Examen: Invarianza de Frecuencia y Compresión de Onda',
-            explanation: 'Cuando una onda electromagnética penetra en el diamante desde el vacío o aire, la frecuencia temporal $f$ impuesta por la fuente luminosa se mantiene RIGUROSAMENTE CONSTANTE. Lo que disminuye proporcionalmente a la velocidad es la longitud de onda espacial:',
+            title: 'Invarianza de la Frecuencia y Compresión de Longitud de Onda',
+            explanation: 'Al pasar del vacío al diamante, la frecuencia $f$ queda fijada por la fuente; lo que se acorta en el medio es la longitud de onda:',
             formulaKatex: '\\lambda_n = \\frac{\\lambda_0}{n} \\implies v = \\lambda_n \\cdot f = \\frac{\\lambda_0}{n} \\cdot f = \\frac{c}{n}',
-            keyTakeaway: 'La frecuencia no cambia con el medio, pero la longitud de onda en el diamante se comprime a 1/2,42 = 41,3% de su valor en el vacío.'
+            keyTakeaway: 'La frecuencia $f$ es invariante, mientras $\\lambda$ en el diamante cae a $1/2{,}42 = 41{,}3\\%$ de $\\lambda_0$.'
           },
           {
             stepNumber: 4,
             title: 'Sustitución Numérica y Unidades en el SI',
-            explanation: 'Sustituyendo los valores canónicos $c = 3{,}00 \\cdot 10^8\\text{ m/s}$ y $n = 2{,}42$:',
-            formulaKatex: 'v = \\frac{3{,}00 \\cdot 10^8\\text{ m/s}}{2{,}42}',
-            substitutionKatex: 'v = 1{,}239669 \\cdot 10^8\\text{ m/s}',
+            explanation: 'Reemplazamos $c = 3{,}00 \\cdot 10^8\\text{ m/s}$ y $n = 2{,}42$:',
+            formulaKatex: 'v = \\frac{c}{n}',
+            substitutionKatex: 'v = \\frac{3{,}00 \\cdot 10^8\\text{ m/s}}{2{,}42} \\implies v \\approx 1{,}24 \\cdot 10^8\\text{ m/s}',
             resultKatex: 'v \\approx 1{,}24 \\cdot 10^8\\text{ m/s}'
           },
           {
             stepNumber: 5,
             title: 'Comprobación Cruzada contra la Guía Oficial UTN',
-            explanation: 'El valor obtenido $1{,}24 \\cdot 10^8\\text{ m/s}$ coincide de forma exacta con la respuesta tabulada en la Guía Oficial de Problemas de Óptica de la cátedra de Física I de la UTN FRBA: "7- v = 1,24 . 10^8 m/s".',
+            explanation: 'El resultado coincide con la respuesta oficial de la Guía de Problemas de Óptica (UTN FRBA): "$7\\text{-}\\; v = 1{,}24 \\cdot 10^8\\text{ m/s}$".',
             formulaKatex: 'v = 1{,}24 \\cdot 10^8\\text{ m/s}',
-            keyTakeaway: 'Validación canónica 100% exitosa conforme a la respuesta oficial de cátedra.'
+            keyTakeaway: 'Validación exitosa conforme al resultado oficial.'
           }
         ]
       }
@@ -1353,9 +1374,9 @@ c) ¿Cuál será la altura de la imagen?`,
       text: 'En los exámenes parciales de UTN FRBA, recuerda siempre escribir la definición canónica $n = c/v$ antes de sustituir los números. No olvides colocar las unidades del SI ($10^8\\text{ m/s}$) para no perder décimas de calificación.'
     },
     referenceFormula: {
-      formula: 'v = \\frac{c}{n}',
-      title: 'Definición Canónica del Índice de Refracción Absoluto',
-      canonPage: 'Página 2 de 37',
+      formula: 'n = \\frac{c}{v} \\implies v = \\frac{c}{n}',
+      title: 'Definición de Índice de Refracción Absoluto (evaluada en Guía, no recuadrada en Resumen)',
+      canonPage: 'Definición de índice absoluto evaluada en Guía (no recuadrada en pág. 2 del Resumen)',
       canonDoc: 'Resumen de Cátedra Física I UTN FRBA (V.4)'
     },
     examTraps: [
@@ -1448,6 +1469,11 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
       nViolet: 1.53,
       initialIncidentAngleDeg: 41.0
     },
+    strategy: {
+      phenomenon: 'Refracción con dispersión cromática y reflexión total interna en la interfaz vidrio-aire ($n_1 > n_2$).',
+      referenceSystem: 'Ángulos medidos respecto de la recta normal a la dióptra; medio incidente vidrio ($n_1$) y medio emergente aire ($n_2 = 1$).',
+      roadmap: 'Hallar el ángulo límite $\\theta_L = \\arcsin(1/n)$ para rojo y violeta; comparar el ángulo incidente $\\theta_i = 41^\\circ$ con cada $\\theta_L$.',
+    },
     glossary: [
       {
         symbol: 'n_{\\text{rojo}}',
@@ -1499,39 +1525,39 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
           {
             stepNumber: 1,
             title: 'Fundamento Físico del Ángulo Crítico o Límite',
-            explanation: 'La reflexión total interna ocurre cuando la luz viaja desde un medio ópticamente más denso ($n_1$) hacia uno menos denso ($n_2 < n_1$). El ángulo límite $\\theta_L$ es el ángulo de incidencia para el cual el rayo refractado emerge rasante a la superficie, es decir, con un ángulo de refracción $\\theta_2 = 90^\\circ$:',
+            explanation: 'La reflexión total ocurre al pasar de un medio más refringente ($n_1$) a otro menos refringente ($n_2 < n_1$). El ángulo límite $\\theta_L$ corresponde al rayo refractado rasante ($\\theta_2 = 90^\\circ$):',
             formulaKatex: 'n_1 \\cdot \\sin(\\theta_L) = n_2 \\cdot \\sin(90^\\circ) \\implies \\sin(\\theta_L) = \\frac{n_2}{n_1} = \\frac{1}{n_1}',
             didacticNotes: [
-              'Para cualquier ángulo de incidencia $\\theta_i > \\theta_L$, el seno del ángulo refractado superaría 1, lo cual no tiene solución real en óptica geométrica clásica: no hay onda transmitida y el 100% de la energía se refleja dentro del vidrio.',
-              'Dado que $n_{\\text{violeta}} > n_{\\text{rojo}}$, el ángulo límite del violeta resultará menor que el del rojo.'
+              'Si $\\theta_i > \\theta_L$, Snell no admite solución real y toda la energía incidente se refleja dentro del vidrio.',
+              'Como $n_{\\text{violeta}} > n_{\\text{rojo}}$, el violeta tiene menor ángulo límite.'
             ],
-            keyTakeaway: 'El seno del ángulo límite es inversamente proporcional al índice de refracción del medio.'
+            keyTakeaway: 'El seno del ángulo límite es inversamente proporcional al índice de refracción.'
           },
           {
             stepNumber: 2,
             title: 'Cálculo del Ángulo Límite para el Rayo Rojo',
-            explanation: 'Sustituimos $n_{\\text{rojo}} = 1{,}51$ y $n_{\\text{aire}} = 1{,}00$:',
-            formulaKatex: '\\sin(\\theta_{L,\\text{rojo}}) = \\frac{1{,}00}{1{,}51} \\approx 0{,}66225',
-            substitutionKatex: '\\theta_{L,\\text{rojo}} = \\arcsin(0{,}66225) \\approx \\textcolor{#f87171}{\\mathbf{41{,}47^\\circ}} \\quad (41^\\circ 28\')',
+            explanation: 'Reemplazamos $n_{\\text{rojo}} = 1{,}51$ y $n_{\\text{aire}} = 1{,}00$:',
+            formulaKatex: '\\sin(\\theta_{L,\\text{rojo}}) = \\frac{1}{n_{\\text{rojo}}}',
+            substitutionKatex: '\\sin(\\theta_{L,\\text{rojo}}) = \\frac{1{,}00}{1{,}51} \\approx 0{,}66225 \\implies \\theta_{L,\\text{rojo}} = \\arcsin(0{,}66225) \\approx \\textcolor{#f87171}{\\mathbf{41{,}47^\\circ}}',
             resultKatex: '\\theta_{L,\\text{rojo}} = 41{,}47^\\circ',
             didacticNotes: [
-              'El ángulo crítico para la luz roja es de 41,47° (o 41° 28\').',
-              'Coincide exactamente con la respuesta oficial del departamento de física: i_L rojo = 41,47°.'
+              'Equivale a $41^\\circ 28\'$.',
+              'Coincide con la respuesta oficial de la guía: $i_{L,\\text{rojo}} = 41{,}47^\\circ$.'
             ],
-            keyTakeaway: 'El rayo rojo se refleja totalmente para ángulos de incidencia mayores a 41,47°.'
+            keyTakeaway: 'El rayo rojo se refleja totalmente para incidencias mayores a $41{,}47^\\circ$.'
           },
           {
             stepNumber: 3,
             title: 'Cálculo del Ángulo Límite para el Rayo Violeta',
-            explanation: 'Sustituimos $n_{\\text{violeta}} = 1{,}53$ y $n_{\\text{aire}} = 1{,}00$:',
-            formulaKatex: '\\sin(\\theta_{L,\\text{violeta}}) = \\frac{1{,}00}{1{,}53} \\approx 0{,}65359',
-            substitutionKatex: '\\theta_{L,\\text{violeta}} = \\arcsin(0{,}65359) \\approx \\textcolor{#c084fc}{\\mathbf{40{,}81^\\circ}} \\quad (40^\\circ 49\')',
+            explanation: 'Reemplazamos $n_{\\text{violeta}} = 1{,}53$ y $n_{\\text{aire}} = 1{,}00$:',
+            formulaKatex: '\\sin(\\theta_{L,\\text{violeta}}) = \\frac{1}{n_{\\text{violeta}}}',
+            substitutionKatex: '\\sin(\\theta_{L,\\text{violeta}}) = \\frac{1{,}00}{1{,}53} \\approx 0{,}65359 \\implies \\theta_{L,\\text{violeta}} = \\arcsin(0{,}65359) \\approx \\textcolor{#c084fc}{\\mathbf{40{,}81^\\circ}}',
             resultKatex: '\\theta_{L,\\text{violeta}} = 40{,}81^\\circ',
             didacticNotes: [
-              'El ángulo crítico para la luz violeta es de 40,81° (o 40° 49\').',
-              'Coincide con la respuesta oficial de la guía: i_L violeta = 40,81°.'
+              'Equivale a $40^\\circ 49\'$.',
+              'Coincide con la respuesta oficial de la guía: $i_{L,\\text{violeta}} = 40{,}81^\\circ$.'
             ],
-            keyTakeaway: 'El violeta alcanza la reflexión total antes que el rojo debido a su mayor índice refractivo.'
+            keyTakeaway: 'El violeta alcanza reflexión total antes que el rojo por su mayor índice.'
           }
         ]
       },
@@ -1543,39 +1569,37 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
           {
             stepNumber: 1,
             title: 'Comparación del Ángulo de Incidencia con los Ángulos Límites',
-            explanation: 'La luz blanca está compuesta por una superposición continua de ondas electromagnéticas de distintas frecuencias (desde el rojo hasta el violeta). Evaluamos la condición de $\\theta_i = 41^\\circ$ frente a los dos límites calculados:',
+            explanation: 'La luz blanca superpone longitudes de onda desde el rojo hasta el violeta. Comparamos $\\theta_i = 41^\\circ$ con ambos ángulos críticos:',
             formulaKatex: '\\theta_{L,\\text{violeta}} = 40{,}81^\\circ < \\theta_i = 41^\\circ < \\theta_{L,\\text{rojo}} = 41{,}47^\\circ',
             didacticNotes: [
-              'El ángulo de 41° se ubica justo en el intervalo intermedio entre ambos ángulos críticos.',
-              'Esto generará un comportamiento disímil según la frecuencia de cada rayo del espectro.'
+              'Como $41^\\circ$ cae entre ambos ángulos críticos, rojo y violeta se comportan distinto al llegar a la interfaz.'
             ],
-            keyTakeaway: 'El ángulo de 41° supera el límite del violeta pero no alcanza el límite del rojo.'
+            keyTakeaway: 'El ángulo de $41^\\circ$ supera el límite del violeta pero no alcanza el del rojo.'
           },
           {
             stepNumber: 2,
             title: 'Reflexión Total de las Componentes Azules y Violetas',
-            explanation: 'Para la radiación violeta, el ángulo de incidencia supera su ángulo límite ($\\theta_i = 41^\\circ > 40{,}81^\\circ$). Por lo tanto, el rayo violeta sufre REFLEXIÓN TOTAL INTERNA:',
+            explanation: 'Para el violeta, $\\theta_i = 41^\\circ > 40{,}81^\\circ$: no hay rayo transmitido y sufre REFLEXIÓN TOTAL INTERNA:',
             formulaKatex: '\\theta_i > \\theta_{L,\\text{violeta}} \\implies \\text{Reflexión Total Interna (TIR)}',
             substitutionKatex: '\\theta_r = \\theta_i = \\textcolor{#c084fc}{\\mathbf{41^\\circ}} \\quad [\\text{hacia el interior del vidrio}]',
             resultKatex: '\\text{Violeta: Reflexión total a } 41^\\circ',
             didacticNotes: [
-              'No hay rayo violeta que emerja al aire.',
-              'Todas las longitudes de onda menores con $n > 1/\\sin(41^\\circ) \\approx 1{,}524$ (azul oscuro, violeta) quedan totalmente atrapadas dentro de la pieza de vidrio.'
+              'No emerge luz violeta al aire: toda longitud de onda con $n > 1/\\sin(41^\\circ) \\approx 1{,}524$ queda reflejada dentro del vidrio.'
             ],
-            keyTakeaway: 'El violeta no puede salir al aire y se refleja al 100% dentro del vidrio.'
+            keyTakeaway: 'El violeta no puede salir al aire y se refleja $100\\%$ dentro del vidrio.'
           },
           {
             stepNumber: 3,
             title: 'Refracción al Aire de las Componentes Rojas y Dispersión Espectral',
-            explanation: 'Para la luz roja, el ángulo de incidencia es menor a su ángulo límite ($\\theta_i = 41^\\circ < 41{,}47^\\circ$). En consecuencia, el rayo rojo sí logra refractarse y emerge al aire. Aplicamos la Ley de Snell para determinar el ángulo con el que sale:',
+            explanation: 'Para el rojo, $\\theta_i = 41^\\circ < 41{,}47^\\circ$, así que sí emerge al aire cumpliendo la Ley de Snell:',
             formulaKatex: 'n_{\\text{rojo}} \\cdot \\sin(\\theta_i) = n_{\\text{aire}} \\cdot \\sin(\\theta_{r,\\text{rojo}})',
-            substitutionKatex: '\\sin(\\theta_{r,\\text{rojo}}) = 1{,}51 \\cdot \\sin(41^\\circ) = 1{,}51 \\cdot 0{,}65606 \\approx 0{,}99065 \\implies \\theta_{r,\\text{rojo}} = \\arcsin(0{,}99065) \\approx \\textcolor{#f87171}{\\mathbf{82{,}16^\\circ}}',
+            substitutionKatex: '\\sin(\\theta_{r,\\text{rojo}}) = 1{,}51 \\cdot \\sin(41^\\circ) \\approx 0{,}99065 \\implies \\theta_{r,\\text{rojo}} = \\arcsin(0{,}99065) \\approx \\textcolor{#f87171}{\\mathbf{82{,}16^\\circ}}',
             resultKatex: '\\theta_{r,\\text{rojo}} \\approx 82{,}16^\\circ',
             didacticNotes: [
-              'El rayo rojo sale casi rasante a la superficie (a unos 82,16° de la normal, a solo 7,84° de la cara del vidrio).',
-              'Conclusión pedagógica: La luz blanca se descompone espectralmente (dispersión cromática). La parte violeta y azul se refleja hacia el interior del vidrio, mientras que la parte roja y naranja emerge al aire.'
+              'El rayo rojo emerge casi rasante a la cara del vidrio ($82{,}16^\\circ$ respecto de la normal).',
+              'La luz blanca se separa por dispersión: el violeta/azul se refleja totalmente hacia adentro y el rojo/naranja sale al aire.'
             ],
-            keyTakeaway: 'La luz blanca se separa: el violeta se refleja totalmente y el rojo emerge refractado al aire a 82,16°.'
+            keyTakeaway: 'El violeta se refleja totalmente y el rojo emerge refractado al aire a $82{,}16^\\circ$.'
           }
         ]
       }
@@ -1591,12 +1615,12 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
     cátedraAdvice: {
       professor: "Ing. Marcelo Rossi",
       role: "Profesor Adjunto - Cátedra Física I",
-      text: "Problema clásico de parcial. Para i = 41°, la componente violeta (i_L = 40,81°) sufre REFLEXIÓN TOTAL porque i > i_L. En cambio, la componente roja (i_L = 41,47°) tiene i < i_L, por lo que se REFRACTA hacia el aire.",
+      text: "Problema clásico de parcial. Para $i = 41^\\circ$, la componente violeta ($i_L = 40{,}81^\\circ$) sufre REFLEXIÓN TOTAL porque $i > i_L$. En cambio, la componente roja ($i_L = 41{,}47^\\circ$) cumple $i < i_L$, por lo que se REFRACTA hacia el aire.",
     },
     catedraAdvice: {
       professor: "Ing. Marcelo Rossi",
       role: "Profesor Adjunto - Cátedra Física I",
-      text: "Problema clásico de parcial. Para i = 41°, la componente violeta (i_L = 40,81°) sufre REFLEXIÓN TOTAL porque i > i_L. En cambio, la componente roja (i_L = 41,47°) tiene i < i_L, por lo que se REFRACTA hacia el aire.",
+      text: "Problema clásico de parcial. Para $i = 41^\\circ$, la componente violeta ($i_L = 40{,}81^\\circ$) sufre REFLEXIÓN TOTAL porque $i > i_L$. En cambio, la componente roja ($i_L = 41{,}47^\\circ$) cumple $i < i_L$, por lo que se REFRACTA hacia el aire.",
     },
     referenceFormula: {
       formula: "\\sin(i_L) = \\frac{n_2}{n_1} \\quad (n_1 > n_2)",
@@ -1608,12 +1632,12 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
       {
         title: "Invertir el cociente en la Ley de Snell para el ángulo límite",
         mistakeType: "Error Matemático",
-        explanation: "Escribir sin(i_L) = n1/n2 = 1,51/1,00 = 1,51 > 1, provocando un error de dominio trigonométrico.",
+        explanation: "Escribir $\\sin(i_L) = n_1/n_2 = 1{,}51/1{,}00 = 1{,}51 > 1$, provocando un error de dominio trigonométrico.",
       },
       {
         title: "Olvidar la separación cromática a 41°",
         mistakeType: "Error Conceptual de Parcial",
-        explanation: "Decir que 'toda la luz se refleja' o 'toda se refracta', sin notar que 41° está justo entre los dos ángulos límites rojo y violeta.",
+        explanation: "Decir que 'toda la luz se refleja' o 'toda se refracta', sin notar que $41^\\circ$ está justo entre los dos ángulos límites rojo y violeta.",
       },
     ],
     qaDiscussion: [
@@ -1629,7 +1653,7 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
             author: "Ing. Marcelo Rossi",
             role: "Profesor Adjunto",
             isTeacher: true,
-            text: "En el aire sólo emerge la luz roja (y colores cercanos al rojo con i_L > 41°). Los colores hacia el violeta quedan atrapados por reflexión total interna.",
+            text: "En el aire sólo emerge la luz roja (y colores cercanos al rojo con $i_L > 41^\\circ$). Los colores hacia el violeta quedan atrapados por reflexión total interna.",
             votes: 39,
           },
         ],
@@ -1664,7 +1688,7 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
         value: '1.333',
         unit: '',
         colorKey: 'optics',
-        whyThisData: 'Índice de refracción del agua (n ≈ 4/3 = 1.333). Como n_agua > n_aire, los rayos que inciden con ángulos mayores al ángulo límite sufrirán reflexión total interna.',
+        whyThisData: 'Índice de refracción del agua ($n \\approx 4/3 = 1{,}333$). Como $n_{\\text{agua}} > n_{\\text{aire}}$, los rayos que inciden con ángulos mayores al límite sufren reflexión total interna.',
         mentionInStatement: 'llena de agua'
       }
     ],
@@ -1672,6 +1696,11 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
       type: 'pool-light-cone',
       depthMeters: 2.0,
       refractiveIndexWater: 4 / 3,
+    },
+    strategy: {
+      phenomenon: 'Reflexión total interna en la superficie plana agua-aire formando un cono de luz emergente.',
+      referenceSystem: 'Normal vertical hacia arriba en la superficie del agua ($n_{\\text{agua}} = 4/3$, $n_{\\text{aire}} = 1$); profundidad $h = 2\\text{ m}$.',
+      roadmap: 'Hallar el ángulo límite $\\theta_c$ con Snell ($\\theta_2 = 90^\\circ$); calcular el radio $R = h\\tan(\\theta_c)$ y duplicar para obtener $D = 2R$.',
     },
     glossary: [
       {
@@ -1724,39 +1753,39 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
           {
             stepNumber: 1,
             title: 'Condición de Reflexión Total Interna y Ángulo Límite',
-            explanation: 'La luz viaja desde el agua (medio más denso, n1 = 1.333) hacia el aire (n2 = 1.000). A medida que aumenta el ángulo de incidencia θ1, el ángulo refractado en el aire se aproxima a 90°. El ángulo límite θc es aquel para el cual sin(θ2) = sin(90°) = 1:',
-            formulaKatex: 'n_{\\text{agua}} \\cdot \\sin(\\theta_c) = n_{\\text{aire}} \\cdot \\sin(90^\\circ) \\implies \\sin(\\theta_c) = \\frac{1}{n_{\\text{agua}}} = \\frac{1}{1,333} = 0,75',
-            substitutionKatex: '\\theta_c = \\arcsin(0,75) \\approx \\mathbf{\\textcolor{#c084fc}{48,59^\\circ}}',
-            resultKatex: '\\theta_c = 48,59^\\circ',
+            explanation: 'La luz pasa del agua ($n_1 = 1{,}333$) al aire ($n_2 = 1$). El ángulo límite $\\theta_c$ corresponde al rayo refractado rasante ($\\theta_2 = 90^\\circ$):',
+            formulaKatex: 'n_{\\text{agua}} \\cdot \\sin(\\theta_c) = n_{\\text{aire}} \\cdot \\sin(90^\\circ) \\implies \\sin(\\theta_c) = \\frac{1}{n_{\\text{agua}}}',
+            substitutionKatex: '\\sin(\\theta_c) = \\frac{1}{1{,}333} = 0{,}75 \\implies \\theta_c = \\arcsin(0{,}75) \\approx \\mathbf{\\textcolor{#c084fc}{48{,}59^\\circ}}',
+            resultKatex: '\\theta_c = 48{,}59^\\circ',
             didacticNotes: [
-              'Cualquier rayo que incida con un ángulo menor o igual a 48,59° logra escapar al aire.',
-              'Los rayos con ángulos mayores a 48,59° sufren reflexión total interna y rebotan hacia el fondo, dejando la superficie circundante en penumbra.'
+              'Todo rayo con incidencia $\\le 48{,}59^\\circ$ logra refractarse al aire.',
+              'Los rayos con ángulo mayor se reflejan totalmente hacia el fondo.'
             ],
-            keyTakeaway: 'El cono de luz emergente tiene un semiángulo de apertura igual al ángulo límite θc = 48,59°.'
+            keyTakeaway: 'El cono de luz emergente abre con semiángulo $\\theta_c = 48{,}59^\\circ$.'
           },
           {
             stepNumber: 2,
             title: 'Geometría del Cono y Radio de la Mancha (R)',
-            explanation: 'La intersección del cono de luz con el plano horizontal de la superficie del agua forma un círculo cuyo radio R se obtiene por trigonometría elemental:',
+            explanation: 'En el triángulo rectángulo formado por la profundidad $h$ y el radio $R$ en la superficie:',
             formulaKatex: 'R = h \\cdot \\tan(\\theta_c)',
-            substitutionKatex: 'R = (\\textcolor{#38bdf8}{2\\text{ m}}) \\cdot \\tan(\\textcolor{#c084fc}{48,59^\\circ}) = 2 \\cdot 1,1339 = \\mathbf{\\textcolor{#34d399}{2,268\\text{ m}}}',
-            resultKatex: 'R = 2,268\\text{ m}',
+            substitutionKatex: 'R = (\\textcolor{#38bdf8}{2\\text{ m}}) \\cdot \\tan(\\textcolor{#c084fc}{48{,}59^\\circ}) = 2 \\cdot 1{,}1339 \\implies \\mathbf{\\textcolor{#34d399}{R = 2{,}268\\text{ m}}}',
+            resultKatex: 'R = 2{,}268\\text{ m}',
             didacticNotes: [
-              'También puede calcularse sin pasar por el ángulo: $R = \\frac{h}{\\sqrt{n^2 - 1}} = \\frac{2\\text{ m}}{\\sqrt{16/9 - 1}} = \\frac{2\\text{ m}}{\\sqrt{7}/3} = 2,268\\text{ m}$.'
+              'Sin pasar por el ángulo: $R = \\frac{h}{\\sqrt{n^2 - 1}} = \\frac{2\\text{ m}}{\\sqrt{16/9 - 1}} = 2{,}268\\text{ m}$.'
             ],
-            keyTakeaway: 'El radio del círculo de luz en la superficie es de 2,268 m.'
+            keyTakeaway: 'El radio del círculo iluminado en la superficie es $2{,}268\\text{ m}$.'
           },
           {
             stepNumber: 3,
             title: 'Cálculo del Diámetro Total (D)',
-            explanation: 'El diámetro D es el doble del radio:',
+            explanation: 'Multiplicamos el radio por 2 para hallar el diámetro de la mancha:',
             formulaKatex: 'D = 2 \\cdot R',
-            substitutionKatex: 'D = 2 \\cdot (\\textcolor{#34d399}{2,268\\text{ m}}) = \\mathbf{\\textcolor{#34d399}{4,536\\text{ m}}}',
-            resultKatex: 'D = 4,536\\text{ m}',
+            substitutionKatex: 'D = 2 \\cdot (\\textcolor{#34d399}{2{,}268\\text{ m}}) \\implies \\mathbf{\\textcolor{#34d399}{D = 4{,}536\\text{ m}}}',
+            resultKatex: 'D = 4{,}536\\text{ m}',
             didacticNotes: [
-              'Errata de la guía: la respuesta impresa dice D = 4,356 m, pero con n = 4/3 el cálculo da 4,536 m. Es una transposición de dígitos (4,536 → 4,356): ningún índice de refracción usual del agua lleva a 4,356 m.'
+              'Errata de la guía: la respuesta impresa dice $D = 4{,}356\\text{ m}$, pero con $n = 4/3$ resulta $4{,}536\\text{ m}$ (transposición de dígitos $53 \\to 35$).'
             ],
-            keyTakeaway: 'El diámetro de la mancha luminosa es D = 4,536 m (la guía informa 4,356 m por errata).'
+            keyTakeaway: 'El diámetro de la mancha luminosa es $D = 4{,}536\\text{ m}$ (la guía informa $4{,}356\\text{ m}$ por errata).'
           }
         ]
       }
@@ -1772,12 +1801,12 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
     cátedraAdvice: {
       professor: "Dra. Viviana Sánchez",
       role: "JTP Física I",
-      text: "¡Cuidado con la trampa más común de la guía! El problema pide el DIÁMETRO de la mancha luminosa circular en la superficie. Primero calculas el radio con r = h tan(i_L) y luego lo multiplicas obligatoriamente por 2 (D = 2r = 4,536 m).",
+      text: "¡Cuidado con la trampa más común de la guía! El problema pide el DIÁMETRO de la mancha luminosa circular en la superficie. Primero calculás el radio con $r = h \\tan(i_L)$ y luego lo multiplicás obligatoriamente por 2 ($D = 2r = 4{,}536\\text{ m}$).",
     },
     catedraAdvice: {
       professor: "Dra. Viviana Sánchez",
       role: "JTP Física I",
-      text: "¡Cuidado con la trampa más común de la guía! El problema pide el DIÁMETRO de la mancha luminosa circular en la superficie. Primero calculas el radio con r = h tan(i_L) y luego lo multiplicas obligatoriamente por 2 (D = 2r = 4,536 m).",
+      text: "¡Cuidado con la trampa más común de la guía! El problema pide el DIÁMETRO de la mancha luminosa circular en la superficie. Primero calculás el radio con $r = h \\tan(i_L)$ y luego lo multiplicás obligatoriamente por 2 ($D = 2r = 4{,}536\\text{ m}$).",
     },
     referenceFormula: {
       formula: "\\sin(i_L) = \\frac{1}{n}, \\quad r = h \\cdot \\tan(i_L), \\quad D = 2r",
@@ -1789,12 +1818,12 @@ b) ¿Qué pasa si un rayo de luz blanca incide sobre la dióptra con un ángulo 
       {
         title: "Informar el radio en lugar del diámetro",
         mistakeType: "Pérdida del 50% de Puntaje",
-        explanation: "Calcular correctamente r = 2,268 m pero olvidar duplicarlo, perdiendo la mitad de la nota del ejercicio en el parcial.",
+        explanation: "Calcular correctamente $r = 2{,}268\\text{ m}$ pero olvidar duplicarlo, perdiendo la mitad del puntaje.",
       },
       {
         title: "Usar seno en vez de tangente en la geometría",
         mistakeType: "Error Trigonométrico",
-        explanation: "Plantear r = h sin(i_L) en vez de r = h tan(i_L), confundiendo el cateto opuesto sobre hipotenusa con cateto sobre cateto.",
+        explanation: "Plantear $r = h \\sin(i_L)$ en vez de $r = h \\tan(i_L)$, confundiendo cateto opuesto sobre hipotenusa con cateto opuesto sobre adyacente.",
       },
     ],
     qaDiscussion: [
@@ -1865,6 +1894,11 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
       mirrorHeightH: 20,
       waterLevelP: 12,
       waterRefractiveIndex: 1.333
+    },
+    strategy: {
+      phenomenon: 'Reflexión en espejo plano horizontal combinada con refracción en dióptra plana agua-aire (profundidad aparente).',
+      referenceSystem: 'Eje vertical medido desde el fondo del vaso hacia el espejo ubicado a altura $h$; capa de agua de espesor $p$ e índice $n$.',
+      roadmap: 'Sin agua, usar simetría del espejo plano ($D = 2h$); con agua, elevar el objeto a $p\' = p/n$ y sumar distancia espejo-imagen al fondo.',
     },
     glossary: [
       {
@@ -2101,7 +2135,7 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
       },
       {
         label: 'Índice del medio exterior (aire)',
-        symbol: 'n_aire',
+        symbol: 'n_{\\text{aire}}',
         value: '1.0',
         unit: '',
         colorKey: 'optics',
@@ -2117,6 +2151,11 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
       emergentAngleDeg: 39.34,
       deviationAngleDeg: 14.34,
     },
+    strategy: {
+      phenomenon: 'Refracción sucesiva en un prisma óptico rectángulo ($n = 1{,}5$) con entrada normal en la primera cara.',
+      referenceSystem: 'Ángulos medidos respecto de la normal local en cada cara del prisma; aire exterior ($n_{\\text{aire}} = 1{,}0$).',
+      roadmap: 'Usar $i_1 = 0^\\circ$ en la entrada; deducir $\\alpha = 25^\\circ$ por suma de ángulos del triángulo; aplicar Snell en la cara inclinada para $\\beta$ y obtener $\\delta = \\beta - \\alpha$.',
+    },
     sections: [
       {
         letter: 'a',
@@ -2126,19 +2165,18 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
           {
             stepNumber: 1,
             title: 'Verificación de Hipótesis: Incidencia Normal en la Cara 1',
-            explanation: 'El rayo luminoso incide perpendicularmente sobre la cara plana vertical izquierda del prisma. Por lo tanto, el ángulo que forma con la recta normal a dicha superficie es nulo:',
+            explanation: 'El rayo entra perpendicular a la cara vertical izquierda ($i_1 = 0^\\circ$), así que no se desvía:',
             formulaKatex: 'i_1 = 0^\\circ \\implies \\sin(r_1) = \\frac{n_{\\text{aire}}}{n} \\sin(0^\\circ) = 0 \\implies r_1 = 0^\\circ',
             didacticNotes: [
-              'Al incidir con ángulo cero respecto a la normal, el rayo penetra en el prisma SIN SUFRIR DESVIACIÓN angular alguna.',
-              'El rayo viaja horizontalmente en línea recta por el interior del vidrio hasta impactar la segunda cara.'
+              'Al incidir normal a la superficie, avanza horizontalmente dentro del prisma hasta la segunda cara.'
             ]
           },
           {
             stepNumber: 2,
             title: 'Deducción Geométrica del Ángulo de Incidencia en la Cara Inclinada',
-            explanation: 'Los datos de la figura son los ángulos de $90^\\circ$ y $65^\\circ$ del prisma. Como los ángulos interiores de un triángulo suman $180^\\circ$, el ángulo $\\alpha$ del vértice superior (entre la cara vertical de entrada y la cara inclinada) es el que falta. En el interior del prisma, el rayo horizontal corta a la cara inclinada, que forma el ángulo $\\alpha$ con la vertical. La recta NORMAL a la cara inclinada está rotada ese mismo ángulo $\\alpha$ respecto a la horizontal. Por consiguiente, por lados respectivamente perpendiculares:',
+            explanation: 'Con los ángulos $90^\\circ$ y $65^\\circ$ del prisma hallamos $\\alpha$. Por lados respectivamente perpendiculares, el ángulo entre el rayo horizontal y la normal a la cara inclinada vale $\\alpha$:',
             formulaKatex: '\\alpha = 180^\\circ - 90^\\circ - 65^\\circ = 25^\\circ \\implies \\theta_{i2} = \\alpha = 25^\\circ',
-            keyTakeaway: 'El ángulo de incidencia interno con el que el haz choca contra la segunda cara es exactamente igual al ángulo del prisma: alpha = 25°.'
+            keyTakeaway: 'El ángulo de incidencia interno sobre la segunda cara vale $\\alpha = 25^\\circ$.'
           }
         ]
       },
@@ -2150,21 +2188,21 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
           {
             stepNumber: 3,
             title: 'Aplicación Canónica de la Ley de Snell en la Segunda Cara',
-            explanation: 'De acuerdo con el Resumen Canónico de Óptica de la UTN FRBA (Página 2), en la refracción en la interfaz vidrio-aire:',
+            explanation: 'Aplicamos Snell en la salida vidrio-aire para hallar $\\sin(\\beta)$:',
             formulaKatex: 'n \\cdot \\sin(\\alpha) = n_{\\text{aire}} \\cdot \\sin(\\beta)',
-            substitutionKatex: '1{,}5 \\cdot \\sin(25^\\circ) = 1{,}0 \\cdot \\sin(\\beta)',
+            substitutionKatex: '1{,}5 \\cdot \\sin(25^\\circ) = 1{,}0 \\cdot \\sin(\\beta) \\implies \\sin(\\beta) = 0{,}633927',
             didacticNotes: [
-              'Como sin(25°) = 0,422618, multiplicando por 1,5 obtenemos sin(beta) = 0,633927.'
+              'Con $\\sin(25^\\circ) = 0{,}422618$, resulta $\\sin(\\beta) = 1{,}5 \\cdot 0{,}422618 = 0{,}633927$.'
             ]
           },
           {
             stepNumber: 4,
             title: 'Cálculo en Grados y Minutos Sexagesimales',
-            explanation: 'Aplicando la función arco seno despejamos el ángulo de emergencia $\\beta$:',
-            formulaKatex: '\\beta = \\arcsin(0{,}633927) = 39{,}3405^\\circ',
-            substitutionKatex: '39{,}3405^\\circ = 39^\\circ + (0{,}3405 \\times 60)^\\prime = 39^\\circ 20{,}43^\\prime',
+            explanation: 'Despejamos $\\beta$ con arco seno y pasamos la fracción decimal a minutos:',
+            formulaKatex: '\\beta = \\arcsin(\\sin\\beta)',
+            substitutionKatex: '\\beta = \\arcsin(0{,}633927) = 39{,}3405^\\circ \\implies \\beta = 39^\\circ + (0{,}3405 \\times 60)^\\prime = 39^\\circ 20{,}43^\\prime',
             resultKatex: '\\beta \\approx 39^\\circ 20^\\prime',
-            keyTakeaway: 'Coincide exactamente con la respuesta oficial de la cátedra UTN: beta = 39° 20′.'
+            keyTakeaway: 'Coincide con la respuesta oficial: $\\beta = 39^\\circ 20\'$.'
           }
         ]
       },
@@ -2308,6 +2346,11 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
       powerDiopters: 10,
       objectHeightCm: 2.0,
       objectDistCm: 5.0
+    },
+    strategy: {
+      phenomenon: 'Refracción en lente delgada convergente actuando como lupa ($x < F$).',
+      referenceSystem: 'Convención UTN: $F > 0$ convergente, $x > 0$ objeto real; imagen virtual del mismo lado ($x\' > 0$) y real del lado opuesto ($x\' < 0$).',
+      roadmap: 'Obtener $F = 1/P$; despejar $x\'$ con Gauss ($1/x - 1/x\' = 1/F$); calcular $A = x\'/x$ y $y\' = A \\cdot y$ para caracterizar la imagen.',
     },
     glossary: [
       {
@@ -2567,6 +2610,11 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
     simulation: {
       type: 'diverging-lens-ant'
     },
+    strategy: {
+      phenomenon: 'Refracción en lente delgada divergente formando imagen virtual derecha y reducida.',
+      referenceSystem: 'Convención UTN: objeto real $x = +100\\text{ cm}$, imagen virtual del mismo lado $x\' = +50\\text{ cm}$ ($x\' > 0$).',
+      roadmap: 'Despejar $F$ con Gauss ($1/x - 1/x\' = 1/F$); pasar $F$ a metros para hallar $P = 1/F$; calcular $A = x\'/x$ para describir la imagen.',
+    },
     sections: [
       {
         letter: 'a',
@@ -2576,13 +2624,13 @@ b) Al llenar el vaso con agua, ¿se desplaza la imagen de la moneda? Deducir una
           {
             stepNumber: 1,
             title: 'Aplicación de la fórmula de las lentes delgadas de la cátedra',
-            explanation: 'En una lente delgada, la relación fundamental entre la distancia focal $F$, la distancia objeto $x$ y la distancia imagen $x\'$ es:\n\n$$\\frac{1}{x} - \\frac{1}{x\'} = \\frac{1}{F}$$\n\nDado que el enunciado especifica que la imagen es **virtual**, sus rayos refractados divergen y la imagen aparente se ubica del mismo lado de la lente que el objeto incidente; en la convención de la cátedra eso significa $x\' = +50\\text{ cm}$ (las imágenes reales de lentes llevan $x\' < 0$):\n\n$$\\frac{1}{F} = \\frac{1}{100\\text{ cm}} - \\frac{1}{50\\text{ cm}} = \\frac{1}{100} - \\frac{2}{100} = -\\frac{1}{100\\text{ cm}}$$',
+            explanation: 'Con objeto real ($x = +100\\text{ cm}$) e imagen virtual del mismo lado ($x\' = +50\\text{ cm}$), reemplazamos en la ecuación de Gauss de lentes:',
             formulaKatex: '\\frac{1}{x} - \\frac{1}{x\'} = \\frac{1}{F}',
-            substitutionKatex: '\\frac{1}{F} = \\frac{1}{\\textcolor{#fbbf24}{100\\text{ cm}}} - \\frac{1}{\\textcolor{#c084fc}{50\\text{ cm}}} = -\\frac{1}{100\\text{ cm}}',
+            substitutionKatex: '\\frac{1}{F} = \\frac{1}{\\textcolor{#fbbf24}{100\\text{ cm}}} - \\frac{1}{\\textcolor{#c084fc}{50\\text{ cm}}} = -\\frac{1}{100\\text{ cm}} \\implies F = \\mathbf{\\textcolor{#f87171}{-100\\text{ cm}}} = -1\\text{ m}',
             resultKatex: 'F = -100\\text{ cm} = -1\\text{ m}',
             didacticNotes: [
-              'El signo negativo ($F = -100\\text{ cm}$) confirma analíticamente que la lente es DIVERGENTE (cóncava).',
-              'Signos de la cátedra: objeto real $x = +100\\text{ cm}$; imagen virtual (del mismo lado que la hormiga) $x\' = +50\\text{ cm}$. Una imagen real de una lente tendría $x\' < 0$.'
+              'El signo negativo ($F = -100\\text{ cm}$) confirma que la lente es DIVERGENTE.',
+              'Signos de la cátedra: objeto real $x = +100\\text{ cm}$; imagen virtual (del mismo lado que la hormiga) $x\' = +50\\text{ cm}$ (las reales llevan $x\' < 0$).'
             ],
             keyTakeaway: 'La abscisa focal requerida es $F = -100\\text{ cm} = -1\\text{ m}$.'
           },
@@ -2737,6 +2785,11 @@ b) El tamaño de la imagen en cada caso.`,
       focalLengthCm: 4,
       objectHeightCm: 5.0
     },
+    strategy: {
+      phenomenon: 'Proyección real en pantalla fija mediante lente delgada convergente (posiciones conjugadas de Bessel, $D > 4F$).',
+      referenceSystem: 'Convención UTN: objeto real $x > 0$ e imagen real en pantalla $x\' = -(D - x) < 0$, con separación fija $D = x + |x\'| = 18\\text{ cm}$.',
+      roadmap: 'Reemplazar $x\' = -(D - x)$ en Gauss ($1/x - 1/x\' = 1/F$) para obtener la cuadrática en $x$; hallar $x_1, x_2$ y luego $y\' = (x\'/x)\\,y$ en cada caso.',
+    },
     glossary: [
       {
         symbol: 'D',
@@ -2872,9 +2925,9 @@ b) El tamaño de la imagen en cada caso.`,
       text: "El método de Bessel exige que la distancia fija entre objeto y pantalla cumpla D ≥ 4F. En este ejercicio D = 18 cm > 4(4 cm) = 16 cm, lo que garantiza dos posiciones conjugadas de enfoque nítido: x1 = 6 cm y x2 = 12 cm.",
     },
     referenceFormula: {
-      formula: "D = x + x', \\quad x^2 - D x + D F = 0 \\implies x_{1,2} = \\frac{D \\pm \\sqrt{D^2 - 4DF}}{2}",
-      title: "Teorema de Bessel de Posiciones Conjugadas de Enfoque",
-      canonPage: "Página 2 y 5 de 37",
+      formula: "\\frac{1}{x} - \\frac{1}{x'} = \\frac{1}{F}, \\quad D = x + |x'| \\implies x^2 - D x + D F = 0",
+      title: "Ecuación de Gauss para Lentes Delgadas y Vínculo Geométrico (Método de Bessel)",
+      canonPage: "Página 2 de 37 (Ecuación de Gauss para lentes)",
       canonDoc: "Resumen de Cátedra Física I UTN FRBA (V.4)",
     },
     examTraps: [
@@ -2969,6 +3022,11 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
       lensSeparation: 40.0,
       objectDistance: 20.0,
       objectHeight: 1.8,
+    },
+    strategy: {
+      phenomenon: 'Sistema óptico centrado de dos lentes convergentes donde la primera imagen actúa como objeto de la segunda.',
+      referenceSystem: 'Convención UTN en cada lente por separado ($x > 0$ real; $x\' < 0$ real); acoplamiento $x_2 = d + x\'_1$ con $d = 40\\text{ cm}$.',
+      roadmap: 'Aplicar Gauss en $L_1$ para hallar $x\'_1$; trasladar a $L_2$ con $x_2 = d + x\'_1$ y resolver $x\'_2$; multiplicar aumentos $A = A_1 \\cdot A_2$.',
     },
     glossary: [
       {
@@ -3142,7 +3200,7 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
       {
         title: "Sumar los aumentos en vez de multiplicarlos",
         mistakeType: "Error de Fórmula",
-        explanation: "Escribir A_total = A1 + A2 = -1,5 + (-4) = -5,5 en lugar del producto A_total = (-1,5) × (-4) = +6.",
+        explanation: "Escribir $A_{\\text{total}} = A_1 + A_2 = -1{,}5 + (-4) = -5{,}5$ en lugar del producto $A_{\\text{total}} = (-1{,}5) \\times (-4) = +6$.",
       },
       {
         title: "Medir x2 desde la primera lente",
@@ -3163,7 +3221,7 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
             author: "Ing. Horacio Martínez",
             role: "Profesor Adjunto",
             isTeacher: true,
-            text: "La primera lente invierte (A1 = -1,5). La segunda lente invierte nuevamente (A2 = -4). Dos inversiones consecutivas resultan en una imagen final DERECHA (A_total = +6 > 0).",
+            text: "La primera lente invierte ($A_1 = -1{,}5$). La segunda lente invierte nuevamente ($A_2 = -4$). Dos inversiones consecutivas resultan en una imagen final DERECHA ($A_{\\text{total}} = +6 > 0$).",
             votes: 29,
           },
         ],
@@ -3207,6 +3265,11 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
       focalLengthCm: 9.6,
       magnification: 24,
       slideHeightMm: 24
+    },
+    strategy: {
+      phenomenon: 'Proyección real e invertida ampliada con lente delgada convergente.',
+      referenceSystem: 'Convención UTN: diapositiva real $x > 0$, pantalla real $x\' < 0$, aumento $A = x\'/x = -24$ y distancia total $d = x + |x\'|$.',
+      roadmap: 'Vincular $x\' = -24x$ desde el aumento; sustituir en Gauss ($1/x - 1/x\' = 1/F$) para hallar $x$; calcular $|x\'|$ y sumar $d = x + |x\'|$.',
     },
     glossary: [
       {
@@ -3259,39 +3322,37 @@ c) Hallar el aumento de la combinación de las dos lentes y las características
           {
             stepNumber: 1,
             title: 'Relación entre Distancias y Aumento Lateral',
-            explanation: 'En una lente delgada convergente, la imagen proyectada sobre la pantalla es **real e invertida** ($A < 0$). El aumento lateral algebraico relaciona la distancia objeto $x$ y la distancia imagen $x\'$ (negativa por ser imagen real):',
+            explanation: 'Sobre una pantalla se proyecta una imagen **real e invertida** ($A < 0$), lo que fija la relación entre $x\'$ y $x$:',
             formulaKatex: 'A = \\frac{x\'}{x} = -24 \\implies x\' = \\mathbf{\\textcolor{#38bdf8}{-24x}}',
             didacticNotes: [
-              'La imagen en la pantalla es real y por ende invertida respecto de la diapositiva original. Por esta razón, en los proyectores reales la diapositiva se coloca físicamente de cabeza ("boca abajo") en el portaplacas para que al proyectarse en la pared la audiencia la observe al derecho.',
-              'De la ecuación de aumento deducimos que el módulo de la distancia lente-pantalla debe ser exactamente $24$ veces mayor que la distancia diapositiva-lente: $|x\'| = 24x$.'
+              'Por eso la diapositiva se coloca invertida en el portaplacas para verse derecha en la pared.',
+              'En módulo, la distancia lente-pantalla vale $|x\'| = 24x$.'
             ],
-            keyTakeaway: 'La distancia imagen es $x\' = -24x$ (su módulo es 24 veces la distancia objeto).'
+            keyTakeaway: 'La distancia imagen es $x\' = -24x$ ($24$ veces mayor en módulo que $x$).'
           },
           {
             stepNumber: 2,
             title: 'Aplicación de la Fórmula de las Lentes Delgadas de la Cátedra',
-            explanation: 'Reemplazamos $x\' = -24x$ y la distancia focal $F = 9{,}6\\text{ cm}$ en la fórmula de lentes para despejar la posición de la lente respecto a la transparencia:',
+            explanation: 'Reemplazamos $x\' = -24x$ y $F = 9{,}6\\text{ cm}$ en Gauss para despejar $x$:',
             formulaKatex: '\\frac{1}{F} = \\frac{1}{x} - \\frac{1}{x\'} = \\frac{1}{x} + \\frac{1}{24x}',
-            substitutionKatex: '\\frac{1}{9{,}6\\text{ cm}} = \\frac{24 + 1}{24x} = \\frac{25}{24x} \\implies 24x = 25 \\cdot 9{,}6\\text{ cm} = 240\\text{ cm} \\implies x = \\mathbf{\\textcolor{#34d399}{10\\text{ cm}}}',
+            substitutionKatex: '\\frac{1}{9{,}6\\text{ cm}} = \\frac{25}{24x} \\implies 24x = 25 \\cdot 9{,}6\\text{ cm} = 240\\text{ cm} \\implies x = \\mathbf{\\textcolor{#34d399}{10\\text{ cm}}}',
             resultKatex: 'x = 10\\text{ cm}',
             didacticNotes: [
-              'Observa que $x = 10\\text{ cm} > F = 9{,}6\\text{ cm}$. El objeto está situado apenas por delante del foco, lo cual produce una imagen real situada a gran distancia ($|x\'| \\gg F$).',
-              'Si $x$ fuera menor o igual que $F$, los rayos divergirían o saldrían paralelos, impidiendo formar una imagen real en una pantalla.'
+              'Como $x = 10\\text{ cm} > F = 9{,}6\\text{ cm}$, la lente forma una imagen real lejana ($|x\'| \\gg F$).'
             ],
-            keyTakeaway: 'La lente del proyector debe situarse a $x = 10\\text{ cm}$ de la transparencia.'
+            keyTakeaway: 'La lente debe ubicarse a $x = 10\\text{ cm}$ de la diapositiva.'
           },
           {
             stepNumber: 3,
             title: 'Cálculo de la Distancia Lente - Pantalla y Distancia Total Diapositiva - Pantalla',
-            explanation: 'Habiendo hallado $x = 10\\text{ cm}$, calculamos la posición de la imagen $x\'$ (real, negativa) y la distancia total $d$ entre la diapositiva y la pantalla, que es la suma de $x$ y del módulo $|x\'|$:',
-            formulaKatex: 'x\' = -24x = -24 \\cdot 10\\text{ cm} = \\mathbf{\\textcolor{#38bdf8}{-240\\text{ cm}}}',
-            substitutionKatex: 'd = x + |x\'| = 10\\text{ cm} + 240\\text{ cm} =\\mathbf{\\textcolor{#fbbf24}{250\\text{ cm}}} = \\mathbf{\\textcolor{#34d399}{2{,}5\\text{ m}}}',
+            explanation: 'Con $x = 10\\text{ cm}$, calculamos $x\' = -24x$ y sumamos $d = x + |x\'|$:',
+            formulaKatex: 'x\' = -24x, \\qquad d = x + |x\'|',
+            substitutionKatex: 'x\' = -24 \\cdot 10\\text{ cm} = \\mathbf{\\textcolor{#38bdf8}{-240\\text{ cm}}} \\implies d = 10\\text{ cm} + 240\\text{ cm} = \\mathbf{\\textcolor{#fbbf24}{250\\text{ cm}}} = \\mathbf{\\textcolor{#34d399}{2{,}5\\text{ m}}}',
             resultKatex: 'd = 250\\text{ cm} = 2{,}5\\text{ m}',
             didacticNotes: [
-              'La distancia total entre la transparencia (objeto) y la pantalla (donde se forma la imagen nítida) es $d = 250\\text{ cm} = 2{,}5\\text{ m}$.',
-              'La pantalla se sitúa a $240\\text{ cm}$ de la lente y la transparencia a $10\\text{ cm}$ de la lente.'
+              'La pantalla queda a $240\\text{ cm}$ de la lente y a $d = 250\\text{ cm} = 2{,}5\\text{ m}$ de la diapositiva.'
             ],
-            keyTakeaway: 'La pantalla debe colocarse a una distancia de $d = 250\\text{ cm}$ de la transparencia.'
+            keyTakeaway: 'La pantalla debe colocarse a $d = 250\\text{ cm}$ de la transparencia.'
           }
         ]
       }

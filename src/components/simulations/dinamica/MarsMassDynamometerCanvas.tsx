@@ -33,7 +33,9 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
 
   // Animación del carro horizontal
   useEffect(() => {
-    let animId: number;
+    if (!isPlayingH) return;
+    let active = true;
+    let animId = 0;
     let lastTs = performance.now();
 
     const loop = (now: number) => {
@@ -51,11 +53,14 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
         });
       }
 
-      animId = requestAnimationFrame(loop);
+      if (active) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animId);
+    };
   }, [isPlayingH]);
 
   // Dibujado
@@ -82,20 +87,24 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
 
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
+    const isCompact = width < 620;
+
     // =========================================================================
-    // BANCO 1 (Izquierda): DINAMÓMETRO DE RESORTE CALIBRADO EN TIERRA
+    // BANCO 1: DINAMÓMETRO DE RESORTE CALIBRADO EN TIERRA
     // =========================================================================
-    const bench1X = width * 0.26;
-    const topBeamY = showHud ? 76 : 45;
+    const bench1X = isCompact ? width * 0.66 : width * 0.26;
+    const topBeamY = isCompact ? 16 : (showHud ? 76 : 45);
 
     // Viga superior soporte
     ctx.fillStyle = isDark ? '#334155' : '#94a3b8';
-    ctx.fillRect(bench1X - 50, topBeamY, 100, 10);
-    drawSurfaceWithHatching(ctx, bench1X - 50, topBeamY, bench1X + 50, isDark);
+    ctx.beginPath();
+    ctx.rect(bench1X - 45, topBeamY, 90, 10);
+    ctx.fill();
+    drawSurfaceWithHatching(ctx, bench1X - 45, topBeamY, bench1X + 45, isDark);
 
     // Cilindro exterior del dinamómetro
-    const dynBodyTop = topBeamY + 15;
-    const dynBodyH = 140;
+    const dynBodyTop = topBeamY + 14;
+    const dynBodyH = isCompact ? 105 : 140;
     const dynBodyW = 34;
     const dynBodyX = bench1X - dynBodyW / 2;
 
@@ -116,8 +125,8 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
     ctx.stroke();
 
     // Marcas de escala calibradas en la Tierra (0, 0.2, 0.4, 0.6, 0.8, 1.0 kgf)
-    const scaleStartY = dynBodyTop + 15;
-    const maxElongation = 85; // px para 1.0 kgf
+    const scaleStartY = dynBodyTop + 12;
+    const maxElongation = isCompact ? 62 : 85; // px para 1.0 kgf
     for (let i = 0; i <= 5; i++) {
       const markVal = (i * 0.2).toFixed(1);
       const markY = scaleStartY + (i / 5) * maxElongation;
@@ -165,7 +174,7 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
     ctx.fill();
 
     // Vástago y pesa patrón (1 kg) siempre colgando debajo del cilindro del dinamómetro
-    const massBoxY = dynBodyTop + dynBodyH + 16 + currentElongPx * 0.35;
+    const massBoxY = dynBodyTop + dynBodyH + 12 + currentElongPx * 0.3;
     ctx.strokeStyle = isDark ? '#cbd5e1' : '#334155';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -174,8 +183,8 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
     ctx.stroke();
 
     // Pesa cilíndrica de 1 kg patrón
-    const massW = 48;
-    const massH = 38;
+    const massW = 46;
+    const massH = 34;
     ctx.fillStyle = isDark ? '#3b82f6' : '#2563eb';
     ctx.strokeStyle = isDark ? '#93c5fd' : '#1d4ed8';
     ctx.lineWidth = 2;
@@ -187,12 +196,12 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 11px ui-monospace, monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('1 kg', bench1X, massBoxY + 17);
+    ctx.fillText('1 kg', bench1X, massBoxY + 15);
     ctx.font = '8px ui-monospace, monospace';
-    ctx.fillText('PATRÓN', bench1X, massBoxY + 29);
+    ctx.fillText('PATRÓN', bench1X, massBoxY + 27);
 
     // Vector Peso Local (anclado en el borde inferior de la pesa)
-    const pVecLen = Math.max(24, currentPlanet.ratio * 60);
+    const pVecLen = Math.max(20, currentPlanet.ratio * (isCompact ? 38 : 60));
     drawVectorArrow(
       ctx,
       bench1X,
@@ -204,35 +213,38 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
       {
         lineWidth: 2.5,
         subLabel: `${currentPlanet.weightN.toFixed(2)} N`,
-        labelPosition: 'end',
-        labelOffset: 14,
+        labelPosition: isCompact ? 'left' : 'end',
+        labelOffset: 12,
       }
     );
 
-    // Rótulo del dinamómetro debajo del conjunto
-    const dynCaptionY = massBoxY + massH + pVecLen + 52;
+    // Rótulo del dinamómetro
+    const dynCaptionY = isCompact ? massBoxY + massH + pVecLen + 22 : massBoxY + massH + pVecLen + 52;
     ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-    ctx.font = 'bold 11px ui-monospace, monospace';
+    ctx.font = isCompact ? 'bold 10px ui-monospace, monospace' : 'bold 11px ui-monospace, monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`Dinamómetro en ${currentPlanet.name}`, bench1X, dynCaptionY);
-    ctx.font = 'bold 12px ui-monospace, monospace';
+    ctx.fillText(`Dinamómetro (${currentPlanet.name})`, bench1X, dynCaptionY);
+    ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
     ctx.fillStyle = currentPlanet.color;
-    ctx.fillText(`Marca: ${currentPlanet.dynReadingKgf} kgf`, bench1X, dynCaptionY + 17);
+    ctx.fillText(`Marca: ${currentPlanet.dynReadingKgf} kgf`, bench1X, dynCaptionY + 15);
 
     // =========================================================================
-    // BANCO 2 (Derecha): PRUEBA HORIZONTAL DE LA SEGUNDA LEY (F = m·a)
+    // BANCO 2: PRUEBA HORIZONTAL DE LA SEGUNDA LEY (F = m·a)
     // =========================================================================
-    const bench2Left = width * 0.56;
-    const bench2Width = width * 0.40;
-    const trackY = height - 90;
+    const bench2Left = isCompact ? 16 : width * 0.54;
+    const bench2Width = isCompact ? width - 32 : width * 0.43;
+    const trackY = isCompact ? height - 48 : height - 90;
 
     // Riel horizontal sin rozamiento
     drawSurfaceWithHatching(ctx, bench2Left, trackY, bench2Left + bench2Width, isDark);
 
     ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-    ctx.font = 'bold 11px ui-monospace, monospace';
+    ctx.font = isCompact ? 'bold 10px ui-monospace, monospace' : 'bold 11px ui-monospace, monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(`Prueba de la 2da Ley: F = m · a (Invarianza Inercial)`, bench2Left, trackY - 110);
+    const b2TitleFull = 'Prueba 2da Ley: F = m · a (Invarianza Inercial)';
+    const b2TitleShort = '2da Ley: F = m · a (Invarianza)';
+    const b2Title = ctx.measureText(b2TitleFull).width <= bench2Width ? b2TitleFull : b2TitleShort;
+    ctx.fillText(b2Title, bench2Left, trackY - (isCompact ? 76 : 110));
 
     // Carro con la misma masa de 1 kg
     const dispPx = Math.min(bench2Width - 65, 0.5 * accelH * timeH * timeH * 16);
@@ -270,29 +282,28 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
     });
 
     // Vector Aceleración
-    drawVectorArrow(ctx, cartX + cartW / 2, cartY - 20, cartX + cartW / 2 + accelH * 4, cartY - 20, '#10b981', 'a', {
+    drawVectorArrow(ctx, cartX + cartW / 2, cartY - 18, cartX + cartW / 2 + accelH * 4, cartY - 18, '#10b981', 'a', {
       lineWidth: 2.5,
       subLabel: `${accelH.toFixed(1)} m/s²`,
       labelPosition: 'above',
     });
 
-    // Banner didáctico abajo a la derecha
+    // Banner didáctico abajo
     ctx.fillStyle = isDark ? '#34d399' : '#059669';
-    ctx.font = 'bold 10.5px ui-monospace, monospace';
+    ctx.font = isCompact ? 'bold 9.5px ui-monospace, monospace' : 'bold 10.5px ui-monospace, monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(
-      `✓ a = F/m = ${accelH} m/s² idéntica en Tierra, Marte o Luna`,
-      bench2Left,
-      trackY + 30
-    );
+    const b2BotFull = `✓ a = F/m = ${accelH} m/s² idéntica en Tierra, Marte o Luna`;
+    const b2BotShort = `✓ a = F/m = ${accelH} m/s² (idéntica siempre)`;
+    const b2Bot = ctx.measureText(b2BotFull).width <= bench2Width ? b2BotFull : b2BotShort;
+    ctx.fillText(b2Bot, bench2Left, trackY + (isCompact ? 26 : 30));
 
     // =========================================================================
     // HUD TELEMETRÍA SUPERIOR FIJO
     // =========================================================================
     if (showHud) {
-      const hudX = 18;
-      const hudY = 14;
-      const hudW = 160;
+      const hudX = isCompact ? 12 : 18;
+      const hudY = isCompact ? 12 : 14;
+      const hudW = isCompact ? Math.min(148, width * 0.44) : 160;
       const hudH = 50;
 
       ctx.save();
@@ -319,14 +330,6 @@ export const MarsMassDynamometerCanvas: React.FC<MarsMassDynamometerCanvasProps>
     <div className="flex flex-col gap-3">
       <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#373432] transition-colors duration-300">
         <canvas ref={canvasRef} className="w-full h-full block" />
-        <button
-          onClick={() => setShowHud(!showHud)}
-          className="absolute top-3 right-3 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono bg-white/90 dark:bg-slate-900/90 hover:bg-white dark:hover:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-xs border border-slate-200 dark:border-slate-700 backdrop-blur-xs transition-all cursor-pointer"
-          title={showHud ? 'Ocultar Telemetría' : 'Mostrar Telemetría'}
-        >
-          {showHud ? <EyeOff className="w-3.5 h-3.5 text-slate-500" /> : <Eye className="w-3.5 h-3.5 text-blue-500" />}
-          <span>{showHud ? 'Ocultar HUD' : 'Ver HUD'}</span>
-        </button>
       </div>
 
       {/* Controles de Planeta y Simulación */}

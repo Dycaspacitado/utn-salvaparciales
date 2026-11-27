@@ -98,14 +98,15 @@ export const SerialHangingMassesCanvas: React.FC<SerialHangingMassesCanvasProps>
     ctx.fillRect(0, 0, width, height);
 
     drawTechnicalGrid(ctx, width, height, 32, isDark);
+    const isCompact = width < 500;
 
     if (viewMode === 'real') {
       // =======================================================================
       // MODO 1: MONTAJE FÍSICO 1:1 CON MEDIDORES DIGITALES EN LOS HILOS
       // =======================================================================
-      const systemCenterX = width * 0.44;
-      const ceilingY = 40;
-      const ceilingW = 200;
+      const systemCenterX = isCompact ? width * 0.34 : width * 0.44;
+      const ceilingY = isCompact ? 82 : 40;
+      const ceilingW = isCompact ? 150 : 200;
 
       // Techo con rayado técnico
       drawSurfaceWithHatching(
@@ -126,9 +127,9 @@ export const SerialHangingMassesCanvas: React.FC<SerialHangingMassesCanvasProps>
       ctx.restore();
 
       // HILO 1: Desde techo hasta m1
-      const m1W = 86;
-      const m1H = 50;
-      const m1Y = ceilingY + 120;
+      const m1W = isCompact ? 76 : 86;
+      const m1H = isCompact ? 46 : 50;
+      const m1Y = ceilingY + (isCompact ? 96 : 120);
       const m1TopY = m1Y - m1H / 2;
       const m1BottomY = m1Y + m1H / 2;
 
@@ -148,8 +149,8 @@ export const SerialHangingMassesCanvas: React.FC<SerialHangingMassesCanvasProps>
       ctx.restore();
 
       // Sensor digital en Hilo 1
-      const sensor1Y = ceilingY + 55;
-      const sensorW = 90;
+      const sensor1Y = ceilingY + (isCompact ? 44 : 55);
+      const sensorW = isCompact ? 80 : 90;
       const sensorH = 26;
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.95)' : 'rgba(255, 255, 255, 0.95)';
@@ -241,52 +242,88 @@ export const SerialHangingMassesCanvas: React.FC<SerialHangingMassesCanvasProps>
       ctx.restore();
 
       // =======================================================================
-      // CARRIL CINEMÁTICO EXTERIOR LATERAL (REGLA DE ORO #5)
+      // CARRIL CINEMÁTICO EXTERIOR LATERAL (O SUPERIOR EN MÓVIL)
       // =======================================================================
-      const laneX = width * 0.82;
-      const laneY = height * 0.50;
-      const laneW = 88;
-      const laneH = 260;
+      if (isCompact) {
+        const laneW = width - 20;
+        const laneH = 44;
+        const laneX = width / 2;
+        const laneY = 32;
+        ctx.save();
+        ctx.fillStyle = isDark ? 'rgba(30, 41, 59, 0.7)' : 'rgba(241, 245, 249, 0.9)';
+        ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(laneX - laneW / 2, laneY - laneH / 2, laneW, laneH, 8);
+        ctx.fill();
+        ctx.stroke();
 
-      ctx.save();
-      ctx.fillStyle = isDark ? 'rgba(30, 41, 59, 0.7)' : 'rgba(241, 245, 249, 0.9)';
-      ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(laneX - laneW / 2, laneY - laneH / 2, laneW, laneH, 10);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.font = 'bold 9.5px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('CARRIL', laneX, laneY - laneH / 2 + 18);
-      ctx.fillText('CINEMÁTICO', laneX, laneY - laneH / 2 + 30);
-
-      // Eje vertical +Y
-      ctx.strokeStyle = isDark ? '#475569' : '#94a3b8';
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(laneX, laneY - laneH / 2 + 42);
-      ctx.lineTo(laneX, laneY + laneH / 2 - 15);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-
-      if (Math.abs(stateInfo.accelY) > 0.05) {
-        const aLen = stateInfo.accelY > 0 ? -50 : 50;
-        const aColor = stateInfo.accelY > 0 ? '#10b981' : '#ef4444';
-        const aLabel = `ay = ${stateInfo.accelY > 0 ? '+' : ''}${stateInfo.accelY} m/s²`;
-        drawVectorArrow(ctx, laneX, laneY, laneX, laneY + aLen, aColor, aLabel, {
-          lineWidth: 2.4,
-          labelPosition: 'right',
-          labelOffset: 12,
-        });
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.font = 'bold 9px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('CARRIL CINEMÁTICO:', laneX - laneW / 2 + 10, laneY + 3);
+        ctx.fillStyle =
+          Math.abs(stateInfo.accelY) > 0.05
+            ? stateInfo.accelY > 0
+              ? '#10b981'
+              : '#ef4444'
+            : '#64748b';
+        ctx.font = 'bold 10.5px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(
+          `ay = ${stateInfo.accelY > 0 ? '+' : ''}${stateInfo.accelY} m/s² ${
+            stateInfo.accelY > 0 ? '↑' : stateInfo.accelY < 0 ? '↓' : ''
+          }`,
+          laneX + laneW / 2 - 10,
+          laneY + 3
+        );
+        ctx.restore();
       } else {
-        ctx.fillStyle = '#64748b';
-        ctx.font = 'bold 11px monospace';
+        const laneX = width * 0.82;
+        const laneY = height * 0.50;
+        const laneW = 88;
+        const laneH = 260;
+
+        ctx.save();
+        ctx.fillStyle = isDark ? 'rgba(30, 41, 59, 0.7)' : 'rgba(241, 245, 249, 0.9)';
+        ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(laneX - laneW / 2, laneY - laneH / 2, laneW, laneH, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.font = 'bold 9.5px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('ay = 0 m/s²', laneX, laneY);
+        ctx.fillText('CARRIL', laneX, laneY - laneH / 2 + 18);
+        ctx.fillText('CINEMÁTICO', laneX, laneY - laneH / 2 + 30);
+
+        // Eje vertical +Y
+        ctx.strokeStyle = isDark ? '#475569' : '#94a3b8';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(laneX, laneY - laneH / 2 + 42);
+        ctx.lineTo(laneX, laneY + laneH / 2 - 15);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        if (Math.abs(stateInfo.accelY) > 0.05) {
+          const aLen = stateInfo.accelY > 0 ? -50 : 50;
+          const aColor = stateInfo.accelY > 0 ? '#10b981' : '#ef4444';
+          const aLabel = `ay = ${stateInfo.accelY > 0 ? '+' : ''}${stateInfo.accelY} m/s²`;
+          drawVectorArrow(ctx, laneX, laneY, laneX, laneY + aLen, aColor, aLabel, {
+            lineWidth: 2.4,
+            labelPosition: 'right',
+            labelOffset: 12,
+          });
+        } else {
+          ctx.fillStyle = '#64748b';
+          ctx.font = 'bold 11px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('ay = 0 m/s²', laneX, laneY);
+        }
       }
     } else {
       // =======================================================================

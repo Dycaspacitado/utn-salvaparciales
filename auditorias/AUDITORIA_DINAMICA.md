@@ -281,3 +281,27 @@ Decisión del usuario: el enunciado debe ser idéntico a la guía, y el material
   - Casos corregidos e inspeccionados: `cinematica-04` (`DeceleratingCarObserverCanvas`), `optica-11` (`PrismRefractionCanvas`), `optica-13` (`DivergingLensAntCanvas`), `dinamica-24` (`MovablePulleyLiftCanvas`), `dinamica-32` (`AcrobatTightropeSpringCanvas`), `dinamica-37` (`VerticalSpringReleaseCanvas`), `dinamica-45` (`InclineUpwardLaunchFrictionCanvas`), `dinamica-52` (`InclineTwoCartsStringCutCanvas`), `dinamica-56` (`NestedBoxInclineDecelerationCanvas`) y `dinamica-79` (`TimeVaryingForceImpulseCanvas`), incluyendo capturas verificadas de `dinamica-45` (DCL Modo Claro) y `dinamica-52` (etapa `pulled` Modo Claro).
   - Barrido adicional en navegador sobre: `dinamica-05, 10, 14, 15, 19, 28, 34, 41, 42, 43, 51, 52, 60, 64, 65, 72, 76`, `optica-01, 08, 15, 16` y `cinematica-06, 09, 10, 14, 17, 19, 21`, más desacople de telemetría bajo el lienzo en `CoupledCartsSpringCanvas` (`tsc` limpio).
 - **Qué no se recorrió en navegador:** no se abrieron los 79 ejercicios de Dinámica ni los 48 restantes uno por uno con todos los sliders en todos sus extremos después del último cambio (sólo la muestra de re-verificación anterior).
+
+---
+
+## Implementación Completa P80–P152 y Tanda D Multipantalla P1–P152 (2026-11-25)
+
+### Cobertura completa de la guía `BF1AP4 2007 - DinamProblemPtoMaterial.pdf`
+- Implementados los **73 problemas restantes (`dinamica-80` a `dinamica-152`)** en 4 módulos tipados:
+  - [`src/data/exercises/dinamica_p80_p97.ts`](../src/data/exercises/dinamica_p80_p97.ts) (P80–P97: Trabajo mecánico, fuerzas variables, impulso-cantidad de movimiento y fuerzas vivas).
+  - [`src/data/exercises/dinamica_p98_p119.ts`](../src/data/exercises/dinamica_p98_p119.ts) (P98–P119: Conservación de la energía mecánica, péndulos, resortes, rozamiento y potencia).
+  - [`src/data/exercises/dinamica_p120_p136.ts`](../src/data/exercises/dinamica_p120_p136.ts) (P120–P136: Centro de masa, cantidad de movimiento de sistemas y choques iniciales).
+  - [`src/data/exercises/dinamica_p137_p152.ts`](../src/data/exercises/dinamica_p137_p152.ts) (P137–P152: Choques elásticos/plásticos en 1D/2D, péndulo balístico, explosiones y rebotes).
+- Creadas **73 simulaciones físicas 1:1** dedicadas en [`src/components/simulations/dinamica/s1/`](../src/components/simulations/dinamica/s1/), `s2/`, `s3/` y `s4/`, registradas en [`src/components/simulations/registry.ts`](../src/components/simulations/registry.ts) y unificadas en [`src/data/exercises/dinamica.ts`](../src/data/exercises/dinamica.ts) (**152 ejercicios en Dinámica**, **200 ejercicios en Física I**).
+- Canon matemático y erratas/redondeos de la guía documentados explícitamente con notas de cátedra en: **P100** ($v=1{,}41\text{ m/s}$), **P103 c)** ($2{,}775\text{ m}$ vs $2{,}73\text{ m}$), **P109 a)** ($11{,}96\text{ m}$ vs $h_{\text{máx}}=11{,}52\text{ m}$), **P116**, **P120** ($0{,}5\cdot 10^{-8}\text{ cm}$ vs $0{,}514\cdot 10^{-8}\text{ cm}$), **P125 c)** ($1{,}244\text{ J}$ vs $1{,}224\text{ J}$), **P132** ($1{,}58\text{ m/s}$ vs $1{,}59\text{ m/s}$), **P149** (`4` rebotes totales / `3` adicionales), **P150** ($19437\text{ m}$ vs $19440\text{ m}$ con $g=10\text{ m/s}^2$), **P151** (límite $v_2=\sqrt{2}\,v_1$ vs expresión exacta) y **P152** ($67{,}25$ vs $67{,}27\text{ m/s}$).
+
+### Tanda D: Reparación Visual y Verificación Automática Multipantalla (152/152 rutas + 200/200 Física I)
+- **Refactorización integral P1–P79 y corrección P80–P152:** todas las simulaciones inician en reposo (`isPlaying = false` por defecto, `requestAnimationFrame` detenido en pausa), sin overlays DOM sobre `<canvas>`, sin guiones bajos literales (`_`) en textos Canvas y con soporte responsivo `<620 px` (`isCompact`).
+- **Auditoría matemática y estática:**
+  - `python scripts/audit/scan_escapes.py`: **0 escapes rotos**.
+  - `python scripts/audit/verify_dinamica.py`: **0 discrepancias** cubriendo **P1–P152**.
+  - `node scripts/audit_exercises.mjs`: **200 ejercicios** auditados con **0 errores de KaTeX** y **0 errores de canon**.
+- **Auditoría en navegador headless (`scripts/audit/test_all_canvases.mjs` + `scripts/audit/check_canvas.js`):**
+  - Las **152/152 rutas de Dinámica (`dinamica-01`..`dinamica-152`)** pasaron las pruebas multipantalla (`375 / 800 / 1400 px` en Claro y Oscuro) con **`flagged=0`, `responsiveFlagged=0` y `underscoreRoutes=[]`** tras corregir las 34 rutas detectadas en P1–P79 y 12 en P80–P152, además del re-chequeo de `dinamica-34` (`OpposedSpringsEquilibriumCanvas`).
+  - Barrido completo de regresión sobre las **200 rutas de Física I** (`--all --no-responsive`): **`flagged=0`**, corrigiendo también la etiqueta `x_máx` en [`cinematica.ts`](../src/data/exercises/cinematica.ts) (`cinematica-06` re-verificado con `underscoreRoutes=[]`).
+  - Verificación de vistas [`GuidesSelectionView`](../src/views/GuidesSelectionView.tsx) (`#/guias/fisica-1`, `200 / 200 RESUELTOS`, `152` en Dinámica) y [`UnitView`](../src/views/UnitView.tsx) (`#/fisica1/dinamica-punto`, `152` tarjetas, grilla `5` columnas en desktop, `clippedCount=0`), más corrección de desborde horizontal del [`Navbar`](../src/components/common/Navbar.tsx) en `375 / 1024 / 1400 px` (`scrollWidth === clientWidth`).

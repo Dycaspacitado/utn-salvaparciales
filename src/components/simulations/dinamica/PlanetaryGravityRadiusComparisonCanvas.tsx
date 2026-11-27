@@ -24,15 +24,35 @@ export const PlanetaryGravityRadiusComparisonCanvas: React.FC<Props> = ({ config
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 800;
-    const height = 520;
-    fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    const rect = canvas.getBoundingClientRect();
+    const isCompact = rect.width > 0 && rect.width < 620;
+    let width = 800;
+    let height = 520;
+    if (isCompact) {
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height > 0 ? rect.height : 540;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = isDark ? '#0d1117' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      fitLogicalViewport(ctx, canvas, width, height, isDark ? '#0d1117' : '#f8fafc');
+    }
     drawTechnicalGrid(ctx, width, height, 32, isDark);
 
-    const centerY = viewMode === 'planets' ? height * 0.43 : height * 0.48;
-    const earthCenterX = width * 0.28;
-    const planetCenterX = width * 0.72;
-    const radiusPx = 72; // Identical radius: RP = RT!
+    const sceneBottom = isCompact && showHud ? height - 165 : height;
+    const centerY = isCompact
+      ? viewMode === 'planets'
+        ? sceneBottom * 0.44
+        : sceneBottom * 0.48
+      : viewMode === 'planets'
+      ? height * 0.43
+      : height * 0.48;
+    const earthCenterX = isCompact ? width * 0.26 : width * 0.28;
+    const planetCenterX = isCompact ? width * 0.74 : width * 0.72;
+    const radiusPx = isCompact ? Math.min(54, width * 0.16) : 72; // Identical radius: RP = RT!
 
     if (viewMode === 'planets') {
       // Planet 1: Tierra (MT, RT, Peso = 100 N)
@@ -203,9 +223,9 @@ export const PlanetaryGravityRadiusComparisonCanvas: React.FC<Props> = ({ config
 
     // Telemetry HUD (colocado debajo centrado para nunca pisar ni los planetas ni el DCL)
     if (showHud) {
-      const hudW = 305;
-      const hudH = 178;
-      const hudX = width / 2 - hudW / 2;
+      const hudW = isCompact ? width - 20 : 305;
+      const hudH = isCompact ? 148 : 178;
+      const hudX = isCompact ? 10 : width / 2 - hudW / 2;
       const hudY = height - hudH - 12;
 
       ctx.save();
@@ -218,34 +238,42 @@ export const PlanetaryGravityRadiusComparisonCanvas: React.FC<Props> = ({ config
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = 'bold 12px sans-serif';
+      ctx.font = isCompact ? 'bold 11px sans-serif' : 'bold 12px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('Deducción Canónica del Radio RP', hudX + 14, hudY + 22);
+      ctx.fillText('Deducción Canónica del Radio RP', hudX + 12, hudY + 20);
 
-      ctx.font = '11px monospace';
+      ctx.font = isCompact ? '10px monospace' : '11px monospace';
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.fillText('Razón de pesos: PP / PT = 400 / 100 = 4', hudX + 14, hudY + 44);
-      ctx.fillText('Gravedad superficial: gP = 4 gT', hudX + 14, hudY + 64);
-      ctx.fillText('g = G·M / R²  ⇒  gP/gT = (MP/MT)·(RT/RP)²', hudX + 14, hudY + 84);
-      ctx.fillText('4 = 4 · (RT / RP)²  ⇒  (RT / RP)² = 1', hudX + 14, hudY + 104);
+      if (isCompact) {
+        ctx.fillText('PP / PT = 400 / 100 = 4  ⇒  gP = 4 gT', hudX + 12, hudY + 40);
+        ctx.fillText('4 = 4·(RT/RP)²  ⇒  (RT/RP)² = 1', hudX + 12, hudY + 58);
+        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText('RP = RT (Radios Idénticos)', hudX + 12, hudY + 84);
+        ctx.fillStyle = isDark ? '#10b981' : '#059669';
+        ctx.font = '9.5px sans-serif';
+        ctx.fillText('Canon: RP = RT | Problema 74 UTN FRBA', hudX + 12, hudY + 112);
+      } else {
+        ctx.fillText('Razón de pesos: PP / PT = 400 / 100 = 4', hudX + 14, hudY + 44);
+        ctx.fillText('Gravedad superficial: gP = 4 gT', hudX + 14, hudY + 64);
+        ctx.fillText('g = G·M / R²  ⇒  gP/gT = (MP/MT)·(RT/RP)²', hudX + 14, hudY + 84);
+        ctx.fillText('4 = 4 · (RT / RP)²  ⇒  (RT / RP)² = 1', hudX + 14, hudY + 104);
 
-      ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-      ctx.font = 'bold 12px monospace';
-      ctx.fillText('RP = RT (Radios Idénticos)', hudX + 14, hudY + 130);
+        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+        ctx.font = 'bold 12px monospace';
+        ctx.fillText('RP = RT (Radios Idénticos)', hudX + 14, hudY + 130);
 
-      ctx.fillStyle = isDark ? '#10b981' : '#059669';
-      ctx.font = '10px sans-serif';
-      ctx.fillText('Respuesta canónica: RP = RT', hudX + 14, hudY + 152);
-      ctx.fillText('Guía UTN FRBA: Pág. 18 y 42 (Problema 74)', hudX + 14, hudY + 168);
+        ctx.fillStyle = isDark ? '#10b981' : '#059669';
+        ctx.font = '10px sans-serif';
+        ctx.fillText('Respuesta canónica: RP = RT', hudX + 14, hudY + 152);
+        ctx.fillText('Guía UTN FRBA: Pág. 18 y 42 (Problema 74)', hudX + 14, hudY + 168);
+      }
       ctx.restore();
     }  }, [theme, isDark, showHud, viewMode, resizeTick]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
-      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        <div className="absolute top-3 left-3 flex gap-2">
+      <div data-audit-card="sim-controls" className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1a1816] border border-slate-200 dark:border-[#373432]">
           <button
             onClick={() => setViewMode((prev) => (prev === 'planets' ? 'dcl' : 'planets'))}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/90 dark:bg-neutral-800/90 text-slate-800 dark:text-neutral-100 shadow border border-slate-200 dark:border-neutral-700 hover:bg-slate-100 dark:hover:bg-neutral-700 transition-colors"
@@ -261,10 +289,14 @@ export const PlanetaryGravityRadiusComparisonCanvas: React.FC<Props> = ({ config
             {showHud ? 'Ocultar Telemetría' : 'Mostrar Telemetría'}
           </button>
         </div>
+
+      <div className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] rounded-xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#0d0f12] transition-colors duration-300">
+        <canvas ref={canvasRef} className="w-full h-full block" />
+
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl text-xs font-mono text-slate-600 dark:text-neutral-300">
-        <div>Planeta P: Densidad cuádruple de la Tierra a igual radio (ρ_P = 4 ρ_T)</div>
+        <div>Planeta P: Densidad cuádruple de la Tierra a igual radio (ρ(P) = 4 ρ(T))</div>
         <div className="text-amber-600 dark:text-amber-400 font-bold">RP = RT</div>
       </div>
     </div>
