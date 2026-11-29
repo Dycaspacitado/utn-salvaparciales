@@ -7,6 +7,7 @@ import { DINAMICA_RIGIDO_1_EXERCISES } from './dinamica_rigido_1';
 import { DINAMICA_RIGIDO_2_EXERCISES } from './dinamica_rigido_2';
 import { MOA_EXERCISES } from './moa';
 import { FLUIDOS_EXERCISES } from './fluidos';
+import { AM1_ALL_EXERCISES } from './am1';
 
 export const ALL_EXERCISES: Exercise[] = [
   ...OPTICA_EXERCISES,
@@ -17,6 +18,7 @@ export const ALL_EXERCISES: Exercise[] = [
   ...DINAMICA_RIGIDO_2_EXERCISES,
   ...MOA_EXERCISES,
   ...FLUIDOS_EXERCISES,
+  ...AM1_ALL_EXERCISES,
 ];
 
 export const EXERCISES_BY_ID = new Map<string, Exercise>(

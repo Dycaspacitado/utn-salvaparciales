@@ -24,6 +24,7 @@ const getDifficultyBadgeStyle = (difficulty: string): string => {
 
 export const UnitView: React.FC<UnitViewProps> = ({ unitId, onNavigateHome, onNavigateGuides, onSelectExercise }) => {
   const unit = UNITS.find((u) => u.id === unitId) || UNITS[0];
+  const isAm1 = unit.subjectId === 'am1' || unitId.startsWith('am1-');
   const exercises = useMemo(() => getExercisesByUnit(unitId), [unitId]);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -51,14 +52,18 @@ export const UnitView: React.FC<UnitViewProps> = ({ unitId, onNavigateHome, onNa
           className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-neutral-400 hover:text-[#0066cc] dark:hover:text-amber-400 transition-colors mb-4 group cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
-          <span>Volver a Guías Prácticas de Física I</span>
+          <span>
+            {isAm1
+              ? 'Volver a Guías Prácticas de Análisis Matemático I'
+              : 'Volver a Guías Prácticas de Física I'}
+          </span>
         </button>
 
         <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#15181e] border border-slate-200 dark:border-neutral-800 shadow-sm dark:shadow-xl relative overflow-hidden">
           <div className="max-w-3xl relative z-10">
             <div className="flex flex-wrap items-center gap-2.5 mb-3">
               <span className="text-xs font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#eff6ff] text-[#0066cc] border border-[#bfdbfe] dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20">
-                Guía Oficial UTN FRBA
+                {isAm1 ? 'Guía Oficial UTN FRBA · UDB Matemática' : 'Guía Oficial UTN FRBA'}
               </span>
               <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/25">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />

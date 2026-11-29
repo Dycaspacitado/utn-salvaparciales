@@ -1,0 +1,87 @@
+# Progreso de Expansión — Análisis Matemático I (UTN SalvaParciales)
+
+**Estado global:** `0 / 318` ejercicios resueltos (**0,0%**)  
+**Checkpoint activo:** **Checkpoint 0 — Canon y Renders listos** (esperando cierre e integración de infraestructura `am1-infra` antes de habilitar autoría de Prácticas).  
+**Documentos rectores:** [CANON_AM1.md](file:///c:/Users/Dylan/Downloads/SalvaParciales/utn-salvaparciales/docs/CANON_AM1.md) · [GEMINI.md](file:///c:/Users/Dylan/Downloads/SalvaParciales/utn-salvaparciales/GEMINI.md) · [AGENTS.md](file:///c:/Users/Dylan/Downloads/SalvaParciales/utn-salvaparciales/AGENTS.md)
+
+---
+
+## 📊 Tablero de Avance por Práctica (10 Unidades — 318 Ejercicios)
+
+> **Protocolo para `optimizer` y autores:** Actualizar la fila correspondiente y el contador global en cada entrega / push a GitHub.
+
+| `unitId` | Práctica | Archivo(s) de datos (`src/data/exercises/am1/`) | Resueltos | Total | Avance | Estado | Última verificación / Commit |
+|---|---|---|---|---|---|---|---|
+| `am1-tp0` | TP 0 — Revisión de Funciones | `tp0.ts` | 0 | 17 | 0% | Pendiente (Checkpoint 0) | — |
+| `am1-tp1` | TP 1 — Hiperbólicas, Aplicaciones y Topología | `tp1.ts` | 0 | 19 | 0% | Pendiente (Checkpoint 0) | — |
+| `am1-tp2` | TP 2 — Límite Funcional | `tp2_s1.ts`..`tp2_s4.ts` | 0 | 42 | 0% | Pendiente (Checkpoint 0) | — |
+| `am1-tp3` | TP 3 — Asíntotas y Continuidad | `tp3.ts` | 0 | 38 | 0% | Pendiente (Checkpoint 0) | — |
+| `am1-tp4-1` | TP 4 (1ª parte) — Derivada y Diferencial | `tp4_1_s1.ts`..`tp4_1_s4.ts` | 0 | 50 | 0% | Pendiente (Checkpoint 0) | — |
+| `am1-tp4-2` | TP 4 (2ª parte) — Teoremas, Estudio y Taylor | `tp4_2.ts` | 0 | 39 | 0% | Pendiente (Checkpoint 0) | — |
+| `am1-tp5` | TP 5 — Primitivas y EDO | `tp5.ts` | 0 | 18 | 0% | Pendiente (Checkpoint 0) | — |
+| `am1-tp6` | TP 6 — Integral Definida y Aplicaciones | `tp6.ts` | 0 | 37 | 0% | Pendiente (Checkpoint 0) | — |
+| `am1-tp7` | TP 7 — Integrales Impropias | `tp7.ts` | 0 | 11 | 0% | Pendiente (Checkpoint 0) | — |
+| `am1-tp8` | TP 8 — Sucesiones, Series y Potencias | `tp8_s1.ts`..`tp8_s4.ts` | 0 | 47 | 0% | Pendiente (Checkpoint 0) | — |
+| **TOTAL** | **Análisis Matemático I (10 Prácticas)** | `src/data/exercises/am1/index.ts` | **0** | **318** | **0,0%** | **Checkpoint 0 listo (pendiente merge infra)** | — |
+
+---
+
+## 🖼️ Activos de Auditoría Visual (Gitignored)
+
+Generados con `python scripts/audit/render_am1_pdfs.py --dpi 150` (**246 páginas PNG**):
+
+| Carpeta (`auditorias/`) | PDF fuente (`Analisis Matematico 1/`) | Páginas | Estado |
+|---|---|---|---|
+| `guia_am1_resumen1/` | `AM I - Resumen 1er parcial.pdf` | 26 / 26 | Renderizado e inspeccionado 100% |
+| `guia_am1_resumen2/` | `AMI - Resumen 2do parcial.pdf` | 16 / 16 | Renderizado e inspeccionado 100% |
+| `guia_am1_utnianos/` | `AM-I_UTNIANOS_PDF.pdf` | 100 / 100 | Renderizado e inspeccionado (índices, tablas, erratas) |
+| `guia_am1_parte1/` | `Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Primera-Parte-1.pdf` | 67 / 67 | Renderizado y rangos TP 0–4b verificados |
+| `guia_am1_parte2/` | `Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Segunda-Parte.pdf` | 37 / 37 | Renderizado, rangos TP 5–8 y Apéndices verificados |
+
+---
+
+## ✅ Comandos de Verificación Obligatorios (Reglas #0, #4, #6 y #7)
+
+Ejecutar antes de cada commit / checkpoint y registrar los resultados en este archivo:
+
+1. **Regeneración de renders PNG (si faltan localmente):**
+   ```powershell
+   python scripts/audit/render_am1_pdfs.py --dpi 150
+   ```
+2. **Chequeo de tipos TypeScript:**
+   ```powershell
+   npx.cmd tsc --noEmit
+   ```
+3. **Auditoría KaTeX, Regla #0 Cronológica, `strategy` y macros españoles:**
+   ```powershell
+   node scripts/audit_exercises.mjs
+   ```
+   *(Debe mantener **0 errores** en los 305 ejercicios de Física I + 0 errores en AM1.)*
+4. **Escaneo de escapes LaTeX rotos en archivos `.ts`:**
+   ```powershell
+   python scripts/audit/scan_escapes.py
+   ```
+5. **Compilación de producción (`vite build` + `manualChunks`):**
+   ```powershell
+   npm.cmd run build
+   ```
+6. **Verificación visual multipantalla y Canvas (`375 / 800 / 1400 px`, Claro/Oscuro):**
+   ```powershell
+   npm.cmd run test:canvas -- --subject am1
+   # O filtrado por práctica:
+   npm.cmd run test:canvas -- --unit am1-tp0
+   ```
+7. **Verificación simbólica cruzada (SymPy) para derivadas, primitivas, límites y series:**
+   ```powershell
+   python -c "import sympy as sp; print(sp.__version__)"
+   ```
+
+---
+
+## 🚦 Checklist de Checkpoints
+
+- [x] **Checkpoint 0 (Canon y Renders):** Script `scripts/audit/render_am1_pdfs.py`, 246 PNGs a 150 dpi, fe de erratas verificada con SymPy, `docs/CANON_AM1.md` y `docs/PROGRESO_AM1.md`.
+- [ ] **Checkpoint 0b (Infraestructura AM1):** Macros KaTeX, `am1MathEval.ts`, `MathFunctionLabCanvas.tsx`, `hypotheses` checklist, `array` intacto, acordeón `>4` incisos, rutas `#/am1/...` y `audit_exercises.mjs` integrados en `main`.
+- [ ] **Checkpoint 1 (1er Parcial — 166 ej.):** TP 0 (17) + TP 1 (19) + TP 2 (42) + TP 3 (38) + TP 4a (50) verificados y pusheados.
+- [ ] **Checkpoint 2 (2do Parcial Parte A — 94 ej.):** TP 4b (39) + TP 5 (18) + TP 6 (37) verificados y pusheados.
+- [ ] **Checkpoint 3 (2do Parcial Parte B + Cierre 318/318):** TP 7 (11) + TP 8 (47) verificados, auditoría completa `318/318` + `305/305` Física I y push final a `main`.

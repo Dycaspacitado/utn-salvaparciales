@@ -190,6 +190,7 @@ function cleanPart(raw: string): string {
 export function splitKatexSystem(formulaKatex: string): string[] {
   const trimmed = formulaKatex?.trim();
   if (!trimmed) return [];
+  if (/^\\begin\{array\}[\s\S]*\\end\{array\}$/.test(trimmed)) return [trimmed];
 
   const seps = scanTopLevelSeparators(trimmed, { allowComma: true, allowArrow: false });
   if (seps.length === 0) return [trimmed];
@@ -228,6 +229,7 @@ export function splitKatexSystem(formulaKatex: string): string[] {
 export function splitKatexDerivation(substitutionKatex: string): string[] {
   const trimmed = substitutionKatex?.trim();
   if (!trimmed) return [];
+  if (/^\\begin\{array\}[\s\S]*\\end\{array\}$/.test(trimmed)) return [trimmed];
 
   const seps = scanTopLevelSeparators(trimmed, { allowComma: false, allowArrow: true });
   if (seps.length === 0) return [trimmed];

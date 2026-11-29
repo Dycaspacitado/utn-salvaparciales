@@ -25,11 +25,15 @@ function getDefaultReferenceSystem(unitId: string): string {
     case 'fluidos':
       return 'Eje vertical de altura o profundidad $h$, presiones en $\\text{Pa}$ (SI), densidad $\\delta$ y aceleración gravitatoria $|g| = 10\\text{ m/s}^2$.';
     default:
+      if (unitId.startsWith('am1-')) {
+        return 'Determinar el dominio natural $\\Dom(f)$, exclusiones por denominadores nulos, raíces de índice par y argumentos logarítmicos positivos antes de aplicar teoremas.';
+      }
       return 'Sistema de referencia explícito con origen, sentidos positivos y unidades en SI ($|g| = 10\\text{ m/s}^2$).';
   }
 }
 
 export const AttackPlanCard: React.FC<AttackPlanCardProps> = ({ exercise }) => {
+  const isAm1 = exercise.subjectId === 'am1' || exercise.unitId.startsWith('am1-');
   const phenomenonText = useMemo(() => {
     if (exercise.strategy?.phenomenon) return exercise.strategy.phenomenon;
     if (exercise.referenceFormula?.title) {
@@ -86,7 +90,9 @@ export const AttackPlanCard: React.FC<AttackPlanCardProps> = ({ exercise }) => {
         <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#100e0c] border border-slate-200/80 dark:border-[#373432] flex items-start gap-2.5 min-w-0 overflow-hidden">
           <Sparkles className="w-4 h-4 text-[#0066cc] dark:text-amber-400 shrink-0 mt-0.5" />
           <div className="min-w-0 flex-1 break-words leading-relaxed text-slate-700 dark:text-[#d8c3ad]">
-            <span className="font-bold text-slate-900 dark:text-[#f8fafc]">Qué pasa y qué ley usar: </span>
+            <span className="font-bold text-slate-900 dark:text-[#f8fafc]">
+              {isAm1 ? 'Qué pide y qué teorema o método usar: ' : 'Qué pasa y qué ley usar: '}
+            </span>
             <FormattedMathText text={phenomenonText} />
           </div>
         </div>
@@ -94,7 +100,9 @@ export const AttackPlanCard: React.FC<AttackPlanCardProps> = ({ exercise }) => {
         <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#100e0c] border border-slate-200/80 dark:border-[#373432] flex items-start gap-2.5 min-w-0 overflow-hidden">
           <Layers className="w-4 h-4 text-[#0066cc] dark:text-amber-400 shrink-0 mt-0.5" />
           <div className="min-w-0 flex-1 break-words leading-relaxed text-slate-700 dark:text-[#d8c3ad]">
-            <span className="font-bold text-slate-900 dark:text-[#f8fafc]">Sistema de referencia y signos UTN: </span>
+            <span className="font-bold text-slate-900 dark:text-[#f8fafc]">
+              {isAm1 ? 'Dominio, hipótesis previas y restricciones: ' : 'Sistema de referencia y signos UTN: '}
+            </span>
             <FormattedMathText text={referenceSystemText} />
           </div>
         </div>

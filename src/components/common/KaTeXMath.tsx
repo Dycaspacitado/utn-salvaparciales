@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import katex from 'katex';
+import { KATEX_MACROS } from '@/constants/katexMacros';
 
 interface KaTeXMathProps {
   math: string;
@@ -30,6 +31,7 @@ export const KaTeXMath: React.FC<KaTeXMathProps> = ({ math, block = false, class
         throwOnError: false,
         strict: false,
         trust: true,
+        macros: KATEX_MACROS,
       });
       if (katexCache.size >= MAX_CACHE) {
         const oldestKey = katexCache.keys().next().value;

@@ -1,3 +1,9 @@
+import { AM1_ALL_EXERCISES } from '@/data/exercises/am1';
+
+const AM1_TOTAL_EXERCISES = 318;
+const am1ResolvedCount = AM1_ALL_EXERCISES.length;
+const am1SolvedPercentage = Math.round((am1ResolvedCount / AM1_TOTAL_EXERCISES) * 100);
+
 export interface SubjectItem {
   id: string;
   code: string;
@@ -116,16 +122,21 @@ export const SUBJECTS_DATA: SubjectItem[] = [
     departmentLabel: 'Matemática & Análisis',
     careerGroup: 'cbc_grado',
     careerLabel: 'Ciclo Básico Común / Grado',
-    description: 'Límites rigurosos (ε-δ), continuidad, desarrollo de Taylor con resto de Lagrange, integrales impropias y criterios de series numéricas.',
+    description: 'Funciones reales, límites ε-δ, continuidad, derivadas, estudio completo, Taylor, integrales definidas/impropias y series.',
     formulaKaTeX: '\\sum_{n=1}^\\infty a_n < \\infty \\iff \\lim_{n\\to\\infty} \\left|\\frac{a_{n+1}}{a_n}\\right| < 1',
     formulaLabel: 'Convergencia',
     guidesCount: 10,
-    exercisesCount: 240,
-    solvedPercentage: 100,
-    status: 'in_progress',
-    statusLabel: 'En resolución (100%)',
-    catedra: 'Cátedra Cervetto',
-    university: 'UTN FRBA · CBC UBA',
+    exercisesCount: AM1_TOTAL_EXERCISES,
+    solvedPercentage: am1SolvedPercentage,
+    status: am1ResolvedCount >= AM1_TOTAL_EXERCISES ? 'completed' : 'in_progress',
+    statusLabel:
+      am1ResolvedCount >= AM1_TOTAL_EXERCISES
+        ? '318 Ejercicios 100% Resueltos, Gráficos 1:1'
+        : `${am1ResolvedCount}/${AM1_TOTAL_EXERCISES} Resueltos (${am1SolvedPercentage}%)`,
+    hasSimulations: true,
+    catedra: 'UTN FRBA · UDB Matemática',
+    university: 'UTN FRBA',
+    featured: true,
   },
   {
     id: 'fisica2',

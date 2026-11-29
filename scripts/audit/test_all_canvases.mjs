@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
+import { createServer } from 'vite';
 
 const BROWSER_CANDIDATES = [
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
@@ -16,42 +17,63 @@ const DEBUG_PORT = Number(process.env.AUDIT_DEBUG_PORT) || (9300 + (process.pid 
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function buildRoutes(filterArgs) {
+async function loadAm1Routes() {
+  const server = await createServer({
+    server: { middlewareMode: true },
+    appType: 'custom',
+    logLevel: 'silent',
+  });
+  try {
+    const { AM1_ALL_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/am1/index.ts');
+    return AM1_ALL_EXERCISES.map((ex) => ({
+      id: ex.id,
+      unit: ex.unitId,
+      subject: 'am1',
+      hash: `#/am1/${ex.unitId}/${ex.id}`,
+    }));
+  } finally {
+    await server.close();
+  }
+}
+
+async function buildRoutes(filterArgs) {
   const all = [];
   for (let i = 1; i <= 152; i++) {
     const id = `dinamica-${String(i).padStart(2, '0')}`;
-    all.push({ id, unit: 'dinamica-punto', hash: `#/fisica1/dinamica-punto/${id}` });
+    all.push({ id, unit: 'dinamica-punto', subject: 'fisica1', hash: `#/fisica1/dinamica-punto/${id}` });
   }
   for (let i = 1; i <= 16; i++) {
     const id = `optica-${String(i).padStart(2, '0')}`;
-    all.push({ id, unit: 'optica', hash: `#/fisica1/optica/${id}` });
+    all.push({ id, unit: 'optica', subject: 'fisica1', hash: `#/fisica1/optica/${id}` });
   }
   for (let i = 1; i <= 31; i++) {
     const id = `cinematica-${String(i).padStart(2, '0')}`;
-    all.push({ id, unit: 'cinematica', hash: `#/fisica1/cinematica/${id}` });
+    all.push({ id, unit: 'cinematica', subject: 'fisica1', hash: `#/fisica1/cinematica/${id}` });
   }
-  all.push({ id: 'cinematica-ferroviario', unit: 'cinematica', hash: '#/fisica1/cinematica/cinematica-ferroviario' });
+  all.push({ id: 'cinematica-ferroviario', unit: 'cinematica', subject: 'fisica1', hash: '#/fisica1/cinematica/cinematica-ferroviario' });
   for (let i = 1; i <= 12; i++) {
     const id = `cinematica-rigido-${String(i).padStart(2, '0')}`;
-    all.push({ id, unit: 'cinematica-rigido', hash: `#/fisica1/cinematica-rigido/${id}` });
+    all.push({ id, unit: 'cinematica-rigido', subject: 'fisica1', hash: `#/fisica1/cinematica-rigido/${id}` });
   }
   for (let i = 1; i <= 32; i++) {
     const id = `dinamica-rigido-${String(i).padStart(2, '0')}`;
-    all.push({ id, unit: 'dinamica-rigido-1', hash: `#/fisica1/dinamica-rigido-1/${id}` });
+    all.push({ id, unit: 'dinamica-rigido-1', subject: 'fisica1', hash: `#/fisica1/dinamica-rigido-1/${id}` });
   }
   for (let i = 33; i <= 62; i++) {
     const id = `dinamica-rigido-${String(i).padStart(2, '0')}`;
-    all.push({ id, unit: 'dinamica-rigido-2', hash: `#/fisica1/dinamica-rigido-2/${id}` });
+    all.push({ id, unit: 'dinamica-rigido-2', subject: 'fisica1', hash: `#/fisica1/dinamica-rigido-2/${id}` });
   }
   for (let i = 1; i <= 17; i++) {
     const id = `moa-${String(i).padStart(2, '0')}`;
-    all.push({ id, unit: 'moa', hash: `#/fisica1/moa/${id}` });
+    all.push({ id, unit: 'moa', subject: 'fisica1', hash: `#/fisica1/moa/${id}` });
   }
   for (let i = 1; i <= 14; i++) {
     const id = `fluidos-${String(i).padStart(2, '0')}`;
-    all.push({ id, unit: 'fluidos', hash: `#/fisica1/fluidos/${id}` });
+    all.push({ id, unit: 'fluidos', subject: 'fisica1', hash: `#/fisica1/fluidos/${id}` });
   }
+
   let unitFilter = null;
+  let subjectFilter = null;
   const cleanArgs = [];
   for (let i = 0; i < filterArgs.length; i++) {
     if (filterArgs[i] === '--report') {
@@ -63,9 +85,29 @@ function buildRoutes(filterArgs) {
       i++;
       continue;
     }
+    if (filterArgs[i] === '--subject') {
+      subjectFilter = (filterArgs[i + 1] || '').toLowerCase();
+      i++;
+      continue;
+    }
     if (!filterArgs[i].startsWith('--')) cleanArgs.push(filterArgs[i]);
   }
+
+  const needAm1 =
+    subjectFilter === 'am1' ||
+    (unitFilter && unitFilter.startsWith('am1-')) ||
+    cleanArgs.some((a) => a.startsWith('am1-')) ||
+    (!subjectFilter && !unitFilter && filterArgs.includes('--all'));
+
+  if (needAm1) {
+    const am1Routes = await loadAm1Routes();
+    all.push(...am1Routes);
+  }
+
   let selected = all;
+  if (subjectFilter) {
+    selected = selected.filter((r) => r.subject === subjectFilter);
+  }
   if (unitFilter) {
     const normalizedUnit = unitFilter === 'dinamica' ? 'dinamica-punto' : unitFilter;
     selected = selected.filter((r) => r.unit === normalizedUnit);
@@ -204,7 +246,7 @@ async function auditOneRoute(cdp, routeHash, routeId) {
     const targetHash = ${JSON.stringify(routeHash)};
     const prevH1 = (document.querySelector('h1')?.innerText || '').trim();
     const isSameHash = window.location.hash === targetHash;
-    const wasOnDifferentExercise = !isSameHash && window.location.hash.startsWith('#/fisica1/') && window.location.hash.split('/').length >= 4;
+    const wasOnDifferentExercise = !isSameHash && (window.location.hash.startsWith('#/fisica1/') || window.location.hash.startsWith('#/am1/')) && window.location.hash.split('/').length >= 4;
     if (isSameHash) {
       window.location.hash = '#/';
       await wait(50);
@@ -448,11 +490,16 @@ async function main() {
   }
 
   const args = process.argv.slice(2);
-  const routes = buildRoutes(args);
+  const routes = await buildRoutes(args);
+  if (routes.length === 0) {
+    console.log('TOTAL: 0 rutas coinciden con el filtro (nada para auditar).');
+    return;
+  }
   const hasExplicitRouteFilter =
     !args.includes('--all') &&
     (args.includes('--unit') ||
-      args.some((a, i) => !a.startsWith('--') && args[i - 1] !== '--report' && args[i - 1] !== '--unit'));
+      args.includes('--subject') ||
+      args.some((a, i) => !a.startsWith('--') && args[i - 1] !== '--report' && args[i - 1] !== '--unit' && args[i - 1] !== '--subject'));
   const noResponsive = args.includes('--no-responsive');
   const wantResponsive =
     !noResponsive &&

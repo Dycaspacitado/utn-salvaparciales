@@ -11,6 +11,7 @@ import type { DinamicaRigidoS3SimulationConfig } from './dinamica_rigido_s3_sims
 import type { DinamicaRigidoS4SimulationConfig } from './dinamica_rigido_s4_sims';
 import type { MoaSimulationConfig } from './moa_sims';
 import type { FluidosSimulationConfig } from './fluidos_sims';
+import type { Am1MathLabSimulationConfig } from './am1_sims';
 
 export interface InitialData {
   label: string;
@@ -51,6 +52,13 @@ export interface StepGraphConfig {
   keyPoints?: GraphKeyPoint[];
 }
 
+export interface TheoremHypothesis {
+  label: string;
+  conditionKatex?: string;
+  verified: boolean;
+  justification: string;
+}
+
 export interface ResolutionStep {
   stepNumber: number;
   title: string;
@@ -61,6 +69,8 @@ export interface ResolutionStep {
   didacticNotes?: string[];
   keyTakeaway?: string;
   graph?: StepGraphConfig;
+  theoremName?: string;
+  hypotheses?: TheoremHypothesis[];
 }
 
 export interface ResolutionSection {
@@ -1147,7 +1157,8 @@ export type SimulationConfig =
   | DinamicaRigidoS3SimulationConfig
   | DinamicaRigidoS4SimulationConfig
   | MoaSimulationConfig
-  | FluidosSimulationConfig;
+  | FluidosSimulationConfig
+  | Am1MathLabSimulationConfig;
 
 export interface ExamTrap {
   title: string;
@@ -1196,6 +1207,7 @@ export interface ExerciseStrategy {
 export interface Exercise {
   id: string; // "optica-01"
   unitId: string; // "optica"
+  subjectId?: 'fisica1' | 'am1';
   number: number; // 1
   title: string;
   shortTitle?: string;
@@ -1229,6 +1241,7 @@ export interface Exercise {
 
 export interface UnitInfo {
   id: string;
+  subjectId?: 'fisica1' | 'am1';
   number: number;
   title: string;
   shortTitle: string;

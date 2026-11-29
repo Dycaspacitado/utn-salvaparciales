@@ -78,6 +78,8 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
   const [practiceMinLevel, setPracticeMinLevel] = useState(0);
   const [practiceShowFinal, setPracticeShowFinal] = useState(false);
   const [showCompactQa, setShowCompactQa] = useState(false);
+  const [openSectionIdx, setOpenSectionIdx] = useState<number | null>(0);
+  const [expandAllSections, setExpandAllSections] = useState(false);
 
   // Back-to-simulator floating button observer
   const simContainerRef = useRef<HTMLDivElement | null>(null);
@@ -88,6 +90,8 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
     setPracticeMinLevel(0);
     setPracticeShowFinal(false);
     setShowCompactQa(false);
+    setOpenSectionIdx(0);
+    setExpandAllSections(false);
   }, [exerciseId]);
 
   useEffect(() => {
@@ -143,6 +147,7 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
   }
 
   const Simulation = SIMULATIONS[exercise.simulation.type] as ComponentType<{ config: SimulationConfig }>;
+  const isAm1 = exercise.subjectId === 'am1' || unit.subjectId === 'am1' || unitId.startsWith('am1-');
 
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -159,31 +164,59 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
   };
 
   const activeAdvice = exercise.cátedraAdvice || exercise.catedraAdvice || {
-    professor: unitId === 'optica' ? 'Prof. Dr. Ricardo Roitman' : 'Ing. Martín Menéndez',
-    role: 'JTP Cátedra de Física I — UTN FRBA',
-    text:
-      unitId === 'optica'
+    professor: isAm1
+      ? 'UDB Matemática — UTN FRBA'
+      : unitId === 'optica'
+        ? 'Prof. Dr. Ricardo Roitman'
+        : 'Ing. Martín Menéndez',
+    role: isAm1 ? 'Cátedra de Análisis Matemático I — UTN FRBA' : 'JTP Cátedra de Física I — UTN FRBA',
+    text: isAm1
+      ? 'Antes de calcular límites, derivar o integrar, verificar el dominio natural y las hipótesis explícitas de cada teorema (continuidad en $[a,b]$, derivabilidad en $(a,b)$). No usar L’Hôpital antes de la Práctica 4 (2ª parte).'
+      : unitId === 'optica'
         ? 'Atención extrema a la convención de signos de la cátedra: $X^+$ hacia la izquierda para la luz incidente, foco $F > 0$ en cóncavos y $F < 0$ en convexos. El 80% de los exámenes corregidos es desaprobado por error de signo en la ecuación de Gauss.'
         : 'Siempre explicitar el Sistema de Referencia (SR) elegido antes de escribir las ecuaciones horarias. Indicar el origen $x=0$, el sentido positivo y el instante inicial $t_0$. Sin SR declarado, el ejercicio no se considera válido en el examen.',
   };
 
   const activeFormula = exercise.referenceFormula || {
-    title:
-      unitId === 'optica'
+    title: isAm1
+      ? 'Teorema / Definición Central de Análisis Matemático I'
+      : unitId === 'optica'
         ? 'Fórmula de Descartes / Gauss para Dioptrios y Espejos'
         : 'Ecuación Horaria General de Posición (MRUV)',
-    formula:
-      unitId === 'optica'
+    formula: isAm1
+      ? '\\lim_{x\\to x_0} f(x) = L \\iff \\forall\\varepsilon>0,\\,\\exists\\delta>0 : 0<|x-x_0|<\\delta \\implies |f(x)-L|<\\varepsilon'
+      : unitId === 'optica'
         ? '\\frac{1}{x} + \\frac{1}{x\'} = \\frac{1}{F}'
         : 'x(t) = x_0 + v_0(t - t_0) + \\frac{1}{2}a(t - t_0)^2',
-    canonPage: unitId === 'optica' ? 'Pág. 3' : 'Pág. 5',
-    canonDoc: 'Resumen Oficial Física I — UTN FRBA',
+    canonPage: isAm1 ? 'Resumen Oficial AM I' : unitId === 'optica' ? 'Pág. 3' : 'Pág. 5',
+    canonDoc: isAm1 ? 'Guía Oficial AM I — UTN FRBA' : 'Resumen Oficial Física I — UTN FRBA',
   };
 
   const activeTraps =
     exercise.examTraps && exercise.examTraps.length > 0
       ? exercise.examTraps
-      : [
+      : isAm1
+        ? [
+            {
+              title: 'Omitir el análisis de dominio previo',
+              mistakeType: 'Error Conceptual Crítico',
+              explanation:
+                'Operar algebraicamente (simplificar factores o aplicar propiedades de logaritmos) sin excluir previamente los puntos donde el denominador se anula o el argumento deja de ser positivo.',
+            },
+            {
+              title: 'Aplicar teoremas sin verificar hipótesis',
+              mistakeType: 'Criterio de Anulación',
+              explanation:
+                'Usar Bolzano, Rolle, Lagrange o Barrow sobre un intervalo donde la función presenta discontinuidades o puntos de no derivabilidad.',
+            },
+            {
+              title: 'Confundir límites laterales o indeterminaciones',
+              mistakeType: 'Descuento de Puntaje',
+              explanation:
+                'Evaluar directamente formas $0/0$, $\\infty/\\infty$ o $1^\\infty$ como si fuesen finitas sin salvar la indeterminación ni analizar ambos límites laterales.',
+            },
+          ]
+        : [
           {
             title: unitId === 'optica' ? 'Inversión de signos en Gauss' : 'Signo Opuesto en la Gravedad',
             mistakeType: 'Error Conceptual Crítico',
@@ -245,7 +278,7 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
               className="inline-flex items-center gap-1 hover:text-[#0066cc] dark:hover:text-amber-400 font-semibold transition-colors cursor-pointer"
             >
               <BookOpen className="w-3.5 h-3.5 text-slate-400 dark:text-[#a08e7a]" />
-              <span>Física I</span>
+              <span>{isAm1 ? 'Análisis Matemático I' : 'Física I'}</span>
             </button>
             <span className="text-slate-300 dark:text-[#373432]">/</span>
             <button
@@ -487,23 +520,25 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
                   </div>
                   <div>
                     <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-[#f8fafc]">
-                      Visualizador Físico y Geometría 1:1
+                      {isAm1 ? 'Laboratorio Gráfico y Análisis Visual 1:1' : 'Visualizador Físico y Geometría 1:1'}
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-[#a08e7a]">
-                      Simulación interactiva, telemetría cinemática y verificación gráfica punto a punto
+                      {isAm1
+                        ? 'Gráficas interactivas, dominio, asíntotas, rectas tangentes, Taylor y verificación punto a punto'
+                        : 'Simulación interactiva, telemetría cinemática y verificación gráfica punto a punto'}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#eff6ff] dark:bg-[#2c2a27] text-[#0066cc] dark:text-amber-400 border border-[#bfdbfe] dark:border-[#373432]">
-                    CANVAS 1:1
+                    {isAm1 ? 'GRÁFICO 1:1' : 'CANVAS 1:1'}
                   </span>
                   <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-[#2c2a27] text-slate-600 dark:text-[#a08e7a] border border-slate-200 dark:border-[#373432]">
-                    SISTEMA DE REFERENCIA
+                    {isAm1 ? 'DOMINIO Y TEOREMAS' : 'SISTEMA DE REFERENCIA'}
                   </span>
                   <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-[#2c2a27] text-slate-600 dark:text-[#a08e7a] border border-slate-200 dark:border-[#373432]">
-                    TELEMETRÍA SI
+                    {isAm1 ? 'TELEMETRÍA EN VIVO' : 'TELEMETRÍA SI'}
                   </span>
                 </div>
               </div>
@@ -518,21 +553,23 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
                 </Suspense>
               </div>
 
-              <DclNomenclatureCard exercise={exercise} />
+              {!isAm1 && <DclNomenclatureCard exercise={exercise} />}
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-slate-500 dark:text-[#a08e7a]">
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#0051d5] dark:bg-amber-500" />
-                    <span>Trayectoria / Haz principal</span>
+                    <span>{isAm1 ? 'Curva / Función principal' : 'Trayectoria / Haz principal'}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                    <span>Vectores & Telemetría instantánea</span>
+                    <span>{isAm1 ? 'Teoremas, cotas y telemetría' : 'Vectores & Telemetría instantánea'}</span>
                   </div>
                 </div>
                 <span className="text-[11px] italic">
-                  Arrastrá el control temporal o pulsá Play para simular la evolución física
+                  {isAm1
+                    ? 'Arrastrá sobre el plano o usá los deslizadores para explorar la función'
+                    : 'Arrastrá el control temporal o pulsá Play para simular la evolución física'}
                 </span>
               </div>
             </div>
@@ -671,16 +708,77 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
             {/* Steps execution */}
             {exercise.sections && exercise.sections.length > 0 ? (
               <div>
-                {exercise.sections.map((section, idx) => (
-                  <SectionBlock
-                    key={idx}
-                    section={section}
-                    sectionIndex={idx}
-                    totalSteps={hasGlobalSectionStepNumbers ? totalExerciseSteps : section.steps.length}
-                    studyMode={studyMode}
-                    practiceMinLevel={practiceMinLevel}
-                  />
-                ))}
+                {exercise.sections.length > 4 && studyMode !== 'compact' && (
+                  <div className="mb-4 p-3 rounded-2xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] shadow-xs flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[10px] font-mono uppercase font-bold text-slate-500 dark:text-[#a08e7a] mr-1">
+                        Incisos:
+                      </span>
+                      {exercise.sections.map((sec, idx) => {
+                        const isActive = expandAllSections || openSectionIdx === idx;
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => {
+                              setExpandAllSections(false);
+                              setOpenSectionIdx(idx);
+                              requestAnimationFrame(() => {
+                                document
+                                  .getElementById(`section-${idx}`)
+                                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                              });
+                            }}
+                            className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold border transition-colors cursor-pointer ${
+                              isActive
+                                ? 'bg-[#0066cc] text-white border-[#0066cc] dark:bg-amber-500 dark:text-slate-950 dark:border-amber-500'
+                                : 'bg-slate-50 dark:bg-[#100e0c] text-slate-600 dark:text-[#d8c3ad] border-slate-200 dark:border-[#373432] hover:border-[#0066cc]/50 dark:hover:border-amber-500/50'
+                            }`}
+                          >
+                            {sec.letter ? `${sec.letter})` : `${idx + 1}`}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setExpandAllSections((v) => !v)}
+                      className="px-3 py-1 rounded-xl bg-[#eff6ff] dark:bg-[#2c2a27] border border-[#bfdbfe] dark:border-amber-500/30 text-[#0066cc] dark:text-amber-400 text-xs font-bold hover:bg-[#dbeafe] dark:hover:bg-[#373432] transition-colors cursor-pointer"
+                    >
+                      {expandAllSections
+                        ? 'Colapsar incisos'
+                        : `Expandir todos (${exercise.sections.length})`}
+                    </button>
+                  </div>
+                )}
+                {exercise.sections.map((section, idx) => {
+                  const useCollapsible = exercise.sections.length > 4 && studyMode !== 'compact';
+                  const isCollapsed = useCollapsible && !expandAllSections && openSectionIdx !== idx;
+                  return (
+                    <SectionBlock
+                      key={idx}
+                      domId={`section-${idx}`}
+                      section={section}
+                      sectionIndex={idx}
+                      totalSteps={hasGlobalSectionStepNumbers ? totalExerciseSteps : section.steps.length}
+                      studyMode={studyMode}
+                      practiceMinLevel={practiceMinLevel}
+                      isCollapsed={isCollapsed}
+                      onToggleCollapse={
+                        useCollapsible
+                          ? () => {
+                              if (expandAllSections) {
+                                setExpandAllSections(false);
+                                setOpenSectionIdx(idx);
+                              } else {
+                                setOpenSectionIdx((prev) => (prev === idx ? null : idx));
+                              }
+                            }
+                          : undefined
+                      }
+                    />
+                  );
+                })}
               </div>
             ) : (
               <div className="space-y-4">
@@ -810,7 +908,7 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
           className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0066cc] hover:bg-[#0052a3] dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 text-xs font-bold shadow-lg transition-all cursor-pointer"
         >
           <ArrowUp className="w-3.5 h-3.5" />
-          <span>Ver Simulador 1:1</span>
+          <span>{isAm1 ? 'Ver Gráfico 1:1' : 'Ver Simulador 1:1'}</span>
         </button>
       )}
     </div>

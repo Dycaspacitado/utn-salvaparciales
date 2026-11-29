@@ -4,7 +4,7 @@ import { KaTeXMath } from '@/components/common/KaTeXMath';
 import { FormattedMathText } from '@/components/common/FormattedMathText';
 import { KinematicGraphPlot } from '@/components/common/KinematicGraphPlot';
 import { splitKatexSystem, splitKatexDerivation } from '@/utils/splitEquations';
-import { CheckCircle2, Lightbulb, Eye, HelpCircle, Lock } from 'lucide-react';
+import { CheckCircle2, XCircle, Lightbulb, Eye, HelpCircle, Lock, ShieldCheck } from 'lucide-react';
 
 export type StudyMode = 'guided' | 'compact' | 'practice';
 
@@ -120,6 +120,56 @@ export const StepCard: React.FC<StepCardProps> = ({
         {/* Formula Box & Substitution */}
         {showFormulas && (
           <div className="my-3.5 p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-[#100e0c] border border-slate-200 dark:border-[#373432] flex flex-col gap-3 font-mono min-w-0 overflow-hidden">
+            {/* Theorem Hypothesis Verification Checklist (Idea #1) */}
+            {step.hypotheses && step.hypotheses.length > 0 && (
+              <div className="p-3 rounded-xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] space-y-2 font-sans min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#eff6ff] dark:bg-[#2c2a27] text-[#0066cc] dark:text-amber-400 border border-[#bfdbfe] dark:border-amber-500/30 font-bold">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    Verificación de Hipótesis
+                  </span>
+                  {step.theoremName && (
+                    <span className="text-[11px] font-semibold text-slate-600 dark:text-[#d8c3ad]">
+                      {step.theoremName}
+                    </span>
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  {step.hypotheses.map((hyp, hIdx) => (
+                    <div
+                      key={hIdx}
+                      className={`flex items-start gap-2 p-2 rounded-lg border text-xs min-w-0 ${
+                        hyp.verified
+                          ? 'bg-emerald-500/5 border-emerald-500/25 text-slate-800 dark:text-[#e7e1de]'
+                          : 'bg-rose-500/5 border-rose-500/25 text-slate-800 dark:text-[#e7e1de]'
+                      }`}
+                    >
+                      {hyp.verified ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                      ) : (
+                        <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                      )}
+                      <div className="min-w-0 flex-1 space-y-0.5 break-words">
+                        <div className="flex flex-wrap items-center gap-1.5 font-semibold">
+                          <span>
+                            <FormattedMathText text={hyp.label} />
+                          </span>
+                          {hyp.conditionKatex && (
+                            <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#100e0c] border border-slate-200 dark:border-[#373432] text-[#0066cc] dark:text-amber-300 font-mono text-[11px] overflow-x-auto max-w-full">
+                              <KaTeXMath math={hyp.conditionKatex} />
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-slate-600 dark:text-[#a08e7a] leading-relaxed">
+                          <FormattedMathText text={hyp.justification} />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Stacked system equations */}
             {formulaLines.length > 0 && (
               <div className="space-y-2 min-w-0">

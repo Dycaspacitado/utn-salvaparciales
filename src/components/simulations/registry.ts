@@ -342,4 +342,7 @@ export const SIMULATIONS: { [T in SimulationType]: LazyExoticComponent<Simulatio
   'torricelli-tank-jet': load(() => import('./fluidos/TorricelliTankJetCanvas'), 'TorricelliTankJetCanvas'),
   'venturi-meter-flow': load(() => import('./fluidos/VenturiMeterFlowCanvas'), 'VenturiMeterFlowCanvas'),
   'max-range-torricelli-jet': load(() => import('./fluidos/MaxRangeTorricelliJetCanvas'), 'MaxRangeTorricelliJetCanvas'),
+
+  // Análisis Matemático I (TP0–TP8)
+  'am1-math-lab': load(() => import('./am1/MathFunctionLabCanvas'), 'MathFunctionLabCanvas'),
 };

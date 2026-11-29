@@ -1,4 +1,52 @@
-import { SubjectGuidesData } from '@/types/guide';
+import { SubjectGuidesData, GuideItem } from '@/types/guide';
+import {
+  AM1_TP0_EXERCISES,
+  AM1_TP1_EXERCISES,
+  AM1_TP2_EXERCISES,
+  AM1_TP3_EXERCISES,
+  AM1_TP4_1_EXERCISES,
+  AM1_TP4_2_EXERCISES,
+  AM1_TP5_EXERCISES,
+  AM1_TP6_EXERCISES,
+  AM1_TP7_EXERCISES,
+  AM1_TP8_EXERCISES,
+  AM1_ALL_EXERCISES,
+} from '@/data/exercises/am1';
+
+function buildAm1Guide(
+  spec: Omit<GuideItem, 'resolvedExercises' | 'progressPercent' | 'status' | 'statusLabel' | 'available' | 'buttonText'> & {
+    resolvedCount: number;
+  }
+): GuideItem {
+  const { resolvedCount, totalExercises, ...rest } = spec;
+  const resolvedExercises = Math.min(resolvedCount, totalExercises);
+  const progressPercent = totalExercises > 0 ? Math.round((resolvedExercises / totalExercises) * 100) : 0;
+  const status: GuideItem['status'] =
+    resolvedExercises >= totalExercises ? 'completada' : resolvedExercises > 0 ? 'en-curso' : 'pendiente';
+  const statusLabel =
+    status === 'completada'
+      ? `Completada (${resolvedExercises}/${totalExercises})`
+      : status === 'en-curso'
+        ? `${resolvedExercises}/${totalExercises} resueltos`
+        : 'En carga';
+  const buttonText =
+    status === 'completada' ? 'Abrir Guía' : status === 'en-curso' ? 'Continuar Guía' : 'Explorar Guía';
+
+  return {
+    ...rest,
+    totalExercises,
+    resolvedExercises,
+    progressPercent,
+    status,
+    statusLabel,
+    available: true,
+    buttonText,
+  };
+}
+
+const AM1_TOTAL_EXERCISES = 318;
+const am1ResolvedCount = AM1_ALL_EXERCISES.length;
+const am1GlobalProgress = Math.round((am1ResolvedCount / AM1_TOTAL_EXERCISES) * 100);
 
 export const SUBJECTS_GUIDES_MAP: Record<string, SubjectGuidesData> = {
   'fisica-1': {
@@ -355,8 +403,181 @@ export const SUBJECTS_GUIDES_MAP: Record<string, SubjectGuidesData> = {
       },
     ],
   },
+
+  'am1': {
+    id: 'am1',
+    code: '61.01 / AM1',
+    name: 'Análisis Matemático I',
+    catedra: 'UDB MATEMÁTICA · UTN FRBA',
+    cuatrimestre: '1° Cuatrimestre',
+    activeHelpers: 'Gráficos 1:1 interactivos',
+    validated: true,
+    totalGuides: 10,
+    totalExercises: AM1_TOTAL_EXERCISES,
+    resolvedExercises: am1ResolvedCount,
+    globalProgressPercent: am1GlobalProgress,
+    examCountdown: '18 d',
+    guides: [
+      buildAm1Guide({
+        id: 'am1-tp0',
+        number: 0,
+        numberLabel: 'PRÁCTICA 0',
+        title: 'Funciones — Revisión General',
+        category: 'Fundamental',
+        description: 'Dominio e imagen · ceros y signos · paridad · función inversa · composición y funciones por tramos.',
+        formulaKatex: '\\Dom(f) \\subseteq \\R \\quad\\Longleftrightarrow\\quad (g \\circ f)(x) = g(f(x))',
+        formulaRawLabel: 'Dominio / Composición',
+        totalExercises: 17,
+        resolvedCount: AM1_TP0_EXERCISES.length,
+        examFrequency: '80% Base',
+        tramo: '1er-parcial',
+        pdfFilename: 'Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Primera-Parte-1.pdf',
+      }),
+      buildAm1Guide({
+        id: 'am1-tp1',
+        number: 1,
+        numberLabel: 'PRÁCTICA 1',
+        title: 'Funciones Hiperbólicas y Conjuntos en R',
+        category: 'Fundamental',
+        description: 'Seno, coseno y tangente hiperbólicos · cotas, supremo e ínfimo · puntos interiores, frontera y acumulación.',
+        formulaKatex: '\\cosh^2(x) - \\senh^2(x) = 1 \\quad\\Longleftrightarrow\\quad x_0 \\in A\' \\iff \\forall \\delta>0,\\, E^*(x_0,\\delta)\\cap A\\neq\\emptyset',
+        formulaRawLabel: 'Hiperbólicas / Topología',
+        totalExercises: 19,
+        resolvedCount: AM1_TP1_EXERCISES.length,
+        examFrequency: '85% Alta',
+        tramo: '1er-parcial',
+        pdfFilename: 'Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Primera-Parte-1.pdf',
+      }),
+      buildAm1Guide({
+        id: 'am1-tp2',
+        number: 2,
+        numberLabel: 'PRÁCTICA 2',
+        title: 'Límite Funcional',
+        category: 'Fundamental',
+        description: 'Definición ε-δ · límites laterales · indeterminaciones algebraicas y trigonométricas · infinitésimos y número e.',
+        formulaKatex: '\\lim_{x\\to x_0} f(x) = L \\iff \\forall \\varepsilon>0,\\, \\exists \\delta>0 : 0<|x-x_0|<\\delta \\implies |f(x)-L|<\\varepsilon',
+        formulaRawLabel: 'Definición ε-δ',
+        totalExercises: 42,
+        resolvedCount: AM1_TP2_EXERCISES.length,
+        examFrequency: '95% Muy Alta',
+        tramo: '1er-parcial',
+        pdfFilename: 'Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Primera-Parte-1.pdf',
+      }),
+      buildAm1Guide({
+        id: 'am1-tp3',
+        number: 3,
+        numberLabel: 'PRÁCTICA 3',
+        title: 'Asíntotas Lineales y Continuidad',
+        category: 'Intermedia',
+        description: 'Asíntotas verticales, horizontales y oblicuas · clasificación de discontinuidades · Teorema de Bolzano.',
+        formulaKatex: 'f \\text{ continua en } x_0 \\iff \\lim_{x\\to x_0} f(x) = f(x_0)',
+        formulaRawLabel: 'Continuidad / Bolzano',
+        totalExercises: 38,
+        resolvedCount: AM1_TP3_EXERCISES.length,
+        examFrequency: '95% Muy Alta',
+        tramo: '1er-parcial',
+        pdfFilename: 'Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Primera-Parte-1.pdf',
+      }),
+      buildAm1Guide({
+        id: 'am1-tp4-1',
+        number: 4,
+        numberLabel: 'PRÁCTICA 4.1',
+        title: 'Derivada (1ª Parte): Definición y Reglas',
+        category: 'Intermedia',
+        description: 'Cociente incremental · recta tangente y normal · regla de la cadena · derivación logarítmica, implícita y paramétrica.',
+        formulaKatex: 'f\'(x_0) = \\lim_{h\\to 0} \\frac{f(x_0+h)-f(x_0)}{h}',
+        formulaRawLabel: 'Derivada / Tangente',
+        totalExercises: 50,
+        resolvedCount: AM1_TP4_1_EXERCISES.length,
+        examFrequency: '95% Muy Alta',
+        tramo: '1er-parcial',
+        pdfFilename: 'Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Primera-Parte-1.pdf',
+      }),
+      buildAm1Guide({
+        id: 'am1-tp4-2',
+        number: 5,
+        numberLabel: 'PRÁCTICA 4.2',
+        title: 'Derivada (2ª Parte): Teoremas, Estudio y Taylor',
+        category: 'Avanzada',
+        description: 'Rolle, Lagrange y Cauchy · L’Hôpital · extremos, concavidad e inflexión · Polinomio y resto de Taylor.',
+        formulaKatex: 'f(b)-f(a) = f\'(c)(b-a) \\quad\\Longleftrightarrow\\quad f(x) = P_n(x) + R_n(x)',
+        formulaRawLabel: 'Lagrange / Taylor',
+        totalExercises: 39,
+        resolvedCount: AM1_TP4_2_EXERCISES.length,
+        examFrequency: '98% Crítica',
+        tramo: '1er-parcial',
+        pdfFilename: 'Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Primera-Parte-1.pdf',
+      }),
+      buildAm1Guide({
+        id: 'am1-tp5',
+        number: 6,
+        numberLabel: 'PRÁCTICA 5',
+        title: 'Primitivas e Integrales Indefinidas',
+        category: 'Intermedia',
+        description: 'Reglas inmediatas · sustitución · integración por partes · fracciones simples · ecuaciones diferenciales ordinarias.',
+        formulaKatex: '\\int u\\,dv = u\\,v - \\int v\\,du',
+        formulaRawLabel: 'Sustitución / Partes',
+        totalExercises: 18,
+        resolvedCount: AM1_TP5_EXERCISES.length,
+        examFrequency: '90% Alta',
+        tramo: '2do-parcial',
+        pdfFilename: 'Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Segunda-Parte.pdf',
+      }),
+      buildAm1Guide({
+        id: 'am1-tp6',
+        number: 7,
+        numberLabel: 'PRÁCTICA 6',
+        title: 'Integral Definida y Aplicaciones',
+        category: 'Avanzada',
+        description: 'Teorema Fundamental del Cálculo · Regla de Barrow · áreas en cartesianas y polares · longitud de arco y volúmenes.',
+        formulaKatex: '\\int_a^b f(x)\\,dx = F(b) - F(a) \\quad\\Longleftrightarrow\\quad \\frac{d}{dx}\\int_a^x f(t)\\,dt = f(x)',
+        formulaRawLabel: 'Barrow / Áreas',
+        totalExercises: 37,
+        resolvedCount: AM1_TP6_EXERCISES.length,
+        examFrequency: '95% Muy Alta',
+        tramo: '2do-parcial',
+        pdfFilename: 'Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Segunda-Parte.pdf',
+      }),
+      buildAm1Guide({
+        id: 'am1-tp7',
+        number: 8,
+        numberLabel: 'PRÁCTICA 7',
+        title: 'Integrales Impropias',
+        category: 'Avanzada',
+        description: 'Integrales impropias de 1ª y 2ª especie · cálculo por límite · criterios de comparación y convergencia.',
+        formulaKatex: '\\int_a^{+\\infty} f(x)\\,dx = \\lim_{b\\to +\\infty} \\int_a^b f(x)\\,dx',
+        formulaRawLabel: '1ª y 2ª Especie',
+        totalExercises: 11,
+        resolvedCount: AM1_TP7_EXERCISES.length,
+        examFrequency: '88% Alta',
+        tramo: '2do-parcial',
+        pdfFilename: 'Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Segunda-Parte.pdf',
+      }),
+      buildAm1Guide({
+        id: 'am1-tp8',
+        number: 9,
+        numberLabel: 'PRÁCTICA 8',
+        title: 'Sucesiones, Series Numéricas y de Potencias',
+        category: 'Avanzada',
+        description: 'Sucesiones · geométricas y telescópicas · D’Alembert, Cauchy, Leibniz · radio e intervalo de convergencia · Maclaurin.',
+        formulaKatex: '\\sum_{n=0}^\\infty c_n (x-x_0)^n \\quad\\Longleftrightarrow\\quad R = \\lim_{n\\to\\infty} \\left|\\frac{c_n}{c_{n+1}}\\right|',
+        formulaRawLabel: 'Series / Taylor',
+        totalExercises: 47,
+        resolvedCount: AM1_TP8_EXERCISES.length,
+        examFrequency: '96% Muy Alta',
+        tramo: '2do-parcial',
+        pdfFilename: 'Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Segunda-Parte.pdf',
+      }),
+    ],
+  },
+};
+
+const SUBJECT_GUIDE_ALIASES: Record<string, string> = {
+  'analisis-matematico-1': 'am1',
+  'am-1': 'am1',
 };
 
 export const getSubjectGuides = (subjectId: string = 'fisica-1'): SubjectGuidesData => {
-  return SUBJECTS_GUIDES_MAP[subjectId] || SUBJECTS_GUIDES_MAP['fisica-1'];
+  const normalized = SUBJECT_GUIDE_ALIASES[subjectId] || subjectId;
+  return SUBJECTS_GUIDES_MAP[normalized] || SUBJECTS_GUIDES_MAP['fisica-1'];
 };

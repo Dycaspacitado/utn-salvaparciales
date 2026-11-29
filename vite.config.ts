@@ -67,6 +67,22 @@ export default defineConfig({
               return 'data-dinamica-sistemas';
             }
             if (normalizedId.endsWith('/dinamica.ts')) return 'data-dinamica-base';
+            if (normalizedId.includes('/src/data/exercises/am1/')) {
+              if (normalizedId.includes('/am1/tp0')) return 'data-am1-tp0';
+              if (normalizedId.includes('/am1/tp1')) return 'data-am1-tp1';
+              if (normalizedId.includes('/am1/tp2_s1') || normalizedId.includes('/am1/tp2_s2')) return 'data-am1-tp2-a';
+              if (normalizedId.includes('/am1/tp2_s3') || normalizedId.includes('/am1/tp2_s4') || normalizedId.includes('/am1/tp2')) return 'data-am1-tp2-b';
+              if (normalizedId.includes('/am1/tp3')) return 'data-am1-tp3';
+              if (normalizedId.includes('/am1/tp4_1_s1') || normalizedId.includes('/am1/tp4_1_s2')) return 'data-am1-tp4-1-a';
+              if (normalizedId.includes('/am1/tp4_1_s3') || normalizedId.includes('/am1/tp4_1_s4') || normalizedId.includes('/am1/tp4_1')) return 'data-am1-tp4-1-b';
+              if (normalizedId.includes('/am1/tp4_2')) return 'data-am1-tp4-2';
+              if (normalizedId.includes('/am1/tp5')) return 'data-am1-tp5';
+              if (normalizedId.includes('/am1/tp6')) return 'data-am1-tp6';
+              if (normalizedId.includes('/am1/tp7')) return 'data-am1-tp7';
+              if (normalizedId.includes('/am1/tp8_s1') || normalizedId.includes('/am1/tp8_s2')) return 'data-am1-tp8-a';
+              if (normalizedId.includes('/am1/tp8_s3') || normalizedId.includes('/am1/tp8_s4') || normalizedId.includes('/am1/tp8')) return 'data-am1-tp8-b';
+              return 'data-am1-index';
+            }
           }
         },
       },

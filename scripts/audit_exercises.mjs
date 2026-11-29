@@ -4,6 +4,7 @@ import katex from 'katex';
 async function runAudit() {
   const server = await createServer({ server: { middlewareMode: true } });
   
+  const { KATEX_MACROS } = await server.ssrLoadModule('/src/constants/katexMacros.ts');
   const { OPTICA_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/optica.ts');
   const { CINEMATICA_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/cinematica.ts');
   const { DINAMICA_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/dinamica.ts');
@@ -12,6 +13,7 @@ async function runAudit() {
   const { DINAMICA_RIGIDO_2_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/dinamica_rigido_2.ts');
   const { MOA_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/moa.ts');
   const { FLUIDOS_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/fluidos.ts');
+  const { AM1_ALL_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/am1/index.ts');
   
   console.log('='.repeat(80));
   console.log('AUDITORÍA MATEMÁTICA Y DE CÁTEDRA - SALVAPARCIALES (REGLA #0 & REGLA #2)');
@@ -24,6 +26,7 @@ async function runAudit() {
   console.log(`Dinámica del Cuerpo Rígido II: ${DINAMICA_RIGIDO_2_EXERCISES.length} ejercicios.`);
   console.log(`Movimiento Oscilatorio Armónico (MOA): ${MOA_EXERCISES.length} ejercicios.`);
   console.log(`Fluidos (Hidrostática e Hidrodinámica): ${FLUIDOS_EXERCISES.length} ejercicios.`);
+  console.log(`Análisis Matemático I (AM1): ${AM1_ALL_EXERCISES.length} ejercicios.`);
   const totalExercises =
     OPTICA_EXERCISES.length +
     CINEMATICA_EXERCISES.length +
@@ -32,7 +35,8 @@ async function runAudit() {
     DINAMICA_RIGIDO_1_EXERCISES.length +
     DINAMICA_RIGIDO_2_EXERCISES.length +
     MOA_EXERCISES.length +
-    FLUIDOS_EXERCISES.length;
+    FLUIDOS_EXERCISES.length +
+    AM1_ALL_EXERCISES.length;
   console.log(`Total a auditar: ${totalExercises} ejercicios.\n`);
 
   const allExercises = [
@@ -44,6 +48,7 @@ async function runAudit() {
     ...DINAMICA_RIGIDO_2_EXERCISES.map(e => ({ ...e, unit: 'dinamica-rigido-2' })),
     ...MOA_EXERCISES.map(e => ({ ...e, unit: 'moa' })),
     ...FLUIDOS_EXERCISES.map(e => ({ ...e, unit: 'fluidos' })),
+    ...AM1_ALL_EXERCISES.map(e => ({ ...e, unit: e.unitId })),
   ];
 
   let katexErrors = [];
@@ -71,7 +76,7 @@ async function runAudit() {
   function testKatex(mathStr, context, displayMode = false) {
     if (!mathStr || typeof mathStr !== 'string') return;
     try {
-      katex.renderToString(mathStr, { displayMode, throwOnError: true });
+      katex.renderToString(mathStr, { displayMode, throwOnError: true, macros: KATEX_MACROS });
     } catch (err) {
       katexErrors.push({
         context,
@@ -150,6 +155,13 @@ async function runAudit() {
             checkTextKatex(note, `${stepCtx} didacticNote`);
           }
         }
+        if (step.hypotheses) {
+          for (const hyp of step.hypotheses) {
+            if (hyp.conditionKatex) testKatex(hyp.conditionKatex, `${stepCtx} hypothesis.conditionKatex`);
+            if (hyp.label) checkTextKatex(hyp.label, `${stepCtx} hypothesis.label`);
+            if (hyp.justification) checkTextKatex(hyp.justification, `${stepCtx} hypothesis.justification`);
+          }
+        }
       }
     }
 
@@ -203,6 +215,15 @@ async function runAudit() {
     } else {
       if (!ex.simulation.type) {
         canonErrors.push(`${prefix}: La configuración de simulación no tiene propiedad 'type'.`);
+      } else if (ex.simulation.type === 'am1-math-lab') {
+        const xr = ex.simulation.xRange;
+        const yr = ex.simulation.yRange;
+        if (!Array.isArray(xr) || xr.length !== 2 || !Number.isFinite(xr[0]) || !Number.isFinite(xr[1]) || !(xr[0] < xr[1])) {
+          canonErrors.push(`${prefix} (${id}): am1-math-lab xRange inválido (${JSON.stringify(xr)}).`);
+        }
+        if (!Array.isArray(yr) || yr.length !== 2 || !Number.isFinite(yr[0]) || !Number.isFinite(yr[1]) || !(yr[0] < yr[1])) {
+          canonErrors.push(`${prefix} (${id}): am1-math-lab yRange inválido (${JSON.stringify(yr)}).`);
+        }
       }
     }
 
@@ -251,6 +272,11 @@ async function runAudit() {
         pushStr(`${sp}.resultKatex`, st.resultKatex);
         pushStr(`${sp}.keyTakeaway`, st.keyTakeaway);
         for (const note of (st.didacticNotes || [])) pushStr(`${sp}.didacticNote`, note);
+        for (const hyp of (st.hypotheses || [])) {
+          pushStr(`${sp}.hyp.label`, hyp.label);
+          pushStr(`${sp}.hyp.justification`, hyp.justification);
+          pushStr(`${sp}.hyp.conditionKatex`, hyp.conditionKatex);
+        }
       }
     }
     for (const st of (ex.steps || [])) {
@@ -298,66 +324,94 @@ async function runAudit() {
     };
 
     // Pre-evaluar si el ejercicio de fluidos define explícitamente peso específico ρ = δ·g
+    const unitId = ex.unitId || ex.unit || '';
+    const isAm1 = unitId.startsWith('am1-');
     const exerciseFullText = textEntries.map(t => t.val).join('\n');
     const fluidosClarifiesPesoEsp =
       ex.unitId === 'fluidos' && /peso\s+espec[ií]fico[^.\n]*\\rho|\\rho\s*=\s*\\delta\\,?g/i.test(exerciseFullText);
 
+    const noLhopitalUnits = new Set(['am1-tp0', 'am1-tp1', 'am1-tp2', 'am1-tp3', 'am1-tp4-1']);
+    const noDerivativesUnits = new Set(['am1-tp0', 'am1-tp1', 'am1-tp2', 'am1-tp3']);
+    const lhopitalRx = /L'H[oô]pital|L´H[oô]pital|Regla de L'H|\bHospital\b/i;
+    const derivRx = /derivada|derivando|f'\(x\)/i;
+
     for (const { field, val } of textEntries) {
-      // 9a. \tau prohibido (solo versor tangente intrínseco \hat{\tau} en cinematica-22/23 por pág. 7 del Resumen)
-      const hasForbiddenTau = (id === 'cinematica-22' || id === 'cinematica-23')
-        ? /(?<!\\hat\{)\\tau(?![a-zA-Z])/.test(val)
-        : /\\tau(?![a-zA-Z])/.test(val);
-      if (hasForbiddenTau) {
-        canonErrors.push(`${prefix} (${id}) ${field}: Uso no canónico de \\tau (usar M_F; \\hat{\\tau} permitido solo en cinematica-22/23).`);
-      }
+      if (isAm1) {
+        const isResolutionOrStrategyOrAnswer =
+          field.startsWith('sec[') ||
+          field.startsWith('step[') ||
+          field.startsWith('strategy.') ||
+          field.startsWith('referenceFormula.') ||
+          field.startsWith('finalAnswer.');
 
-      // 9b. \hat{i}, \hat{j}, \hat{k} prohibidos -> usar \check{i}, \check{j}, \check{k}
-      if (/\\hat\{\s*(?:i|j|k|\\imath|\\jmath)\s*\}/.test(val)) {
-        canonErrors.push(`${prefix} (${id}) ${field}: Versor cartesiano con \\hat{...} (unificar a \\check{i}, \\check{j}, \\check{k}).`);
-      }
+        if (noLhopitalUnits.has(unitId) && isResolutionOrStrategyOrAnswer && lhopitalRx.test(val)) {
+          canonErrors.push(`${prefix} (${id}) ${field}: Uso prohibido de L'Hôpital en ${unitId}.`);
+        }
 
-      // 9c. \alpha usado como aceleración angular (excluir ángulos y desplazamientos angulares \Delta\alpha)
-      if (/\\alpha(?![a-zA-Z])/.test(val)) {
-        const valSinAngulos = val
-          .replace(/\\Delta\s*\\alpha/g, '')
-          .replace(/\\alpha_(?:c|1|2|m[aá]x)/g, '')
-          .replace(/\\alpha\s*=\s*-?\d+(?:[.,]|\{,\})?\d*\s*\^\\circ/g, '')
-          .replace(/(?:\\sin|\\sen|\\cos|\\tan|\\arctan)\s*\(?\\alpha\)?/g, '')
-          .replace(/[áa]ngulo\s*\$?\\alpha/gi, '');
-        if (
-          /\\alpha(?![a-zA-Z])/.test(valSinAngulos) &&
-          (
-            /aceleraci[oó]n\s+angular[^.\n]*\\alpha|\\alpha[^.\n]*(?:s\^\{?-2\}?|rad\/s\^2)/i.test(valSinAngulos) ||
-            /I_?\{?[^}\s]*\}?\s*(?:\\cdot|·|\*)?\s*\\alpha|\\alpha\s*=\s*\\frac\{[^}]*(?:M|F)/.test(valSinAngulos)
-          )
-        ) {
-          canonErrors.push(`${prefix} (${id}) ${field}: Posible uso de \\alpha como aceleración angular (usar \\gamma).`);
+        const isStepsOrStrategy =
+          field.startsWith('sec[') || field.startsWith('step[') || field.startsWith('strategy.');
+        if (noDerivativesUnits.has(unitId) && isStepsOrStrategy && derivRx.test(val)) {
+          canonErrors.push(`${prefix} (${id}) ${field}: Uso prohibido de derivadas en ${unitId}.`);
         }
       }
 
-      // 9d. \rho como densidad de masa en fluidos (solo \delta, o \rho = \delta g si se aclara peso específico)
-      if (ex.unitId === 'fluidos' && /\\rho(?![a-zA-Z])/.test(val) && !fluidosClarifiesPesoEsp) {
-        canonErrors.push(`${prefix} (${id}) ${field}: Uso de \\rho como densidad en Fluidos (usar \\delta).`);
-      }
+      if (!isAm1) {
+        // 9a. \tau prohibido (solo versor tangente intrínseco \hat{\tau} en cinematica-22/23 por pág. 7 del Resumen)
+        const hasForbiddenTau = (id === 'cinematica-22' || id === 'cinematica-23')
+          ? /(?<!\\hat\{)\\tau(?![a-zA-Z])/.test(val)
+          : /\\tau(?![a-zA-Z])/.test(val);
+        if (hasForbiddenTau) {
+          canonErrors.push(`${prefix} (${id}) ${field}: Uso no canónico de \\tau (usar M_F; \\hat{\\tau} permitido solo en cinematica-22/23).`);
+        }
 
-      // 9e. W (trabajo), K (energía cinética), U (energía potencial) en expresiones matemáticas
-      for (const mth of extractMathChunks(field, val)) {
-        const stripped = mth
-          .replace(/\\text\{[^}]*\}/g, ' ')
-          .replace(/\\mathrm\{[^}]*\}/g, ' ');
-        // W de trabajo: W_{...} o W solo como variable física (excluyendo unidad Watt tras número y ángulo/frecuencia)
-        if (/(?<![a-zA-Z\\])W(?:_\{?[^}\s]+\}?|\s*(?:=|[+\-]|\\ge|\\le|<|>))/.test(stripped)) {
-          if (!/\d(?:\s*|\\,)*W(?![a-zA-Z_])/.test(stripped)) {
-            canonErrors.push(`${prefix} (${id}) ${field}: Posible W para trabajo mecánico en '${mth}' (usar L).`);
+        // 9b. \hat{i}, \hat{j}, \hat{k} prohibidos -> usar \check{i}, \check{j}, \check{k}
+        if (/\\hat\{\s*(?:i|j|k|\\imath|\\jmath)\s*\}/.test(val)) {
+          canonErrors.push(`${prefix} (${id}) ${field}: Versor cartesiano con \\hat{...} (unificar a \\check{i}, \\check{j}, \\check{k}).`);
+        }
+
+        // 9c. \alpha usado como aceleración angular (excluir ángulos y desplazamientos angulares \Delta\alpha)
+        if (/\\alpha(?![a-zA-Z])/.test(val)) {
+          const valSinAngulos = val
+            .replace(/\\Delta\s*\\alpha/g, '')
+            .replace(/\\alpha_(?:c|1|2|m[aá]x)/g, '')
+            .replace(/\\alpha\s*=\s*-?\d+(?:[.,]|\{,\})?\d*\s*\^\\circ/g, '')
+            .replace(/(?:\\sin|\\sen|\\cos|\\tan|\\arctan)\s*\(?\\alpha\)?/g, '')
+            .replace(/[áa]ngulo\s*\$?\\alpha/gi, '');
+          if (
+            /\\alpha(?![a-zA-Z])/.test(valSinAngulos) &&
+            (
+              /aceleraci[oó]n\s+angular[^.\n]*\\alpha|\\alpha[^.\n]*(?:s\^\{?-2\}?|rad\/s\^2)/i.test(valSinAngulos) ||
+              /I_?\{?[^}\s]*\}?\s*(?:\\cdot|·|\*)?\s*\\alpha|\\alpha\s*=\s*\\frac\{[^}]*(?:M|F)/.test(valSinAngulos)
+            )
+          ) {
+            canonErrors.push(`${prefix} (${id}) ${field}: Posible uso de \\alpha como aceleración angular (usar \\gamma).`);
           }
         }
-        // K de energía cinética: K_0, K_f, K_1, K_{...}, o K = ... (excluyendo \text{K} Kelvin, k constante)
-        if (/(?<![a-zA-Z\\])K(?:_\{?[0-9a-zA-Z,]+\}?|\s*(?:=|[+\-]))/.test(stripped)) {
-          canonErrors.push(`${prefix} (${id}) ${field}: Posible K para energía cinética en '${mth}' (usar E_c).`);
+
+        // 9d. \rho como densidad de masa en fluidos (solo \delta, o \rho = \delta g si se aclara peso específico)
+        if (ex.unitId === 'fluidos' && /\\rho(?![a-zA-Z])/.test(val) && !fluidosClarifiesPesoEsp) {
+          canonErrors.push(`${prefix} (${id}) ${field}: Uso de \\rho como densidad en Fluidos (usar \\delta).`);
         }
-        // U de energía potencial: U_0, U_g, U_e, U_p, U_{...}, o U = ...
-        if (/(?<![a-zA-Z\\])U(?:_\{?[0-9a-zA-Z,]+\}?|\s*(?:=|[+\-]))/.test(stripped)) {
-          canonErrors.push(`${prefix} (${id}) ${field}: Posible U para energía potencial en '${mth}' (usar E_p / E_{PG} / E_{PE}).`);
+
+        // 9e. W (trabajo), K (energía cinética), U (energía potencial) en expresiones matemáticas
+        for (const mth of extractMathChunks(field, val)) {
+          const stripped = mth
+            .replace(/\\text\{[^}]*\}/g, ' ')
+            .replace(/\\mathrm\{[^}]*\}/g, ' ');
+          // W de trabajo: W_{...} o W solo como variable física (excluyendo unidad Watt tras número y ángulo/frecuencia)
+          if (/(?<![a-zA-Z\\])W(?:_\{?[^}\s]+\}?|\s*(?:=|[+\-]|\\ge|\\le|<|>))/.test(stripped)) {
+            if (!/\d(?:\s*|\\,)*W(?![a-zA-Z_])/.test(stripped)) {
+              canonErrors.push(`${prefix} (${id}) ${field}: Posible W para trabajo mecánico en '${mth}' (usar L).`);
+            }
+          }
+          // K de energía cinética: K_0, K_f, K_1, K_{...}, o K = ... (excluyendo \text{K} Kelvin, k constante)
+          if (/(?<![a-zA-Z\\])K(?:_\{?[0-9a-zA-Z,]+\}?|\s*(?:=|[+\-]))/.test(stripped)) {
+            canonErrors.push(`${prefix} (${id}) ${field}: Posible K para energía cinética en '${mth}' (usar E_c).`);
+          }
+          // U de energía potencial: U_0, U_g, U_e, U_p, U_{...}, o U = ...
+          if (/(?<![a-zA-Z\\])U(?:_\{?[0-9a-zA-Z,]+\}?|\s*(?:=|[+\-]))/.test(stripped)) {
+            canonErrors.push(`${prefix} (${id}) ${field}: Posible U para energía potencial en '${mth}' (usar E_p / E_{PG} / E_{PE}).`);
+          }
         }
       }
 
@@ -376,7 +430,7 @@ async function runAudit() {
     }
 
     // 9f. Fórmulas atajo sin deducir en referenceFormula
-    if (ex.referenceFormula && ex.referenceFormula.formula) {
+    if (!isAm1 && ex.referenceFormula && ex.referenceFormula.formula) {
       const rf = `${ex.referenceFormula.title || ''} || ${ex.referenceFormula.formula}`;
       const shortcutRules = [
         ['Torricelli lineal', /v_?f?\^2\s*[-=]\s*v_?0\^2\s*[=+]\s*2\s*[ag]|v\^2\s*=\s*v_0\^2\s*[+\-]\s*2\s*[ag]/i],

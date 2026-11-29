@@ -13,6 +13,7 @@ import { PublicationReviewModal } from '@/components/guides/PublicationReviewMod
 import { NotificationsDrawer } from '@/components/notifications/NotificationsDrawer';
 
 import { AppView } from '@/types/navigation';
+import { UNITS } from '@/data/units';
 
 // Vistas secundarias en chunks propios: la home no descarga ejercicios ni simulaciones.
 const UnitView = lazy(() => import('@/views/UnitView').then((m) => ({ default: m.UnitView })));
@@ -86,6 +87,16 @@ export const App: React.FC = () => {
         } else {
           setRoute({ view: 'home' });
         }
+      } else if (root === 'am1') {
+        if (parts[1] === 'guias') {
+          setRoute({ view: 'guides', subjectId: 'am1' });
+        } else if (parts[2]) {
+          setRoute({ view: 'exercise', unitId: parts[1], exerciseId: parts[2] });
+        } else if (parts[1]) {
+          setRoute({ view: 'unit', unitId: parts[1] });
+        } else {
+          setRoute({ view: 'guides', subjectId: 'am1' });
+        }
       } else {
         setRoute({ view: 'home' });
       }
@@ -96,6 +107,11 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('hashchange', parseHash);
   }, []);
 
+  const isAm1Unit = (unitId: string): boolean => {
+    const found = UNITS.find((u) => u.id === unitId);
+    return found ? found.subjectId === 'am1' : unitId.startsWith('am1-');
+  };
+
   // Navegación con actualización de Hash
   const navigateHome = () => {
     window.location.hash = '#/';
@@ -103,12 +119,14 @@ export const App: React.FC = () => {
   };
 
   const navigateUnit = (unitId: string) => {
-    window.location.hash = `#/fisica1/${unitId}`;
+    const prefix = isAm1Unit(unitId) ? 'am1' : 'fisica1';
+    window.location.hash = `#/${prefix}/${unitId}`;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const navigateExercise = (unitId: string, exerciseId: string) => {
-    window.location.hash = `#/fisica1/${unitId}/${exerciseId}`;
+    const prefix = isAm1Unit(unitId) ? 'am1' : 'fisica1';
+    window.location.hash = `#/${prefix}/${unitId}/${exerciseId}`;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -123,7 +141,9 @@ export const App: React.FC = () => {
   };
 
   const navigateGuides = (subjectId: string = 'fisica-1') => {
-    window.location.hash = `#/guias/${subjectId}`;
+    const normalized =
+      subjectId === 'analisis-matematico-1' || subjectId === 'am-1' ? 'am1' : subjectId;
+    window.location.hash = `#/guias/${normalized}`;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -173,7 +193,7 @@ export const App: React.FC = () => {
         onNavigateUnit={navigateUnit}
         onNavigateComunidad={navigateComunidad}
         onNavigateMaterias={navigateMaterias}
-        onNavigateGuides={() => navigateGuides('fisica-1')}
+        onNavigateGuides={(subjectId) => navigateGuides(subjectId || 'fisica-1')}
         onNavigateExams={navigateExams}
         onNavigateCheatsheets={navigateCheatsheets}
         onNavigateDashboard={navigateDashboard}
@@ -269,7 +289,7 @@ export const App: React.FC = () => {
           <UnitView
             unitId={route.unitId}
             onNavigateHome={navigateHome}
-            onNavigateGuides={() => navigateGuides('fisica-1')}
+            onNavigateGuides={() => navigateGuides(isAm1Unit(route.unitId!) ? 'am1' : 'fisica-1')}
             onSelectExercise={navigateExercise}
           />
         )}

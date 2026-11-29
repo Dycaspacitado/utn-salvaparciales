@@ -24,7 +24,7 @@ interface NavbarProps {
   onOpenSearch: () => void;
   onNavigateMaterias?: () => void;
   onNavigateComunidad?: () => void;
-  onNavigateGuides?: () => void;
+  onNavigateGuides?: (subjectId?: string) => void;
   onNavigateExams?: () => void;
   onNavigateCheatsheets?: () => void;
   onNavigateDashboard?: () => void;
@@ -80,6 +80,12 @@ export const Navbar: React.FC<NavbarProps> = ({
     setSelectedSubjectFilter(subj);
     if (subj === 'Física I') {
       onNavigateUnit('optica');
+    } else if (subj === 'Análisis Matemático I & II') {
+      if (onNavigateGuides) {
+        onNavigateGuides('am1');
+      } else {
+        window.location.hash = '#/guias/am1';
+      }
     } else if (subj === 'Todas las materias') {
       onNavigateHome();
     } else if (onNavigateMaterias) {
