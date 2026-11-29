@@ -1,7 +1,7 @@
 # Progreso de Expansión — Análisis Matemático I (UTN SalvaParciales)
 
-**Estado global:** `17 / 318` ejercicios resueltos (**5,3%**)  
-**Checkpoint activo:** **Checkpoint 1 — Práctica 0 (`am1-tp0`) verificada y pusheada a `main`** (`17 / 318`).  
+**Estado global:** `36 / 318` ejercicios resueltos (**11,3%**)  
+**Checkpoint activo:** **Checkpoint 2 — Práctica 1 (`am1-tp1`) verificada y pusheada a `main`** (`36 / 318`).  
 **Documentos rectores:** [CANON_AM1.md](file:///c:/Users/Dylan/Downloads/SalvaParciales/utn-salvaparciales/docs/CANON_AM1.md) · [GEMINI.md](file:///c:/Users/Dylan/Downloads/SalvaParciales/utn-salvaparciales/GEMINI.md) · [AGENTS.md](file:///c:/Users/Dylan/Downloads/SalvaParciales/utn-salvaparciales/AGENTS.md)
 
 ---
@@ -12,8 +12,8 @@
 
 | `unitId` | Práctica | Archivo(s) de datos (`src/data/exercises/am1/`) | Resueltos | Total | Avance | Estado | Última verificación / Commit |
 |---|---|---|---|---|---|---|---|
-| `am1-tp0` | TP 0 — Revisión de Funciones | `tp0.ts`, `tp0_s1.ts`, `tp0_s2.ts` | 17 | 17 | 100% | Completado (Checkpoint 1) | `verify_am1_tp0.py` (135/135) + Canvas (17/17, 102 resp.) |
-| `am1-tp1` | TP 1 — Hiperbólicas, Aplicaciones y Topología | `tp1.ts` | 0 | 19 | 0% | Pendiente (Checkpoint 0) | — |
+| `am1-tp0` | TP 0 — Revisión de Funciones | `tp0.ts`, `tp0_s1.ts`, `tp0_s2.ts` | 17 | 17 | 100% | Completado (Checkpoint 1) | `ed94bc3` · `verify_am1_tp0.py` (135/135) + Canvas (17/17) |
+| `am1-tp1` | TP 1 — Hiperbólicas, Aplicaciones y Topología | `tp1.ts`, `tp1_s1.ts`, `tp1_s2.ts` | 19 | 19 | 100% | Completado (Checkpoint 2) | `verify_am1_tp1.py` (174/174) + Canvas (19/19, 114 resp.) |
 | `am1-tp2` | TP 2 — Límite Funcional | `tp2_s1.ts`..`tp2_s4.ts` | 0 | 42 | 0% | Pendiente (Checkpoint 0) | — |
 | `am1-tp3` | TP 3 — Asíntotas y Continuidad | `tp3.ts` | 0 | 38 | 0% | Pendiente (Checkpoint 0) | — |
 | `am1-tp4-1` | TP 4 (1ª parte) — Derivada y Diferencial | `tp4_1_s1.ts`..`tp4_1_s4.ts` | 0 | 50 | 0% | Pendiente (Checkpoint 0) | — |
@@ -22,7 +22,7 @@
 | `am1-tp6` | TP 6 — Integral Definida y Aplicaciones | `tp6.ts` | 0 | 37 | 0% | Pendiente (Checkpoint 0) | — |
 | `am1-tp7` | TP 7 — Integrales Impropias | `tp7.ts` | 0 | 11 | 0% | Pendiente (Checkpoint 0) | — |
 | `am1-tp8` | TP 8 — Sucesiones, Series y Potencias | `tp8_s1.ts`..`tp8_s4.ts` | 0 | 47 | 0% | Pendiente (Checkpoint 0) | — |
-| **TOTAL** | **Análisis Matemático I (10 Prácticas)** | `src/data/exercises/am1/index.ts` | **17** | **318** | **5,3%** | **Checkpoint 1 — TP 0 verificado** | `1ffb3a0` (Checkpoint 0) |
+| **TOTAL** | **Análisis Matemático I (10 Prácticas)** | `src/data/exercises/am1/index.ts` | **36** | **318** | **11,3%** | **Checkpoint 2 — TP 0–1 verificados** | `ed94bc3` (Checkpoint 1) |
 
 ---
 
