@@ -86,12 +86,12 @@ export const InitialDataCards: React.FC<InitialDataCardsProps> = ({ data }) => {
                 </div>
                 <div className="flex flex-wrap items-baseline gap-1.5 font-mono min-w-0">
                   <span
-                    className="font-bold text-sm max-w-full overflow-x-auto"
+                    className="font-bold text-sm max-w-full overflow-x-auto overflow-y-hidden"
                     style={{ color: colorMeta.hex }}
                   >
                     <KaTeXMath math={`${item.symbol} =`} />
                   </span>
-                  <span className="text-slate-900 dark:text-[#f8fafc] font-semibold text-base min-w-0 break-words">
+                  <span className="text-slate-900 dark:text-[#f8fafc] font-semibold text-base min-w-0 max-w-full overflow-x-auto overflow-y-hidden break-words">
                     {typeof item.value === 'string' && (item.value.includes('\\') || item.value.includes('^')) ? (
                       <KaTeXMath math={item.value} />
                     ) : (

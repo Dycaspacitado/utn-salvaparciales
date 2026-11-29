@@ -1,7 +1,7 @@
 # Progreso de Expansión — Análisis Matemático I (UTN SalvaParciales)
 
-**Estado global:** `0 / 318` ejercicios resueltos (**0,0%**)  
-**Checkpoint activo:** **Checkpoint 0 — Canon y Renders listos** (esperando cierre e integración de infraestructura `am1-infra` antes de habilitar autoría de Prácticas).  
+**Estado global:** `17 / 318` ejercicios resueltos (**5,3%**)  
+**Checkpoint activo:** **Checkpoint 1 — Práctica 0 (`am1-tp0`) verificada y pusheada a `main`** (`17 / 318`).  
 **Documentos rectores:** [CANON_AM1.md](file:///c:/Users/Dylan/Downloads/SalvaParciales/utn-salvaparciales/docs/CANON_AM1.md) · [GEMINI.md](file:///c:/Users/Dylan/Downloads/SalvaParciales/utn-salvaparciales/GEMINI.md) · [AGENTS.md](file:///c:/Users/Dylan/Downloads/SalvaParciales/utn-salvaparciales/AGENTS.md)
 
 ---
@@ -12,7 +12,7 @@
 
 | `unitId` | Práctica | Archivo(s) de datos (`src/data/exercises/am1/`) | Resueltos | Total | Avance | Estado | Última verificación / Commit |
 |---|---|---|---|---|---|---|---|
-| `am1-tp0` | TP 0 — Revisión de Funciones | `tp0.ts` | 0 | 17 | 0% | Pendiente (Checkpoint 0) | — |
+| `am1-tp0` | TP 0 — Revisión de Funciones | `tp0.ts`, `tp0_s1.ts`, `tp0_s2.ts` | 17 | 17 | 100% | Completado (Checkpoint 1) | `verify_am1_tp0.py` (135/135) + Canvas (17/17, 102 resp.) |
 | `am1-tp1` | TP 1 — Hiperbólicas, Aplicaciones y Topología | `tp1.ts` | 0 | 19 | 0% | Pendiente (Checkpoint 0) | — |
 | `am1-tp2` | TP 2 — Límite Funcional | `tp2_s1.ts`..`tp2_s4.ts` | 0 | 42 | 0% | Pendiente (Checkpoint 0) | — |
 | `am1-tp3` | TP 3 — Asíntotas y Continuidad | `tp3.ts` | 0 | 38 | 0% | Pendiente (Checkpoint 0) | — |
@@ -22,7 +22,7 @@
 | `am1-tp6` | TP 6 — Integral Definida y Aplicaciones | `tp6.ts` | 0 | 37 | 0% | Pendiente (Checkpoint 0) | — |
 | `am1-tp7` | TP 7 — Integrales Impropias | `tp7.ts` | 0 | 11 | 0% | Pendiente (Checkpoint 0) | — |
 | `am1-tp8` | TP 8 — Sucesiones, Series y Potencias | `tp8_s1.ts`..`tp8_s4.ts` | 0 | 47 | 0% | Pendiente (Checkpoint 0) | — |
-| **TOTAL** | **Análisis Matemático I (10 Prácticas)** | `src/data/exercises/am1/index.ts` | **0** | **318** | **0,0%** | **Checkpoint 0 listo (pendiente merge infra)** | — |
+| **TOTAL** | **Análisis Matemático I (10 Prácticas)** | `src/data/exercises/am1/index.ts` | **17** | **318** | **5,3%** | **Checkpoint 1 — TP 0 verificado** | `1ffb3a0` (Checkpoint 0) |
 
 ---
 
@@ -81,7 +81,7 @@ Ejecutar antes de cada commit / checkpoint y registrar los resultados en este ar
 ## 🚦 Checklist de Checkpoints
 
 - [x] **Checkpoint 0 (Canon y Renders):** Script `scripts/audit/render_am1_pdfs.py`, 246 PNGs a 150 dpi, fe de erratas verificada con SymPy, `docs/CANON_AM1.md` y `docs/PROGRESO_AM1.md`.
-- [ ] **Checkpoint 0b (Infraestructura AM1):** Macros KaTeX, `am1MathEval.ts`, `MathFunctionLabCanvas.tsx`, `hypotheses` checklist, `array` intacto, acordeón `>4` incisos, rutas `#/am1/...` y `audit_exercises.mjs` integrados en `main`.
+- [x] **Checkpoint 0b (Infraestructura AM1):** Macros KaTeX, `am1MathEval.ts`, `MathFunctionLabCanvas.tsx`, `hypotheses` checklist, `array` intacto, acordeón `>4` incisos, rutas `#/am1/...` y `audit_exercises.mjs` integrados en `main` (`1ffb3a0`).
 - [ ] **Checkpoint 1 (1er Parcial — 166 ej.):** TP 0 (17) + TP 1 (19) + TP 2 (42) + TP 3 (38) + TP 4a (50) verificados y pusheados.
 - [ ] **Checkpoint 2 (2do Parcial Parte A — 94 ej.):** TP 4b (39) + TP 5 (18) + TP 6 (37) verificados y pusheados.
 - [ ] **Checkpoint 3 (2do Parcial Parte B + Cierre 318/318):** TP 7 (11) + TP 8 (47) verificados, auditoría completa `318/318` + `305/305` Física I y push final a `main`.

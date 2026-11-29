@@ -493,7 +493,11 @@ export const MathFunctionLabCanvas: React.FC<MathFunctionLabCanvasProps> = ({ co
     // Helper: clip drawing strictly inside plot region for curves/shading/asymptotes
     ctx.save();
     ctx.beginPath();
-    ctx.rect(padL, padT, plotW, plotH);
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL + plotW, padT);
+    ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.lineTo(padL, padT + plotH);
+    ctx.closePath();
     ctx.clip();
 
     const jumpThreshold = 1.5 * (yMax - yMin);
@@ -595,7 +599,14 @@ export const MathFunctionLabCanvas: React.FC<MathFunctionLabCanvasProps> = ({ co
       const dRight = toPxX(lc.x0 + deltaVal);
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(251, 191, 36, 0.12)' : 'rgba(0, 102, 204, 0.10)';
-      ctx.fillRect(dLeft, padT, Math.max(1, dRight - dLeft), plotH);
+      const dW = Math.max(1, dRight - dLeft);
+      ctx.beginPath();
+      ctx.moveTo(dLeft, padT);
+      ctx.lineTo(dLeft + dW, padT);
+      ctx.lineTo(dLeft + dW, padT + plotH);
+      ctx.lineTo(dLeft, padT + plotH);
+      ctx.closePath();
+      ctx.fill();
       ctx.strokeStyle = isDark ? 'rgba(251, 191, 36, 0.55)' : 'rgba(0, 102, 204, 0.55)';
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -608,8 +619,15 @@ export const MathFunctionLabCanvas: React.FC<MathFunctionLabCanvasProps> = ({ co
       if (L !== null && L !== undefined && Number.isFinite(L)) {
         const yTop = toPxY(L + eps);
         const yBot = toPxY(L - eps);
+        const eH = Math.max(1, yBot - yTop);
         ctx.fillStyle = isDark ? 'rgba(52, 211, 153, 0.12)' : 'rgba(5, 150, 105, 0.10)';
-        ctx.fillRect(padL, yTop, plotW, Math.max(1, yBot - yTop));
+        ctx.beginPath();
+        ctx.moveTo(padL, yTop);
+        ctx.lineTo(padL + plotW, yTop);
+        ctx.lineTo(padL + plotW, yTop + eH);
+        ctx.lineTo(padL, yTop + eH);
+        ctx.closePath();
+        ctx.fill();
         ctx.strokeStyle = isDark ? 'rgba(52, 211, 153, 0.6)' : 'rgba(5, 150, 105, 0.6)';
         ctx.beginPath();
         ctx.moveTo(padL, yTop);
