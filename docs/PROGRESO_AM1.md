@@ -1,7 +1,7 @@
 # Progreso de Expansión — Análisis Matemático I (UTN SalvaParciales)
 
-**Estado global:** `271 / 318` ejercicios resueltos (**85,2%**)  
-**Checkpoint activo:** **Checkpoint 9 — Práctica 6 (`am1-tp6`) verificada y pusheada a `main`** (`271 / 318`).  
+**Estado global:** `318 / 318` ejercicios resueltos (**100,0%**)  
+**Checkpoint activo:** **Checkpoint 10 — Cierre completo Análisis Matemático I (`318 / 318`, 100%) + Wave 9 (`623 / 623` totales c/ Física I) pusheado a `main`**.  
 **Documentos rectores:** [CANON_AM1.md](file:///c:/Users/Dylan/Downloads/SalvaParciales/utn-salvaparciales/docs/CANON_AM1.md) · [GEMINI.md](file:///c:/Users/Dylan/Downloads/SalvaParciales/utn-salvaparciales/GEMINI.md) · [AGENTS.md](file:///c:/Users/Dylan/Downloads/SalvaParciales/utn-salvaparciales/AGENTS.md)
 
 ---
@@ -19,10 +19,10 @@
 | `am1-tp4-1` | TP 4 (1ª parte) — Derivada y Diferencial | `tp4_1.ts`, `tp4_1_s1.ts`..`tp4_1_s4.ts` | 50 | 50 | 100% | Completado (Checkpoint 5) | `91a1b54` · `verify_am1_tp4_1.py` (352/352) + Canvas (50/50) |
 | `am1-tp4-2` | TP 4 (2ª parte) — Teoremas, Estudio y Taylor | `tp4_2.ts`, `tp4_2_s1.ts`..`tp4_2_s4.ts` | 39 | 39 | 100% | Completado (Checkpoint 6) | `a3dcfd5` · `verify_am1_tp4_2.py` (250/250) + Canvas (39/39) |
 | `am1-tp5` | TP 5 — Primitivas y EDO | `tp5.ts`, `tp5_s1.ts`..`tp5_s3.ts` | 18 | 18 | 100% | Completado (Checkpoint 7) | `48727ce` · `verify_am1_tp5.py` (204/204) + Canvas (18/18) |
-| `am1-tp6` | TP 6 — Integral Definida y Aplicaciones | `tp6.ts`, `tp6_s1.ts`..`tp6_s4.ts` | 37 | 37 | 100% | Completado (Checkpoint 9) | `verify_am1_tp6.py` (248/248) + Canvas (37/37, 222 resp.) |
+| `am1-tp6` | TP 6 — Integral Definida y Aplicaciones | `tp6.ts`, `tp6_s1.ts`..`tp6_s4.ts` | 37 | 37 | 100% | Completado (Checkpoint 9) | `78f6ec4` · `verify_am1_tp6.py` (248/248) + Canvas (37/37) |
 | `am1-tp7` | TP 7 — Integrales Impropias | `tp7.ts`, `tp7_s1.ts`, `tp7_s2.ts` | 11 | 11 | 100% | Completado (Checkpoint 8) | `fd650e1` · `verify_am1_tp7.py` (80/80) + Canvas (11/11) |
-| `am1-tp8` | TP 8 — Sucesiones, Series y Potencias | `tp8_s1.ts`..`tp8_s4.ts` | 0 | 47 | 0% | Pendiente (Checkpoint 0) | — |
-| **TOTAL** | **Análisis Matemático I (10 Prácticas)** | `src/data/exercises/am1/index.ts` | **271** | **318** | **85,2%** | **Checkpoint 9 — TP 0–7 verificados** | `fd650e1` (Checkpoint 8) |
+| `am1-tp8` | TP 8 — Sucesiones, Series y Potencias | `tp8.ts`, `tp8_s1.ts`..`tp8_s4.ts` | 47 | 47 | 100% | Completado (Checkpoint 10) | `verify_am1_tp8.py` (328/328) + Canvas (47/47, 282 resp.) |
+| **TOTAL** | **Análisis Matemático I (10 Prácticas)** | `src/data/exercises/am1/index.ts` | **318** | **318** | **100,0%** | **100% Completado (623/623 c/ Física I)** | `78f6ec4` (Checkpoint 9) |
 
 ---
 
@@ -83,5 +83,5 @@ Ejecutar antes de cada commit / checkpoint y registrar los resultados en este ar
 - [x] **Checkpoint 0 (Canon y Renders):** Script `scripts/audit/render_am1_pdfs.py`, 246 PNGs a 150 dpi, fe de erratas verificada con SymPy, `docs/CANON_AM1.md` y `docs/PROGRESO_AM1.md`.
 - [x] **Checkpoint 0b (Infraestructura AM1):** Macros KaTeX, `am1MathEval.ts`, `MathFunctionLabCanvas.tsx`, `hypotheses` checklist, `array` intacto, acordeón `>4` incisos, rutas `#/am1/...` y `audit_exercises.mjs` integrados en `main` (`1ffb3a0`).
 - [x] **Checkpoint 1 (1er Parcial — 166 ej.):** TP 0 (17) + TP 1 (19) + TP 2 (42) + TP 3 (38) + TP 4a (50) verificados y pusheados (`ed94bc3`, `532af3f`, `7cdbd3f`, `595ddc2`, TP 4a).
-- [x] **Checkpoint 2 (2do Parcial Parte A — 94 ej.):** TP 4b (39) + TP 5 (18) + TP 6 (37) verificados y pusheados (`a3dcfd5`, `48727ce`, TP 6).
-- [ ] **Checkpoint 3 (2do Parcial Parte B + Cierre 318/318):** TP 7 (11) + TP 8 (47) verificados, auditoría completa `318/318` + `305/305` Física I y push final a `main`.
+- [x] **Checkpoint 2 (2do Parcial Parte A — 94 ej.):** TP 4b (39) + TP 5 (18) + TP 6 (37) verificados y pusheados (`a3dcfd5`, `48727ce`, `78f6ec4`).
+- [x] **Checkpoint 3 (2do Parcial Parte B + Cierre 318/318):** TP 7 (11) + TP 8 (47) verificados, auditoría completa `318/318` AM1 (`2400/2400` checks) + `305/305` Física I (`2026/2026` checks) + `auditorias/AUDITORIA_AM1_CANON.md` y push final a `main`.
