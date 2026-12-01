@@ -1,7 +1,7 @@
 # Progreso de Expansión — Análisis Matemático I (UTN SalvaParciales)
 
-**Estado global:** `223 / 318` ejercicios resueltos (**70,1%**)  
-**Checkpoint activo:** **Checkpoint 7 — Práctica 5 (`am1-tp5`) verificada y pusheada a `main`** (`223 / 318`).  
+**Estado global:** `234 / 318` ejercicios resueltos (**73,6%**)  
+**Checkpoint activo:** **Checkpoint 8 — Práctica 7 (`am1-tp7`) verificada y pusheada a `main`** (`234 / 318`).  
 **Documentos rectores:** [CANON_AM1.md](file:///c:/Users/Dylan/Downloads/SalvaParciales/utn-salvaparciales/docs/CANON_AM1.md) · [GEMINI.md](file:///c:/Users/Dylan/Downloads/SalvaParciales/utn-salvaparciales/GEMINI.md) · [AGENTS.md](file:///c:/Users/Dylan/Downloads/SalvaParciales/utn-salvaparciales/AGENTS.md)
 
 ---
@@ -18,11 +18,11 @@
 | `am1-tp3` | TP 3 — Asíntotas y Continuidad | `tp3.ts`, `tp3_s1.ts`..`tp3_s4.ts` | 38 | 38 | 100% | Completado (Checkpoint 4) | `595ddc2` · `verify_am1_tp3.py` (284/284) + Canvas (38/38) |
 | `am1-tp4-1` | TP 4 (1ª parte) — Derivada y Diferencial | `tp4_1.ts`, `tp4_1_s1.ts`..`tp4_1_s4.ts` | 50 | 50 | 100% | Completado (Checkpoint 5) | `91a1b54` · `verify_am1_tp4_1.py` (352/352) + Canvas (50/50) |
 | `am1-tp4-2` | TP 4 (2ª parte) — Teoremas, Estudio y Taylor | `tp4_2.ts`, `tp4_2_s1.ts`..`tp4_2_s4.ts` | 39 | 39 | 100% | Completado (Checkpoint 6) | `a3dcfd5` · `verify_am1_tp4_2.py` (250/250) + Canvas (39/39) |
-| `am1-tp5` | TP 5 — Primitivas y EDO | `tp5.ts`, `tp5_s1.ts`..`tp5_s3.ts` | 18 | 18 | 100% | Completado (Checkpoint 7) | `verify_am1_tp5.py` (204/204) + Canvas (18/18, 108 resp.) |
+| `am1-tp5` | TP 5 — Primitivas y EDO | `tp5.ts`, `tp5_s1.ts`..`tp5_s3.ts` | 18 | 18 | 100% | Completado (Checkpoint 7) | `48727ce` · `verify_am1_tp5.py` (204/204) + Canvas (18/18) |
 | `am1-tp6` | TP 6 — Integral Definida y Aplicaciones | `tp6.ts` | 0 | 37 | 0% | Pendiente (Checkpoint 0) | — |
-| `am1-tp7` | TP 7 — Integrales Impropias | `tp7.ts` | 0 | 11 | 0% | Pendiente (Checkpoint 0) | — |
+| `am1-tp7` | TP 7 — Integrales Impropias | `tp7.ts`, `tp7_s1.ts`, `tp7_s2.ts` | 11 | 11 | 100% | Completado (Checkpoint 8) | `verify_am1_tp7.py` (80/80) + Canvas (11/11, 66 resp.) |
 | `am1-tp8` | TP 8 — Sucesiones, Series y Potencias | `tp8_s1.ts`..`tp8_s4.ts` | 0 | 47 | 0% | Pendiente (Checkpoint 0) | — |
-| **TOTAL** | **Análisis Matemático I (10 Prácticas)** | `src/data/exercises/am1/index.ts` | **223** | **318** | **70,1%** | **Checkpoint 7 — TP 0–5 verificados** | `a3dcfd5` (Checkpoint 6) |
+| **TOTAL** | **Análisis Matemático I (10 Prácticas)** | `src/data/exercises/am1/index.ts` | **234** | **318** | **73,6%** | **Checkpoint 8 — TP 0–5 y 7 verificados** | `48727ce` (Checkpoint 7) |
 
 ---
 
