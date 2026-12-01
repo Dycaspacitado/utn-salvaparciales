@@ -2,7 +2,12 @@ import { createServer } from 'vite';
 import katex from 'katex';
 
 async function runAudit() {
-  const server = await createServer({ server: { middlewareMode: true } });
+  const server = await createServer({
+    server: { middlewareMode: true, hmr: false, ws: false },
+    optimizeDeps: { noDiscovery: true },
+    appType: 'custom',
+    logLevel: 'silent',
+  });
   
   const { KATEX_MACROS } = await server.ssrLoadModule('/src/constants/katexMacros.ts');
   const { OPTICA_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/optica.ts');
@@ -216,13 +221,51 @@ async function runAudit() {
       if (!ex.simulation.type) {
         canonErrors.push(`${prefix}: La configuración de simulación no tiene propiedad 'type'.`);
       } else if (ex.simulation.type === 'am1-math-lab') {
-        const xr = ex.simulation.xRange;
-        const yr = ex.simulation.yRange;
+        const sim = ex.simulation;
+        const xr = sim.xRange;
+        const yr = sim.yRange;
         if (!Array.isArray(xr) || xr.length !== 2 || !Number.isFinite(xr[0]) || !Number.isFinite(xr[1]) || !(xr[0] < xr[1])) {
           canonErrors.push(`${prefix} (${id}): am1-math-lab xRange inválido (${JSON.stringify(xr)}).`);
         }
         if (!Array.isArray(yr) || yr.length !== 2 || !Number.isFinite(yr[0]) || !Number.isFinite(yr[1]) || !(yr[0] < yr[1])) {
           canonErrors.push(`${prefix} (${id}): am1-math-lab yRange inválido (${JSON.stringify(yr)}).`);
+        }
+
+        // Verificar que ninguna expresión JS de am1-math-lab use '^' (bitwise XOR) en vez de '**' o 'pow()'
+        const exprEntries = [];
+        for (const [ci, c] of (sim.curves || []).entries()) {
+          if (typeof c?.expr === 'string') exprEntries.push([`curves[${ci}].expr`, c.expr]);
+        }
+        if (sim.shadedRegion) {
+          if (typeof sim.shadedRegion.upperExpr === 'string') exprEntries.push(['shadedRegion.upperExpr', sim.shadedRegion.upperExpr]);
+          if (typeof sim.shadedRegion.lowerExpr === 'string') exprEntries.push(['shadedRegion.lowerExpr', sim.shadedRegion.lowerExpr]);
+        }
+        if (typeof sim.limitConfig?.expr === 'string') exprEntries.push(['limitConfig.expr', sim.limitConfig.expr]);
+        if (typeof sim.derivativeConfig?.expr === 'string') exprEntries.push(['derivativeConfig.expr', sim.derivativeConfig.expr]);
+        if (sim.taylorConfig) {
+          if (typeof sim.taylorConfig.targetExpr === 'string') exprEntries.push(['taylorConfig.targetExpr', sim.taylorConfig.targetExpr]);
+          if (typeof sim.taylorConfig.baseExpr === 'string') exprEntries.push(['taylorConfig.baseExpr', sim.taylorConfig.baseExpr]);
+          for (const [pi, p] of (sim.taylorConfig.polyExprs || []).entries()) {
+            if (typeof p?.expr === 'string') exprEntries.push([`taylorConfig.polyExprs[${pi}].expr`, p.expr]);
+          }
+          for (const [ti, te] of (sim.taylorConfig.termsExprs || sim.taylorConfig.termExprs || []).entries()) {
+            if (typeof te === 'string') exprEntries.push([`taylorConfig.termsExprs[${ti}]`, te]);
+          }
+        }
+        if (sim.parametricConfig) {
+          if (typeof sim.parametricConfig.xExpr === 'string') exprEntries.push(['parametricConfig.xExpr', sim.parametricConfig.xExpr]);
+          if (typeof sim.parametricConfig.yExpr === 'string') exprEntries.push(['parametricConfig.yExpr', sim.parametricConfig.yExpr]);
+          if (typeof sim.parametricConfig.rExpr === 'string') exprEntries.push(['parametricConfig.rExpr', sim.parametricConfig.rExpr]);
+        }
+        if (sim.sequenceSeriesConfig) {
+          if (typeof sim.sequenceSeriesConfig.termExpr === 'string') exprEntries.push(['sequenceSeriesConfig.termExpr', sim.sequenceSeriesConfig.termExpr]);
+          if (typeof sim.sequenceSeriesConfig.partialSumExpr === 'string') exprEntries.push(['sequenceSeriesConfig.partialSumExpr', sim.sequenceSeriesConfig.partialSumExpr]);
+          if (typeof sim.sequenceSeriesConfig.sumExpr === 'string') exprEntries.push(['sequenceSeriesConfig.sumExpr', sim.sequenceSeriesConfig.sumExpr]);
+        }
+        for (const [efield, evalStr] of exprEntries) {
+          if (evalStr.includes('^')) {
+            canonErrors.push(`${prefix} (${id}) simulation.${efield}: Uso de '^' (XOR bitwise en JS) en '${evalStr}' — usar '**' o 'pow(...)'.`);
+          }
         }
       }
     }

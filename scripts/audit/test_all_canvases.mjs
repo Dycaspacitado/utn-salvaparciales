@@ -19,7 +19,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function loadAm1Routes() {
   const server = await createServer({
-    server: { middlewareMode: true },
+    server: { middlewareMode: true, hmr: false, ws: false },
+    optimizeDeps: { noDiscovery: true },
     appType: 'custom',
     logLevel: 'silent',
   });
@@ -131,7 +132,12 @@ async function waitForDebugger(port) {
       const res = await fetch(`http://127.0.0.1:${port}/json`);
       if (res.ok) {
         const list = await res.json();
-        const page = list.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
+        const page = list.find(
+          (t) =>
+            t.type === 'page' &&
+            t.webSocketDebuggerUrl &&
+            /^https?:\/\/(localhost|127\.0\.0\.1):\d+\//.test(t.url || '')
+        );
         if (page) return page.webSocketDebuggerUrl;
       }
     } catch {
@@ -253,8 +259,8 @@ async function auditOneRoute(cdp, routeHash, routeId) {
     }
     window.location.hash = targetHash;
     let canvases = [];
-    for (let i = 0; i < 60; i++) {
-      await wait(45);
+    for (let i = 0; i < 160; i++) {
+      await wait(50);
       const curH1 = (document.querySelector('h1')?.innerText || '').trim();
       if (wasOnDifferentExercise && (!curH1 || curH1 === prevH1)) continue;
       canvases = [...document.querySelectorAll('canvas')].filter((cv) => cv.clientWidth > 100 && cv.clientHeight > 100);
@@ -514,11 +520,10 @@ async function main() {
 
   let ownVite = null;
   if (!(await isServerUp(BASE_URL))) {
-    ownVite = spawn('npx', ['vite', '--port', String(PORT)], {
-      shell: true,
+    ownVite = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--port', String(PORT)], {
       stdio: 'ignore',
     });
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 60; i++) {
       if (await isServerUp(BASE_URL)) break;
       await wait(250);
     }
@@ -535,6 +540,8 @@ async function main() {
       '--disable-gpu',
       '--no-first-run',
       '--no-default-browser-check',
+      '--disable-sync',
+      BROWSER_PATH.toLowerCase().includes('msedge') ? '--inprivate' : '--incognito',
       '--disable-background-timer-throttling',
       '--disable-backgrounding-occluded-windows',
       '--disable-renderer-backgrounding',
@@ -553,11 +560,54 @@ async function main() {
     const wsUrl = await waitForDebugger(DEBUG_PORT);
     cdp = new CDPClient(wsUrl);
     await cdp.send('Runtime.enable');
+    await cdp.send('Page.enable').catch(() => {});
 
-    for (let i = 0; i < 40; i++) {
-      const ready = await cdp.eval(`document.readyState === 'complete' && document.body.innerText.length > 50`);
-      if (ready) break;
+    let appReady = false;
+    let sawDep504 = false;
+    await cdp.send('Log.enable').catch(() => {});
+    const onLog = (ev) => {
+      try {
+        const m = JSON.parse(ev.data);
+        if (m.method === 'Log.entryAdded' && /504|Outdated Optimize Dep/i.test(m.params?.entry?.text || '')) {
+          sawDep504 = true;
+        }
+      } catch {}
+    };
+    cdp.ws.addEventListener('message', onLog);
+
+    const maxWaitIters = ownVite ? 120 : 40;
+    for (let i = 0; i < maxWaitIters; i++) {
+      appReady = await cdp.eval(`document.readyState === 'complete' && document.body.innerText.length > 50`);
+      if (appReady || sawDep504) break;
       await wait(250);
+    }
+    cdp.ws.removeEventListener('message', onLog);
+
+    if (!appReady) {
+      // Si el servidor externo en BASE_URL tiene deps obsoletas (504 Outdated Optimize Dep), levantar Vite propio limpio
+      const fallbackPort = 3100 + (process.pid % 500);
+      const fallbackUrl = `http://localhost:${fallbackPort}/`;
+      if (!ownVite) {
+        ownVite = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--port', String(fallbackPort), '--force'], {
+          stdio: 'ignore',
+        });
+        for (let i = 0; i < 60; i++) {
+          if (await isServerUp(fallbackUrl)) break;
+          await wait(250);
+        }
+        if (!(await isServerUp(fallbackUrl))) {
+          throw new Error('La app en ' + BASE_URL + ' no montó React y tampoco respondió Vite fallback en ' + fallbackUrl);
+        }
+        await cdp.send('Page.navigate', { url: fallbackUrl });
+        for (let i = 0; i < 120; i++) {
+          appReady = await cdp.eval(`document.readyState === 'complete' && document.body.innerText.length > 50`);
+          if (appReady) break;
+          await wait(250);
+        }
+      }
+      if (!appReady) {
+        throw new Error('La app React no se renderizó en el navegador (document.body.innerText vacío).');
+      }
     }
 
     const selfTest = await cdp.eval(`(async () => {
