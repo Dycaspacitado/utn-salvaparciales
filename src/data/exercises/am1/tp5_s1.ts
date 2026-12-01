@@ -1,0 +1,1387 @@
+import { Exercise } from '@/types/exercise';
+
+export const AM1_TP5_S1_EXERCISES: Exercise[] = [
+  // =========================================================================
+  // PROBLEMA 1: VERIFICACIÓN DE PRIMITIVAS POR DERIVACIÓN (6 INCISOS)
+  // =========================================================================
+  {
+    id: 'am1-tp5-01',
+    unitId: 'am1-tp5',
+    subjectId: 'am1',
+    number: 1,
+    title: 'Problema 1: Verificación de Primitivas mediante Derivación (6 Incisos)',
+    shortTitle: 'V o F sobre primitivas (1a–1f)',
+    shortSummary:
+      'Decidir el valor de verdad de seis proposiciones sobre si F(x) es primitiva de f(x) comprobando si F\'(x) = f(x) en su dominio.',
+    sourcePdf: 'Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Segunda-Parte.pdf',
+    officialExerciseRef: 'Problema 1 (Práctica 5)',
+    difficulty: 'Básico',
+    tags: ['Primitiva', 'Verdadero o Falso', 'Derivación', 'Logaritmo'],
+    statement: `Decidir el valor de verdad de las siguientes proposiciones:
+a) $F(x) = \\frac{1}{x} + c$ es una primitiva de $f(x) = \\ln x$
+b) $F(x) = x^2 - 3$ es una primitiva de $f(x) = 2x$
+c) $F(x) = e^{2x} + \\sqrt{2}$ es una primitiva de $f(x) = e^{2x}$
+d) $F(x) = 2^x 3^x + 2$ es una primitiva de $f(x) = 6^x \\ln 6$
+e) $F(x) = \\ln x$ es una primitiva de $f(x) = \\frac{1}{x}$
+f) $F(x) = \\ln|x| + 1$ es una primitiva de $f(x) = \\frac{1}{x}$`,
+    initialData: [
+      {
+        label: 'Definición de primitiva',
+        symbol: 'F\'(x) = f(x)',
+        value: '\\forall x \\in I',
+        unit: '',
+        colorKey: 'velocity',
+        whyThisData: 'Para probar que $F$ es primitiva de $f$ en un intervalo $I$, se deriva $F(x)$ y se compara con $f(x)$.',
+        mentionInStatement: 'es una primitiva de',
+      },
+      {
+        label: 'Caso módulo (1f)',
+        symbol: '(\\ln|x|)\'',
+        value: '\\frac{1}{x} \\; (x\\ne 0)',
+        unit: '',
+        colorKey: 'distance',
+        whyThisData: 'Para $x > 0$ da $1/x$ y para $x < 0$ da $\\frac{-1}{-x} = 1/x$, extendiendo la primitiva a $\\R - \\{0\\}$.',
+        mentionInStatement: 'F(x) = \\ln|x| + 1',
+      },
+    ],
+    simulation: {
+      type: 'am1-math-lab',
+      mode: 'function-study',
+      title: 'Primitivas de 1/x: ln(x) en (0; +∞) vs. ln|x| + C en ℝ - {0}',
+      subtitle: 'Deslizá C para ver la familia de primitivas ln|x| + C cuya derivada coincide con f(x) = 1/x en ambas ramas.',
+      xLabel: 'x',
+      yLabel: 'y',
+      xRange: [-4, 4],
+      yRange: [-4, 4],
+      probeInitial: 1,
+      constantCConfig: {
+        min: -2,
+        max: 2,
+        step: 0.5,
+        initial: 1,
+        label: 'Constante C en ln|x| + C',
+      },
+      curves: [
+        { id: 'prim1f', label: 'F(x) = ln|x| + C', expr: 'ln(abs(x)) + C', color: '#38bdf8' },
+        { id: 'fn1f', label: 'f(x) = 1/x = F\'(x)', expr: '1 / x', color: '#34d399', dashed: true },
+      ],
+      asymptotes: [
+        { type: 'vertical', value: 0, label: 'x = 0', color: '#f43f5e' },
+      ],
+    },
+    strategy: {
+      phenomenon:
+        'Comprobación directa de la definición de función primitiva (antiderivada): $F$ es primitiva de $f$ en un dominio abierto $I$ si y solo si $F\'(x) = f(x)$ para todo $x \\in I$.',
+      referenceSystem:
+        'Se deriva cada $F(x)$ propuesta con las reglas de TP 4a (no hace falta integrar $f$).',
+      roadmap:
+        'Derivar $F(x)$ en cada uno de los 6 incisos (a–f) → simplificar $2^x 3^x = 6^x$ en (d) y abrir $|x|$ en (f) → comparar $F\'(x)$ con $f(x)$.',
+    },
+    glossary: [
+      {
+        symbol: 'F(x) + C',
+        name: 'Familia de primitivas',
+        description: 'Si $F$ es primitiva de $f$ en un intervalo, toda otra primitiva en ese intervalo difiere en una constante $C \\in \\R$.',
+        value: 'F\'(x) = f(x)',
+        colorKey: 'distance',
+        status: 'Propiedad en vértice',
+      },
+    ],
+    sections: [
+      {
+        letter: 'a',
+        title: '$F(x) = \\frac{1}{x} + c$ vs. $f(x) = \\ln x$',
+        questionPrompt: 'Decidir si F(x)=1/x + c es primitiva de f(x)=ln x.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Derivación de $F(x)$',
+            explanation: 'Derivamos $F(x) = x^{-1} + c$ para $x \\ne 0$:',
+            formulaKatex: 'F\'(x) = -\\frac{1}{x^2} \\ne \\ln x',
+            resultKatex: '\\text{Falsa}',
+          },
+        ],
+      },
+      {
+        letter: 'b',
+        title: '$F(x) = x^2 - 3$ vs. $f(x) = 2x$',
+        questionPrompt: 'Decidir si F(x)=x²-3 es primitiva de f(x)=2x.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Derivación de $F(x)$',
+            explanation: 'Derivamos $F(x) = x^2 - 3$ en todo $\\R$:',
+            formulaKatex: 'F\'(x) = 2x - 0 = 2x = f(x)',
+            resultKatex: '\\text{Verdadera}',
+          },
+        ],
+      },
+      {
+        letter: 'c',
+        title: '$F(x) = e^{2x} + \\sqrt{2}$ vs. $f(x) = e^{2x}$',
+        questionPrompt: 'Decidir si F(x)=e^(2x)+√2 es primitiva de f(x)=e^(2x).',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Derivación por Regla de la Cadena',
+            explanation: 'Al derivar $e^{2x}$ aparece el factor $2$ de la derivada interna:',
+            formulaKatex: 'F\'(x) = 2e^{2x} + 0 = 2e^{2x} \\ne e^{2x}',
+            resultKatex: '\\text{Falsa}',
+          },
+        ],
+      },
+      {
+        letter: 'd',
+        title: '$F(x) = 2^x 3^x + 2$ vs. $f(x) = 6^x \\ln 6$',
+        questionPrompt: 'Decidir si F(x)=2^x·3^x+2 es primitiva de f(x)=6^x ln 6.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Unificación de Bases y Derivación',
+            explanation: 'Como $2^x \\cdot 3^x = (2\\cdot 3)^x = 6^x$, resulta $F(x) = 6^x + 2$:',
+            formulaKatex: 'F\'(x) = 6^x \\ln 6 + 0 = 6^x \\ln 6 = f(x)',
+            resultKatex: '\\text{Verdadera}',
+          },
+        ],
+      },
+      {
+        letter: 'e',
+        title: '$F(x) = \\ln x$ vs. $f(x) = \\frac{1}{x}$',
+        questionPrompt: 'Decidir si F(x)=ln x es primitiva de f(x)=1/x.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Derivación en el Dominio $(0; +\\infty)$',
+            explanation: 'Sobre el dominio natural $(0; +\\infty)$ de $F(x) = \\ln x$:',
+            formulaKatex: 'F\'(x) = \\frac{1}{x} = f(x) \\quad \\forall x \\in (0; +\\infty)',
+            resultKatex: '\\text{Verdadera (en } (0; +\\infty)\\text{)}',
+          },
+        ],
+      },
+      {
+        letter: 'f',
+        title: '$F(x) = \\ln|x| + 1$ vs. $f(x) = \\frac{1}{x}$',
+        questionPrompt: 'Decidir si F(x)=ln|x|+1 es primitiva de f(x)=1/x.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Análisis por Signo de $x$ en $\\R - \\{0\\}$',
+            explanation: 'Abrimos $|x|$ para $x > 0$ y $x < 0$:',
+            formulaKatex:
+              '\\begin{cases} x > 0: & F(x) = \\ln x + 1 \\implies F\'(x) = \\frac{1}{x} \\\\ x < 0: & F(x) = \\ln(-x) + 1 \\implies F\'(x) = \\frac{-1}{-x} = \\frac{1}{x} \\end{cases}',
+            resultKatex: 'F\'(x) = \\frac{1}{x} = f(x) \\; \\forall x \\ne 0 \\implies \\text{Verdadera}',
+          },
+        ],
+      },
+    ],
+    referenceFormula: {
+      title: 'Definición de Función Primitiva',
+      formula: 'F(x) \\text{ es primitiva de } f(x) \\text{ en } I \\iff F\'(x) = f(x) \\; \\forall x \\in I',
+      canonDoc: 'Resumen AM I — 2do Parcial (UTN FRBA)',
+      canonPage: 'Página 1 de 16',
+    },
+    examTraps: [
+      {
+        title: 'Confundir 1a invirtiendo primitiva y derivada entre 1/x y ln x',
+        mistakeType: 'Inversión integral-derivada',
+        explanation:
+          'La derivada de $\\ln x$ es $1/x$ (inciso e), pero la derivada de $1/x$ es $-1/x^2$, NO $\\ln x$.',
+      },
+      {
+        title: 'Olvidar que ln|x| también vale para x < 0 en 1f',
+        mistakeType: 'Error de signo en regla de la cadena',
+        explanation:
+          'Para $x < 0$, $(\\ln(-x))\' = \\frac{(-x)\'}{-x} = \\frac{-1}{-x} = +\\frac{1}{x}$ (sin signo menos).',
+      },
+    ],
+    catedraAdvice: {
+      professor: 'Cátedra AM I — UTN FRBA',
+      role: 'U.D.B. Matemática',
+      text: 'Para comprobar cualquier integral indefinida en un parcial, derivá tu resultado y verificá que recuperás exactamente el integrando.',
+    },
+    qaDiscussion: [
+      {
+        id: 'qa-am1-tp5-01',
+        author: 'Camila S.',
+        university: 'UTN FRBA',
+        timeAgo: 'hace 2 días',
+        question: '¿Por qué tanto $\\ln x$ como $\\ln|x|+1$ son verdaderas para $1/x$?',
+        votes: 10,
+        answers: [
+          {
+            author: 'Prof. Silvina C.',
+            role: 'Docente AM I',
+            isTeacher: true,
+            text: 'Porque $\\ln x$ es primitiva de $1/x$ en el intervalo $(0; +\\infty)$, mientras que $\\ln|x| + 1$ es primitiva de $1/x$ en cada rama de $\\R - \\{0\\}$.',
+            votes: 14,
+          },
+        ],
+      },
+    ],
+    finalAnswer: {
+      text: 'a) F; b) V; c) F; d) V; e) V; f) V.',
+      katex: '\\text{a) F} \\quad ; \\quad \\text{b) V} \\quad ; \\quad \\text{c) F} \\quad ; \\quad \\text{d) V} \\quad ; \\quad \\text{e) V} \\quad ; \\quad \\text{f) V}',
+    },
+  },
+
+  // =========================================================================
+  // PROBLEMA 2: PROPIEDADES DE LA INTEGRAL INDEFINIDA (5 INCISOS)
+  // =========================================================================
+  {
+    id: 'am1-tp5-02',
+    unitId: 'am1-tp5',
+    subjectId: 'am1',
+    number: 2,
+    title: 'Problema 2: Propiedades Lineales, Regla del Producto y Sustitución Abstracta',
+    shortTitle: 'Propiedades de la integral (2a–2e)',
+    shortSummary:
+      'Expresar simbólicamente el resultado de cinco integrales generales usando linealidad, derivada del producto y diferencial d(g(x)) y d(f\'(x)).',
+    sourcePdf: 'Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Segunda-Parte.pdf',
+    officialExerciseRef: 'Problema 2 (Práctica 5)',
+    difficulty: 'Básico',
+    tags: ['Propiedades de Integrales', 'Linealidad', 'Diferencial', 'Sustitución Simbólica'],
+    statement: `Expresar el resultado de los siguientes cálculos aplicando convenientemente las propiedades de la integral:
+a) $\\int k\\,f(x)\\,dx =$
+b) $\\int [f(x) + g(x)]\\,dx$
+c) $\\int [f'(x)g(x) + f(x)g'(x)]\\,dx$
+d) $\\int [f(g(x))g'(x)]\\,dx$
+e) $\\int e^{f'(x)} f''(x)\\,dx$`,
+    initialData: [
+      {
+        label: 'Linealidad (a, b)',
+        symbol: 'k\\int f,\\; \\int f + \\int g',
+        value: 'k \\in \\R',
+        unit: '',
+        colorKey: 'distance',
+        whyThisData: 'Permite extraer constantes multiplicativas y distribuir la integral respecto de la suma.',
+        mentionInStatement: 'propiedades de la integral',
+      },
+      {
+        label: 'Diferencial de composición',
+        symbol: 'd(u(x))',
+        value: 'u\'(x)\\,dx',
+        unit: '',
+        colorKey: 'velocity',
+        whyThisData: 'Identifica $g\'(x)\\,dx = d(g(x))$ en (d) y $f\'\'(x)\\,dx = d(f\'(x))$ en (e).',
+        mentionInStatement: 'g\'(x)dx',
+      },
+    ],
+    simulation: {
+      type: 'am1-math-lab',
+      mode: 'function-study',
+      title: 'Ilustración de 2e: ∫ e^(f\'(x))·f\'\'(x) dx = e^(f\'(x)) + C para f(x) = x²/2',
+      subtitle: 'Con f(x) = x²/2 (f\'(x) = x, f\'\'(x) = 1), la familia e^(f\'(x)) + C coincide con eˣ + C.',
+      xLabel: 'x',
+      yLabel: 'y',
+      xRange: [-2, 2.5],
+      yRange: [-1, 8],
+      probeInitial: 1,
+      constantCConfig: {
+        min: -2,
+        max: 2,
+        step: 0.5,
+        initial: 0,
+        label: 'Constante C',
+      },
+      curves: [
+        { id: 'prim2e', label: 'F(x) = eˣ + C', expr: 'exp(x) + C', color: '#38bdf8' },
+        { id: 'int2e', label: 'Integrando eˣ = F\'(x)', expr: 'exp(x)', color: '#34d399', dashed: true },
+      ],
+    },
+    strategy: {
+      phenomenon:
+        'Manejo simbólico de las propiedades de linealidad y de las reglas inversas de derivación (producto y regla de la cadena en forma diferencial).',
+      referenceSystem:
+        'Todas las igualdades entre integrales indefinidas representan familias de primitivas salvo constante aditiva $C \\in \\R$.',
+      roadmap:
+        'Aplicar homogeneidad y aditividad en (a, b) → reconocer $(f\\cdot g)\'$ en (c) → escribir en forma diferencial $d(g(x))$ y $d(f\'(x))$ para (d, e).',
+    },
+    glossary: [
+      {
+        symbol: '(f(x)g(x))\'',
+        name: 'Derivada del producto',
+        description: 'Igual a $f\'(x)g(x) + f(x)g\'(x)$, cuya primitiva inmediata es $f(x)g(x) + C$.',
+        value: 'f\'g + fg\'',
+        colorKey: 'velocity',
+        status: 'Propiedad en vértice',
+      },
+    ],
+    sections: [
+      {
+        letter: 'a',
+        title: '$\\int k\\,f(x)\\,dx$',
+        questionPrompt: 'Expresar el resultado de ∫ k·f(x) dx.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Propiedad de Homogeneidad (Constante Multiplicativa)',
+            explanation: 'Toda constante real $k$ sale fuera del signo integral (para $k \\ne 0$; si $k=0$ da una constante $C$):',
+            formulaKatex: '\\int k\\,f(x)\\,dx = k\\int f(x)\\,dx',
+            resultKatex: 'k\\int f(x)\\,dx',
+          },
+        ],
+      },
+      {
+        letter: 'b',
+        title: '$\\int [f(x) + g(x)]\\,dx$',
+        questionPrompt: 'Expresar el resultado de ∫ [f(x) + g(x)] dx.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Propiedad de Aditividad',
+            explanation: 'La integral de una suma de funciones integrables es la suma de sus integrales:',
+            formulaKatex: '\\int [f(x) + g(x)]\\,dx = \\int f(x)\\,dx + \\int g(x)\\,dx',
+            resultKatex: '\\int f(x)\\,dx + \\int g(x)\\,dx',
+          },
+        ],
+      },
+      {
+        letter: 'c',
+        title: '$\\int [f\'(x)g(x) + f(x)g\'(x)]\\,dx$',
+        questionPrompt: 'Expresar el resultado de ∫ [f\'(x)g(x) + f(x)g\'(x)] dx.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Inversa de la Regla del Producto',
+            explanation: 'Reconocemos que el integrando es exactamente la derivada del producto $(f(x)\\cdot g(x))\'$:',
+            formulaKatex: '\\int [f\'(x)g(x) + f(x)g\'(x)]\\,dx = \\int (f(x)\\cdot g(x))\'\\,dx = f(x)\\cdot g(x) + C',
+            resultKatex: 'f(x)\\cdot g(x) + C',
+          },
+        ],
+      },
+      {
+        letter: 'd',
+        title: '$\\int [f(g(x))g\'(x)]\\,dx$',
+        questionPrompt: 'Expresar el resultado de ∫ [f(g(x))g\'(x)] dx.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Cambio de Variable Simbólico $u = g(x)$',
+            explanation: 'Como $du = g\'(x)\\,dx = d(g(x))$, si $F$ es una primitiva de $f$ ($F\'=f$), resulta:',
+            formulaKatex: '\\int f(g(x))g\'(x)\\,dx = \\int f(g(x))\\,d(g(x)) = F(g(x)) + C',
+            resultKatex: '\\int f(g(x))\\,d(g(x)) = F(g(x)) + C',
+          },
+        ],
+      },
+      {
+        letter: 'e',
+        title: '$\\int e^{f\'(x)} f\'\'(x)\\,dx$',
+        questionPrompt: 'Expresar el resultado de ∫ e^(f\'(x)) f\'\'(x) dx.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Sustitución $u = f\'(x) \\implies du = f\'\'(x)\\,dx$',
+            explanation: 'Reconocemos el diferencial $d(f\'(x)) = f\'\'(x)\\,dx$:',
+            formulaKatex: '\\int e^{f\'(x)} f\'\'(x)\\,dx = \\int e^{f\'(x)}\\,d(f\'(x)) = e^{f\'(x)} + C',
+            resultKatex: 'e^{f\'(x)} + C',
+          },
+        ],
+      },
+    ],
+    referenceFormula: {
+      title: 'Linealidad y Regla de Sustitución en Forma Diferencial',
+      formula: '\\int [k_1 f + k_2 g]\\,dx = k_1\\int f\\,dx + k_2\\int g\\,dx \\quad ; \\quad \\int f(u)\\,du = F(u) + C',
+      canonDoc: 'Resumen AM I — 2do Parcial (UTN FRBA)',
+      canonPage: 'Página 1 de 16',
+    },
+    examTraps: [
+      {
+        title: 'Olvidar la constante + C en (c), (d) y (e)',
+        mistakeType: 'Omisión de constante',
+        explanation:
+          'Una vez que desaparece el símbolo integral $\\int$ y queda una función primitiva explícita, siempre debe agregarse $+ C$ ($C \\in \\R$).',
+      },
+    ],
+    catedraAdvice: {
+      professor: 'Cátedra AM I — UTN FRBA',
+      role: 'U.D.B. Matemática',
+      text: 'El inciso (d) es la justificación teórica del método de sustitución que aplicarás en el Problema 6.',
+    },
+    qaDiscussion: [
+      {
+        id: 'qa-am1-tp5-02',
+        author: 'Tomás P.',
+        university: 'UTN FRBA',
+        timeAgo: 'hace 2 días',
+        question: '¿Por qué en (a) y (b) la guía no escribe $+ C$ al final?',
+        votes: 8,
+        answers: [
+          {
+            author: 'Prof. Silvina C.',
+            role: 'Docente AM I',
+            isTeacher: true,
+            text: 'Porque en (a) y (b) el símbolo $\\int$ sigue presente en ambos lados de la igualdad (representando ya conjuntos de primitivas). En (c) y (e) al eliminar $\\int$ sí aparece $+ C$.',
+            votes: 13,
+          },
+        ],
+      },
+    ],
+    finalAnswer: {
+      text: 'a) k∫f(x)dx; b) ∫f(x)dx + ∫g(x)dx; c) f(x)·g(x) + C; d) ∫f(g(x))d(g(x)) = F(g(x)) + C; e) e^(f\'(x)) + C.',
+      katex:
+        '\\text{a) } k\\int f(x)\\,dx \\;;\\; \\text{b) } \\int f(x)\\,dx + \\int g(x)\\,dx \\;;\\; \\text{c) } f(x)g(x)+C \\;;\\; \\text{d) } \\int f(g(x))\\,d(g(x)) \\;;\\; \\text{e) } e^{f\'(x)}+C',
+    },
+  },
+
+  // =========================================================================
+  // PROBLEMA 3: PRIMITIVA DEL VALOR ABSOLUTO F(x) = x|x/2|
+  // =========================================================================
+  {
+    id: 'am1-tp5-03',
+    unitId: 'am1-tp5',
+    subjectId: 'am1',
+    number: 3,
+    title: 'Problema 3: Demostración de que F(x) = x|x/2| es Primitiva de |x|',
+    shortTitle: 'Primitiva de |x|: F(x) = x|x/2|',
+    shortSummary:
+      'Demostrar analíticamente por tramos y cociente incremental en x = 0 que F(x) = x|x/2| satisface F\'(x) = |x| para todo x ∈ ℝ.',
+    sourcePdf: 'Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Segunda-Parte.pdf',
+    officialExerciseRef: 'Problema 3 (Práctica 5)',
+    difficulty: 'Básico',
+    tags: ['Primitiva', 'Valor Absoluto', 'Derivabilidad en Empalme', 'Cociente Incremental'],
+    statement: `Mostrar que una primitiva de la función $f(x) = |x|$ es $F(x) = x\\left|\\frac{x}{2}\\right|$.`,
+    initialData: [
+      {
+        label: 'Integrando módulo',
+        symbol: 'f(x)',
+        value: '|x|',
+        unit: '',
+        colorKey: 'distance',
+        whyThisData: 'Función continua en todo $\\R$ definida por $x$ ($x\\ge 0$) y $-x$ ($x<0$).',
+        mentionInStatement: 'f(x) = |x|',
+      },
+      {
+        label: 'Primitiva propuesta',
+        symbol: 'F(x)',
+        value: '\\frac{x|x|}{2}',
+        unit: '',
+        colorKey: 'velocity',
+        whyThisData: 'Equivale a $x^2/2$ para $x\\ge 0$ y $-x^2/2$ para $x<0$; empalma suavemente en $x=0$.',
+        mentionInStatement: 'F(x) = x|x/2|',
+      },
+    ],
+    simulation: {
+      type: 'am1-math-lab',
+      mode: 'function-study',
+      title: 'Primitiva F(x) = x|x|/2 + C y su Derivada f(x) = |x|',
+      subtitle: 'Aunque |x| tiene un punto anguloso en (0; 0), su primitiva x|x|/2 es derivable en todo ℝ con tangente horizontal en (0; 0).',
+      xLabel: 'x',
+      yLabel: 'y',
+      xRange: [-3, 3],
+      yRange: [-4, 5],
+      probeInitial: 1,
+      constantCConfig: {
+        min: -2,
+        max: 2,
+        step: 0.5,
+        initial: 0,
+        label: 'Constante C en F(x) + C',
+      },
+      curves: [
+        { id: 'F3', label: 'F(x) = x|x/2| + C', expr: 'x * abs(x / 2) + C', color: '#38bdf8' },
+        { id: 'f3', label: 'f(x) = |x| = F\'(x)', expr: 'abs(x)', color: '#34d399', dashed: true },
+      ],
+      points: [
+        { x: 0, y: 0, label: 'F\'(0) = |0| = 0', style: 'critical', color: '#fbbf24' },
+      ],
+    },
+    strategy: {
+      phenomenon:
+        'Para probar que $F$ es primitiva de $|x|$ en todo $\\R$ no basta derivar por reglas en $x > 0$ y $x < 0$: en el punto de empalme $x = 0$ es obligatorio verificar continuidad y derivabilidad mediante el cociente incremental.',
+      referenceSystem:
+        'Definición por tramos de $F(x) = x\\left|\\frac{x}{2}\\right| = \\frac{x|x|}{2}$.',
+      roadmap:
+        'Escribir $F(x)$ por tramos para $x \\ge 0$ y $x < 0$ → derivar en $(0; +\\infty)$ y $(-\\infty; 0)$ → verificar continuidad y derivabilidad en $x = 0$ por cociente incremental.',
+    },
+    glossary: [
+      {
+        symbol: '\\int |x|\\,dx = \\frac{x|x|}{2} + C',
+        name: 'Primitiva canónica del módulo',
+        description: 'Fórmula cerrada válida en todo $\\R$ (presente también en el Compendio UTNIANOS p. 38).',
+        value: '\\frac{x|x|}{2} + C',
+        colorKey: 'velocity',
+        status: 'Propiedad en vértice',
+      },
+    ],
+    sections: [],
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Expresión por Tramos de $F(x)$ y Derivada para $x \\ne 0$',
+        explanation:
+          'Usando $\\left|\\frac{x}{2}\\right| = \\frac{|x|}{2}$, escribimos $F(x)$ por tramos y derivamos en los intervalos abiertos $(-\\infty; 0)$ y $(0; +\\infty)$:',
+        formulaKatex:
+          'F(x) = x\\left|\\frac{x}{2}\\right| = \\begin{cases} \\frac{x^2}{2} & \\text{si } x \\ge 0 \\\\ -\\frac{x^2}{2} & \\text{si } x < 0 \\end{cases}',
+        substitutionKatex:
+          '\\begin{cases} x > 0 \\implies F\'(x) = \\frac{2x}{2} = x = |x| \\\\ x < 0 \\implies F\'(x) = -\\frac{2x}{2} = -x = |x| \\end{cases}',
+        resultKatex: 'F\'(x) = |x| \\quad \\forall x \\in \\R - \\{0\\}',
+      },
+      {
+        stepNumber: 2,
+        title: 'Continuidad y Derivabilidad en el Empalme $x = 0$',
+        explanation:
+          'Comprobamos que $F$ es continua en $x = 0$ ($\\lim_{x\\to 0^-} (-x^2/2) = 0 = \\lim_{x\\to 0^+} (x^2/2) = F(0)$) y calculamos los cocientes incrementales laterales:',
+        formulaKatex:
+          'F\'(0^+) = \\lim_{h\\to 0^+}\\frac{\\frac{h^2}{2} - 0}{h} = \\lim_{h\\to 0^+}\\frac{h}{2} = 0 \\quad ; \\quad F\'(0^-) = \\lim_{h\\to 0^-}\\frac{-\\frac{h^2}{2} - 0}{h} = \\lim_{h\\to 0^-}\\left(-\\frac{h}{2}\\right) = 0',
+        resultKatex: 'F\'(0) = 0 = |0| \\implies F\'(x) = |x| \\; \\forall x \\in \\R \\; \\blacksquare',
+        keyTakeaway:
+          'Esta identidad permite integrar inmediatamente valores absolutos: $\\int |x|\\,dx = \\frac{x|x|}{2} + C$.',
+      },
+    ],
+    referenceFormula: {
+      title: 'Integral Indefinida del Valor Absoluto',
+      formula: '\\int |x|\\,dx = \\frac{x|x|}{2} + C',
+      canonDoc: 'Compendio AM I UTNIANOS (Tincho Stereo)',
+      canonPage: 'Páginas 37–78 de 100',
+    },
+    examTraps: [
+      {
+        title: 'Escribir ∫|x|dx = x²/2 sin el signo para x < 0',
+        mistakeType: 'Pérdida de signo',
+        explanation:
+          'Para $x < 0$, $(x^2/2)\' = x < 0$, que NO es $|x| = -x$. El factor $x|x|/2$ invierte automáticamente el signo cuando $x < 0$.',
+      },
+    ],
+    catedraAdvice: {
+      professor: 'Cátedra AM I — UTN FRBA',
+      role: 'U.D.B. Matemática',
+      text: 'Nunca dejes sin verificar el punto de empalme $x = 0$ cuando demostrás que una función por tramos es primitiva en todo $\\R$.',
+    },
+    qaDiscussion: [
+      {
+        id: 'qa-am1-tp5-03',
+        author: 'Solange K.',
+        university: 'UTN FRBA',
+        timeAgo: 'hace 2 días',
+        question: '¿Puedo escribir $F(x) = x\\left|\\frac{x}{2}\\right|$ también como $\\frac{x^2}{2}\\sg(x)$?',
+        votes: 9,
+        answers: [
+          {
+            author: 'Prof. Paola B.',
+            role: 'Docente AM I',
+            isTeacher: true,
+            text: 'Para $x \\ne 0$ coinciden, pero recordá que en nuestra guía $\\sg(0)$ no está definida, mientras que $x|x/2|$ vale $0$ en $x=0$ y está definida en todo $\\R$.',
+            votes: 13,
+          },
+        ],
+      },
+    ],
+    finalAnswer: {
+      text: 'Demostrado: F\'(x) = |x| para x > 0, x < 0 y por cociente incremental en x = 0 (F\'(0)=0).',
+      katex: 'F\'(x) = |x| \\; \\forall x \\in \\R \\implies \\int |x|\\,dx = x\\left|\\frac{x}{2}\\right| + C',
+    },
+  },
+
+  // =========================================================================
+  // PROBLEMA 4: CINEMÁTICA INVERSA DESDE ACELERACIÓN a(t) = 5t
+  // =========================================================================
+  {
+    id: 'am1-tp5-04',
+    unitId: 'am1-tp5',
+    subjectId: 'am1',
+    number: 4,
+    title: 'Problema 4: Velocidad y Posición por Primitivas Sucesivas desde a(t) = 5t',
+    shortTitle: 'Cinemática inversa desde a(t) = 5t',
+    shortSummary:
+      'Integrar a(t) = 5t imponiendo v(0) = 0 (parte del reposo) y luego integrar v(t) imponiendo x(0) = 3 (parte del km 3).',
+    sourcePdf: 'Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Segunda-Parte.pdf',
+    officialExerciseRef: 'Problema 4 (Práctica 5)',
+    difficulty: 'Básico',
+    tags: ['Cinemática', 'Primitiva Particular', 'Condición Inicial', 'Integración Sucesiva'],
+    statement: `La aceleración de un móvil en función del tiempo es $a(t) = 5t$.
+a) Hallar la velocidad en función del tiempo, sabiendo que parte del reposo.
+b) Hallar la posición en función del tiempo, sabiendo que parte del km $3$.`,
+    initialData: [
+      {
+        label: 'Aceleración dada',
+        symbol: 'a(t)',
+        value: '5t',
+        unit: '',
+        colorKey: 'acceleration',
+        whyThisData: 'Como $a(t) = v\'(t)$, su primitiva general da la velocidad salvo una constante $C_1$.',
+        mentionInStatement: 'a(t)= 5t',
+      },
+      {
+        label: 'Condición inicial velocidad',
+        symbol: 'v(0)',
+        value: '0',
+        unit: '',
+        colorKey: 'velocity',
+        whyThisData: '"Parte del reposo" fija $v(0) = 0 \\implies C_1 = 0$.',
+        mentionInStatement: 'parte del reposo',
+      },
+      {
+        label: 'Condición inicial posición',
+        symbol: 'x(0)',
+        value: '3',
+        unit: 'km',
+        colorKey: 'distance',
+        whyThisData: '"Parte del km 3" fija $x(0) = 3 \\implies C_2 = 3$.',
+        mentionInStatement: 'parte del km 3',
+      },
+    ],
+    simulation: {
+      type: 'am1-math-lab',
+      mode: 'function-study',
+      title: 'Curvas Cinemáticas: a(t) = 5t, v(t) = (5/2)t² y x(t) = (5/6)t³ + C₂',
+      subtitle: 'Deslizá C₂ para ver cómo la condición inicial x(0) = 3 selecciona la trayectoria única x(t) = (5/6)t³ + 3.',
+      xLabel: 't',
+      yLabel: 'x(t), v(t), a(t)',
+      xRange: [0, 3],
+      yRange: [0, 26],
+      probeInitial: 1.5,
+      constantCConfig: {
+        min: 0,
+        max: 6,
+        step: 0.5,
+        initial: 3,
+        label: 'Posición inicial x(0) = C₂',
+      },
+      curves: [
+        { id: 'xt', label: 'x(t) = (5/6)t³ + C₂', expr: '(5 / 6) * pow(x, 3) + C', domain: [0, 3], color: '#38bdf8' },
+        { id: 'vt', label: 'v(t) = (5/2)t²', expr: '2.5 * x * x', domain: [0, 3], color: '#34d399' },
+        { id: 'at', label: 'a(t) = 5t', expr: '5 * x', domain: [0, 3], color: '#f87171', dashed: true },
+      ],
+      points: [
+        { x: 0, y: 3, label: 'x(0) = 3', style: 'closed', color: '#38bdf8' },
+        { x: 0, y: 0, label: 'v(0) = 0', style: 'closed', color: '#34d399' },
+      ],
+    },
+    strategy: {
+      phenomenon:
+        'Problema de valores iniciales en dos etapas: la aceleración es la derivada de la velocidad ($v\'(t) = a(t)$) y la velocidad es la derivada de la posición ($x\'(t) = v(t)$). Cada integración introduce una constante arbitraria que se determina con la condición en $t = 0$.',
+      referenceSystem:
+        'Tiempo $t \\ge 0$; posición inicial en el kilómetro $3$ y velocidad inicial nula.',
+      roadmap:
+        'Integrar $a(t) = 5t$ y hallar $C_1$ con $v(0) = 0$ (a) → integrar $v(t) = \\frac{5}{2}t^2$ y hallar $C_2$ con $x(0) = 3$ (b).',
+    },
+    glossary: [
+      {
+        symbol: 'v(t) = \\frac{5}{2}t^2',
+        name: 'Velocidad instantánea',
+        description: 'Primitiva particular de $a(t) = 5t$ que satisface $v(0) = 0$.',
+        value: '\\frac{5}{2}t^2',
+        colorKey: 'velocity',
+        status: 'Calculado en el ejercicio',
+      },
+      {
+        symbol: 'x(t) = \\frac{5}{6}t^3 + 3',
+        name: 'Posición del móvil',
+        description: 'Primitiva particular de $v(t) = \\frac{5}{2}t^2$ que satisface $x(0) = 3$.',
+        value: '\\frac{5}{6}t^3 + 3',
+        colorKey: 'distance',
+        status: 'Calculado en el ejercicio',
+      },
+    ],
+    sections: [
+      {
+        letter: 'a',
+        title: 'Velocidad en función del tiempo',
+        questionPrompt: 'Hallar v(t) sabiendo que parte del reposo.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Primitiva de $a(t) = 5t$ y Condición $v(0) = 0$',
+            explanation:
+              'Como $v\'(t) = a(t) = 5t$, integramos respecto de $t$ y evaluamos en $t = 0$:',
+            formulaKatex: 'v(t) = \\int 5t\\,dt = \\frac{5}{2}t^2 + C_1',
+            substitutionKatex: 'v(0) = \\frac{5}{2}(0)^2 + C_1 = 0 \\implies C_1 = 0',
+            resultKatex: 'v(t) = \\frac{5}{2}t^2',
+          },
+        ],
+      },
+      {
+        letter: 'b',
+        title: 'Posición en función del tiempo',
+        questionPrompt: 'Hallar x(t) sabiendo que parte del km 3.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Primitiva de $v(t) = \\frac{5}{2}t^2$ y Condición $x(0) = 3$',
+            explanation:
+              'Como $x\'(t) = v(t) = \\frac{5}{2}t^2$, integramos nuevamente e imponemos $x(0) = 3$:',
+            formulaKatex: 'x(t) = \\int \\frac{5}{2}t^2\\,dt = \\frac{5}{2}\\cdot\\frac{t^3}{3} + C_2 = \\frac{5}{6}t^3 + C_2',
+            substitutionKatex: 'x(0) = \\frac{5}{6}(0)^3 + C_2 = 3 \\implies C_2 = 3',
+            resultKatex: 'x(t) = \\frac{5}{6}t^3 + 3',
+          },
+        ],
+      },
+    ],
+    referenceFormula: {
+      title: 'Integración Sucesiva con Condiciones Iniciales',
+      formula: 'v(t) = \\int a(t)\\,dt \\; (v(0)=v_0) \\quad ; \\quad x(t) = \\int v(t)\\,dt \\; (x(0)=x_0)',
+      canonDoc: 'Resumen AM I — 2do Parcial (UTN FRBA)',
+      canonPage: 'Página 1 de 16',
+    },
+    examTraps: [
+      {
+        title: 'Omitir las constantes C₁ y C₂ al integrar',
+        mistakeType: 'Olvido de constante de integración',
+        explanation:
+          'Si olvidaras $+ C_2$, obtendrías $x(t) = \\frac{5}{6}t^3$ y perderías la posición inicial $x(0) = 3$.',
+      },
+    ],
+    catedraAdvice: {
+      professor: 'Cátedra AM I — UTN FRBA',
+      role: 'U.D.B. Matemática',
+      text: 'Para comprobar el resultado derivá dos veces $x(t)$: $x\'(t) = \\frac{5}{2}t^2$ (con $x(0)=3$) y $x\'\'(t) = 5t$ (con $v(0)=0$).',
+    },
+    qaDiscussion: [
+      {
+        id: 'qa-am1-tp5-04',
+        author: 'Gael R.',
+        university: 'UTN FRBA',
+        timeAgo: 'hace 2 días',
+        question: '¿Puedo dejar las constantes expresadas sin unidades como en la respuesta de la guía?',
+        votes: 7,
+        answers: [
+          {
+            author: 'Prof. Silvina C.',
+            role: 'Docente AM I',
+            isTeacher: true,
+            text: 'Sí: como el enunciado no especifica unidades para $t$ ni para $5$ (solo dice km $3$), la convención de la guía es dejar la expresión matemática pura $v(t)=\\frac{5}{2}t^2$ y $x(t)=\\frac{5}{6}t^3+3$.',
+            votes: 11,
+          },
+        ],
+      },
+    ],
+    finalAnswer: {
+      text: 'a) v(t) = (5/2)t²; b) x(t) = (5/6)t³ + 3.',
+      katex: '\\text{a) } v(t) = \\frac{5}{2}t^2 \\quad ; \\quad \\text{b) } x(t) = \\frac{5}{6}t^3 + 3',
+    },
+  },
+
+  // =========================================================================
+  // PROBLEMA 5: INTEGRALES INMEDIATAS POR DESCOMPOSICIÓN Y TABLA (10 INCISOS)
+  // =========================================================================
+  {
+    id: 'am1-tp5-05',
+    unitId: 'am1-tp5',
+    subjectId: 'am1',
+    number: 5,
+    title: 'Problema 5: Integrales Inmediatas por Tabla y Descomposición Algebraica (10 Incisos)',
+    shortTitle: 'Integrales inmediatas (5a–5j)',
+    shortSummary:
+      'Resolver las 10 integrales inmediatas del Problema 5 aplicando linealidad, potencias fraccionarias, división de monomios y tabla básica (con +C obligatorio).',
+    sourcePdf: 'Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Segunda-Parte.pdf',
+    officialExerciseRef: 'Problema 5 (Práctica 5)',
+    difficulty: 'Básico',
+    tags: ['Integrales Inmediatas', 'Descomposición', 'Tabla de Integrales', 'Constante C'],
+    statement: `Resolver las siguientes integrales aplicando las reglas de integración:
+a) $\\int (2x + 3)\\,dx$
+b) $\\int \\left(2x^3 - \\frac{1}{4}x^2 + \\sqrt{3}\\right)\\,dx$
+c) $\\int \\left(\\sqrt{x} + \\sqrt[5]{x^4} - \\frac{3}{x}\\right)\\,dx$
+d) $\\int \\left(\\frac{x^5 + 3x^4 - 2x}{4x}\\right)\\,dx$
+e) $\\int \\left(\\frac{5}{x^3} + \\frac{2x}{\\sqrt[3]{x^4}}\\right)\\,dx$
+f) $\\int \\left(4e^x + 5\\cos x - \\frac{7}{2}\\right)\\,dx$
+g) $\\int \\left(\\frac{3}{1 + x^2} - \\sen x\\right)\\,dx$
+h) $\\int \\left(\\frac{2 + \\sqrt{1 - x^2}}{\\sqrt{1 - x^2}}\\right)\\,dx$
+i) $\\int \\frac{(x + 2)^2}{\\sqrt{x}}\\,dx$
+j) $\\int (\\sec^2 x - \\cosec^2 x)\\,dx$`,
+    initialData: [
+      {
+        label: 'Regla de la potencia',
+        symbol: '\\int x^\\alpha\\,dx',
+        value: '\\frac{x^{\\alpha+1}}{\\alpha+1}+C \\;(\\alpha\\ne -1)',
+        unit: '',
+        colorKey: 'distance',
+        whyThisData: 'Convierte raíces $\\sqrt[n]{x^m} = x^{m/n}$ y denominadores $x^{-k}$ en integrales inmediatas.',
+        mentionInStatement: 'reglas de integración',
+      },
+      {
+        label: 'Caso especial α = -1',
+        symbol: '\\int \\frac{1}{x}\\,dx',
+        value: '\\ln|x| + C',
+        unit: '',
+        colorKey: 'velocity',
+        whyThisData: 'Único exponente que no sigue la regla polinómica y se integra con logaritmo del valor absoluto.',
+        mentionInStatement: '- \\frac{3}{x}',
+      },
+    ],
+    simulation: {
+      type: 'am1-math-lab',
+      mode: 'function-study',
+      title: 'Primitivas de 5g: 3·arctg(x) + cos(x) + C y su Integrando 3/(1+x²) - sen(x)',
+      subtitle: 'Deslizá C para observar la familia de primitivas F(x) + C en el inciso 5g.',
+      xLabel: 'x',
+      yLabel: 'y',
+      xRange: [-4, 4],
+      yRange: [-5, 6],
+      probeInitial: 1,
+      constantCConfig: {
+        min: -2,
+        max: 2,
+        step: 0.5,
+        initial: 0,
+        label: 'Constante C',
+      },
+      curves: [
+        { id: 'prim5g', label: '5g: F(x) = 3arctg(x) + cos(x) + C', expr: '3 * atan(x) + cos(x) + C', color: '#38bdf8' },
+        { id: 'int5g', label: 'Integrando: 3/(1+x²) - sen(x)', expr: '3 / (1 + x * x) - sin(x)', color: '#34d399', dashed: true },
+      ],
+    },
+    strategy: {
+      phenomenon:
+        'Transformación algebraica previa de sumas, cocientes con un único monomio en el denominador y raíces en potencias racionales $x^{m/n}$ para aplicar directamente la linealidad y la tabla oficial de primitivas.',
+      referenceSystem:
+        'Tabla de primitivas inmediatas UTN FRBA con constante aditiva $+ C$ ($C \\in \\R$) en toda integral indefinida.',
+      roadmap:
+        'Separar sumas/restas → convertir radicales y cocientes simples en potencias $x^\\alpha$ (c, d, e, h, i) → aplicar tabla básica verificando signos trigonométricos en (f, g, j).',
+    },
+    glossary: [
+      {
+        symbol: '\\int \\sec^2 x\\,dx',
+        name: 'Primitiva de secante al cuadrado',
+        description: 'Como $(\\tg x)\' = \\sec^2 x$, su primitiva inmediata es $\\tg x + C$.',
+        value: '\\tg x + C',
+        colorKey: 'optics',
+        status: 'Propiedad en vértice',
+      },
+    ],
+    sections: [
+      {
+        letter: 'a',
+        title: '$\\int (2x + 3)\\,dx$',
+        questionPrompt: 'Resolver ∫ (2x + 3) dx.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Linealidad y Potencia',
+            explanation: 'Aplicamos linealidad e integramos cada término:',
+            formulaKatex: '\\int (2x + 3)\\,dx = 2\\frac{x^2}{2} + 3x + C = x^2 + 3x + C',
+            resultKatex: 'x^2 + 3x + C',
+          },
+        ],
+      },
+      {
+        letter: 'b',
+        title: '$\\int \\left(2x^3 - \\frac{1}{4}x^2 + \\sqrt{3}\\right)\\,dx$',
+        questionPrompt: 'Resolver ∫ (2x³ - (1/4)x² + √3) dx.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Regla de Potencias Polinómicas',
+            explanation: 'Integramos término a término:',
+            formulaKatex:
+              '\\int \\left(2x^3 - \\frac{1}{4}x^2 + \\sqrt{3}\\right)\\,dx = 2\\frac{x^4}{4} - \\frac{1}{4}\\frac{x^3}{3} + \\sqrt{3}\\,x + C',
+            resultKatex: '\\frac{x^4}{2} - \\frac{1}{12}x^3 + \\sqrt{3}\\,x + C',
+          },
+        ],
+      },
+      {
+        letter: 'c',
+        title: '$\\int \\left(\\sqrt{x} + \\sqrt[5]{x^4} - \\frac{3}{x}\\right)\\,dx$',
+        questionPrompt: 'Resolver ∫ (√x + ⁵√(x⁴) - 3/x) dx.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Exponentes Racionales y $\\ln|x|$',
+            explanation: 'Reescribimos $\\sqrt{x} = x^{1/2}$ y $\\sqrt[5]{x^4} = x^{4/5}$:',
+            formulaKatex:
+              '\\int \\left(x^{1/2} + x^{4/5} - \\frac{3}{x}\\right)\\,dx = \\frac{x^{3/2}}{3/2} + \\frac{x^{9/5}}{9/5} - 3\\ln|x| + C',
+            resultKatex: '\\frac{2}{3}x^{3/2} + \\frac{5}{9}x^{9/5} - 3\\ln|x| + C',
+          },
+        ],
+      },
+      {
+        letter: 'd',
+        title: '$\\int \\left(\\frac{x^5 + 3x^4 - 2x}{4x}\\right)\\,dx$',
+        questionPrompt: 'Resolver ∫ (x⁵ + 3x⁴ - 2x)/(4x) dx.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'División Término a Término por $4x$ ($x \\ne 0$)',
+            explanation: 'Distribuimos el denominador monomio antes de integrar:',
+            formulaKatex:
+              '\\int \\left(\\frac{1}{4}x^4 + \\frac{3}{4}x^3 - \\frac{1}{2}\\right)\\,dx = \\frac{1}{4}\\frac{x^5}{5} + \\frac{3}{4}\\frac{x^4}{4} - \\frac{1}{2}x + C',
+            resultKatex: '\\frac{x^5}{20} + \\frac{3x^4}{16} - \\frac{1}{2}x + C',
+          },
+        ],
+      },
+      {
+        letter: 'e',
+        title: '$\\int \\left(\\frac{5}{x^3} + \\frac{2x}{\\sqrt[3]{x^4}}\\right)\\,dx$',
+        questionPrompt: 'Resolver ∫ (5/x³ + 2x/∛(x⁴)) dx.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Conversión a Potencias Negativas',
+            explanation: 'Notar que $\\frac{x}{x^{4/3}} = x^{1 - 4/3} = x^{-1/3}$:',
+            formulaKatex:
+              '\\int \\left(5x^{-3} + 2x^{-1/3}\\right)\\,dx = 5\\frac{x^{-2}}{-2} + 2\\frac{x^{2/3}}{2/3} + C',
+            resultKatex: '-\\frac{5}{2}x^{-2} + 3x^{2/3} + C',
+          },
+        ],
+      },
+      {
+        letter: 'f',
+        title: '$\\int \\left(4e^x + 5\\cos x - \\frac{7}{2}\\right)\\,dx$',
+        questionPrompt: 'Resolver ∫ (4eˣ + 5 cos x - 7/2) dx.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Tabla Básica ($\\int \\cos x\\,dx = +\\sen x + C$)',
+            explanation: 'Integramos cada término verificando que $(\\sen x)\' = +\\cos x$:',
+            formulaKatex:
+              '\\int \\left(4e^x + 5\\cos x - \\frac{7}{2}\\right)\\,dx = 4e^x + 5\\sen x - \\frac{7}{2}x + C',
+            resultKatex: '4e^x + 5\\sen x - \\frac{7}{2}x + C',
+            didacticNotes: [
+              'Fe de erratas en la guía impresa (p. 30): la hoja de respuestas imprime por error $-5\\sen x$ en lugar de $+5\\sen x$. Al derivar $+5\\sen x$ se obtiene $+5\\cos x$, confirmando el signo positivo.',
+            ],
+          },
+        ],
+      },
+      {
+        letter: 'g',
+        title: '$\\int \\left(\\frac{3}{1 + x^2} - \\sen x\\right)\\,dx$',
+        questionPrompt: 'Resolver ∫ (3/(1+x²) - sen x) dx.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Primitivas de $\\frac{1}{1+x^2}$ y $-\\sen x$',
+            explanation: 'Como $(\\arctg x)\' = \\frac{1}{1+x^2}$ y $(\\cos x)\' = -\\sen x$:',
+            formulaKatex: '\\int \\left(\\frac{3}{1 + x^2} - \\sen x\\right)\\,dx = 3\\arctg x + \\cos x + C',
+            resultKatex: '3\\arctg x + \\cos x + C',
+          },
+        ],
+      },
+      {
+        letter: 'h',
+        title: '$\\int \\left(\\frac{2 + \\sqrt{1 - x^2}}{\\sqrt{1 - x^2}}\\right)\\,dx$',
+        questionPrompt: 'Resolver ∫ (2 + √(1-x²))/√(1-x²) dx.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Descomposición de la Fracción',
+            explanation: 'Separamos en dos fracciones sobre $|x| < 1$:',
+            formulaKatex:
+              '\\int \\left(\\frac{2}{\\sqrt{1 - x^2}} + \\frac{\\sqrt{1 - x^2}}{\\sqrt{1 - x^2}}\\right)\\,dx = \\int \\left(\\frac{2}{\\sqrt{1 - x^2}} + 1\\right)\\,dx',
+            resultKatex: '2\\arcsen x + x + C',
+          },
+        ],
+      },
+      {
+        letter: 'i',
+        title: '$\\int \\frac{(x + 2)^2}{\\sqrt{x}}\\,dx$',
+        questionPrompt: 'Resolver ∫ (x+2)²/√x dx.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Desarrollo del Cuadrado y División por $x^{1/2}$',
+            explanation: 'Expandimos $(x + 2)^2 = x^2 + 4x + 4$ y dividimos por $x^{1/2}$ ($x > 0$):',
+            formulaKatex:
+              '\\int \\frac{x^2 + 4x + 4}{x^{1/2}}\\,dx = \\int \\left(x^{3/2} + 4x^{1/2} + 4x^{-1/2}\\right)\\,dx',
+            substitutionKatex: '= \\frac{x^{5/2}}{5/2} + 4\\frac{x^{3/2}}{3/2} + 4\\frac{x^{1/2}}{1/2} + C',
+            resultKatex: '\\frac{2}{5}x^{5/2} + \\frac{8}{3}x^{3/2} + 8\\sqrt{x} + C',
+          },
+        ],
+      },
+      {
+        letter: 'j',
+        title: '$\\int (\\sec^2 x - \\cosec^2 x)\\,dx$',
+        questionPrompt: 'Resolver ∫ (sec²x - cosec²x) dx.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Primitivas Trigonométricas Directas',
+            explanation: 'Recordamos $(\\tg x)\' = \\sec^2 x$ y $(\\cotg x)\' = -\\cosec^2 x$:',
+            formulaKatex: '\\int \\sec^2 x\\,dx - \\int \\cosec^2 x\\,dx = \\tg x - (-\\cotg x) + C',
+            resultKatex: '\\tg x + \\cotg x + C',
+          },
+        ],
+      },
+    ],
+    referenceFormula: {
+      title: 'Tabla Básica de Integrales Indefinidas UTN FRBA',
+      formula: '\\int x^\\alpha\\,dx = \\frac{x^{\\alpha+1}}{\\alpha+1}+C\\;(\\alpha\\ne -1) \\;;\\; \\int\\frac{dx}{\\sqrt{1-x^2}}=\\arcsen x+C \\;;\\; \\int\\frac{dx}{1+x^2}=\\arctg x+C',
+      canonDoc: 'Resumen AM I — 2do Parcial (UTN FRBA)',
+      canonPage: 'Página 1 de 16',
+    },
+    examTraps: [
+      {
+        title: 'Confundir los signos al integrar sen x y cos x',
+        mistakeType: 'Error de signo trigonométrico',
+        explanation:
+          '$\\int \\cos x\\,dx = +\\sen x + C$ (porque $(\\sen x)\'=\\cos x$) y $\\int \\sen x\\,dx = -\\cos x + C$ (porque $(\\cos x)\'=-\\sen x$).',
+      },
+      {
+        title: 'Intentar distribuir la integral sobre un producto o cociente sin desarrollar',
+        mistakeType: 'Error algebraico grave',
+        explanation:
+          '$\\int \\frac{(x+2)^2}{\\sqrt{x}}\\,dx$ NO es $\\frac{\\int (x+2)^2\\,dx}{\\int \\sqrt{x}\\,dx}$: la integral nunca distribuye respecto del producto ni del cociente.',
+      },
+    ],
+    catedraAdvice: {
+      professor: 'Cátedra AM I — UTN FRBA',
+      role: 'U.D.B. Matemática',
+      text: 'Antes de buscar métodos complejos, mirá si el denominador es un solo monomio (como $4x$ en 5d o $\\sqrt{x}$ en 5i): desarrollar el numerador y dividir término a término resuelve el problema al instante.',
+    },
+    qaDiscussion: [
+      {
+        id: 'qa-am1-tp5-05',
+        author: 'Valentina B.',
+        university: 'UTN FRBA',
+        timeAgo: 'hace 2 días',
+        question: 'En 5h, si en lugar de $2 + \\sqrt{1 - x^2}$ hubiera una suma con $x$ en el numerador, ¿seguiría siendo inmediata?',
+        votes: 9,
+        answers: [
+          {
+            author: 'Prof. Silvina C.',
+            role: 'Docente AM I',
+            isTeacher: true,
+            text: 'Sí: $\\frac{x}{\\sqrt{1 - x^2}}$ se resuelve inmediatamente por sustitución $t = 1 - x^2$, que es precisamente el tema del Problema 6.',
+            votes: 13,
+          },
+        ],
+      },
+    ],
+    finalAnswer: {
+      text: 'a) x²+3x+C; b) x⁴/2 - x³/12 + √3x + C; c) (2/3)x^(3/2) + (5/9)x^(9/5) - 3ln|x| + C; d) x⁵/20 + 3x⁴/16 - x/2 + C; e) -5/(2x²) + 3x^(2/3) + C; f) 4eˣ + 5sen x - (7/2)x + C (errata guía: -5sen x); g) 3arctg x + cos x + C; h) 2arcsen x + x + C; i) (2/5)x^(5/2) + (8/3)x^(3/2) + 8√x + C; j) tg x + cotg x + C.',
+      katex:
+        '\\text{a) } x^2+3x+C \\;;\\; \\text{f) } 4e^x+5\\sen x-\\tfrac{7}{2}x+C \\;;\\; \\text{h) } 2\\arcsen x+x+C \\;;\\; \\text{j) } \\tg x+\\cotg x+C',
+    },
+  },
+
+  // =========================================================================
+  // PROBLEMA 6: INTEGRALES POR SUSTITUCIÓN (14 INCISOS a–n)
+  // =========================================================================
+  {
+    id: 'am1-tp5-06',
+    unitId: 'am1-tp5',
+    subjectId: 'am1',
+    number: 6,
+    title: 'Problema 6: Integrales por el Método de Sustitución (14 Incisos)',
+    shortTitle: 'Integrales por sustitución (6a–6n)',
+    shortSummary:
+      'Resolver los 14 incisos del Problema 6 explicitando la sustitución t = g(x), el diferencial dt = g\'(x) dx, el regreso a la variable original x y la constante +C.',
+    sourcePdf: 'Guia-de-Trabajos-Practicos-de-Analisis-Matematico-I-Segunda-Parte.pdf',
+    officialExerciseRef: 'Problema 6 (Práctica 5)',
+    difficulty: 'Intermedio',
+    tags: ['Método de Sustitución', 'Cambio de Variable', 'Logaritmos', 'Trigonometría', 'Constante C'],
+    statement: `Resolver las siguientes integrales aplicando el método de sustitución:
+a) $\\int \\frac{e^x}{e^x + 3}\\,dx$
+b) $\\int \\frac{\\sen(2x)}{3 + \\cos(2x)}\\,dx$
+c) $\\int (\\cos x + 3)^{10}\\sen x\\,dx$
+d) $\\int \\sqrt[5]{\\sen(3x)}\\cos(3x)\\,dx$
+e) $\\int \\frac{\\ln(x + 2)}{x + 2}\\,dx$
+f) $\\int \\frac{x}{x^2 + 1}\\,dx$
+g) $\\int x\\sen(x^2)\\,dx$
+h) $\\int e^{5x}\\sqrt{e^{5x} + 3}\\,dx$
+i) $\\int \\frac{2 + x}{x - 3}\\,dx$
+j) $\\int \\left(\\frac{\\arctg x}{1 + x^2}\\right)\\,dx$
+k) $\\int \\sen(2x - 1)\\,dx$
+l) $\\int \\frac{\\sen x - 3}{\\cos^2 x}\\,dx$
+m) $\\int \\frac{\\cos(\\ln x)}{x}\\,dx$
+n) $\\int \\left(\\frac{2}{9 + (x - 2)^2}\\right)\\,dx$`,
+    initialData: [
+      {
+        label: 'Esquema de sustitución',
+        symbol: 't = g(x)',
+        value: 'dt = g\'(x)\\,dx',
+        unit: '',
+        colorKey: 'velocity',
+        whyThisData: 'Toda sustitución exige declarar $t = g(x)$, calcular $dt = g\'(x)\\,dx$, integrar en $t$ y volver a $x$ sumando $+C$.',
+        mentionInStatement: 'método de sustitución',
+      },
+      {
+        label: 'Forma logarítmica f\'/f',
+        symbol: '\\int \\frac{g\'(x)}{g(x)}\\,dx',
+        value: '\\ln|g(x)| + C',
+        unit: '',
+        colorKey: 'distance',
+        whyThisData: 'Resuelve directamente los incisos (a), (b) y (f) mediante $t = g(x)$.',
+        mentionInStatement: '\\frac{e^x}{e^x + 3}',
+      },
+    ],
+    simulation: {
+      type: 'am1-math-lab',
+      mode: 'function-study',
+      title: 'Primitiva de 6f: ½ ln(x² + 1) + C y su Integrando x / (x² + 1)',
+      subtitle: 'Deslizá C para verificar la familia de primitivas ½ ln(x²+1) + C cuya derivada es x/(x²+1).',
+      xLabel: 'x',
+      yLabel: 'y',
+      xRange: [-4, 4],
+      yRange: [-2, 4],
+      probeInitial: 1,
+      constantCConfig: {
+        min: -1.5,
+        max: 2,
+        step: 0.5,
+        initial: 0,
+        label: 'Constante C',
+      },
+      curves: [
+        { id: 'prim6f', label: '6f: F(x) = ½ ln(x²+1) + C', expr: '0.5 * ln(x * x + 1) + C', color: '#38bdf8' },
+        { id: 'int6f', label: 'Integrando: x / (x²+1)', expr: 'x / (x * x + 1)', color: '#34d399', dashed: true },
+      ],
+    },
+    strategy: {
+      phenomenon:
+        'Reversión de la regla de la cadena: se elige $t = g(x)$ cuya derivada $g\'(x)$ aparezca multiplicando a $dx$ (salvo una constante numérica), simplificando la integral a una inmediata en $t$.',
+      referenceSystem:
+        'Para funciones racionales impropias simples como $(2+x)/(x-3)$ en (i) se usa $t = x - 3$; para $\\frac{2}{9+(x-2)^2}$ en (n) se extrae $9$ para normalizar a $1 + t^2$.',
+      roadmap:
+        'Resolver los 14 incisos (a–n) declarando explícitamente $t$ y $dt$, integrando en $t$, volviendo a $x$ y añadiendo $+C$.',
+    },
+    glossary: [
+      {
+        symbol: '\\int \\frac{dx}{a^2 + (x-x_0)^2}',
+        name: 'Patrón arcotangente desplazado (6n)',
+        description: 'Sacando $a^2$ factor común y sustituyendo $t = \\frac{x-x_0}{a}$ da $\\frac{1}{a}\\arctg\\left(\\frac{x-x_0}{a}\\right) + C$.',
+        value: '\\frac{1}{a}\\arctg\\left(\\frac{x-x_0}{a}\\right)+C',
+        colorKey: 'optics',
+        status: 'Propiedad en vértice',
+      },
+    ],
+    sections: [
+      {
+        letter: 'a',
+        title: '$\\int \\frac{e^x}{e^x + 3}\\,dx$',
+        questionPrompt: 'Resolver por sustitución.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Sustitución $t = e^x + 3$',
+            explanation: 'Tomamos $t = e^x + 3 > 0 \\implies dt = e^x\\,dx$:',
+            formulaKatex: '\\int \\frac{dt}{t} = \\ln|t| + C = \\ln(e^x + 3) + C',
+            resultKatex: '\\ln(e^x + 3) + C',
+          },
+        ],
+      },
+      {
+        letter: 'b',
+        title: '$\\int \\frac{\\sen(2x)}{3 + \\cos(2x)}\\,dx$',
+        questionPrompt: 'Resolver por sustitución.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Sustitución $t = 3 + \\cos(2x)$',
+            explanation: 'Tomamos $t = 3 + \\cos(2x) \\implies dt = -2\\sen(2x)\\,dx \\implies \\sen(2x)\\,dx = -\\frac{1}{2}\\,dt$:',
+            formulaKatex: '-\\frac{1}{2}\\int \\frac{dt}{t} = -\\frac{1}{2}\\ln|t| + C',
+            resultKatex: '-\\frac{1}{2}\\ln|3 + \\cos(2x)| + C',
+          },
+        ],
+      },
+      {
+        letter: 'c',
+        title: '$\\int (\\cos x + 3)^{10}\\sen x\\,dx$',
+        questionPrompt: 'Resolver por sustitución.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Sustitución $t = \\cos x + 3$',
+            explanation: 'Tomamos $t = \\cos x + 3 \\implies dt = -\\sen x\\,dx \\implies \\sen x\\,dx = -dt$:',
+            formulaKatex: '-\\int t^{10}\\,dt = -\\frac{t^{11}}{11} + C',
+            resultKatex: '-\\frac{(\\cos x + 3)^{11}}{11} + C',
+          },
+        ],
+      },
+      {
+        letter: 'd',
+        title: '$\\int \\sqrt[5]{\\sen(3x)}\\cos(3x)\\,dx$',
+        questionPrompt: 'Resolver por sustitución.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Sustitución $t = \\sen(3x)$',
+            explanation: 'Tomamos $t = \\sen(3x) \\implies dt = 3\\cos(3x)\\,dx \\implies \\cos(3x)\\,dx = \\frac{1}{3}\\,dt$:',
+            formulaKatex: '\\frac{1}{3}\\int t^{1/5}\\,dt = \\frac{1}{3}\\cdot\\frac{t^{6/5}}{6/5} + C = \\frac{5}{18}t^{6/5} + C',
+            resultKatex: '\\frac{5}{18}(\\sen(3x))^{6/5} + C',
+          },
+        ],
+      },
+      {
+        letter: 'e',
+        title: '$\\int \\frac{\\ln(x + 2)}{x + 2}\\,dx$',
+        questionPrompt: 'Resolver por sustitución.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Sustitución $t = \\ln(x + 2)$',
+            explanation: 'Para $x > -2$, tomamos $t = \\ln(x + 2) \\implies dt = \\frac{1}{x + 2}\\,dx$:',
+            formulaKatex: '\\int t\\,dt = \\frac{t^2}{2} + C',
+            resultKatex: '\\frac{\\ln^2(x + 2)}{2} + C',
+          },
+        ],
+      },
+      {
+        letter: 'f',
+        title: '$\\int \\frac{x}{x^2 + 1}\\,dx$',
+        questionPrompt: 'Resolver por sustitución.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Sustitución $t = x^2 + 1$',
+            explanation: 'Tomamos $t = x^2 + 1 > 0 \\implies dt = 2x\\,dx \\implies x\\,dx = \\frac{1}{2}\\,dt$:',
+            formulaKatex: '\\frac{1}{2}\\int \\frac{dt}{t} = \\frac{1}{2}\\ln|t| + C',
+            resultKatex: '\\frac{1}{2}\\ln(x^2 + 1) + C',
+          },
+        ],
+      },
+      {
+        letter: 'g',
+        title: '$\\int x\\sen(x^2)\\,dx$',
+        questionPrompt: 'Resolver por sustitución.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Sustitución $t = x^2$',
+            explanation: 'Tomamos $t = x^2 \\implies dt = 2x\\,dx \\implies x\\,dx = \\frac{1}{2}\\,dt$:',
+            formulaKatex: '\\frac{1}{2}\\int \\sen t\\,dt = -\\frac{1}{2}\\cos t + C',
+            resultKatex: '-\\frac{1}{2}\\cos(x^2) + C',
+          },
+        ],
+      },
+      {
+        letter: 'h',
+        title: '$\\int e^{5x}\\sqrt{e^{5x} + 3}\\,dx$',
+        questionPrompt: 'Resolver por sustitución.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Sustitución $t = e^{5x} + 3$',
+            explanation: 'Tomamos $t = e^{5x} + 3 \\implies dt = 5e^{5x}\\,dx \\implies e^{5x}\\,dx = \\frac{1}{5}\\,dt$:',
+            formulaKatex: '\\frac{1}{5}\\int t^{1/2}\\,dt = \\frac{1}{5}\\cdot\\frac{2}{3}t^{3/2} + C',
+            resultKatex: '\\frac{2}{15}(e^{5x} + 3)^{3/2} + C',
+          },
+        ],
+      },
+      {
+        letter: 'i',
+        title: '$\\int \\frac{2 + x}{x - 3}\\,dx$',
+        questionPrompt: 'Resolver por sustitución.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Sustitución $t = x - 3$ (o división previa)',
+            explanation: 'Tomamos $t = x - 3 \\implies x = t + 3$ y $dx = dt$ ($x \\ne 3$):',
+            formulaKatex: '\\int \\frac{2 + (t + 3)}{t}\\,dt = \\int \\left(1 + \\frac{5}{t}\\right)\\,dt = t + 5\\ln|t| + C_1',
+            substitutionKatex: '= (x - 3) + 5\\ln|x - 3| + C_1 = x + 5\\ln|x - 3| + C \\; (C = C_1 - 3)',
+            resultKatex: 'x + 5\\ln|x - 3| + C',
+          },
+        ],
+      },
+      {
+        letter: 'j',
+        title: '$\\int \\left(\\frac{\\arctg x}{1 + x^2}\\right)\\,dx$',
+        questionPrompt: 'Resolver por sustitución.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Sustitución $t = \\arctg x$',
+            explanation: 'Tomamos $t = \\arctg x \\implies dt = \\frac{1}{1 + x^2}\\,dx$:',
+            formulaKatex: '\\int t\\,dt = \\frac{t^2}{2} + C',
+            resultKatex: '\\frac{\\arctg^2 x}{2} + C',
+          },
+        ],
+      },
+      {
+        letter: 'k',
+        title: '$\\int \\sen(2x - 1)\\,dx$',
+        questionPrompt: 'Resolver por sustitución.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Sustitución $t = 2x - 1$',
+            explanation: 'Tomamos $t = 2x - 1 \\implies dt = 2\\,dx \\implies dx = \\frac{1}{2}\\,dt$:',
+            formulaKatex: '\\frac{1}{2}\\int \\sen t\\,dt = -\\frac{1}{2}\\cos t + C',
+            resultKatex: '-\\frac{\\cos(2x - 1)}{2} + C',
+          },
+        ],
+      },
+      {
+        letter: 'l',
+        title: '$\\int \\frac{\\sen x - 3}{\\cos^2 x}\\,dx$',
+        questionPrompt: 'Resolver por descomposición y sustitución.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Descomposición + Sustitución $t = \\cos x$',
+            explanation: 'Separamos en dos integrales: $\\int \\frac{\\sen x}{\\cos^2 x}\\,dx - 3\\int \\frac{dx}{\\cos^2 x}$. En la primera sustituimos $t = \\cos x \\implies dt = -\\sen x\\,dx$; la segunda es inmediata ($-3\\tg x$):',
+            formulaKatex:
+              '-\\int t^{-2}\\,dt - 3\\tg x = -\\left(\\frac{t^{-1}}{-1}\\right) - 3\\tg x + C = \\frac{1}{t} - 3\\tg x + C',
+            resultKatex: '\\frac{1}{\\cos x} - 3\\tg x + C',
+          },
+        ],
+      },
+      {
+        letter: 'm',
+        title: '$\\int \\frac{\\cos(\\ln x)}{x}\\,dx$',
+        questionPrompt: 'Resolver por sustitución.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Sustitución $t = \\ln x$',
+            explanation: 'Para $x > 0$, tomamos $t = \\ln x \\implies dt = \\frac{1}{x}\\,dx$:',
+            formulaKatex: '\\int \\cos t\\,dt = \\sen t + C',
+            resultKatex: '\\sen(\\ln x) + C',
+          },
+        ],
+      },
+      {
+        letter: 'n',
+        title: '$\\int \\left(\\frac{2}{9 + (x - 2)^2}\\right)\\,dx$',
+        questionPrompt: 'Resolver por sustitución.',
+        steps: [
+          {
+            stepNumber: 1,
+            title: 'Normalización a $1 + t^2$ con $t = \\frac{x - 2}{3}$',
+            explanation: 'Sacamos $9$ factor común en el denominador y sustituimos $t = \\frac{x - 2}{3} \\implies dt = \\frac{1}{3}\\,dx \\implies dx = 3\\,dt$:',
+            formulaKatex:
+              '\\frac{2}{9}\\int \\frac{dx}{1 + \\left(\\frac{x - 2}{3}\\right)^2} = \\frac{2}{9}\\int \\frac{3\\,dt}{1 + t^2} = \\frac{2}{3}\\int \\frac{dt}{1 + t^2}',
+            resultKatex: '\\frac{2}{3}\\arctg\\left(\\frac{x - 2}{3}\\right) + C',
+          },
+        ],
+      },
+    ],
+    referenceFormula: {
+      title: 'Método de Sustitución (Cambio de Variable)',
+      formula: 't = g(x) \\implies dt = g\'(x)\\,dx \\implies \\int f(g(x))g\'(x)\\,dx = \\int f(t)\\,dt = F(t)+C',
+      canonDoc: 'Resumen AM I — 2do Parcial (UTN FRBA)',
+      canonPage: 'Páginas 1–2 de 16',
+    },
+    examTraps: [
+      {
+        title: 'Olvidar el factor de escala de dt (p. ej. 1/2, 1/3, 1/5)',
+        mistakeType: 'Diferencial incompleto',
+        explanation:
+          'Si $t = 3x$ o $t = \\sen(3x)$, entonces $dt = 3\\cos(3x)\\,dx$; omitir dividir por $3$ cambia el resultado en un factor $3$.',
+      },
+      {
+        title: 'Dejar la respuesta en función de t sin volver a x',
+        mistakeType: 'Respuesta incompleta',
+        explanation:
+          'La variable auxiliar $t$ es solo un paso intermedio; la primitiva final siempre debe expresarse en la variable original $x$ más $+C$.',
+      },
+    ],
+    catedraAdvice: {
+      professor: 'Cátedra AM I — UTN FRBA',
+      role: 'U.D.B. Matemática',
+      text: 'En el inciso (i) recordá que la constante $-3$ proveniente de $t = x - 3$ puede absorberse dentro de la constante arbitraria $+C$, por eso la respuesta de la guía dice simplemente $x + 5\\ln|x - 3| + C$.',
+    },
+    qaDiscussion: [
+      {
+        id: 'qa-am1-tp5-06',
+        author: 'Renata M.',
+        university: 'UTN FRBA',
+        timeAgo: 'hace 2 días',
+        question: 'En 6c, ¿qué pasa si en vez de $t = \\cos x + 3$ sustituyo $t = \\cos x$?',
+        votes: 10,
+        answers: [
+          {
+            author: 'Prof. Silvina C.',
+            role: 'Docente AM I',
+            isTeacher: true,
+            text: 'Quedaría $-\\int (t + 3)^{10}\\,dt$, que igualmente lleva a $-\\frac{(t + 3)^{11}}{11} + C = -\\frac{(\\cos x + 3)^{11}}{11} + C$. Tomar $t = \\cos x + 3$ directamente ahorra un paso.',
+            votes: 14,
+          },
+        ],
+      },
+    ],
+    finalAnswer: {
+      text: 'a) ln(eˣ+3)+C; b) -(1/2)ln|3+cos(2x)|+C; c) -(cos x+3)¹¹/11+C; d) (5/18)(sen(3x))^(6/5)+C; e) ln²(x+2)/2+C; f) (1/2)ln(x²+1)+C; g) -(1/2)cos(x²)+C; h) (2/15)(e^(5x)+3)^(3/2)+C; i) x+5ln|x-3|+C; j) arctg²(x)/2+C; k) -cos(2x-1)/2+C; l) 1/cos x - 3tg x + C; m) sen(ln x)+C; n) (2/3)arctg((x-2)/3)+C.',
+      katex:
+        '\\text{a) } \\ln(e^x+3)+C \\;;\\; \\text{d) } \\tfrac{5}{18}(\\sen(3x))^{6/5}+C \\;;\\; \\text{i) } x+5\\ln|x-3|+C \\;;\\; \\text{n) } \\tfrac{2}{3}\\arctg\\left(\\tfrac{x-2}{3}\\right)+C',
+    },
+  },
+];
