@@ -262,6 +262,27 @@ export const ACTIVE_COURSES_DATA: ActiveCourseItem[] = [
     assistantsAvatars: ['NR', 'DR', '+14'],
     isFullyValidated: true,
   },
+  {
+    id: 'active_am1',
+    subjectId: 'am1',
+    code: 'CÓD. 61.01 / AM1',
+    catedra: 'UDB Matemática',
+    university: 'UTN FRBA',
+    examName: 'Final / 2° Parcial',
+    daysToExam: 14,
+    examDateLabel: 'Regular',
+    topicTitle: 'Análisis Matemático I',
+    topicDescription: 'Funciones reales, límites ε-δ, continuidad, derivadas, Taylor, integrales definidas/impropias y series.',
+    formulaKaTeX: '\\sum_{n=1}^\\infty a_n < \\infty \\iff \\lim_{n\\to\\infty} \\left|\\frac{a_{n+1}}{a_n}\\right| < 1',
+    formulaLabel: 'Convergencia',
+    guideTag: 'Prácticas N° 0 a 8 • 100% Resueltas (318/318)',
+    solvedExercises: 318,
+    totalExercises: 318,
+    progressPercentage: 100,
+    assistantsCount: 12,
+    assistantsAvatars: ['AM', 'UT', '+10'],
+    isFullyValidated: true,
+  },
 ];
 
 export const SUMMARY_STATS = {

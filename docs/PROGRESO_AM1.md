@@ -21,8 +21,8 @@
 | `am1-tp5` | TP 5 — Primitivas y EDO | `tp5.ts`, `tp5_s1.ts`..`tp5_s3.ts` | 18 | 18 | 100% | Completado (Checkpoint 7) | `48727ce` · `verify_am1_tp5.py` (204/204) + Canvas (18/18) |
 | `am1-tp6` | TP 6 — Integral Definida y Aplicaciones | `tp6.ts`, `tp6_s1.ts`..`tp6_s4.ts` | 37 | 37 | 100% | Completado (Checkpoint 9) | `78f6ec4` · `verify_am1_tp6.py` (248/248) + Canvas (37/37) |
 | `am1-tp7` | TP 7 — Integrales Impropias | `tp7.ts`, `tp7_s1.ts`, `tp7_s2.ts` | 11 | 11 | 100% | Completado (Checkpoint 8) | `fd650e1` · `verify_am1_tp7.py` (80/80) + Canvas (11/11) |
-| `am1-tp8` | TP 8 — Sucesiones, Series y Potencias | `tp8.ts`, `tp8_s1.ts`..`tp8_s4.ts` | 47 | 47 | 100% | Completado (Checkpoint 10) | `verify_am1_tp8.py` (328/328) + Canvas (47/47, 282 resp.) |
-| **TOTAL** | **Análisis Matemático I (10 Prácticas)** | `src/data/exercises/am1/index.ts` | **318** | **318** | **100,0%** | **100% Completado (623/623 c/ Física I)** | `78f6ec4` (Checkpoint 9) |
+| `am1-tp8` | TP 8 — Sucesiones, Series y Potencias | `tp8.ts`, `tp8_s1.ts`..`tp8_s4.ts` | 47 | 47 | 100% | Completado (Checkpoint 10) | `5818789` · `verify_am1_tp8.py` (328/328) + Canvas (47/47) |
+| **TOTAL** | **Análisis Matemático I (10 Prácticas)** | `src/data/exercises/am1/index.ts` | **318** | **318** | **100,0%** | **100% Completado (623/623 c/ Física I)** | `5818789` (Checkpoint 10) |
 
 ---
 

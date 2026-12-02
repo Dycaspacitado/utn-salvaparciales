@@ -531,7 +531,7 @@ c) $f(x) = \\frac{x^2 + 4}{x} \\quad \\text{en } [1, 3]$`,
       {
         label: 'Valor promedio integral',
         symbol: 'f(c)',
-        value: '1/(b-a) * int_a^b f(x) dx',
+        value: '\\frac{1}{b - a}\\int_a^b f(x)\\,dx',
         unit: '',
         colorKey: 'distance',
         whyThisData: 'Define tanto el promedio buscado como el valor objetivo para despejar la abscisa $c$.',
