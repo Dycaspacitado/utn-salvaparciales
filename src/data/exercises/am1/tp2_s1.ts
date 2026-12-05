@@ -250,6 +250,573 @@ d) Escribir la definición de límite para las funciones del inciso b, en los ca
         ],
       },
     ],
+    linearResolution: {
+      subtitle: 'Comparación en torno a x = 2 · Incisos a) a d)',
+      overviewLegend: [
+        { color: 'blue', label: 'Ley en el entorno reducido $E\'(2; \\delta)$' },
+        { color: 'red', label: 'Factor $(x - 2)$ que causa $0/0$ o punto excluido' },
+        { color: 'amber', label: 'Valor puntual en $x = 2$ o tramo $x < 2$ de $k$' },
+        { color: 'emerald', label: 'Resultado del límite o conclusión verificada' },
+      ],
+      incisos: [
+        {
+          letter: 'a',
+          title: 'Factorización de g(x) y gráficas de f, g, h y k',
+          statementPrompt: 'Graficar $f(x)=-x+3$, $g(x)=\\frac{-x^2+5x-6}{x-2}$, $h(x)$ y $k(x)$.',
+          colorLegend: [
+            { color: 'blue', label: 'Expresión lineal $-x + 3$' },
+            { color: 'red', label: 'Factor $(x - 2)$ y hueco en $x = 2$' },
+            { color: 'amber', label: 'Valor puntual $h(2)=-1$ y parábola $x^2$' },
+            { color: 'emerald', label: 'Descripción gráfica final' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Planteo inicial y plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Qué vamos a hacer para graficar las cuatro funciones alrededor de $x = 2$:',
+                  items: [
+                    'Trazar la recta base $f(x) = -x + 3$ con su dominio y algunos puntos.',
+                    'Hallar el dominio de $g(x)$ y factorizar $-x^2 + 5x - 6$ para simplificar cuando $x \\ne 2$.',
+                    'Describir $h(x)$ como la misma recta con un salto puntual en $x = 2$.',
+                    'Separar los dos tramos de $k(x)$ a izquierda ($x < 2$) y derecha ($x \\ge 2$) de $2$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Factorización cuadrática: $ax^2 + bx + c = a(x - x_1)(x - x_2)$ usando las raíces de la resolvente.',
+                    'Cancelación en fracciones: $\\frac{A \\cdot C}{C} = A$ vale **únicamente cuando $C \\ne 0$**.',
+                    'Punto lleno ($\\bullet$) si $x = 2$ pertenece al dominio con ese valor; punto abierto ($\\circ$) si falta o no alcanza ese valor.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Gráfica de la recta base f(x)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'La función $f$ tiene dominio $\\Dom(f) = \\R$ y su gráfica es una recta de pendiente $-1$ y ordenada al origen $3$. Evaluamos tres puntos:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f(x) = \\cBlue{-x + 3} \\implies f(0) = -(0) + 3 = 3,\\quad f(2) = -(2) + 3 = \\cEmerald{1},\\quad f(3) = -(3) + 3 = 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $x = 2$ pertenece a $\\Dom(f)$, la gráfica incluye el punto lleno $(2; 1)$ sin ninguna interrupción.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'f(x): recta completa y = -x + 3 pasando por (2; 1) con punto lleno.',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Factorización y simplificación de g(x)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Dominio y evaluación directa en x = 2',
+                },
+                {
+                  kind: 'prose',
+                  text: 'El denominador $\\cRed{x - 2}$ no puede valer cero. Sumamos $\\cAmber{2}$ en los dos lados:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x - 2 \\ne 0 \\implies x - \\cancel{2} \\cAmber{+ \\cancel{2}} \\ne 0 \\cAmber{+ 2} \\implies x \\ne \\cRed{2} \\implies \\Dom(g) = \\R - \\{\\cRed{2}\\}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Si evaluamos numerador y denominador por separado en $x = 2$, ambos dan cero (forma $0/0$):',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\text{Numerador en } 2: -(2)^2 + 5 \\cdot 2 - 6 = -4 + 10 - 6 = 6 - 6 = 0 \\qquad \\text{Denominador en } 2: \\cRed{2 - 2} = 0',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Factorizar $-x^2 + 5x - 6$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sacamos factor común $-1$ para dejar positivo el coeficiente principal:',
+                },
+                {
+                  kind: 'math',
+                  katex: '-x^2 + 5x - 6 = (-1)\\cdot x^2 + (-1)\\cdot(-5x) + (-1)\\cdot 6 = -1\\cdot(x^2 - 5x + 6) = -(x^2 - 5x + 6)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Buscamos las raíces de $x^2 - 5x + 6 = 0$ con la resolvente ($a=1$, $b=-5$, $c=6$):',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x = \\frac{-(-5) \\pm \\sqrt{(-5)^2 - 4 \\cdot 1 \\cdot 6}}{2 \\cdot 1} = \\frac{5 \\pm \\sqrt{25 - 24}}{2} = \\frac{5 \\pm \\sqrt{1}}{2} = \\frac{5 \\pm 1}{2}',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x_1 = \\frac{5 + 1}{2} = \\frac{6}{2} = \\frac{\\cancel{2} \\cdot 3}{\\cancel{2} \\cdot 1} = 3 \\qquad ; \\qquad x_2 = \\frac{5 - 1}{2} = \\frac{4}{2} = \\frac{\\cancel{2} \\cdot 2}{\\cancel{2} \\cdot 1} = 2',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Escribimos $x^2 - 5x + 6 = (x - 2)(x - 3)$ y verificamos distribuyendo:',
+                },
+                {
+                  kind: 'math',
+                  katex: '-\\cRed{(x - 2)}(x - 3) = -\\big(x \\cdot x - 3x - 2x + (-2)(-3)\\big) = -(x^2 - 5x + 6) = -x^2 + 5x - 6',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.3 · Simplificar para $x \\ne 2$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Para todo $x \\in \\Dom(g)$ se cumple $x \\ne 2$, luego $\\cRed{x - 2} \\ne 0$ y podemos cancelar el factor común entre numerador y denominador:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'g(x) = \\frac{-\\cRed{(\\cancel{x - 2})}(x - 3)}{\\cRed{\\cancel{x - 2}}} = -(x - 3) = (-1)\\cdot x + (-1)\\cdot(-3) = \\cBlue{-x + 3} \\qquad (\\forall x \\ne 2)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Al acercarse $x$ a $2$, la altura del hueco se obtiene evaluando $-(x - 3)$ en $x = 2$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '-(2 - 3) = -(-1) = 1',
+                },
+                {
+                  kind: 'callout',
+                  title: '¿Por qué g(x) no es la misma función que f(x)?',
+                  text: 'Aunque para todo $x \\ne 2$ coinciden en la fórmula $\\cBlue{-x + 3}$, la función $g$ no existe en $\\cRed{x = 2}$. Por eso su gráfica es la recta $y = -x + 3$ con un **punto abierto (hueco)** en $(2; 1)$.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'g(x): recta y = -x + 3 con un hueco (punto abierto) en (2; 1).',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Gráficas de h(x) y k(x)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '3.1 · Función h(x) con salto puntual en x = 2',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Para todo $x \\ne 2$, $h(x)$ vale $\\cBlue{-x + 3}$ (tendiendo a $-(2) + 3 = 1$, por lo que tiene un hueco en $(2; 1)$). Sin embargo, en $x = 2$ la definición fija $\\cAmber{h(2) = -1}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'h(x) = \\begin{cases} \\cBlue{-x + 3} & \\text{si } x \\ne 2 \\\\ \\cAmber{-1} & \\text{si } x = 2 \\end{cases} \\implies \\text{hueco en } (2; 1) \\text{ y punto aislado en } \\cAmber{(2; -1)}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '3.2 · Función por tramos k(x) con dos leyes distintas',
+                },
+                {
+                  kind: 'prose',
+                  text: 'A la izquierda de $2$ ($x < 2$) dibujamos la parábola $\\cAmber{y = x^2}$, que al acercarse a $x = 2$ tiende a $2^2 = 4$ (punto abierto en $(2; 4)$). A partir de $x \\ge 2$ dibujamos la semirrecta $\\cBlue{y = -x + 3}$, que arranca con punto lleno en $(2; 1)$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'k(2) = -2 + 3 = 1',
+                },
+                {
+                  kind: 'math',
+                  katex: 'k(x) = \\begin{cases} \\cAmber{x^2} & \\text{si } x < 2 \\;\\;(\\text{llega abierto a } \\cAmber{(2; 4)}) \\\\ \\cBlue{-x + 3} & \\text{si } x \\ge 2 \\;\\;(\\text{arranca cerrado en } (2; 1)) \\end{cases}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'h: recta con hueco (2; 1) y punto (2; -1). k: parábola hasta (2; 4) abierto y semirrecta desde (2; 1) cerrado.',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Resumen gráfico · Inciso a)',
+            lines: [
+              { color: 'blue', text: '$f$: recta completa $y = -x + 3$ con punto lleno $(2; 1)$.' },
+              { color: 'red', text: '$g$: recta $y = -x + 3$ con punto abierto (hueco) en $(2; 1)$.' },
+              { color: 'amber', text: '$h$: recta $y = -x + 3$ con hueco en $(2; 1)$ y punto aislado $(2; -1)$.' },
+              { color: 'emerald', text: '$k$: parábola $y = x^2$ para $x < 2$ (hueco $(2; 4)$) y semirrecta $y = -x + 3$ para $x \\ge 2$ (punto lleno $(2; 1)$).' },
+            ],
+          },
+        },
+        {
+          letter: 'b',
+          title: 'Cálculo de los cuatro límites cuando x → 2',
+          statementPrompt: 'Completar b1) $\\lim_{x\\to 2} f(x)$, b2) $\\lim_{x\\to 2} g(x)$, b3) $\\lim_{x\\to 2} h(x)$ y b4) $\\lim_{x\\to 2} k(x)$.',
+          colorLegend: [
+            { color: 'blue', label: 'Ley válida en $E\'(2; \\delta)$ ($-x + 3$)' },
+            { color: 'red', label: 'Factor $(x - 2)$ cancelado / no existencia' },
+            { color: 'amber', label: 'Valor puntual $h(2)$ o rama izquierda $x^2$' },
+            { color: 'emerald', label: 'Valor del límite calculado' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Planteo inicial y plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Para calcular cada límite cuando $x \\to 2$:',
+                  items: [
+                    'Evaluar $f(x)$ directamente por ser polinómica.',
+                    'Simplificar el factor $(x - 2)$ en $g(x)$ dentro del límite porque $x \\to 2$ implica $x \\ne 2$.',
+                    'Determinar el límite de $h(x)$ usando únicamente la regla para $x \\ne 2$.',
+                    'Calcular los límites laterales $2^+$ y $2^-$ de $k(x)$ y compararlos.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'En $\\lim_{x \\to 2}$, la variable $x$ recorre un entorno reducido $E\'(2; \\delta)$, es decir, **siempre se cumple $x \\ne 2$**.',
+                    'Criterio de existencia: un límite existe y vale $L$ si y solo si los dos laterales ($\\lim_{x \\to a^+} \\varphi(x)$ y $\\lim_{x \\to a^-} \\varphi(x)$) existen finitos y valen ambos $L$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Límites de f, g y h (incisos b1, b2 y b3)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Límite b1) para f(x)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sustituimos $x$ por $2$ en la expresión lineal $\\cBlue{-x + 3}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to 2} f(x) = \\lim_{x \\to 2} (\\cBlue{-x + 3}) = -(2) + 3 = -2 + 3 = \\boxed{\\cEmerald{1}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Límite b2) para g(x) salvando la indeterminación 0/0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Si reemplazamos $x = 2$ aparece $\\frac{0}{0}$. Factorizamos $-x^2 + 5x - 6 = -(x - 2)(x - 3)$ y, como dentro del límite $x \\ne 2$ (luego $\\cRed{x - 2} \\ne 0$), cancelamos el factor común antes de evaluar:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to 2} g(x) = \\lim_{x \\to 2} \\frac{-x^2 + 5x - 6}{x - 2} = \\lim_{x \\to 2} \\frac{-\\cRed{(\\cancel{x - 2})}(x - 3)}{\\cRed{\\cancel{x - 2}}} = \\lim_{x \\to 2} \\big(-(x - 3)\\big) = -(2 - 3) = -(-1) = \\boxed{\\cEmerald{1}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.3 · Límite b3) para h(x)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Al acercarse $x$ a $2$ sin llegar a ser $2$ ($x \\ne 2$), la función $h(x)$ toma exclusivamente su rama $\\cBlue{-x + 3}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to 2} h(x) = \\lim_{x \\to 2} (\\cBlue{-x + 3}) = -(2) + 3 = -2 + 3 = \\boxed{\\cEmerald{1}}',
+                },
+                {
+                  kind: 'callout',
+                  title: '¡Cuidado! ¿Por qué h(2) = -1 no afecta el límite?',
+                  text: 'El valor puntual $\\cAmber{h(2) = -1}$ ocurre **exactamente en $x = 2$**, punto que queda excluido de $E\'(2; \\delta)$. El límite solo mira a qué altura se acercan las imágenes cuando $x$ rodea a $2$.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'b1) lím f(x) = 1   ·   b2) lím g(x) = 1   ·   b3) lím h(x) = 1',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Límites laterales para k(x) (inciso b4)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Como la ley de $k(x)$ cambia justo en $x = 2$, debemos estudiar el límite por derecha ($x > 2$) y por izquierda ($x < 2$) por separado.',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Límite lateral por derecha (x → 2⁺)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Para valores $x > 2$ rige la rama $\\cBlue{-x + 3}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'L^+ = \\lim_{x \\to 2^+} k(x) = \\lim_{x \\to 2^+} (\\cBlue{-x + 3}) = -(2) + 3 = -2 + 3 = \\cEmerald{1}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Límite lateral por izquierda (x → 2⁻)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Para valores $x < 2$ rige la rama parabólica $\\cAmber{x^2}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'L^- = \\lim_{x \\to 2^-} k(x) = \\lim_{x \\to 2^-} \\cAmber{x^2} = 2^2 = 2 \\cdot 2 = \\cAmber{4}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.3 · Comparación de los laterales',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Comparamos ambos resultados:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'L^+ = \\cEmerald{1} \\ne \\cAmber{4} = L^- \\implies \\boxed{\\cRed{\\text{No existe } \\lim_{x \\to 2} k(x)}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'red',
+                  text: 'b4) No existe $\\lim_{x \\to 2} k(x)$ porque los laterales son distintos ($L^+ = 1$ y $L^- = 4$).',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Resultados de los límites · Inciso b)',
+            lines: [
+              { color: 'emerald', text: 'b1) $\\lim_{x\\to 2} f(x) = 1$, b2) $\\lim_{x\\to 2} g(x) = 1$, b3) $\\lim_{x\\to 2} h(x) = 1$.' },
+              { color: 'red', text: 'b4) $\\nexists \\lim_{x\\to 2} k(x)$ porque $L^+ = 1 \\ne 4 = L^-$.' },
+            ],
+          },
+        },
+        {
+          letter: 'c',
+          title: 'Comparación en E\'(2; δ) y en x = 2',
+          statementPrompt: 'Comparar el comportamiento de las funciones en un $E\'(2; \\delta)$ y en $x = 2$.',
+          colorLegend: [
+            { color: 'blue', label: 'Comportamiento en el entorno reducido $E\'(2; \\delta)$' },
+            { color: 'amber', label: 'Valor puntual en $x = 2$' },
+            { color: 'emerald', label: 'Conclusión conceptual' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Planteo inicial y plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Comparamos dos situaciones distintas:',
+                  items: [
+                    'Qué valores toman $f, g, h$ y $k$ en el entorno reducido $E\'(2; \\delta)$ (con $x \\ne 2$).',
+                    'Cuánto vale cada función exactamente en $x = 2$.',
+                    'Qué determina la existencia del límite.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Entorno reducido: $E\'(2; \\delta) = \\{x \\in \\R : 0 < |x - 2| < \\delta\\}$, es decir, $(2 - \\delta; 2) \\cup (2; 2 + \\delta)$.',
+                    'La condición $0 < |x - 2|$ deja afuera al punto $x = 2$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Comportamiento en E\'(2; δ) vs. valor en x = 2',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · En el entorno reducido E\'(2; δ)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Para todo $x \\ne 2$ dentro de $E\'(2; \\delta)$, las tres primeras funciones son algebraicamente idénticas:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\forall x \\in E\'(2; \\delta):\\quad f(x) = g(x) = h(x) = \\cBlue{-x + 3}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Por el contrario, $k(x)$ parte el entorno reducido en dos mitades con tendencias incompatibles ($x^2 \\to 4$ en $(2-\\delta; 2)$ y $-x+3 \\to 1$ en $(2; 2+\\delta)$).',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · En el punto exacto x = 2',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cAmber{f(2) = -(2) + 3 = 1},\\qquad \\cRed{\\nexists\\, g(2)},\\qquad \\cAmber{h(2) = -1},\\qquad \\cAmber{k(2) = -(2) + 3 = 1}',
+                },
+                {
+                  kind: 'bullets',
+                  items: [
+                    '$f$: existe $f(2) = 1$ y coincide con su límite $1$.',
+                    '$g$: **no está definida** en $x = 2$, pero igualmente su límite vale $1$.',
+                    '$h$: vale $h(2) = -1$, distinto de su límite $1$.',
+                    '$k$: está definida con $k(2) = 1$, pero **no tiene límite** en $x = 2$.',
+                  ],
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'El límite depende exclusivamente de E\'(2; δ) y es independiente de que exista o de cuánto valga la función en x = 2.',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Conclusión comparativa · Inciso c)',
+            lines: [
+              { color: 'blue', text: 'En $E\'(2; \\delta)$, $f = g = h = -x + 3$ (por eso comparten el límite $1$), mientras $k$ salta entre $x^2$ y $-x+3$.' },
+              { color: 'amber', text: 'En $x = 2$ las cuatro difieren: $f(2)=1$, $\\nexists\\, g(2)$, $h(2)=-1$, $k(2)=1$; esto confirma que el valor puntual no decide el límite.' },
+            ],
+          },
+        },
+        {
+          letter: 'd',
+          title: 'Definición formal ε-δ para los casos con límite existente',
+          statementPrompt: 'Escribir la definición de límite para las funciones del inciso b, en los casos en que exista.',
+          colorLegend: [
+            { color: 'purple', label: 'Tolerancia vertical $\\varepsilon > 0$ alrededor de $L = 1$' },
+            { color: 'teal', label: 'Radio horizontal $\\delta > 0$ de $E\'(2; \\delta)$' },
+            { color: 'blue', label: 'Desigualdad $|\\varphi(x) - 1|$' },
+            { color: 'emerald', label: 'Elección $\\delta = \\varepsilon$' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Planteo inicial y plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'En el inciso b) vimos que el límite en $x = 2$ existe y vale $L = 1$ para $f$, $g$ y $h$, y no existe para $k$:',
+                  items: [
+                    'Escribir la definición $\\varepsilon$-$\\delta$ para $\\varphi \\in \\{f, g, h\\}$ (dejando afuera $k$).',
+                    'Despejar $\\delta$ en función de $\\varepsilon$ a partir de $|\\varphi(x) - 1| < \\varepsilon$.',
+                    'Verificar que tomando $\\delta = \\varepsilon$ la implicación se cumple para todo $\\varepsilon > 0$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Propiedad del módulo: $|-u| = |u|$, por lo que $|2 - x| = |x - 2|$.',
+                    'La condición $0 < |x - 2| < \\delta$ garantiza simultáneamente que $x \\ne 2$ y que la distancia de $x$ a $2$ es menor que $\\delta$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Enunciado formal de la definición para f, g y h',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Para cada función $\\varphi \\in \\{f, g, h\\}$ (no aplica a $k$, cuyo límite en $2$ no existe), decir que $\\lim_{x \\to 2} \\varphi(x) = 1$ significa:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\forall \\cPurple{\\varepsilon} > 0,\\; \\exists \\cTeal{\\delta} > 0 \\;:/\\; \\forall x \\in \\Dom(\\varphi),\\; \\big(0 < |x - 2| < \\cTeal{\\delta} \\implies |\\cBlue{\\varphi(x)} - 1| < \\cPurple{\\varepsilon}\\big)',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Hallar δ = ε y verificar',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Reemplazar $\\varphi(x)$ para $x \\ne 2$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'La hipótesis $0 < |x - 2| < \\cTeal{\\delta}$ deja afuera a $x = 2$, así que $f$, $g$ y $h$ valen $\\cBlue{-x + 3}$ en todo el entorno reducido. Reemplazamos $\\varphi(x)$ y restamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '|\\cBlue{\\varphi(x)} - 1| = |(\\cBlue{-x + 3}) - 1| = |-x + 3 - 1| = |-x + 2|',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sacamos factor común $-1$ dentro del módulo y usamos $|a \\cdot b| = |a| \\cdot |b|$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '|-x + 2| = |(-1)\\cdot x + (-1)\\cdot(-2)| = |-(x - 2)| = |-1| \\cdot |x - 2| = 1 \\cdot |x - 2| = |x - 2|',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Elegir $\\delta$ en función de $\\varepsilon$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Queremos que $|\\varphi(x) - 1| < \\cPurple{\\varepsilon}$, lo cual equivale a pedir $|x - 2| < \\cPurple{\\varepsilon}$. Como partimos de $0 < |x - 2| < \\cTeal{\\delta}$, elegimos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cTeal{\\delta} = \\cPurple{\\varepsilon}} \\quad (> 0)',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.3 · Comprobar',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Dado cualquier $\\cPurple{\\varepsilon} > 0$, fijamos $\\cTeal{\\delta} = \\cPurple{\\varepsilon} > 0$. Si $x \\in \\Dom(\\varphi)$ cumple $0 < |x - 2| < \\cTeal{\\delta}$ (por lo que $x \\ne 2$ en los tres casos $f, g, h$), se deduce:',
+                },
+                {
+                  kind: 'math',
+                  katex: '|\\cBlue{\\varphi(x)} - 1| = |(\\cBlue{-x + 3}) - 1| = |-(x - 2)| = |-1|\\cdot|x - 2| = |x - 2| < \\cTeal{\\delta} = \\cPurple{\\varepsilon}',
+                },
+                {
+                  kind: 'callout',
+                  title: '¿Sirven otros valores de δ?',
+                  text: 'Sí: $\\cTeal{\\delta = \\varepsilon}$ es el radio máximo que cumple la definición, pero cualquier $0 < \\delta \\le \\varepsilon$ (por ejemplo $\\delta = \\varepsilon / 2$) también satisface la desigualdad.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Demostrado: con δ = ε se verifica la definición formal ε-δ para f, g y h.',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Definición formal · Inciso d)',
+            lines: [
+              { color: 'blue', text: 'Para $\\varphi \\in \\{f, g, h\\}$: $\\forall \\varepsilon > 0,\\; \\exists \\delta > 0 : \\forall x \\in \\Dom(\\varphi),\\; (0 < |x - 2| < \\delta \\implies |\\varphi(x) - 1| < \\varepsilon)$, verificada tomando $\\delta = \\varepsilon$.' },
+              { color: 'red', text: 'No aplica a $k$ porque $\\nexists \\lim_{x \\to 2} k(x)$.' },
+            ],
+          },
+        },
+      ],
+      globalFinalAnswer: {
+        title: 'Síntesis del Problema 1 (incisos a–d)',
+        lines: [
+          { color: 'blue', text: 'a) $f, g$ y $h$ coinciden con la recta $y=-x+3$ salvo en $x=2$; $k$ une parábola $x^2$ ($x<2$) con semirrecta $-x+3$ ($x\\ge 2$).' },
+          { color: 'emerald', text: 'b) b1) $\\lim f = 1$; b2) $\\lim g = 1$; b3) $\\lim h = 1$; b4) $\\nexists \\lim k$ ($L^+ = 1 \\ne L^- = 4$).' },
+          { color: 'amber', text: 'c) En $E\'(2; \\delta)$ vale $f=g=h=-x+3$; en $x=2$ difieren ($f(2)=1$, $\\nexists g(2)$, $h(2)=-1$, $k(2)=1$).' },
+          { color: 'purple', text: 'd) Definición $\\varepsilon$-$\\delta$ válida para $f, g, h$ con $\\delta = \\varepsilon$ (excluida $k$).' },
+        ],
+      },
+    },
     finalAnswer: {
       text: 'b1) 1; b2) 1; b3) 1; b4) No existe (L⁺ = 1, L⁻ = 4). c) f, g y h coinciden con -x+3 en E\'(2; δ) pero difieren en x=2; k tiene distintos límites laterales. d) Definición ε-δ para f, g y h.',
       katex:

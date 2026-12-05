@@ -10,6 +10,7 @@ async function runAudit() {
   });
   
   const { KATEX_MACROS } = await server.ssrLoadModule('/src/constants/katexMacros.ts');
+  const { splitLinearMathLines } = await server.ssrLoadModule('/src/utils/splitEquations.ts');
   const { OPTICA_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/optica.ts');
   const { CINEMATICA_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/cinematica.ts');
   const { DINAMICA_EXERCISES } = await server.ssrLoadModule('/src/data/exercises/dinamica.ts');
@@ -81,7 +82,7 @@ async function runAudit() {
   function testKatex(mathStr, context, displayMode = false) {
     if (!mathStr || typeof mathStr !== 'string') return;
     try {
-      katex.renderToString(mathStr, { displayMode, throwOnError: true, macros: KATEX_MACROS });
+      katex.renderToString(mathStr, { displayMode, throwOnError: true, trust: true, macros: KATEX_MACROS });
     } catch (err) {
       katexErrors.push({
         context,
@@ -142,7 +143,7 @@ async function runAudit() {
 
     // 3. Validate Sections and Steps
     const sections = ex.sections || [];
-    if (sections.length === 0 && (!ex.steps || ex.steps.length === 0)) {
+    if (sections.length === 0 && (!ex.steps || ex.steps.length === 0) && !ex.linearResolution) {
       canonErrors.push(`${prefix}: No tiene neither sections ni steps.`);
     }
 
@@ -352,6 +353,170 @@ async function runAudit() {
       pushStr('strategy.roadmap', ex.strategy.roadmap);
     }
 
+    if (ex.linearResolution) {
+      const lr = ex.linearResolution;
+      if (lr.subtitle) {
+        checkTextKatex(lr.subtitle, `${prefix} linear.subtitle`);
+        pushStr('linear.subtitle', lr.subtitle);
+      }
+      for (const [lIdx, leg] of (lr.overviewLegend || []).entries()) {
+        if (leg?.label) {
+          checkTextKatex(leg.label, `${prefix} linear.overviewLegend[${lIdx}].label`);
+          pushStr(`linear.overviewLegend[${lIdx}].label`, leg.label);
+        }
+      }
+      if (!Array.isArray(lr.incisos) || lr.incisos.length < 1) {
+        canonErrors.push(`${prefix} (${id}): linearResolution debe tener incisos.length >= 1.`);
+      } else {
+        for (const [iIdx, inc] of lr.incisos.entries()) {
+          const ip = `linear.inciso[${inc.letter || iIdx}]`;
+          if (inc.title) {
+            checkTextKatex(inc.title, `${prefix} ${ip}.title`);
+            pushStr(`${ip}.title`, inc.title);
+          }
+          if (inc.statementPrompt) {
+            checkTextKatex(inc.statementPrompt, `${prefix} ${ip}.statementPrompt`);
+            pushStr(`${ip}.statementPrompt`, inc.statementPrompt);
+          }
+          if (!Array.isArray(inc.colorLegend) || inc.colorLegend.length < 1) {
+            canonErrors.push(`${prefix} (${id}) ${ip}: colorLegend debe tener al menos 1 ítem.`);
+          } else {
+            for (const [lIdx, leg] of inc.colorLegend.entries()) {
+              if (leg?.label) {
+                checkTextKatex(leg.label, `${prefix} ${ip}.colorLegend[${lIdx}].label`);
+                pushStr(`${ip}.colorLegend[${lIdx}].label`, leg.label);
+              }
+            }
+          }
+          if (!Array.isArray(inc.steps) || inc.steps.length < 1 || inc.steps[0]?.stepNumber !== 0) {
+            canonErrors.push(`${prefix} (${id}) ${ip}: el primer paso debe tener stepNumber === 0.`);
+          }
+          for (const [sIdx, st] of (inc.steps || []).entries()) {
+            const sp = `${ip}.step[${st.stepNumber ?? sIdx}]`;
+            if (st.title) {
+              checkTextKatex(st.title, `${prefix} ${sp}.title`);
+              pushStr(`${sp}.title`, st.title);
+            }
+            for (const [bIdx, blk] of (st.blocks || []).entries()) {
+              if (!blk || !blk.kind) continue;
+              const bp = `${sp}.block[${bIdx}].${blk.kind}`;
+              if (blk.kind === 'prose') {
+                checkTextKatex(blk.text, `${prefix} ${bp}`);
+                pushStr(bp, blk.text);
+                if (/\b(?:sumamos|restamos|multiplicamos|dividimos)\b[^.\n]*\b(?:ambos\s+(?:miembros|lados)|los\s+dos\s+lados)\b/i.test(blk.text)) {
+                  const subsequentMaths = (st.blocks || [])
+                    .slice(bIdx + 1)
+                    .filter((nb) => nb && nb.kind === 'math' && nb.katex);
+                  if (subsequentMaths.length === 0) {
+                    canonErrors.push(`${prefix} (${id}) ${bp}: Anuncia operación en ambos miembros pero no sigue ningún bloque math (álgebra explícita).`);
+                  } else {
+                    const joinedMath = subsequentMaths.map((nb) => nb.katex).join('\n');
+                    if (!/\\cancel\b/.test(joinedMath) && !/[+\-]|\\cdot|\\frac/.test(joinedMath)) {
+                      canonErrors.push(`${prefix} (${id}) ${bp}: Anuncia operación en ambos miembros pero falta la operación explícita (+, -, \\cdot, \\frac o \\cancel) en el bloque math.`);
+                    }
+                    if (/\bcancel|\btach/i.test(blk.text) && !/\\cancel\b/.test(joinedMath)) {
+                      canonErrors.push(`${prefix} (${id}) ${bp}: Menciona cancelar/tachar pero falta \\cancel{...} en el bloque math siguiente.`);
+                    }
+                  }
+                }
+              } else if (blk.kind === 'math') {
+                testKatex(blk.katex, `${prefix} ${bp}.katex`, true);
+                for (const [lnIdx, ln] of splitLinearMathLines(blk.katex).entries()) {
+                  testKatex(ln, `${prefix} ${bp}.katex.split[${lnIdx}]`, true);
+                }
+                pushStr(`${bp}.katex`, blk.katex);
+              } else if (blk.kind === 'planList') {
+                if (blk.intro) {
+                  checkTextKatex(blk.intro, `${prefix} ${bp}.intro`);
+                  pushStr(`${bp}.intro`, blk.intro);
+                }
+                for (const [itIdx, item] of (blk.items || []).entries()) {
+                  checkTextKatex(item, `${prefix} ${bp}.item[${itIdx}]`);
+                  pushStr(`${bp}.item[${itIdx}]`, item);
+                }
+              } else if (blk.kind === 'subhead') {
+                checkTextKatex(blk.title, `${prefix} ${bp}.title`);
+                pushStr(`${bp}.title`, blk.title);
+              } else if (blk.kind === 'bullets') {
+                for (const [itIdx, item] of (blk.items || []).entries()) {
+                  checkTextKatex(item, `${prefix} ${bp}.item[${itIdx}]`);
+                  pushStr(`${bp}.item[${itIdx}]`, item);
+                }
+              } else if (blk.kind === 'callout') {
+                if (blk.title) {
+                  checkTextKatex(blk.title, `${prefix} ${bp}.title`);
+                  pushStr(`${bp}.title`, blk.title);
+                }
+                if (blk.text) {
+                  checkTextKatex(blk.text, `${prefix} ${bp}.text`);
+                  pushStr(`${bp}.text`, blk.text);
+                }
+                for (const [itIdx, item] of (blk.items || []).entries()) {
+                  checkTextKatex(item, `${prefix} ${bp}.item[${itIdx}]`);
+                  pushStr(`${bp}.item[${itIdx}]`, item);
+                }
+                if (blk.katex) {
+                  testKatex(blk.katex, `${prefix} ${bp}.katex`, true);
+                  for (const [lnIdx, ln] of splitLinearMathLines(blk.katex).entries()) {
+                    testKatex(ln, `${prefix} ${bp}.katex.split[${lnIdx}]`, true);
+                  }
+                  pushStr(`${bp}.katex`, blk.katex);
+                }
+              } else if (blk.kind === 'hypotheses') {
+                if (blk.theoremName) {
+                  checkTextKatex(blk.theoremName, `${prefix} ${bp}.theoremName`);
+                  pushStr(`${bp}.theoremName`, blk.theoremName);
+                }
+                for (const [hIdx, hyp] of (blk.items || []).entries()) {
+                  if (hyp.conditionKatex) {
+                    testKatex(hyp.conditionKatex, `${prefix} ${bp}.hyp[${hIdx}].conditionKatex`);
+                    pushStr(`${bp}.hyp[${hIdx}].conditionKatex`, hyp.conditionKatex);
+                  }
+                  if (hyp.label) {
+                    checkTextKatex(hyp.label, `${prefix} ${bp}.hyp[${hIdx}].label`);
+                    pushStr(`${bp}.hyp[${hIdx}].label`, hyp.label);
+                  }
+                  if (hyp.justification) {
+                    checkTextKatex(hyp.justification, `${prefix} ${bp}.hyp[${hIdx}].justification`);
+                    pushStr(`${bp}.hyp[${hIdx}].justification`, hyp.justification);
+                  }
+                }
+              } else if (blk.kind === 'verdictPill') {
+                checkTextKatex(blk.text, `${prefix} ${bp}.text`);
+                pushStr(`${bp}.text`, blk.text);
+              }
+            }
+          }
+          if (!inc.finalAnswer || !Array.isArray(inc.finalAnswer.lines) || inc.finalAnswer.lines.length < 1) {
+            canonErrors.push(`${prefix} (${id}) ${ip}: finalAnswer.lines debe tener al menos 1 línea.`);
+          } else {
+            if (inc.finalAnswer.title) {
+              checkTextKatex(inc.finalAnswer.title, `${prefix} ${ip}.finalAnswer.title`);
+              pushStr(`${ip}.finalAnswer.title`, inc.finalAnswer.title);
+            }
+            for (const [lIdx, line] of inc.finalAnswer.lines.entries()) {
+              if (line?.text) {
+                checkTextKatex(line.text, `${prefix} ${ip}.finalAnswer.line[${lIdx}]`);
+                pushStr(`${ip}.finalAnswer.line[${lIdx}]`, line.text);
+              }
+            }
+          }
+        }
+      }
+      if (lr.globalFinalAnswer) {
+        if (lr.globalFinalAnswer.title) {
+          checkTextKatex(lr.globalFinalAnswer.title, `${prefix} linear.globalFinalAnswer.title`);
+          pushStr('linear.globalFinalAnswer.title', lr.globalFinalAnswer.title);
+        }
+        for (const [lIdx, line] of (lr.globalFinalAnswer.lines || []).entries()) {
+          if (line?.text) {
+            checkTextKatex(line.text, `${prefix} linear.globalFinalAnswer.line[${lIdx}]`);
+            pushStr(`linear.globalFinalAnswer.line[${lIdx}]`, line.text);
+          }
+        }
+      }
+    }
+
     const extractMathChunks = (field, val) => {
       if (
         field.endsWith('.formula') ||
@@ -359,7 +524,8 @@ async function runAudit() {
         field.endsWith('.symbol') ||
         field.endsWith('.formulaKatex') ||
         field.endsWith('.substitutionKatex') ||
-        field.endsWith('.resultKatex')
+        field.endsWith('.resultKatex') ||
+        field.endsWith('.conditionKatex')
       ) {
         return [val];
       }
@@ -377,12 +543,14 @@ async function runAudit() {
     const noDerivativesUnits = new Set(['am1-tp0', 'am1-tp1', 'am1-tp2', 'am1-tp3']);
     const lhopitalRx = /L'H[oô]pital|L´H[oô]pital|Regla de L'H|\bHospital\b/i;
     const derivRx = /derivada|derivando|f'\(x\)/i;
+    const iaSlopRx = /expl[ií]citamente|de manera literal|literalmente|mostrando cada|sin saltear|cuentas (?:num[eé]ricas )?completas|inversi[oó]n de lectura|tachado expl[ií]cito|con todos los pasos|paso a paso sumando|paso a paso hasta|desglose de signos/i;
 
     for (const { field, val } of textEntries) {
       if (isAm1) {
         const isResolutionOrStrategyOrAnswer =
           field.startsWith('sec[') ||
           field.startsWith('step[') ||
+          field.startsWith('linear.') ||
           field.startsWith('strategy.') ||
           field.startsWith('referenceFormula.') ||
           field.startsWith('finalAnswer.');
@@ -392,7 +560,10 @@ async function runAudit() {
         }
 
         const isStepsOrStrategy =
-          field.startsWith('sec[') || field.startsWith('step[') || field.startsWith('strategy.');
+          field.startsWith('sec[') ||
+          field.startsWith('step[') ||
+          field.startsWith('linear.') ||
+          field.startsWith('strategy.');
         if (noDerivativesUnits.has(unitId) && isStepsOrStrategy && derivRx.test(val)) {
           canonErrors.push(`${prefix} (${id}) ${field}: Uso prohibido de derivadas en ${unitId}.`);
         }
@@ -458,7 +629,7 @@ async function runAudit() {
         }
       }
 
-      // 9g. Sin '_' literales fuera de $...$ ni nombres '.pdf' en ex.strategy
+      // 9g. Sin '_' literales fuera de $...$ ni nombres '.pdf' en ex.strategy / linearResolution
       if (field.startsWith('strategy.')) {
         const outsideMath = val
           .replace(/\$\$[\s\S]*?\$\$/g, ' ')
@@ -468,6 +639,26 @@ async function runAudit() {
         }
         if (/\.pdf\b/i.test(val)) {
           canonErrors.push(`${prefix} (${id}) ${field}: Referencia a archivo '.pdf' prohibida en strategy.`);
+        }
+      }
+      if (field.startsWith('linear.') && /\.pdf\b/i.test(val)) {
+        canonErrors.push(`${prefix} (${id}) ${field}: Referencia a archivo '.pdf' prohibida en linearResolution.`);
+      }
+      if (field.startsWith('linear.') && !field.endsWith('.katex') && !field.endsWith('.conditionKatex')) {
+        const slopMatch = val.match(iaSlopRx);
+        if (slopMatch) {
+          canonErrors.push(`${prefix} (${id}) ${field}: Meta-lenguaje / IA slop prohibido ("${slopMatch[0]}") en linearResolution.`);
+        }
+        if (field.includes('.step[')) {
+          for (const m of val.matchAll(/(?<!\$)\$([^$\n]+)\$(?!\$)/g)) {
+            const inlineExpr = m[1];
+            const cleanedInline = inlineExpr.replace(/\\(?:ne|neq|le|leq|ge|geq)(?![A-Za-z])/g, '');
+            const eqCount = (cleanedInline.match(/=/g) || []).length;
+            const hasArrow = /\\(?:implies|Longrightarrow)(?![A-Za-z])/.test(inlineExpr);
+            if (eqCount >= 2 || hasArrow) {
+              canonErrors.push(`${prefix} (${id}) ${field}: Cadena horizontal en línea prohibida ($${inlineExpr}$); usar bloque math vertical (Canon AM1 §6.3).`);
+            }
+          }
         }
       }
     }

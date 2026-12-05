@@ -379,6 +379,1965 @@ l) $f(x) = \\frac{2}{\\ln(x + 3)}$`,
         ],
       },
     ],
+    linearResolution: {
+      subtitle: 'Estudio lineal completo de asíntotas · 12 incisos (a–l)',
+      overviewLegend: [
+        { color: 'red', label: 'Candidatos y Asíntotas Verticales (A.V.)' },
+        { color: 'blue', label: 'Rama $x \\to +\\infty$ y Asíntotas Horizontales (A.H.)' },
+        { color: 'purple', label: 'Rama $x \\to -\\infty$ y signo de $|x|$ o $3^{-x}$' },
+        { color: 'teal', label: 'Cálculo de Asíntota Oblicua ($m$, $b$) o factorización' },
+        { color: 'amber', label: 'Advertencia de signo / trampa algebraica' },
+        { color: 'emerald', label: 'Asíntotas confirmadas en el inciso' },
+      ],
+      incisos: [
+        {
+          letter: 'a',
+          title: 'f(x) = (x² + 2x + 3)/(x + 2)',
+          statementPrompt: 'Hallar las asíntotas lineales de $f(x) = \\frac{x^2 + 2x + 3}{x + 2}$.',
+          colorLegend: [
+            { color: 'red', label: 'Denominador y Asíntota Vertical' },
+            { color: 'blue', label: 'Rama $x \\to +\\infty$' },
+            { color: 'purple', label: 'Rama $x \\to -\\infty$' },
+            { color: 'teal', label: 'Pendiente $m$ y ordenada $b$ de la A.O.' },
+            { color: 'emerald', label: 'Asíntota confirmada' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Planteo inicial y plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Buscamos todas las asíntotas lineales de este cociente de polinomios en tres pasos:',
+                  items: [
+                    'Hallar $\\Dom(f)$ y evaluar los límites laterales en el punto excluido para decidir si hay A.V.',
+                    'Calcular $\\lim_{x \\to +\\infty} f(x)$ y $\\lim_{x \\to -\\infty} f(x)$ sacando factor común de mayor grado para buscar A.H.',
+                    'Si no hay A.H., calcular la Asíntota Oblicua $y = mx + b$ mediante $m = \\lim \\frac{f(x)}{x}$ y $b = \\lim [f(x) - mx]$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'A.V. en $x = a$: al menos uno de los laterales en $a$ debe dar $+\\infty$ o $-\\infty$.',
+                    'En cocientes de polinomios cuando $x \\to \\pm\\infty$, sacamos factor común la mayor potencia de $x$ en numerador y denominador.',
+                    'Si existe A.H. en una rama, en esa rama no puede existir A.O. (son incompatibles).',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Dominio y estudio de Asíntota Vertical (A.V.)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Dominio y candidato',
+                },
+                {
+                  kind: 'prose',
+                  text: 'El denominador $\\cRed{x + 2}$ no puede valer cero. Restamos $\\cAmber{-2}$ en ambos miembros para despejar la restricción:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x + 2 \\ne 0 \\implies x + \\cancel{2} \\cAmber{- \\cancel{2}} \\ne 0 \\cAmber{- 2} \\implies x \\ne -2 \\implies \\Dom(f) = \\R - \\{-2\\}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'El único candidato a asíntota vertical es $\\cRed{x = -2}$.',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Análisis de signos en los límites laterales en x = -2',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Evaluamos primero el numerador en $x = -2$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '(-2)^2 + 2(-2) + 3 = 4 - 4 + 3 = 0 + 3 = 3 > 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Para el signo de $\\cRed{x + 2}$, sumamos $\\cAmber{+2}$ en ambos miembros de $x > -2$ (derecha) y de $x < -2$ (izquierda):',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x > -2 \\implies x \\cAmber{+ 2} > -2 \\cAmber{+ 2} = 0 \\;(\\to \\cRed{0^+}) \\qquad ; \\qquad x < -2 \\implies x \\cAmber{+ 2} < -2 \\cAmber{+ 2} = 0 \\;(\\to \\cRed{0^-})',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to -2^+} \\frac{x^2 + 2x + 3}{\\cRed{x + 2}} = \\frac{3}{\\cRed{0^+}} = +\\infty \\qquad ; \\qquad \\lim_{x \\to -2^-} \\frac{x^2 + 2x + 3}{\\cRed{x + 2}} = \\frac{3}{\\cRed{0^-}} = -\\infty',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Ambos laterales divergen a infinito, así que confirmamos la asíntota vertical:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.V.: } x = -2}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'A.V. bilateral confirmada: x = -2.',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Ramas al infinito y Asíntota Horizontal (A.H.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Para estudiar $x \\to \\pm\\infty$ sacamos factor común la mayor potencia arriba ($x^2$) y abajo ($x$), y simplificamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f(x) = \\frac{x^2\\left(\\frac{x^2}{x^2} + \\frac{2x}{x^2} + \\frac{3}{x^2}\\right)}{x\\left(\\frac{x}{x} + \\frac{2}{x}\\right)} = \\frac{x^2\\left(\\frac{\\cancel{x^2}}{\\cancel{x^2}} + \\frac{2\\cancel{x}}{x^{\\cancel{2}}} + \\frac{3}{x^2}\\right)}{x\\left(\\frac{\\cancel{x}}{\\cancel{x}} + \\frac{2}{x}\\right)} = \\frac{x^{\\cancel{2}}\\left(1 + \\frac{2}{x} + \\frac{3}{x^2}\\right)}{\\cancel{x}\\left(1 + \\frac{2}{x}\\right)} = x \\cdot \\frac{1 + \\frac{2}{x} + \\frac{3}{x^2}}{1 + \\frac{2}{x}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Rama x → +∞ y rama x → -∞ por separado',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Cuando $x \\to \\pm\\infty$, las fracciones $\\frac{2}{x} \\to 0$ y $\\frac{3}{x^2} \\to 0$, así que el factor fraccionario tiende a $1$ y el signo lo define $x$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\pm\\infty} \\frac{1 + \\frac{2}{x} + \\frac{3}{x^2}}{1 + \\frac{2}{x}} = \\frac{1 + 0 + 0}{1 + 0} = \\frac{1}{1} = 1',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cBlue{+\\infty}} f(x) = (\\cBlue{+\\infty}) \\cdot \\frac{1 + 0 + 0}{1 + 0} = (\\cBlue{+\\infty}) \\cdot 1 = \\cBlue{+\\infty} \\qquad ; \\qquad \\lim_{x \\to \\cPurple{-\\infty}} f(x) = (\\cPurple{-\\infty}) \\cdot \\frac{1 + 0 + 0}{1 + 0} = (\\cPurple{-\\infty}) \\cdot 1 = \\cPurple{-\\infty}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'amber',
+                  text: 'No existe A.H. en ninguna de las dos ramas (ambas tienden a infinito).',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Cálculo de Asíntota Oblicua (A.O.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Como ambas ramas dan infinito, buscamos la recta $y = \\cTeal{m}x + \\cTeal{b}$ en $x \\to \\pm\\infty$.',
+                },
+                {
+                  kind: 'subhead',
+                  title: '3.1 · Pendiente m = lím f(x)/x',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Dividimos $f(x)$ por $x$ y sacamos factor común $x^2$ arriba y abajo:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{m} = \\lim_{x \\to \\pm\\infty} \\frac{\\frac{x^2 + 2x + 3}{x + 2}}{x} = \\lim_{x \\to \\pm\\infty} \\frac{x^2 + 2x + 3}{x(x + 2)} = \\lim_{x \\to \\pm\\infty} \\frac{x^2 + 2x + 3}{x^2 + 2x}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{m} = \\lim_{x \\to \\pm\\infty} \\frac{x^2\\left(\\frac{x^2}{x^2} + \\frac{2x}{x^2} + \\frac{3}{x^2}\\right)}{x^2\\left(\\frac{x^2}{x^2} + \\frac{2x}{x^2}\\right)} = \\lim_{x \\to \\pm\\infty} \\frac{\\cancel{x^2}\\left(1 + \\frac{2\\cancel{x}}{x^{\\cancel{2}}} + \\frac{3}{x^2}\\right)}{\\cancel{x^2}\\left(1 + \\frac{2\\cancel{x}}{x^{\\cancel{2}}}\\right)} = \\lim_{x \\to \\pm\\infty} \\frac{1 + \\frac{2}{x} + \\frac{3}{x^2}}{1 + \\frac{2}{x}} = \\frac{1 + 0 + 0}{1 + 0} = \\frac{1}{1} = \\cTeal{1}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $m = 1 \\in \\R - \\{0\\}$, pasamos a calcular la ordenada al origen $b$.',
+                },
+                {
+                  kind: 'subhead',
+                  title: '3.2 · Ordenada al origen b = lím [f(x) - mx]',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Restamos $mx = x$ sacando denominador común $x + 2$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{b} = \\lim_{x \\to \\pm\\infty} \\left(\\frac{x^2 + 2x + 3}{x + 2} - x\\right) = \\lim_{x \\to \\pm\\infty} \\left(\\frac{x^2 + 2x + 3}{x + 2} - \\frac{x(x + 2)}{x + 2}\\right) = \\lim_{x \\to \\pm\\infty} \\frac{x^2 + 2x + 3 - \\big(x^2 + 2x\\big)}{x + 2}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Distribuimos el signo menos y cancelamos los términos opuestos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{b} = \\lim_{x \\to \\pm\\infty} \\frac{\\cancel{x^2} + \\cancel{2x} + 3 \\cancel{- x^2} \\cancel{- 2x}}{x + 2} = \\lim_{x \\to \\pm\\infty} \\frac{3}{x + 2} = \\frac{3}{\\pm\\infty} = \\cTeal{0}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como ambos límites valen igual para $+\\infty$ y para $-\\infty$, la misma recta es A.O. en ambas ramas:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.O.: } y = x}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'A.O. confirmada (ambas ramas): y = x.',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Asíntotas · Inciso a)',
+            lines: [
+              { color: 'red', text: 'A.V.: $x = -2$ (bilateral).' },
+              { color: 'amber', text: 'A.H.: no existe.' },
+              { color: 'emerald', text: 'A.O.: $y = x$ (para $x \\to +\\infty$ y $x \\to -\\infty$).' },
+            ],
+          },
+        },
+        {
+          letter: 'b',
+          title: 'f(x) = ln[(e·x² + 2)/(x² + 6)]',
+          statementPrompt: 'Hallar las asíntotas lineales de $f(x) = \\ln\\left[\\frac{e \\cdot x^2 + 2}{x^2 + 6}\\right]$.',
+          colorLegend: [
+            { color: 'red', label: 'Restricciones de dominio y A.V.' },
+            { color: 'blue', label: 'Rama $x \\to +\\infty$' },
+            { color: 'purple', label: 'Rama $x \\to -\\infty$' },
+            { color: 'emerald', label: 'Asíntota Horizontal confirmada' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Planteo inicial y plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Analizamos este logaritmo compuesto con una función racional par:',
+                  items: [
+                    'Verificar que el argumento del logaritmo sea positivo y su denominador no se anule para determinar $\\Dom(f)$ y buscar candidatos a A.V.',
+                    'Evaluar las ramas $x \\to +\\infty$ y $x \\to -\\infty$ sacando factor común $x^2$ dentro del argumento.',
+                    'Concluir sobre A.H. y compatibilidad con A.O.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Para el logaritmo $\\ln(u)$ exigimos $u > 0$.',
+                    'Continuidad del logaritmo: si $u(x) \\to L > 0$, entonces $\\lim \\ln(u(x)) = \\ln(L)$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Dominio y estudio de Asíntota Vertical (A.V.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Para todo $x \\in \\R$ se cumple $x^2 \\ge 0$. Construimos el numerador multiplicando por $e > 0$ (mantiene el sentido) y sumando $\\cAmber{+2}$ en ambos miembros; para el denominador sumamos $\\cAmber{+6}$ en ambos miembros:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x^2 \\ge 0 \\implies e \\cdot x^2 \\ge 0 \\implies e \\cdot x^2 \\cAmber{+ 2} \\ge 0 \\cAmber{+ 2} = 2 > 0',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x^2 \\ge 0 \\implies x^2 \\cAmber{+ 6} \\ge 0 \\cAmber{+ 6} = 6 > 0 \\quad (\\text{por lo que } x^2 + 6 \\ne 0)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como numerador y denominador son estrictamente positivos para todo $x \\in \\R$, su cociente es siempre positivo: $\\frac{e \\cdot x^2 + 2}{x^2 + 6} > 0$, luego $\\Dom(f) = \\R$. Al ser composición de funciones continuas en todo $\\R$, no hay puntos excluidos ni bordes abiertos donde el límite pueda diverger.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'red',
+                  text: 'No existe A.V. (Dom(f) = R y f es continua en todo R).',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Ramas al infinito y Asíntota Horizontal (A.H.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Dentro del logaritmo sacamos factor común $x^2$ arriba y abajo y simplificamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\frac{e \\cdot x^2 + 2}{x^2 + 6} = \\frac{x^2\\left(\\frac{e \\cdot x^2}{x^2} + \\frac{2}{x^2}\\right)}{x^2\\left(\\frac{x^2}{x^2} + \\frac{6}{x^2}\\right)} = \\frac{\\cancel{x^2}\\left(e \\cdot \\frac{\\cancel{x^2}}{\\cancel{x^2}} + \\frac{2}{x^2}\\right)}{\\cancel{x^2}\\left(\\frac{\\cancel{x^2}}{\\cancel{x^2}} + \\frac{6}{x^2}\\right)} = \\frac{e + \\frac{2}{x^2}}{1 + \\frac{6}{x^2}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Rama x → +∞',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Cuando $\\cBlue{x \\to +\\infty}$, $x^2 \\to +\\infty$, luego $\\frac{2}{x^2} \\to 0$ y $\\frac{6}{x^2} \\to 0$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cBlue{+\\infty}} f(x) = \\ln\\left(\\frac{e + 0}{1 + 0}\\right) = \\ln\\left(\\frac{e}{1}\\right) = \\ln(e) = \\cBlue{1}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Rama x → -∞',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Cuando $\\cPurple{x \\to -\\infty}$, también ocurre $x^2 \\to +\\infty$, de modo que $\\frac{2}{x^2} \\to 0$ y $\\frac{6}{x^2} \\to 0$ repitiendo el límite:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cPurple{-\\infty}} f(x) = \\ln\\left(\\frac{e + 0}{1 + 0}\\right) = \\ln\\left(\\frac{e}{1}\\right) = \\ln(e) = \\cPurple{1}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.H.: } y = 1}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'A.H. bilateral confirmada: y = 1 (para +∞ y -∞).',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Asíntota Oblicua (A.O.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Como existen límites finitos (A.H. $y = 1$) tanto en $x \\to +\\infty$ como en $x \\to -\\infty$, en ninguna de las dos ramas puede haber asíntota oblicua.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'amber',
+                  text: 'No existe A.O. (incompatible con la A.H. y = 1 en ambas ramas).',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Asíntotas · Inciso b)',
+            lines: [
+              { color: 'red', text: 'A.V.: no existe ($\\Dom(f) = \\R$, continua).' },
+              { color: 'emerald', text: 'A.H.: $y = 1$ (en $x \\to +\\infty$ y $x \\to -\\infty$).' },
+              { color: 'amber', text: 'A.O.: no existe.' },
+            ],
+          },
+        },
+        {
+          letter: 'c',
+          title: 'f(x) = x² / √(x² - 1)',
+          statementPrompt: 'Hallar las asíntotas lineales de $f(x) = \\frac{x^2}{\\sqrt{x^2 - 1}}$.',
+          colorLegend: [
+            { color: 'red', label: 'Bordes del dominio y A.V. unilaterales' },
+            { color: 'blue', label: 'Rama $x \\to +\\infty$ ($|x| = x$)' },
+            { color: 'purple', label: 'Rama $x \\to -\\infty$ ($|x| = -x$)' },
+            { color: 'amber', label: 'Identidad clave $\\sqrt{x^2} = |x|$' },
+            { color: 'emerald', label: 'Asíntotas confirmadas' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Planteo inicial y plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Esta función combina raíz par en el denominador y crecimiento lineal en $\\pm\\infty$:',
+                  items: [
+                    'Hallar $\\Dom(f)$ exigiendo radicando estrictamente positivo y estudiar los bordes $1^+$ y $-1^-$.',
+                    'Usar $\\sqrt{x^2} = |x|$ para separar obligatoriamente las ramas $x \\to +\\infty$ y $x \\to -\\infty$.',
+                    'Calcular la A.O. $y = mx + b$ por separado en $+\\infty$ y en $-\\infty$ multiplicando por el conjugado para salvar $\\infty - \\infty$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Identidad fundamental: $\\sqrt{x^2} = |x|$, que vale $+x$ si $x > 0$ y $-x$ si $x < 0$.',
+                    'Diferencia de cuadrados para conjugado: $(A - B)(A + B) = A^2 - B^2$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Dominio y Asíntotas Verticales (A.V.)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Restricción del radicando en el denominador',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Por estar dentro de una raíz cuadrada y además en el denominador, exigimos $x^2 - 1 > 0$. Sumamos $\\cAmber{+1}$ en ambos miembros y luego aplicamos raíz cuadrada usando $\\sqrt{x^2} = |x|$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x^2 - \\cancel{1} \\cAmber{+ \\cancel{1}} > 0 \\cAmber{+ 1} \\implies x^2 > 1 \\implies \\sqrt{x^2} > \\sqrt{1} \\implies |x| > 1',
+                },
+                {
+                  kind: 'math',
+                  katex: '|x| > 1 \\iff x < -1 \\;\\text{ o }\\; x > 1 \\implies \\Dom(f) = (-\\infty; -1) \\cup (1; +\\infty)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Entre $-1$ y $1$ la función no existe, así que solo podemos acercarnos a $\\cRed{x = 1}$ por derecha ($1^+$) y a $\\cRed{x = -1}$ por izquierda ($-1^-$).',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Laterales en x = 1⁺ y x = -1⁻',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Para $x \\to 1^+$ ($x > 1 > 0$) vale $x^2 > 1$; para $x \\to -1^-$ ($x < -1 < 0$) también vale $x^2 > (-1)^2 = 1$. En ambos casos, restando $\\cAmber{-1}$ en ambos miembros obtenemos $x^2 \\cAmber{- 1} > 1 \\cAmber{- 1} = 0$, así que $x^2 - 1 \\to 0^+$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cRed{1^+}} \\frac{x^2}{\\sqrt{x^2 - 1}} = \\frac{1^2}{\\sqrt{0^+}} = \\frac{1}{0^+} = +\\infty \\qquad ; \\qquad \\lim_{x \\to \\cRed{-1^-}} \\frac{x^2}{\\sqrt{x^2 - 1}} = \\frac{(-1)^2}{\\sqrt{0^+}} = \\frac{1}{0^+} = +\\infty',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.V. por derecha: } x = 1}} \\qquad \\boxed{\\cEmerald{\\text{A.V. por izquierda: } x = -1}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'A.V. unilaterales: x = 1 (por derecha) y x = -1 (por izquierda).',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Ramas al infinito y Asíntota Horizontal (A.H.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Para $|x| > 1$, sacamos factor común $x^2$ dentro de la raíz y aplicamos $\\sqrt{x^2} = |x|$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\sqrt{x^2 - 1} = \\sqrt{x^2\\left(\\frac{x^2}{x^2} - \\frac{1}{x^2}\\right)} = \\sqrt{x^2\\left(1 - \\frac{1}{x^2}\\right)} = \\cAmber{\\sqrt{x^2}} \\sqrt{1 - \\frac{1}{x^2}} = \\cAmber{|x|} \\sqrt{1 - \\frac{1}{x^2}}',
+                },
+                {
+                  kind: 'callout',
+                  title: '¡Trampa clásica! ¿Por qué sale -x cuando x → -∞?',
+                  text: 'El símbolo $\\sqrt{\\;\\;}$ representa siempre la raíz cuadrada **no negativa**. Por eso $|x| = \\cBlue{x}$ cuando $x > 0$ y $|x| = \\cPurple{-x}$ cuando $x < 0$ (por ejemplo, para $x = -5$):',
+                  katex: '\\sqrt{(-5)^2} = \\sqrt{25} = 5 = -(-5) = \\cPurple{-x}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Rama x → +∞ (|x| = x)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Si $\\cBlue{x \\to +\\infty}$ ($x > 0$), reemplazamos $|x| = \\cBlue{x}$ y simplificamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cBlue{+\\infty}} \\frac{x^2}{\\cAmber{|x|}\\sqrt{1 - \\frac{1}{x^2}}} = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{x^{\\cancel{2}}}{\\cBlue{\\cancel{x}}\\sqrt{1 - \\frac{1}{x^2}}} = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{\\cBlue{x}}{\\sqrt{1 - \\frac{1}{x^2}}} = \\frac{+\\infty}{\\sqrt{1 - 0}} = \\frac{+\\infty}{1} = +\\infty',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Rama x → -∞ (|x| = -x)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Si $\\cPurple{x \\to -\\infty}$ ($x < 0$), reemplazamos $|x| = \\cPurple{-x}$ y simplificamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cPurple{-\\infty}} \\frac{x^2}{\\cAmber{|x|}\\sqrt{1 - \\frac{1}{x^2}}} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{x^{\\cancel{2}}}{\\cPurple{(-\\cancel{x})}\\sqrt{1 - \\frac{1}{x^2}}} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{\\cPurple{-x}}{\\sqrt{1 - \\frac{1}{x^2}}} = \\frac{-(-\\infty)}{\\sqrt{1 - 0}} = \\frac{+\\infty}{1} = +\\infty',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'amber',
+                  text: 'No existe A.H. en ninguna rama (ambas tienden a +∞).',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Asíntotas Oblicuas por ramas separadas',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '3.1 · Rama derecha (x → +∞, con |x| = x)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Calculamos $\\cBlue{m_+}$ usando $|x| = \\cBlue{x}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{m_+} = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{\\frac{x^2}{\\sqrt{x^2 - 1}}}{x} = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{x^2}{x \\cdot \\cBlue{x}\\sqrt{1 - \\frac{1}{x^2}}} = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{\\cancel{x^2}}{\\cancel{x^2}\\sqrt{1 - \\frac{1}{x^2}}} = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{1}{\\sqrt{1 - \\frac{1}{x^2}}} = \\frac{1}{\\sqrt{1 - 0}} = \\frac{1}{1} = \\cBlue{1}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Calculamos $\\cBlue{b_+} = \\lim_{x \\to +\\infty} [f(x) - 1 \\cdot x]$ llevando a común denominador $\\sqrt{x^2 - 1}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{b_+} = \\lim_{x \\to \\cBlue{+\\infty}} \\left(\\frac{x^2}{\\sqrt{x^2 - 1}} - \\frac{x\\sqrt{x^2 - 1}}{\\sqrt{x^2 - 1}}\\right) = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{x^2 - x\\sqrt{x^2 - 1}}{\\sqrt{x^2 - 1}}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Multiplicamos y dividimos por el conjugado $x^2 + x\\sqrt{x^2 - 1}$ para salvar la indeterminación $\\infty - \\infty$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{b_+} = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{(x^2)^2 - (x\\sqrt{x^2 - 1})^2}{\\sqrt{x^2 - 1}\\,(x^2 + x\\sqrt{x^2 - 1})} = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{x^4 - x^2(x^2 - 1)}{\\sqrt{x^2 - 1}\\,(x^2 + x\\sqrt{x^2 - 1})} = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{\\cancel{x^4} \\cancel{- x^4} + x^2}{\\sqrt{x^2 - 1}\\,(x^2 + x\\sqrt{x^2 - 1})}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $x > 0$, usamos $\\sqrt{x^2 - 1} = \\cBlue{x}\\sqrt{1 - \\frac{1}{x^2}}$, sacamos factor común $x^2$ y simplificamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{b_+} = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{x^2}{\\cBlue{x}\\sqrt{1 - \\frac{1}{x^2}} \\cdot x^2\\left(\\frac{x^2}{x^2} + \\frac{x^2\\sqrt{1 - \\frac{1}{x^2}}}{x^2}\\right)} = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{\\cancel{x^2}}{x\\sqrt{1 - \\frac{1}{x^2}} \\cdot \\cancel{x^2}\\left(1 + \\sqrt{1 - \\frac{1}{x^2}}\\right)}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{b_+} = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{1}{x\\sqrt{1 - \\frac{1}{x^2}}\\left(1 + \\sqrt{1 - \\frac{1}{x^2}}\\right)} = \\frac{1}{(+\\infty)\\cdot 1 \\cdot (1 + 1)} = \\frac{1}{+\\infty} = \\cBlue{0}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.O. derecha (} x \\to +\\infty \\text{): } y = x}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '3.2 · Rama izquierda (x → -∞, con |x| = -x)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Calculamos $\\cPurple{m_-}$ usando $\\sqrt{x^2} = |x|$ con $|x| = \\cPurple{-x}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{m_-} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{\\frac{x^2}{\\sqrt{x^2 - 1}}}{x} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{x^2}{x \\cdot \\cPurple{(-x)}\\sqrt{1 - \\frac{1}{x^2}}} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{\\cancel{x^2}}{-\\cancel{x^2}\\sqrt{1 - \\frac{1}{x^2}}} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{-1}{\\sqrt{1 - \\frac{1}{x^2}}} = \\frac{-1}{\\sqrt{1 - 0}} = \\cPurple{-1}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Planteamos $\\cPurple{b_-}$ restando $m_- \\cdot x = (-1)x$, llevamos a común denominador $\\sqrt{x^2 - 1}$ y multiplicamos por el conjugado $x^2 - x\\sqrt{x^2 - 1}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{b_-} = \\lim_{x \\to \\cPurple{-\\infty}} [f(x) - (-1)x] = \\lim_{x \\to \\cPurple{-\\infty}} [f(x) + x]',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{b_-} = \\lim_{x \\to \\cPurple{-\\infty}} \\left(\\frac{x^2}{\\sqrt{x^2 - 1}} + \\frac{x\\sqrt{x^2 - 1}}{\\sqrt{x^2 - 1}}\\right) = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{x^2 + x\\sqrt{x^2 - 1}}{\\sqrt{x^2 - 1}} \\cdot \\frac{x^2 - x\\sqrt{x^2 - 1}}{x^2 - x\\sqrt{x^2 - 1}}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{b_-} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{(x^2)^2 - (x\\sqrt{x^2 - 1})^2}{\\sqrt{x^2 - 1}\\,(x^2 - x\\sqrt{x^2 - 1})} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{x^4 - x^2(x^2 - 1)}{\\sqrt{x^2 - 1}\\,(x^2 - x\\sqrt{x^2 - 1})} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{\\cancel{x^4} \\cancel{- x^4} + x^2}{\\sqrt{x^2 - 1}\\,(x^2 - x\\sqrt{x^2 - 1})}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $x < 0$, usamos $\\sqrt{x^2 - 1} = \\cPurple{-x}\\sqrt{1 - \\frac{1}{x^2}}$, sacamos factor común $x^2$ y simplificamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{b_-} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{x^2}{(-x)\\sqrt{1 - \\frac{1}{x^2}} \\cdot x^2\\left(\\frac{x^2}{x^2} + \\frac{x^2\\sqrt{1 - \\frac{1}{x^2}}}{x^2}\\right)} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{\\cancel{x^2}}{(-x)\\sqrt{1 - \\frac{1}{x^2}} \\cdot \\cancel{x^2}\\left(1 + \\sqrt{1 - \\frac{1}{x^2}}\\right)}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{b_-} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{1}{(-x)\\sqrt{1 - \\frac{1}{x^2}}\\left(1 + \\sqrt{1 - \\frac{1}{x^2}}\\right)} = \\frac{1}{(+\\infty)\\cdot 1 \\cdot (1 + 1)} = \\frac{1}{+\\infty} = \\cPurple{0}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.O. izquierda (} x \\to -\\infty \\text{): } y = -x}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Dos A.O. distintas: y = x (para x → +∞) e y = -x (para x → -∞).',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Asíntotas · Inciso c)',
+            lines: [
+              { color: 'red', text: 'A.V.: $x = 1$ (por derecha) y $x = -1$ (por izquierda).' },
+              { color: 'amber', text: 'A.H.: no existe.' },
+              { color: 'emerald', text: 'A.O.: $y = x$ para $x \\to +\\infty$, e $y = -x$ para $x \\to -\\infty$.' },
+            ],
+          },
+        },
+        {
+          letter: 'd',
+          title: 'f(x) = (x² + 1)/(x² - 1)',
+          statementPrompt: 'Hallar las asíntotas lineales de $f(x) = \\frac{x^2 + 1}{x^2 - 1}$.',
+          colorLegend: [
+            { color: 'red', label: 'Factores del denominador y A.V.' },
+            { color: 'blue', label: 'Rama $x \\to +\\infty$' },
+            { color: 'purple', label: 'Rama $x \\to -\\infty$' },
+            { color: 'emerald', label: 'Asíntotas confirmadas' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Planteo inicial y plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Estudiamos esta función racional par:',
+                  items: [
+                    'Factorizar $x^2 - 1$ para obtener $\\Dom(f)$ y los candidatos a A.V.',
+                    'Analizar los cuatro límites laterales en $x = 1$ y $x = -1$ con su signo.',
+                    'Sacar factor común $x^2$ para calcular las ramas $x \\to +\\infty$ y $x \\to -\\infty$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Diferencia de cuadrados: $x^2 - 1 = (x - 1)(x + 1)$.',
+                    'En cocientes de igual grado, el límite en $\\pm\\infty$ es la razón de los coeficientes principales.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Dominio y Asíntotas Verticales (A.V.)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Dominio, factorización y despeje',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Factorizamos el denominador $x^2 - 1 = \\cRed{(x - 1)(x + 1)} \\ne 0$, de donde $x - 1 \\ne 0$ y $x + 1 \\ne 0$. Sumamos $\\cAmber{+1}$ en ambos miembros de la primera condición y restamos $\\cAmber{-1}$ en ambos miembros de la segunda:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x - \\cancel{1} \\cAmber{+ \\cancel{1}} \\ne 0 \\cAmber{+ 1} \\implies x \\ne 1 \\qquad ; \\qquad x + \\cancel{1} \\cAmber{- \\cancel{1}} \\ne 0 \\cAmber{- 1} \\implies x \\ne -1',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\Dom(f) = \\R - \\{-1; 1\\}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Evaluamos el numerador en ambos candidatos ($x = 1$ y $x = -1$) y luego analizamos el signo del denominador cerca de cada raíz:',
+                },
+                {
+                  kind: 'math',
+                  katex: '1^2 + 1 = 1 + 1 = 2 > 0 ; (-1)^2 + 1 = 1 + 1 = 2 > 0',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Laterales en x = 1',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Restando $\\cAmber{-1}$ en ambos miembros de $x > 1$ (derecha) y $x < 1$ (izquierda), tenemos $x - 1 \\to 0^+$ y $x - 1 \\to 0^-$ respectivamente, mientras que $x + 1 \\to 1 + 1 = 2 > 0$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to 1^+} \\frac{x^2 + 1}{\\cRed{(x - 1)(x + 1)}} = \\frac{2}{(0^+)(2)} = \\frac{2}{0^+} = +\\infty \\qquad ; \\qquad \\lim_{x \\to 1^-} \\frac{x^2 + 1}{\\cRed{(x - 1)(x + 1)}} = \\frac{2}{(0^-)(2)} = \\frac{2}{0^-} = -\\infty',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.3 · Laterales en x = -1',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sumando $\\cAmber{+1}$ en ambos miembros de $x > -1$ (derecha) y $x < -1$ (izquierda), tenemos $x + 1 \\to 0^+$ y $x + 1 \\to 0^-$ respectivamente, mientras que $x - 1 \\to -1 - 1 = -2 < 0$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to -1^+} \\frac{x^2 + 1}{\\cRed{(x - 1)(x + 1)}} = \\frac{2}{(-2)(0^+)} = \\frac{2}{0^-} = -\\infty \\qquad ; \\qquad \\lim_{x \\to -1^-} \\frac{x^2 + 1}{\\cRed{(x - 1)(x + 1)}} = \\frac{2}{(-2)(0^-)} = \\frac{2}{0^+} = +\\infty',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.V.: } x = 1}} \\qquad \\boxed{\\cEmerald{\\text{A.V.: } x = -1}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'A.V. bilaterales confirmadas: x = 1 y x = -1.',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Ramas al infinito y Asíntota Horizontal (A.H.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Sacamos factor común $x^2$ arriba y abajo y simplificamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f(x) = \\frac{x^2\\left(\\frac{x^2}{x^2} + \\frac{1}{x^2}\\right)}{x^2\\left(\\frac{x^2}{x^2} - \\frac{1}{x^2}\\right)} = \\frac{\\cancel{x^2}\\left(1 + \\frac{1}{x^2}\\right)}{\\cancel{x^2}\\left(1 - \\frac{1}{x^2}\\right)} = \\frac{1 + \\frac{1}{x^2}}{1 - \\frac{1}{x^2}}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Tanto cuando $\\cBlue{x \\to +\\infty}$ como cuando $\\cPurple{x \\to -\\infty}$, el término $\\frac{1}{x^2} \\to 0$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cBlue{+\\infty}} f(x) = \\frac{1 + 0}{1 - 0} = \\frac{1}{1} = \\cBlue{1} \\qquad ; \\qquad \\lim_{x \\to \\cPurple{-\\infty}} f(x) = \\frac{1 + 0}{1 - 0} = \\frac{1}{1} = \\cPurple{1}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.H.: } y = 1}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'A.H. bilateral confirmada: y = 1.',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Asíntota Oblicua (A.O.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Al existir la A.H. $y = 1$ en ambas ramas ($+\\infty$ y $-\\infty$), no existe asíntota oblicua.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'amber',
+                  text: 'No existe A.O. (hay A.H. en ambas ramas).',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Asíntotas · Inciso d)',
+            lines: [
+              { color: 'red', text: 'A.V.: $x = 1$ y $x = -1$ (bilaterales).' },
+              { color: 'emerald', text: 'A.H.: $y = 1$ (en $x \\to +\\infty$ y $x \\to -\\infty$).' },
+              { color: 'amber', text: 'A.O.: no existe.' },
+            ],
+          },
+        },
+        {
+          letter: 'e',
+          title: 'f(x) = (2^(1/x) - 5)/(2^(1/x) + 5)',
+          statementPrompt: 'Hallar las asíntotas lineales de $f(x) = \\frac{2^{1/x} - 5}{2^{1/x} + 5}$.',
+          colorLegend: [
+            { color: 'red', label: 'Exponente $1/x$ en $x = 0$ (candidato a A.V.)' },
+            { color: 'amber', label: 'Comportamiento asimétrico de $2^{1/x}$ en $0^+$ vs $0^-$' },
+            { color: 'blue', label: 'Rama $x \\to +\\infty$' },
+            { color: 'purple', label: 'Rama $x \\to -\\infty$' },
+            { color: 'emerald', label: 'Asíntota Horizontal confirmada' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Planteo inicial y plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Esta exponencial en el exponente $1/x$ exige separar laterales cerca de $0$:',
+                  items: [
+                    'Hallar $\\Dom(f)$ y verificar si el denominador $2^{1/x} + 5$ se anula alguna vez.',
+                    'Analizar los laterales $x \\to 0^+$ y $x \\to 0^-$ para decidir si $x = 0$ es A.V.',
+                    'Evaluar $x \\to +\\infty$ y $x \\to -\\infty$ usando $\\frac{1}{x} \\to 0$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Exponencial $2^u$: si $u \\to +\\infty$ entonces $2^u \\to +\\infty$; si $u \\to -\\infty$ entonces $2^u \\to 0^+$; si $u \\to 0$ entonces $2^u \\to 2^0 = 1$.',
+                    'Para todo $x \\ne 0$, $2^{1/x} > 0$, por lo que $2^{1/x} + 5 > 5 > 0$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Dominio y análisis en x = 0 (candidato a A.V.)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Dominio',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Imponemos dos condiciones: primero, en el exponente $\\frac{1}{x}$ el denominador exige $x \\ne 0$. Segundo, el denominador de $f$ requiere $2^{1/x} + 5 \\ne 0$. Como toda potencia de base positiva cumple $2^{1/x} > 0$, sumamos $\\cAmber{+5}$ en ambos miembros:',
+                },
+                {
+                  kind: 'math',
+                  katex: '2^{1/x} > 0 \\implies 2^{1/x} \\cAmber{+ 5} > 0 \\cAmber{+ 5} = 5 > 0 \\quad (\\text{nunca se anula}) \\implies \\Dom(f) = \\R - \\{0\\}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Así el único punto excluido del dominio a investigar es $\\cRed{x = 0}$.',
+                },
+                {
+                  kind: 'callout',
+                  title: '¡Cuidado con 2^(1/x) por derecha vs. por izquierda!',
+                  text: 'Según el signo de $x$ al acercarse a $0$, el exponente $\\frac{1}{x}$ diverge con signo opuesto y los límites laterales cambian por completo:',
+                  katex: '\\cAmber{x \\to 0^+} \\implies \\frac{1}{x} \\to +\\infty \\implies 2^{1/x} \\to +\\infty ; \\cAmber{x \\to 0^-} \\implies \\frac{1}{x} \\to -\\infty \\implies 2^{1/x} \\to 2^{-\\infty} = \\frac{1}{2^{+\\infty}} = 0',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Límite lateral por derecha (x → 0⁺)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $2^{1/x} \\to +\\infty$, tenemos una indeterminación $\\frac{\\infty}{\\infty}$; sacamos factor común $2^{1/x}$ arriba y abajo:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cRed{0^+}} \\frac{\\cAmber{2^{1/x}} - 5}{\\cAmber{2^{1/x}} + 5} = \\lim_{x \\to \\cRed{0^+}} \\frac{2^{1/x}\\left(\\frac{2^{1/x}}{2^{1/x}} - \\frac{5}{2^{1/x}}\\right)}{2^{1/x}\\left(\\frac{2^{1/x}}{2^{1/x}} + \\frac{5}{2^{1/x}}\\right)} = \\lim_{x \\to \\cRed{0^+}} \\frac{\\cancel{2^{1/x}}\\left(1 - \\frac{5}{2^{1/x}}\\right)}{\\cancel{2^{1/x}}\\left(1 + \\frac{5}{2^{1/x}}\\right)} = \\frac{1 - 0}{1 + 0} = \\frac{1}{1} = 1 \\quad (\\text{finito})',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.3 · Límite lateral por izquierda (x → 0⁻)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $2^{1/x} \\to 2^{-\\infty} = 0$, evaluamos directo:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cRed{0^-}} \\frac{\\cAmber{2^{1/x}} - 5}{\\cAmber{2^{1/x}} + 5} = \\frac{0 - 5}{0 + 5} = \\frac{-5}{5} = -\\frac{\\cancel{5}}{\\cancel{5}} = -1 \\quad (\\text{finito})',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Ninguno de los dos límites laterales en $x = 0$ es $\\pm\\infty$ (ambos son finitos: $1$ y $-1$).',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'red',
+                  text: 'No existe A.V. (en x = 0 ambos laterales son finitos: 1 y -1).',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Ramas al infinito y Asíntota Horizontal (A.H.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Tanto cuando $\\cBlue{x \\to +\\infty}$ como cuando $\\cPurple{x \\to -\\infty}$, el exponente $\\frac{1}{x} \\to \\frac{1}{\\pm\\infty} = 0$, por lo que $2^{1/x} \\to 2^0 = 1$. Sustituimos y simplificamos la fracción por $2$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cBlue{+\\infty}} f(x) = \\frac{2^0 - 5}{2^0 + 5} = \\frac{1 - 5}{1 + 5} = \\frac{-4}{6} = \\frac{-\\cancel{2} \\cdot 2}{\\cancel{2} \\cdot 3} = \\cBlue{-\\frac{2}{3}}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cPurple{-\\infty}} f(x) = \\frac{2^0 - 5}{2^0 + 5} = \\frac{1 - 5}{1 + 5} = \\frac{-4}{6} = \\frac{-\\cancel{2} \\cdot 2}{\\cancel{2} \\cdot 3} = \\cPurple{-\\frac{2}{3}}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.H.: } y = -\\frac{2}{3}}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'A.H. bilateral confirmada: y = -2/3.',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Asíntota Oblicua (A.O.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Como existe A.H. en ambas ramas ($x \\to +\\infty$ y $x \\to -\\infty$), no puede haber asíntota oblicua.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'amber',
+                  text: 'No existe A.O. (incompatible con la A.H. y = -2/3).',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Asíntotas · Inciso e)',
+            lines: [
+              { color: 'red', text: 'A.V.: no existe ($L^+ = 1$ y $L^- = -1$ en $x = 0$, ambos finitos).' },
+              { color: 'emerald', text: 'A.H.: $y = -\\frac{2}{3}$ (en $x \\to +\\infty$ y $x \\to -\\infty$).' },
+              { color: 'amber', text: 'A.O.: no existe.' },
+            ],
+          },
+        },
+        {
+          letter: 'f',
+          title: 'f(x) = e^(1/(x + 1))',
+          statementPrompt: 'Hallar las asíntotas lineales de $f(x) = e^{\\frac{1}{x + 1}}$.',
+          colorLegend: [
+            { color: 'red', label: 'Exponente en $x = -1$ y A.V. unilateral' },
+            { color: 'blue', label: 'Rama $x \\to +\\infty$' },
+            { color: 'purple', label: 'Rama $x \\to -\\infty$' },
+            { color: 'emerald', label: 'Asíntotas confirmadas' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Planteo inicial y plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Estudiamos esta exponencial con argumento racional:',
+                  items: [
+                    'Determinar $\\Dom(f)$ y el candidato a A.V.',
+                    'Evaluar los laterales $x \\to -1^+$ y $x \\to -1^-$ para observar la asimetría de $e^u$.',
+                    'Evaluar $x \\to +\\infty$ y $x \\to -\\infty$ para hallar la A.H.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Basta que **al menos uno** de los límites laterales en $a$ sea $\\pm\\infty$ para afirmar que $x = a$ es Asíntota Vertical (unilateral).',
+                    '$\\lim_{u \\to +\\infty} e^u = +\\infty$, $\\lim_{u \\to -\\infty} e^u = 0$ y $\\lim_{u \\to 0} e^u = 1$ (pues $e^0 = 1$).',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Dominio y Asíntota Vertical (A.V.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'El denominador del exponente exige $x + 1 \\ne 0$. Restamos $\\cAmber{-1}$ en ambos miembros para despejar:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x + \\cancel{1} \\cAmber{- \\cancel{1}} \\ne 0 \\cAmber{- 1} \\implies x \\ne -1 \\implies \\Dom(f) = \\R - \\{-1\\}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Calculamos los dos límites laterales en $\\cRed{x = -1}$:',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Lateral por derecha (x → -1⁺)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Si $x \\to -1^+$, entonces $x > -1$. Sumando $\\cAmber{+1}$ en ambos miembros obtenemos $x \\cAmber{+ 1} > -1 \\cAmber{+ 1} = 0$, de modo que $x + 1 \\to 0^+$ y $\\frac{1}{x + 1} \\to \\frac{1}{0^+} = +\\infty$. Como la base $e > 1$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cRed{-1^+}} e^{\\frac{1}{x + 1}} = e^{\\frac{1}{0^+}} = e^{+\\infty} = +\\infty',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Lateral por izquierda (x → -1⁻)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Si $x \\to -1^-$, entonces $x < -1$. Sumando $\\cAmber{+1}$ en ambos miembros obtenemos $x \\cAmber{+ 1} < -1 \\cAmber{+ 1} = 0$, de modo que $x + 1 \\to 0^-$ y $\\frac{1}{x + 1} \\to \\frac{1}{0^-} = -\\infty$. Usando $e^{-u} = \\frac{1}{e^u}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cRed{-1^-}} e^{\\frac{1}{x + 1}} = e^{\\frac{1}{0^-}} = e^{-\\infty} = \\frac{1}{e^{+\\infty}} = \\frac{1}{+\\infty} = 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como el límite por derecha da $+\\infty$, hay asíntota vertical unilateral por derecha en $x = -1$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.V. por derecha: } x = -1}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'A.V. unilateral por derecha confirmada: x = -1.',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Ramas al infinito y Asíntota Horizontal (A.H.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Cuando $\\cBlue{x \\to +\\infty}$, $x + 1 \\to +\\infty$ y $\\frac{1}{x + 1} \\to \\frac{1}{+\\infty} = 0$. Cuando $\\cPurple{x \\to -\\infty}$, $x + 1 \\to -\\infty$ y $\\frac{1}{x + 1} \\to \\frac{1}{-\\infty} = 0$. En ambos casos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cBlue{+\\infty}} e^{\\frac{1}{x + 1}} = e^0 = \\cBlue{1} \\qquad ; \\qquad \\lim_{x \\to \\cPurple{-\\infty}} e^{\\frac{1}{x + 1}} = e^0 = \\cPurple{1}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.H.: } y = 1}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'A.H. bilateral confirmada: y = 1.',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Asíntota Oblicua (A.O.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Al existir A.H. $y = 1$ en ambas ramas infinitas, no existe asíntota oblicua.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'amber',
+                  text: 'No existe A.O. (incompatible con la A.H. y = 1).',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Asíntotas · Inciso f)',
+            lines: [
+              { color: 'red', text: 'A.V.: $x = -1$ (unilateral por derecha: $L^+ = +\\infty$, $L^- = 0$).' },
+              { color: 'emerald', text: 'A.H.: $y = 1$ (en $x \\to +\\infty$ y $x \\to -\\infty$).' },
+              { color: 'amber', text: 'A.O.: no existe.' },
+            ],
+          },
+        },
+        {
+          letter: 'g',
+          title: 'f(x) = ln(1 - x²)',
+          statementPrompt: 'Hallar las asíntotas lineales de $f(x) = \\ln(1 - x^2)$.',
+          colorLegend: [
+            { color: 'red', label: 'Bordes del dominio acotado y A.V. unilaterales' },
+            { color: 'amber', label: 'Dominio acotado $(-1; 1)$ sin ramas infinitas' },
+            { color: 'emerald', label: 'Asíntotas confirmadas' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Planteo inicial y plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Estudiamos este logaritmo con dominio acotado:',
+                  items: [
+                    'Hallar $\\Dom(f)$ imponiendo $1 - x^2 > 0$.',
+                    'Evaluar los únicos límites laterales posibles en los extremos $-1^+$ y $1^-$.',
+                    'Justificar por qué no pueden existir A.H. ni A.O.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Para $\\ln(u)$ se exige $u > 0$; además $\\lim_{u \\to 0^+} \\ln(u) = -\\infty$.',
+                    'Solo tiene sentido estudiar $x \\to +\\infty$ (o $-\\infty$) si el dominio contiene semirrectas no acotadas $(M; +\\infty)$ (o $(-\\infty; M)$).',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Dominio y Asíntotas Verticales (A.V.)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Dominio del logaritmo',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Exigimos argumento positivo $1 - x^2 > 0$. Sumamos $\\cAmber{+x^2}$ en ambos miembros y aplicamos raíz cuadrada usando $\\sqrt{x^2} = |x|$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '1 - \\cancel{x^2} \\cAmber{+ \\cancel{x^2}} > 0 \\cAmber{+ x^2} \\implies 1 > x^2 \\iff x^2 < 1 \\implies \\sqrt{x^2} < \\sqrt{1} \\implies |x| < 1',
+                },
+                {
+                  kind: 'math',
+                  katex: '|x| < 1 \\iff -1 < x < 1 \\implies \\Dom(f) = \\cAmber{(-1; 1)}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Límites laterales interiores en los extremos -1⁺ y 1⁻',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Factorizamos $1 - x^2 = (1 - x)(1 + x)$ y analizamos cada borde interior de $(-1; 1)$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x \\to \\cRed{-1^+} \\;(-1 < x): \\quad x \\cAmber{+ 1} > -1 \\cAmber{+ 1} = 0 \\;(\\text{luego } 1 + x \\to 0^+) ; 1 - (-1) = 1 + 1 = 2 > 0 ; x \\to \\cRed{1^-} \\;(x < 1): \\quad 1 \\cAmber{- x} > x \\cAmber{- x} = 0 \\;(\\text{luego } 1 - x \\to 0^+) ; 1 + 1 = 2 > 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En ambos bordes el producto tiende a $0^+$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cRed{-1^+}} \\ln\\big((1 - x)(1 + x)\\big) = \\ln(2 \\cdot 0^+) = \\ln(0^+) = -\\infty \\qquad ; \\qquad \\lim_{x \\to \\cRed{1^-}} \\ln\\big((1 - x)(1 + x)\\big) = \\ln(0^+ \\cdot 2) = \\ln(0^+) = -\\infty',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.V. por derecha: } x = -1}} \\qquad \\boxed{\\cEmerald{\\text{A.V. por izquierda: } x = 1}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'A.V. unilaterales: x = -1 (por derecha) y x = 1 (por izquierda).',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Ramas al infinito: Asíntota Horizontal (A.H.) y Oblicua (A.O.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Como $\\Dom(f) = \\cAmber{(-1; 1)}$ es un intervalo acotado, la función no está definida para $|x| \\ge 1$, por lo que no existen las ramas $x \\to +\\infty$ ni $x \\to -\\infty$.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'amber',
+                  text: 'No existen A.H. ni A.O. (dominio acotado (-1; 1)).',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Asíntotas · Inciso g)',
+            lines: [
+              { color: 'emerald', text: 'A.V.: $x = -1$ (por derecha) y $x = 1$ (por izquierda).' },
+              { color: 'amber', text: 'A.H. y A.O.: no existen (dominio acotado $(-1; 1)$).' },
+            ],
+          },
+        },
+        {
+          letter: 'h',
+          title: 'f(x) = (4x³ - 1)/(2x² - 1)',
+          statementPrompt: 'Hallar las asíntotas lineales de $f(x) = \\frac{4x^3 - 1}{2x^2 - 1}$.',
+          colorLegend: [
+            { color: 'red', label: 'Raíces del denominador y A.V.' },
+            { color: 'blue', label: 'Rama $x \\to +\\infty$' },
+            { color: 'purple', label: 'Rama $x \\to -\\infty$' },
+            { color: 'teal', label: 'Cálculo de $m$ y $b$ de la A.O.' },
+            { color: 'emerald', label: 'Asíntotas confirmadas' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Planteo inicial y plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Cociente de grado $3$ sobre grado $2$:',
+                  items: [
+                    'Igualar $2x^2 - 1 = 0$ para hallar $\\Dom(f)$ y los candidatos a A.V.',
+                    'Evaluar los cuatro límites laterales con análisis cuidadoso de signos.',
+                    'Estudiar $x \\to \\pm\\infty$ para descartar A.H. y calcular la A.O. $y = mx + b$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Racionalización: $\\frac{1}{\\sqrt{2}} = \\frac{\\sqrt{2}}{2}$.',
+                    'Signo de $2x^2 - 1$: es positivo si $|x| > \\frac{\\sqrt{2}}{2}$ y negativo si $|x| < \\frac{\\sqrt{2}}{2}$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Dominio y Asíntotas Verticales (A.V.)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Dominio y raíces del denominador',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Buscamos los ceros del denominador $2x^2 - 1 = 0$: sumamos $\\cAmber{+1}$ en ambos miembros y luego dividimos ambos miembros por $\\cAmber{2}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '2x^2 - \\cancel{1} \\cAmber{+ \\cancel{1}} = 0 \\cAmber{+ 1} \\implies 2x^2 = 1 \\implies \\frac{\\cancel{2}x^2}{\\cancel{\\cAmber{2}}} = \\frac{1}{\\cAmber{2}} \\implies x^2 = \\frac{1}{2}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Aplicamos raíz cuadrada en ambos miembros ($\\sqrt{x^2} = |x|$) y racionalizamos multiplicando numerador y denominador por $\\cAmber{\\sqrt{2}}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\sqrt{x^2} = \\sqrt{\\frac{1}{2}} \\implies |x| = \\frac{1}{\\sqrt{2}} \\cdot \\frac{\\cAmber{\\sqrt{2}}}{\\cAmber{\\sqrt{2}}} = \\frac{\\sqrt{2}}{(\\sqrt{2})^2} = \\frac{\\sqrt{2}}{2} \\implies x = \\pm\\frac{\\sqrt{2}}{2}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Así $\\Dom(f) = \\R - \\left\\{-\\frac{\\sqrt{2}}{2};\\; \\frac{\\sqrt{2}}{2}\\right\\}$. Además factorizamos el denominador para leer fácilmente sus signos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '2x^2 - 1 = 2\\left(x^2 - \\frac{1}{2}\\right) = 2\\left(x - \\frac{\\sqrt{2}}{2}\\right)\\left(x + \\frac{\\sqrt{2}}{2}\\right)',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Laterales en x = √2/2',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Evaluamos el numerador en $x = \\frac{\\sqrt{2}}{2}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '4\\left(\\frac{\\sqrt{2}}{2}\\right)^3 - 1 = 4 \\cdot \\frac{2\\sqrt{2}}{8} - 1 = \\frac{\\cancel{8}\\sqrt{2}}{\\cancel{8}} - 1 = \\sqrt{2} - 1 > 0 \\quad (\\sqrt{2} \\approx 1{,}41 > 1)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En el denominador factorizado, evaluamos el factor que no se anula mientras $x - \\frac{\\sqrt{2}}{2} \\to 0^+$ por derecha y $0^-$ por izquierda:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\frac{\\sqrt{2}}{2} + \\frac{\\sqrt{2}}{2} = \\frac{2\\sqrt{2}}{2} = \\frac{\\cancel{2}\\sqrt{2}}{\\cancel{2}} = \\sqrt{2} > 0',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\left(\\cRed{\\frac{\\sqrt{2}}{2}}\\right)^+} f(x) = \\frac{\\sqrt{2} - 1}{2(0^+)(\\sqrt{2})} = \\frac{\\sqrt{2} - 1}{0^+} = +\\infty \\qquad ; \\qquad \\lim_{x \\to \\left(\\cRed{\\frac{\\sqrt{2}}{2}}\\right)^-} f(x) = \\frac{\\sqrt{2} - 1}{2(0^-)(\\sqrt{2})} = \\frac{\\sqrt{2} - 1}{0^-} = -\\infty',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.3 · Laterales en x = -√2/2 (¡atención al signo negativo!)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Evaluamos el numerador en $x = -\\frac{\\sqrt{2}}{2}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '4\\left(-\\frac{\\sqrt{2}}{2}\\right)^3 - 1 = 4 \\cdot \\left(-\\frac{2\\sqrt{2}}{8}\\right) - 1 = -\\frac{\\cancel{8}\\sqrt{2}}{\\cancel{8}} - 1 = -\\sqrt{2} - 1 < 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En el denominador factorizado, $x - \\frac{\\sqrt{2}}{2} \\to -\\frac{\\sqrt{2}}{2} - \\frac{\\sqrt{2}}{2} = -\\sqrt{2} < 0$, mientras que $x + \\frac{\\sqrt{2}}{2} \\to 0^+$ por derecha y $0^-$ por izquierda:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\left(\\cRed{-\\frac{\\sqrt{2}}{2}}\\right)^+} f(x) = \\frac{-\\sqrt{2} - 1}{2(-\\sqrt{2})(0^+)} = \\frac{-\\sqrt{2} - 1}{0^-} = +\\infty \\qquad ; \\qquad \\lim_{x \\to \\left(\\cRed{-\\frac{\\sqrt{2}}{2}}\\right)^-} f(x) = \\frac{-\\sqrt{2} - 1}{2(-\\sqrt{2})(0^-)} = \\frac{-\\sqrt{2} - 1}{0^+} = -\\infty',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.V.: } x = \\frac{\\sqrt{2}}{2}}} \\qquad \\boxed{\\cEmerald{\\text{A.V.: } x = -\\frac{\\sqrt{2}}{2}}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'A.V. bilaterales confirmadas: x = √2/2 y x = -√2/2.',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Ramas al infinito y Asíntota Horizontal (A.H.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Sacamos factor común $x^3$ arriba y $x^2$ abajo, y simplificamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f(x) = \\frac{x^3\\left(\\frac{4x^3}{x^3} - \\frac{1}{x^3}\\right)}{x^2\\left(\\frac{2x^2}{x^2} - \\frac{1}{x^2}\\right)} = \\frac{x^{\\cancel{3}}\\left(4 - \\frac{1}{x^3}\\right)}{\\cancel{x^2}\\left(2 - \\frac{1}{x^2}\\right)} = x \\cdot \\frac{4 - \\frac{1}{x^3}}{2 - \\frac{1}{x^2}}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cBlue{+\\infty}} f(x) = (\\cBlue{+\\infty}) \\cdot \\frac{4 - 0}{2 - 0} = (\\cBlue{+\\infty}) \\cdot \\frac{\\cancel{2}\\cdot 2}{\\cancel{2}\\cdot 1} = (\\cBlue{+\\infty}) \\cdot 2 = +\\infty',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cPurple{-\\infty}} f(x) = (\\cPurple{-\\infty}) \\cdot \\frac{4 - 0}{2 - 0} = (\\cPurple{-\\infty}) \\cdot \\frac{\\cancel{2}\\cdot 2}{\\cancel{2}\\cdot 1} = (\\cPurple{-\\infty}) \\cdot 2 = -\\infty',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'amber',
+                  text: 'No existe A.H. en ninguna rama (ambas tienden a infinito).',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Cálculo de Asíntota Oblicua (A.O.)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '3.1 · Pendiente m = lím f(x)/x',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Dividimos $f(x)$ por $x$ y sacamos factor común $x^3$ arriba y abajo:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{m} = \\lim_{x \\to \\pm\\infty} \\frac{\\frac{4x^3 - 1}{2x^2 - 1}}{x} = \\lim_{x \\to \\pm\\infty} \\frac{4x^3 - 1}{x(2x^2 - 1)} = \\lim_{x \\to \\pm\\infty} \\frac{4x^3 - 1}{2x^3 - x}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{m} = \\lim_{x \\to \\pm\\infty} \\frac{x^3\\left(\\frac{4x^3}{x^3} - \\frac{1}{x^3}\\right)}{x^3\\left(\\frac{2x^3}{x^3} - \\frac{x}{x^3}\\right)} = \\lim_{x \\to \\pm\\infty} \\frac{\\cancel{x^3}\\left(4 - \\frac{1}{x^3}\\right)}{\\cancel{x^3}\\left(2 - \\frac{\\cancel{x}}{x^{\\cancel{3}}}\\right)} = \\lim_{x \\to \\pm\\infty} \\frac{4 - \\frac{1}{x^3}}{2 - \\frac{1}{x^2}} = \\frac{4 - 0}{2 - 0} = \\frac{\\cancel{2}\\cdot 2}{\\cancel{2}\\cdot 1} = \\cTeal{2}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '3.2 · Ordenada al origen b = lím [f(x) - 2x]',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Restamos $2x$ sacando denominador común $2x^2 - 1$ y simplificamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{b} = \\lim_{x \\to \\pm\\infty} \\left(\\frac{4x^3 - 1}{2x^2 - 1} - 2x\\right) = \\lim_{x \\to \\pm\\infty} \\left(\\frac{4x^3 - 1}{2x^2 - 1} - \\frac{2x(2x^2 - 1)}{2x^2 - 1}\\right) = \\lim_{x \\to \\pm\\infty} \\frac{4x^3 - 1 - \\big(4x^3 - 2x\\big)}{2x^2 - 1}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{b} = \\lim_{x \\to \\pm\\infty} \\frac{\\cancel{4x^3} - 1 \\cancel{- 4x^3} + 2x}{2x^2 - 1} = \\lim_{x \\to \\pm\\infty} \\frac{2x - 1}{2x^2 - 1}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sacamos factor común $x^2$ arriba y abajo para calcular el límite:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{b} = \\lim_{x \\to \\pm\\infty} \\frac{x^2\\left(\\frac{2x}{x^2} - \\frac{1}{x^2}\\right)}{x^2\\left(\\frac{2x^2}{x^2} - \\frac{1}{x^2}\\right)} = \\lim_{x \\to \\pm\\infty} \\frac{\\cancel{x^2}\\left(\\frac{2\\cancel{x}}{x^{\\cancel{2}}} - \\frac{1}{x^2}\\right)}{\\cancel{x^2}\\left(2 - \\frac{1}{x^2}\\right)} = \\lim_{x \\to \\pm\\infty} \\frac{\\frac{2}{x} - \\frac{1}{x^2}}{2 - \\frac{1}{x^2}} = \\frac{0 - 0}{2 - 0} = \\frac{0}{2} = \\cTeal{0}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.O.: } y = 2x}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'A.O. confirmada (ambas ramas): y = 2x.',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Asíntotas · Inciso h)',
+            lines: [
+              { color: 'red', text: 'A.V.: $x = \\frac{\\sqrt{2}}{2}$ y $x = -\\frac{\\sqrt{2}}{2}$ (bilaterales).' },
+              { color: 'amber', text: 'A.H.: no existe.' },
+              { color: 'emerald', text: 'A.O.: $y = 2x$ (para $x \\to +\\infty$ y $x \\to -\\infty$).' },
+            ],
+          },
+        },
+        {
+          letter: 'i',
+          title: 'f(x) = (3⁻ˣ + 2)/(3⁻ˣ - 2)',
+          statementPrompt: 'Hallar las asíntotas lineales de $f(x) = \\frac{3^{-x} + 2}{3^{-x} - 2}$.',
+          colorLegend: [
+            { color: 'red', label: 'Raíz del denominador y A.V.' },
+            { color: 'blue', label: 'Rama $x \\to +\\infty$ ($3^{-x} \\to 0$)' },
+            { color: 'purple', label: 'Rama $x \\to -\\infty$ ($3^{-x} \\to +\\infty$)' },
+            { color: 'emerald', label: 'Asíntotas confirmadas' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Planteo inicial y plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Estudiamos esta función racional en la variable exponencial $3^{-x}$:',
+                  items: [
+                    'Resolver $3^{-x} - 2 = 0$ con logaritmos para hallar $\\Dom(f)$ y el candidato a A.V.',
+                    'Evaluar los laterales en $x_0 = -\\frac{\\ln 2}{\\ln 3}$ usando que $3^{-x}$ es estrictamente decreciente.',
+                    'Calcular las ramas $x \\to +\\infty$ y $x \\to -\\infty$ por separado para detectar las dos A.H. distintas.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Si $a^u = b$ (con $a > 0$, $a \\ne 1$, $b > 0$), entonces $u = \\log_a b$, que equivale a $u = \\frac{\\ln b}{\\ln a}$.',
+                    'Como $3^{-x} = \\left(\\frac{1}{3}\\right)^x$ tiene base $\\frac{1}{3} < 1$, es estrictamente decreciente: si $x > x_0$ entonces $3^{-x} < 3^{-x_0}$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Dominio y Asíntota Vertical (A.V.)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Dominio y candidato a A.V.',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Igualamos el denominador a cero: sumamos $\\cAmber{+2}$ en ambos miembros, aplicamos $\\ln(\\cdot)$ en ambos miembros usando $\\ln(3^{-x}) = -x \\cdot \\ln 3$, y dividimos ambos miembros por $\\cAmber{-\\ln 3}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '3^{-x} - \\cancel{2} \\cAmber{+ \\cancel{2}} = 0 \\cAmber{+ 2} \\implies 3^{-x} = 2 \\implies \\ln(3^{-x}) = \\ln 2 \\implies -x \\cdot \\ln 3 = \\ln 2',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\frac{\\cancel{(-\\ln 3)}\\cdot x}{\\cancel{\\cAmber{-\\ln 3}}} = \\frac{\\ln 2}{\\cAmber{-\\ln 3}} \\implies \\cRed{x_0 = -\\frac{\\ln 2}{\\ln 3}}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Así $\\Dom(f) = \\R - \\left\\{-\\frac{\\ln 2}{\\ln 3}\\right\\}$. En $x_0$, $3^{-x_0} = 2$, luego el numerador vale $2 + 2 = 4 > 0$.',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Signo de los laterales en x₀',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $3^{-x} = \\left(\\frac{1}{3}\\right)^x$ decrece al aumentar $x$: a la derecha ($x > x_0$) cumple $3^{-x} < 3^{-x_0} = 2$, y restando $\\cAmber{-2}$ en ambos miembros resulta $3^{-x} \\cAmber{- 2} < 2 \\cAmber{- 2} = 0$ ($\\to 0^-$). A la izquierda ($x < x_0$) cumple $3^{-x} > 2$, y restando $\\cAmber{-2}$ en ambos miembros resulta $3^{-x} \\cAmber{- 2} > 0$ ($\\to 0^+$):',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cRed{x_0^+}} f(x) = \\frac{4}{0^-} = -\\infty \\qquad ; \\qquad \\lim_{x \\to \\cRed{x_0^-}} f(x) = \\frac{4}{0^+} = +\\infty',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.V.: } x = -\\frac{\\ln 2}{\\ln 3}}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'A.V. bilateral confirmada: x = -ln(2)/ln(3).',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Ramas al infinito y Asíntotas Horizontales (A.H.)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Rama derecha (x → +∞)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Cuando $\\cBlue{x \\to +\\infty}$, el exponente $-x \\to -\\infty$ y la exponencial se anula:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cBlue{+\\infty}} 3^{-x} = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{1}{3^x} = \\frac{1}{+\\infty} = 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sustituimos en $f(x)$ y simplificamos el $2$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cBlue{+\\infty}} \\frac{3^{-x} + 2}{3^{-x} - 2} = \\frac{0 + 2}{0 - 2} = \\frac{2}{-2} = -\\frac{\\cancel{2}}{\\cancel{2}} = \\cBlue{-1} \\implies \\boxed{\\cEmerald{\\text{A.H. derecha: } y = -1}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Rama izquierda (x → -∞)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Cuando $\\cPurple{x \\to -\\infty}$, $-x \\to +\\infty$ y $3^{-x} \\to +\\infty$ ($\\frac{\\infty}{\\infty}$); sacamos factor común $3^{-x}$ arriba y abajo:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cPurple{-\\infty}} \\frac{3^{-x} + 2}{3^{-x} - 2} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{3^{-x}\\left(\\frac{3^{-x}}{3^{-x}} + \\frac{2}{3^{-x}}\\right)}{3^{-x}\\left(\\frac{3^{-x}}{3^{-x}} - \\frac{2}{3^{-x}}\\right)} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{\\cancel{3^{-x}}(1 + 2 \\cdot 3^x)}{\\cancel{3^{-x}}(1 - 2 \\cdot 3^x)} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{1 + 2 \\cdot 3^x}{1 - 2 \\cdot 3^x}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $x \\to -\\infty$, la potencia $3^x$ tiende a $0$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cPurple{-\\infty}} 3^x = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{1}{3^{-x}} = \\frac{1}{+\\infty} = 0',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cPurple{-\\infty}} \\frac{1 + 2 \\cdot 3^x}{1 - 2 \\cdot 3^x} = \\frac{1 + 2 \\cdot 0}{1 - 2 \\cdot 0} = \\frac{1}{1} = \\cPurple{1} \\implies \\boxed{\\cEmerald{\\text{A.H. izquierda: } y = 1}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Dos A.H. distintas: y = -1 (para x → +∞) e y = 1 (para x → -∞).',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Asíntota Oblicua (A.O.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Como ambas ramas tienen su propia asíntota horizontal, ninguna rama admite asíntota oblicua.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'amber',
+                  text: 'No existe A.O. (ambas ramas poseen A.H.).',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Asíntotas · Inciso i)',
+            lines: [
+              { color: 'red', text: 'A.V.: $x = -\\frac{\\ln 2}{\\ln 3}$ (bilateral).' },
+              { color: 'blue', text: 'A.H. derecha ($x \\to +\\infty$): $y = -1$.' },
+              { color: 'purple', text: 'A.H. izquierda ($x \\to -\\infty$): $y = 1$.' },
+              { color: 'amber', text: 'A.O.: no existe.' },
+            ],
+          },
+        },
+        {
+          letter: 'j',
+          title: 'f(x) = (9 - x²)/[x(|x| - 3)]',
+          statementPrompt: 'Hallar las asíntotas lineales de $f(x) = \\frac{9 - x^2}{x(|x| - 3)}$.',
+          colorLegend: [
+            { color: 'red', label: 'Candidatos a A.V. ($0, 3, -3$) y factor cancelado' },
+            { color: 'blue', label: 'Tramo $x > 0$ ($|x| = x$)' },
+            { color: 'purple', label: 'Tramo $x < 0$ ($|x| = -x$)' },
+            { color: 'amber', label: 'Falsa A.V. (huecos en $x = \\pm 3$)' },
+            { color: 'emerald', label: 'Asíntotas confirmadas' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Planteo inicial y plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Aquí aparecen tres ceros en el denominador y un valor absoluto $|x|$:',
+                  items: [
+                    'Hallar $\\Dom(f)$ y listar los tres candidatos a A.V. ($x = 0, 3, -3$).',
+                    'Reescribir $f(x)$ sin valor absoluto en dos tramos ($x > 0$ y $x < 0$) y factorizar $9 - x^2 = (3 - x)(3 + x)$.',
+                    'Evaluar los límites en $3$, $-3$ y $0$ para distinguir huecos de la verdadera A.V.',
+                    'Evaluar cada tramo en su rama al infinito ($+\\infty$ y $-\\infty$).',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Definición de módulo: $|x| = x$ si $x > 0$ y $|x| = -x$ si $x < 0$.',
+                    'No todo cero del denominador es A.V.: si el límite resulta finito, el punto es un hueco (discontinuidad evitable), no una asíntota.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Dominio, tramos y análisis de candidatos a A.V.',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Dominio, descomposición de 9 - x² y tramos',
+                },
+                {
+                  kind: 'prose',
+                  text: 'El denominador exige $x \\ne 0$ y $|x| - 3 \\ne 0$. Sumamos $\\cAmber{+3}$ en ambos miembros de la segunda condición:',
+                },
+                {
+                  kind: 'math',
+                  katex: '|x| - \\cancel{3} \\cAmber{+ \\cancel{3}} \\ne 0 \\cAmber{+ 3} \\implies |x| \\ne 3 \\iff x \\ne 3 \\;\\text{ y }\\; x \\ne -3 \\implies \\Dom(f) = \\R - \\{-3;\\; 0;\\; 3\\}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Factorizamos $9 - x^2 = (3 - x)(3 + x)$ y abrimos $|x|$ según el signo de $x$. Para $\\cBlue{x > 0}$ ($|x| = x$), sacamos $-1$ de factor común en el numerador y simplificamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\text{Si } \\cBlue{x > 0} \\;(x \\ne 3):\\; f(x) = \\frac{(3 - x)(3 + x)}{x(x - 3)} = \\frac{-\\cRed{(\\cancel{x - 3})}(x + 3)}{x\\cRed{(\\cancel{x - 3})}} = \\cBlue{-\\frac{x + 3}{x}}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Para $\\cPurple{x < 0}$ ($|x| = -x$), sacamos $-1$ de factor común en el denominador, simplificamos $(x + 3)$ y distribuimos el signo menos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\text{Si } \\cPurple{x < 0} \\;(x \\ne -3):\\; f(x) = \\frac{(3 - x)(3 + x)}{x(-x - 3)} = \\frac{(3 - x)\\cRed{(\\cancel{x + 3})}}{-x\\cRed{(\\cancel{x + 3})}} = -\\frac{3 - x}{x} = \\frac{-(3 - x)}{x} = \\frac{-3 + x}{x} = \\cPurple{\\frac{x - 3}{x}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Evaluación de x = 3 y x = -3 (¡no son A.V.!)',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to 3} f(x) = \\lim_{x \\to 3} \\left(\\cBlue{-\\frac{x + 3}{x}}\\right) = -\\frac{3 + 3}{3} = -\\frac{6}{3} = -\\frac{\\cancel{3}\\cdot 2}{\\cancel{3}\\cdot 1} = \\cAmber{-2} \\qquad ; \\qquad \\lim_{x \\to -3} f(x) = \\lim_{x \\to -3} \\left(\\cPurple{\\frac{x - 3}{x}}\\right) = \\frac{-3 - 3}{-3} = \\frac{-6}{-3} = \\frac{\\cancel{-3}\\cdot 2}{\\cancel{-3}\\cdot 1} = \\cAmber{2}',
+                },
+                {
+                  kind: 'callout',
+                  title: 'Trampa típica de parcial: x = ±3 no son asíntotas',
+                  text: 'Tanto en $x = 3$ como en $x = -3$, los factores $(x - 3)$ y $(x + 3)$ se cancelan y los límites son **finitos** ($-2$ y $2$). Son huecos, no asíntotas verticales.',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.3 · Evaluación de los laterales en x = 0',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cRed{0^+}} \\left(\\cBlue{-\\frac{x + 3}{x}}\\right) = -\\frac{0 + 3}{0^+} = \\frac{-3}{0^+} = -\\infty \\qquad ; \\qquad \\lim_{x \\to \\cRed{0^-}} \\left(\\cPurple{\\frac{x - 3}{x}}\\right) = \\frac{0 - 3}{0^-} = \\frac{-3}{0^-} = +\\infty',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.V.: } x = 0}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Única A.V. confirmada: x = 0 (x = ±3 son huecos).',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Ramas al infinito y Asíntotas Horizontales (A.H.)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Rama derecha (x → +∞, tramo x > 0)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Separamos el cociente término a término y calculamos el límite:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cBlue{+\\infty}} \\left(\\cBlue{-\\frac{x + 3}{x}}\\right) = \\lim_{x \\to \\cBlue{+\\infty}} \\left[-\\left(\\frac{\\cancel{x}}{\\cancel{x}} + \\frac{3}{x}\\right)\\right] = \\lim_{x \\to \\cBlue{+\\infty}} \\left(-1 - \\frac{3}{x}\\right) = -1 - 0 = \\cBlue{-1} \\implies \\boxed{\\cEmerald{\\text{A.H. derecha: } y = -1}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Rama izquierda (x → -∞, tramo x < 0)',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cPurple{-\\infty}} \\left(\\cPurple{\\frac{x - 3}{x}}\\right) = \\lim_{x \\to \\cPurple{-\\infty}} \\left(\\frac{\\cancel{x}}{\\cancel{x}} - \\frac{3}{x}\\right) = \\lim_{x \\to \\cPurple{-\\infty}} \\left(1 - \\frac{3}{x}\\right) = 1 - 0 = \\cPurple{1} \\implies \\boxed{\\cEmerald{\\text{A.H. izquierda: } y = 1}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Dos A.H. distintas: y = -1 (para x → +∞) e y = 1 (para x → -∞).',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Asíntota Oblicua (A.O.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Como existen A.H. en ambas ramas ($+\\infty$ y $-\\infty$), no existe asíntota oblicua.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'amber',
+                  text: 'No existe A.O. (ambas ramas tienen A.H.).',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Asíntotas · Inciso j)',
+            lines: [
+              { color: 'red', text: 'A.V.: $x = 0$ (en $x = \\pm 3$ hay límites finitos $-2$ y $2$, no son A.V.).' },
+              { color: 'blue', text: 'A.H. derecha ($x \\to +\\infty$): $y = -1$.' },
+              { color: 'purple', text: 'A.H. izquierda ($x \\to -\\infty$): $y = 1$.' },
+              { color: 'amber', text: 'A.O.: no existe.' },
+            ],
+          },
+        },
+        {
+          letter: 'k',
+          title: 'f(x) = |x|/(x² - 1)',
+          statementPrompt: 'Hallar las asíntotas lineales de $f(x) = \\frac{|x|}{x^2 - 1}$.',
+          colorLegend: [
+            { color: 'red', label: 'Raíces del denominador y A.V.' },
+            { color: 'blue', label: 'Rama $x \\to +\\infty$ ($|x| = x$)' },
+            { color: 'purple', label: 'Rama $x \\to -\\infty$ ($|x| = -x$)' },
+            { color: 'emerald', label: 'Asíntotas confirmadas' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Planteo inicial y plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Estudiamos esta función par con módulo en el numerador:',
+                  items: [
+                    'Factorizar $x^2 - 1$ para obtener $\\Dom(f)$ y los dos candidatos a A.V.',
+                    'Evaluar los cuatro laterales en $x = 1$ y $x = -1$ con análisis de signos.',
+                    'Separar $x \\to +\\infty$ ($|x| = x$) y $x \\to -\\infty$ ($|x| = -x$) sacando factor común $x^2$ en el denominador.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'En $x = \\pm 1$, el numerador $|\\pm 1| = 1 > 0$ nunca se anula.',
+                    'Al dividir numerador de grado $1$ por denominador de grado $2$, el límite en $\\pm\\infty$ da $0$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Dominio y Asíntotas Verticales (A.V.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Factorizamos $x^2 - 1 = \\cRed{(x - 1)(x + 1)} \\ne 0$, de donde $x - 1 \\ne 0$ y $x + 1 \\ne 0$. Sumamos $\\cAmber{+1}$ en la primera y restamos $\\cAmber{-1}$ en la segunda:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x - \\cancel{1} \\cAmber{+ \\cancel{1}} \\ne 0 \\cAmber{+ 1} \\implies x \\ne 1 \\qquad ; \\qquad x + \\cancel{1} \\cAmber{- \\cancel{1}} \\ne 0 \\cAmber{- 1} \\implies x \\ne -1 \\implies \\Dom(f) = \\R - \\{-1; 1\\}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'El numerador vale $|1| = 1 > 0$ en $x = 1$ y $|-1| = 1 > 0$ en $x = -1$. Analizamos el signo de cada factor del denominador en los cuatro laterales:',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Laterales en x = 1',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to 1^+} \\frac{|x|}{\\cRed{(x - 1)(x + 1)}} = \\frac{1}{(0^+)(2)} = \\frac{1}{0^+} = +\\infty \\qquad ; \\qquad \\lim_{x \\to 1^-} \\frac{|x|}{\\cRed{(x - 1)(x + 1)}} = \\frac{1}{(0^-)(2)} = \\frac{1}{0^-} = -\\infty',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Laterales en x = -1',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to -1^+} \\frac{|x|}{\\cRed{(x - 1)(x + 1)}} = \\frac{1}{(-2)(0^+)} = \\frac{1}{0^-} = -\\infty \\qquad ; \\qquad \\lim_{x \\to -1^-} \\frac{|x|}{\\cRed{(x - 1)(x + 1)}} = \\frac{1}{(-2)(0^-)} = \\frac{1}{0^+} = +\\infty',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.V.: } x = 1}} \\qquad \\boxed{\\cEmerald{\\text{A.V.: } x = -1}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'A.V. bilaterales confirmadas: x = 1 y x = -1.',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Ramas al infinito y Asíntota Horizontal (A.H.)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Rama derecha (x → +∞, con |x| = x)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $x > 0$, reemplazamos $|x| = \\cBlue{x}$, sacamos factor común $x^2$ arriba y abajo y simplificamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cBlue{+\\infty}} \\frac{\\cBlue{x}}{x^2 - 1} = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{x^2\\left(\\frac{\\cBlue{x}}{x^2}\\right)}{x^2\\left(\\frac{x^2}{x^2} - \\frac{1}{x^2}\\right)} = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{\\cancel{x^2}\\left(\\frac{\\cancel{x}}{x^{\\cancel{2}}}\\right)}{\\cancel{x^2}\\left(1 - \\frac{1}{x^2}\\right)} = \\lim_{x \\to \\cBlue{+\\infty}} \\frac{\\frac{1}{x}}{1 - \\frac{1}{x^2}} = \\frac{0}{1 - 0} = \\frac{0}{1} = \\cBlue{0}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Rama izquierda (x → -∞, con |x| = -x)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $x < 0$, reemplazamos $|x| = \\cPurple{-x}$ y sacamos factor común $x^2$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cPurple{-\\infty}} \\frac{\\cPurple{-x}}{x^2 - 1} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{x^2\\left(\\frac{\\cPurple{-x}}{x^2}\\right)}{x^2\\left(\\frac{x^2}{x^2} - \\frac{1}{x^2}\\right)} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{\\cancel{x^2}\\left(-\\frac{\\cancel{x}}{x^{\\cancel{2}}}\\right)}{\\cancel{x^2}\\left(1 - \\frac{1}{x^2}\\right)} = \\lim_{x \\to \\cPurple{-\\infty}} \\frac{-\\frac{1}{x}}{1 - \\frac{1}{x^2}} = \\frac{0}{1 - 0} = \\frac{0}{1} = \\cPurple{0}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.H.: } y = 0}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'A.H. bilateral confirmada: y = 0.',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Asíntota Oblicua (A.O.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Como ambas ramas convergen a la A.H. $y = 0$, no existe asíntota oblicua.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'amber',
+                  text: 'No existe A.O. (incompatible con la A.H. y = 0).',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Asíntotas · Inciso k)',
+            lines: [
+              { color: 'red', text: 'A.V.: $x = 1$ y $x = -1$ (bilaterales).' },
+              { color: 'emerald', text: 'A.H.: $y = 0$ (en $x \\to +\\infty$ y $x \\to -\\infty$).' },
+              { color: 'amber', text: 'A.O.: no existe.' },
+            ],
+          },
+        },
+        {
+          letter: 'l',
+          title: 'f(x) = 2 / ln(x + 3)',
+          statementPrompt: 'Hallar las asíntotas lineales de $f(x) = \\frac{2}{\\ln(x + 3)}$.',
+          colorLegend: [
+            { color: 'red', label: 'Candidato A.V. $x = -2$ (donde $\\ln = 0$)' },
+            { color: 'amber', label: 'Borde $x = -3^+$ (no es A.V.) y dominio sin $-\\infty$' },
+            { color: 'blue', label: 'Única rama infinita ($x \\to +\\infty$)' },
+            { color: 'emerald', label: 'Asíntotas confirmadas' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Planteo inicial y plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Estudiamos esta función con logaritmo en el denominador:',
+                  items: [
+                    'Imponer simultáneamente argumento positivo ($x + 3 > 0$) y denominador no nulo ($\\ln(x + 3) \\ne 0$) para hallar $\\Dom(f)$.',
+                    'Evaluar los candidatos a A.V.: el borde abierto $-3^+$ y el cero del denominador $x = -2$.',
+                    'Evaluar únicamente la rama $x \\to +\\infty$ (explicando por qué no existe rama $x \\to -\\infty$).',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    '$\\ln(u) = 0$ si y solo si $u = 1$.',
+                    '$\\lim_{u \\to 0^+} \\ln(u) = -\\infty$, $\\lim_{u \\to 1^+} \\ln(u) = 0^+$, $\\lim_{u \\to 1^-} \\ln(u) = 0^-$, $\\lim_{u \\to +\\infty} \\ln(u) = +\\infty$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Dominio y estudio de Asíntota Vertical (A.V.)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Dominio',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Imponemos argumento positivo ($x + 3 > 0$) y denominador no nulo ($\\ln(x + 3) \\ne 0$). En la primera restamos $\\cAmber{-3}$ en ambos miembros; en la segunda aplicamos $e^{(\\cdot)}$ en ambos miembros (usando $e^{\\ln(u)} = u$ y $e^0 = 1$) y luego restamos $\\cAmber{-3}$ en ambos miembros:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x + \\cancel{3} \\cAmber{- \\cancel{3}} > 0 \\cAmber{- 3} \\implies x > -3',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\ln(x + 3) \\ne 0 \\implies e^{\\ln(x + 3)} \\ne e^0 \\implies x + 3 \\ne 1 \\implies x + \\cancel{3} \\cAmber{- \\cancel{3}} \\ne 1 \\cAmber{- 3} \\implies x \\ne -2',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\implies \\Dom(f) = (-3; -2) \\cup (-2; +\\infty)',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Análisis del borde x = -3⁺ (¡no es A.V.!)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Cuando $\\cAmber{x \\to -3^+}$ ($x > -3$), sumamos $\\cAmber{+3}$ en ambos miembros: $x \\cAmber{+ 3} > -3 \\cAmber{+ 3} = 0$, luego $x + 3 \\to 0^+$ y $\\ln(x + 3) \\to -\\infty$ en el denominador:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cAmber{-3^+}} \\frac{2}{\\ln(x + 3)} = \\frac{2}{-\\infty} = 0 \\quad (\\text{límite finito } \\implies \\text{no hay A.V. en } x = -3)',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.3 · Laterales en x = -2',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sumamos $\\cAmber{+3}$ en ambos miembros de $x > -2$ (derecha) y de $x < -2$ (izquierda) para ver cómo tiende el denominador:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x > -2 \\implies x \\cAmber{+ 3} > -2 \\cAmber{+ 3} = 1 \\implies x + 3 \\to 1^+ \\implies \\ln(x + 3) \\to 0^+ ; x < -2 \\implies x \\cAmber{+ 3} < -2 \\cAmber{+ 3} = 1 \\implies x + 3 \\to 1^- \\implies \\ln(x + 3) \\to 0^-',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cRed{-2^+}} \\frac{2}{\\ln(x + 3)} = \\frac{2}{0^+} = +\\infty \\qquad ; \\qquad \\lim_{x \\to \\cRed{-2^-}} \\frac{2}{\\ln(x + 3)} = \\frac{2}{0^-} = -\\infty',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\text{A.V.: } x = -2}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Única A.V. confirmada: x = -2 (en x = -3⁺ el límite es 0).',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Rama hacia +∞ y Asíntota Horizontal (A.H.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Como $\\Dom(f) \\subseteq (-3; +\\infty)$, **no existe la rama $x \\to -\\infty$**. Solo analizamos $\\cBlue{x \\to +\\infty}$, donde $x + 3 \\to +\\infty$ y $\\ln(x + 3) \\to +\\infty$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cBlue{+\\infty}} \\frac{2}{\\ln(x + 3)} = \\frac{2}{+\\infty} = \\cBlue{0} \\implies \\boxed{\\cEmerald{\\text{A.H. hacia derecha: } y = 0}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'A.H. unilateral hacia +∞ confirmada: y = 0.',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Asíntota Oblicua (A.O.)',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Hacia $+\\infty$ ya existe la A.H. $y = 0$, y hacia $-\\infty$ la función no está definida. Por lo tanto no existe A.O.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'amber',
+                  text: 'No existe A.O. (hay A.H. hacia +∞ y no existe dominio hacia -∞).',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Asíntotas · Inciso l)',
+            lines: [
+              { color: 'red', text: 'A.V.: $x = -2$ (bilateral; en $x = -3^+$ el límite es $0$).' },
+              { color: 'emerald', text: 'A.H. hacia $+\\infty$: $y = 0$ (sin rama hacia $-\\infty$).' },
+              { color: 'amber', text: 'A.O.: no existe.' },
+            ],
+          },
+        },
+      ],
+      globalFinalAnswer: {
+        title: 'Resumen general de asíntotas · Problema 1 (incisos a–l)',
+        lines: [
+          { color: 'emerald', text: 'a) A.V.: $x = -2$; A.O.: $y = x$. | b) A.H.: $y = 1$. | c) A.V.: $x = 1$ (der.), $x = -1$ (izq.); A.O.: $y = x$ ($+\\infty$), $y = -x$ ($-\\infty$).' },
+          { color: 'blue', text: 'd) A.V.: $x = \\pm 1$; A.H.: $y = 1$. | e) A.H.: $y = -\\frac{2}{3}$. | f) A.V.: $x = -1$ (der.); A.H.: $y = 1$.' },
+          { color: 'purple', text: 'g) A.V.: $x = -1$ (der.), $x = 1$ (izq.). | h) A.V.: $x = \\pm\\frac{\\sqrt{2}}{2}$; A.O.: $y = 2x$. | i) A.V.: $x = -\\frac{\\ln 2}{\\ln 3}$; A.H.: $y = -1$ ($+\\infty$), $y = 1$ ($-\\infty$).' },
+          { color: 'teal', text: 'j) A.V.: $x = 0$; A.H.: $y = -1$ ($+\\infty$), $y = 1$ ($-\\infty$). | k) A.V.: $x = \\pm 1$; A.H.: $y = 0$. | l) A.V.: $x = -2$; A.H. ($+\\infty$): $y = 0$.' },
+        ],
+      },
+    },
     finalAnswer: {
       text: 'a) AV x=-2, AO y=x; b) AH y=1; c) AV x=1(der), x=-1(izq), AO y=x(der), y=-x(izq); d) AV x=±1, AH y=1; e) AH y=-2/3; f) AV x=-1(der), AH y=1; g) AV x=±1(unilat); h) AV x=±√2/2, AO y=2x; i) AV x=-ln2/ln3, AH y=-1(der), y=1(izq); j) AV x=0, AH y=-1(der), y=1(izq); k) AV x=±1, AH y=0; l) AV x=-2, AH y=0(der).',
       katex:

@@ -22,6 +22,48 @@
   padding: 0.5rem 0;
 }
 
+.am1-c-blue,
+.am1-c-purple,
+.am1-c-teal,
+.am1-c-red,
+.am1-c-amber,
+.am1-c-emerald {
+  font-weight: 700;
+}
+
+.am1-c-blue { color: #004be0; }
+.dark .am1-c-blue { color: #47b8ff; }
+.am1-c-purple { color: #6818e6; }
+.dark .am1-c-purple { color: #d799ff; }
+.am1-c-teal { color: #056e68; }
+.dark .am1-c-teal { color: #1ff2d6; }
+.am1-c-red { color: #cc0f0f; }
+.dark .am1-c-red { color: #ff5c5c; }
+.am1-c-amber { color: #b84200; }
+.dark .am1-c-amber { color: #ffc82c; }
+.am1-c-emerald { color: #036e49; }
+.dark .am1-c-emerald { color: #29f094; }
+
+.am1-c-blue .mord, .am1-c-blue .mbin, .am1-c-blue .mrel,
+.am1-c-purple .mord, .am1-c-purple .mbin, .am1-c-purple .mrel,
+.am1-c-teal .mord, .am1-c-teal .mbin, .am1-c-teal .mrel,
+.am1-c-red .mord, .am1-c-red .mbin, .am1-c-red .mrel,
+.am1-c-amber .mord, .am1-c-amber .mbin, .am1-c-amber .mrel,
+.am1-c-emerald .mord, .am1-c-emerald .mbin, .am1-c-emerald .mrel {
+  font-weight: 600;
+}
+
+/* High-contrast inline LaTeX ink (no box) to separate exercise math from prose */
+.sp-math-inline {
+  margin: 0 0.1rem;
+  color: #062c80;
+  font-weight: 650;
+}
+
+.dark .sp-math-inline {
+  color: #e6f2ff;
+}
+
 /* Glassmorphism utilities */
 .glass-panel {
   background: rgba(255, 255, 255, 0.88);

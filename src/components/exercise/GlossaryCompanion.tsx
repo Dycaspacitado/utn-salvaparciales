@@ -214,8 +214,7 @@ export const GlossaryCompanion: React.FC<GlossaryCompanionProps> = ({
                       </div>
 
                       <span
-                        className="px-2 py-0.5 rounded-md text-xs font-mono font-extrabold bg-slate-100 dark:bg-[#2c2a27] border border-slate-200 dark:border-[#373432] max-w-full overflow-x-auto shrink-0"
-                        style={{ color: colorConfig.hex }}
+                        className={`px-2 py-0.5 rounded-md text-xs font-mono font-extrabold bg-slate-100 dark:bg-[#2c2a27] border border-slate-200 dark:border-[#373432] max-w-full overflow-x-auto overflow-y-hidden shrink-0 ${colorConfig.textClass}`}
                       >
                         {typeof item.value === 'string' &&
                         (item.value.includes('\\') || item.value.includes('^')) ? (

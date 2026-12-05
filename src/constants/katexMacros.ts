@@ -20,4 +20,10 @@ export const KATEX_MACROS: Record<string, string> = {
   '\\N': '\\mathbb{N}',
   '\\Z': '\\mathbb{Z}',
   '\\Q': '\\mathbb{Q}',
+  '\\cBlue': '\\htmlClass{am1-c-blue}{#1}',
+  '\\cPurple': '\\htmlClass{am1-c-purple}{#1}',
+  '\\cTeal': '\\htmlClass{am1-c-teal}{#1}',
+  '\\cRed': '\\htmlClass{am1-c-red}{#1}',
+  '\\cAmber': '\\htmlClass{am1-c-amber}{#1}',
+  '\\cEmerald': '\\htmlClass{am1-c-emerald}{#1}',
 };

@@ -65,10 +65,11 @@ function renderMathTokens(
     // Inline math $...$
     if (token.startsWith('$') && token.endsWith('$') && token.length >= 2) {
       const math = token.slice(1, -1).trim();
+      const spacingClass = inlineMathClassName.includes('sp-math-inline') ? 'align-baseline' : 'inline-block mx-0.5 align-baseline';
       return (
         <span
           key={`${keyPrefix}-m-${idx}`}
-          className={`inline-block mx-0.5 align-baseline ${inlineMathClassName}`}
+          className={`${spacingClass} ${inlineMathClassName}`}
         >
           <KaTeXMath math={math} />
         </span>
@@ -78,6 +79,7 @@ function renderMathTokens(
     // Texto plano: formatea Δt y variables físicas con subíndice en KaTeX limpio
     if (AUTO_MATH_TEST.test(token)) {
       const subTokens = token.split(AUTO_MATH_REGEX);
+      const spacingClass = inlineMathClassName.includes('sp-math-inline') ? 'align-baseline' : 'inline-block mx-0.5 align-baseline';
       return (
         <React.Fragment key={`${keyPrefix}-a-${idx}`}>
           {subTokens.map((sub, sIdx) => {
@@ -86,7 +88,7 @@ function renderMathTokens(
               return (
                 <span
                   key={`${keyPrefix}-a-${idx}-${sIdx}`}
-                  className={`inline-block mx-0.5 align-baseline ${inlineMathClassName}`}
+                  className={`${spacingClass} ${inlineMathClassName}`}
                 >
                   <KaTeXMath math={tokenSubscriptToKatex(sub)} />
                 </span>
@@ -113,7 +115,7 @@ function renderMathTokens(
 export const FormattedMathText: React.FC<FormattedMathTextProps> = ({
   text,
   className = '',
-  inlineMathClassName = 'text-[#0066cc] dark:text-amber-400 font-semibold',
+  inlineMathClassName = 'sp-math-inline',
 }) => {
   const renderedElements = useMemo(() => {
     if (!text) return null;

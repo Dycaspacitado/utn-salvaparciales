@@ -148,6 +148,252 @@ export const AM1_TP4_1_S1_EXERCISES: Exercise[] = [
       text: 'La razón media de cambio es Δy/Δx = 3.',
       katex: '\\frac{\\Delta y}{\\Delta x} = 3',
     },
+    linearResolution: {
+      subtitle: 'Cálculo del cociente incremental y su significado geométrico',
+      incisos: [
+        {
+          letter: '',
+          title: 'Razón media de cambio de y = 5x³ − 2x + 3 entre x = 1 y x = −1',
+          colorLegend: [
+            { color: 'blue', label: 'Valor inicial de la variable: $x_1 = 1$' },
+            { color: 'red', label: 'Valor final de la variable: $x_2 = -1$' },
+            { color: 'purple', label: 'Imagen en el punto inicial: $f(x_1)$' },
+            { color: 'teal', label: 'Imagen en el punto final: $f(x_2)$' },
+            { color: 'amber', label: 'Operación auxiliar de despeje o comprobación' },
+            { color: 'emerald', label: 'Razón media de cambio (pendiente de la recta secante)' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La función, los datos y el plan',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Tenemos la función polinómica cúbica $y = 5x^3 - 2x + 3$ y nos piden su razón media de cambio cuando la variable independiente $x$ cambia desde $\\cBlue{x_1 = 1}$ hasta $\\cRed{x_2 = -1}$.',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f(x) = 5x^3 - 2x + 3 \\qquad \\text{desde } \\cBlue{x_1 = 1} \\text{ hasta } \\cRed{x_2 = -1}',
+                },
+                {
+                  kind: 'planList',
+                  intro: 'Vamos a resolverlo en cuatro pasos ordenados:',
+                  items: [
+                    'Evaluar $\\cPurple{f(x_1) = f(1)}$ reemplazando $\\cBlue{x_1 = 1}$.',
+                    'Evaluar $\\cTeal{f(x_2) = f(-1)}$ reemplazando $\\cRed{x_2 = -1}$, cuidando los signos.',
+                    'Calcular la variación vertical $\\Delta y = \\cTeal{f(x_2)} - \\cPurple{f(x_1)}$ y la horizontal $\\Delta x = \\cRed{x_2} - \\cBlue{x_1}$ en el mismo orden.',
+                    'Armar el cociente incremental $\\frac{\\Delta y}{\\Delta x}$, simplificarlo, hallar la recta secante y comprobarla en los dos puntos.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Razón media de cambio (cociente incremental): $\\frac{\\Delta y}{\\Delta x} = \\frac{f(x_2) - f(x_1)}{x_2 - x_1}$.',
+                    'Potencia de base negativa con exponente impar: $(-1)^3 = -1$.',
+                    'Regla de los signos en producto y división: $(-a) \\cdot (-b) = +ab$ y $\\frac{-a}{-b} = +\\frac{a}{b}$.',
+                    'Recta secante punto-pendiente: $y - \\cPurple{f(x_1)} = m_{\\text{sec}}(x - \\cBlue{x_1})$, con $m_{\\text{sec}} = \\frac{\\Delta y}{\\Delta x}$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Evaluar la función en el punto inicial',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Partimos de $f(x) = 5x^3 - 2x + 3$ y sustituimos cada $x$ por $\\cBlue{x_1 = 1}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{f(\\cBlue{1})} = 5(\\cBlue{1})^3 - 2(\\cBlue{1}) + 3',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Cuentas en x₁ = 1',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Calculamos cada término por separado:',
+                },
+                {
+                  kind: 'math',
+                  katex: '(\\cBlue{1})^3 = \\cBlue{1} \\cdot \\cBlue{1} \\cdot \\cBlue{1} = 1 \\cdot 1 = 1 \\quad ; \\quad 5 \\cdot (\\cBlue{1})^3 = 5 \\cdot 1 = 5 \\quad ; \\quad -2 \\cdot (\\cBlue{1}) = -2',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Reemplazamos cada término y sumamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{f(\\cBlue{1})} = 5 \\cdot 1 - 2 \\cdot 1 + 3 = 5 - 2 + 3 = (5 - 2) + 3 = 3 + 3 = \\cPurple{6}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Así, la gráfica de la función pasa por el punto inicial $P_1(\\cBlue{1}; \\cPurple{6})$.',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Evaluar la función en el punto final',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Ahora sustituimos cada $x$ por $\\cRed{x_2 = -1}$. Escribimos paréntesis alrededor de $\\cRed{-1}$ para separar el signo del número de los signos de la fórmula:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{f(\\cRed{-1})} = 5(\\cRed{-1})^3 - 2(\\cRed{-1}) + 3',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Cuentas y signos en x₂ = −1',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Calculamos primero la potencia cúbica y luego cada término (cuidando los signos):',
+                },
+                {
+                  kind: 'math',
+                  katex: '(\\cRed{-1})^3 = (\\cRed{-1}) \\cdot (\\cRed{-1}) \\cdot (\\cRed{-1}) = (+1) \\cdot (\\cRed{-1}) = -1 \\quad ; \\quad 5 \\cdot (\\cRed{-1})^3 = 5 \\cdot (-1) = -5 \\quad ; \\quad -2 \\cdot (\\cRed{-1}) = +2',
+                },
+                {
+                  kind: 'callout',
+                  title: 'Atención a la diferencia entre ambos signos',
+                  text: 'En el primer término, el cubo conserva el signo menos ($5 \\cdot (-1) = -5$). En el segundo término, el menos de la resta se multiplica con el menos del $-1$ y pasa a sumar ($-2 \\cdot (-1) = +2$).',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Reemplazamos cada término y sumamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{f(\\cRed{-1})} = 5 \\cdot (-1) - 2 \\cdot (-1) + 3 = -5 + 2 + 3 = (-5 + 2) + 3 = -3 + 3 = \\cTeal{0}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Por lo tanto, la gráfica pasa por el punto final $P_2(\\cRed{-1}; \\cTeal{0})$.',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Calcular las variaciones Δy y Δx',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '3.1 · Variación de la función (Δy)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Calculamos cuánto varió $y$ restando la imagen en el punto final menos la imagen en el punto inicial:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\Delta y = \\cTeal{f(x_2)} - \\cPurple{f(x_1)} = \\cTeal{f(-1)} - \\cPurple{f(1)} = \\cTeal{0} - \\cPurple{6} = -6',
+                },
+                {
+                  kind: 'prose',
+                  text: 'El signo negativo indica que, al desplazarnos de $x = 1$ a $x = -1$, la altura $y$ disminuyó $6$ unidades (bajó de $6$ hasta $0$).',
+                },
+                {
+                  kind: 'subhead',
+                  title: '3.2 · Variación de la variable independiente (Δx)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Calculamos cuánto varió $x$ restando exactamente en el mismo orden (valor final menos valor inicial):',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\Delta x = \\cRed{x_2} - \\cBlue{x_1} = \\cRed{-1} - \\cBlue{1} = (-1) + (-1) = -2',
+                },
+                {
+                  kind: 'callout',
+                  title: '¿Por qué el orden x₂ − x₁ es obligatorio?',
+                  text: 'Porque en el numerador hicimos $\\cTeal{f(x_2)} - \\cPurple{f(x_1)}$ (final menos inicial). Si en el denominador restáramos al revés sin invertir también el numerador, cambiaríamos el signo del cociente y obtendríamos $-3$ en vez de $+3$:',
+                  katex: '1 - (-1) = 1 + 1 = +2',
+                },
+              ],
+            },
+            {
+              stepNumber: 4,
+              title: 'Calcular el cociente incremental y comprobar la recta secante',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Armamos el cociente $\\frac{\\Delta y}{\\Delta x}$ con $\\Delta y = -6$ y $\\Delta x = -2$, aplicamos la regla de signos y simplificamos por $2$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\frac{\\Delta y}{\\Delta x} = \\frac{\\cTeal{f(x_2)} - \\cPurple{f(x_1)}}{\\cRed{x_2} - \\cBlue{x_1}} = \\frac{-6}{-2} = +\\frac{6}{2} = \\frac{\\cancel{2} \\cdot 3}{\\cancel{2} \\cdot 1} = \\frac{3}{1} = \\cEmerald{3}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '4.1 · Significado geométrico como pendiente de la recta secante',
+                },
+                {
+                  kind: 'prose',
+                  text: 'El número $\\cEmerald{3}$ es la pendiente $m_{\\text{sec}}$ de la recta secante que pasa por $P_1(\\cBlue{1}; \\cPurple{6})$ y $P_2(\\cRed{-1}; \\cTeal{0})$. Aunque $x$ retrocedió $2$ unidades hacia la izquierda ($\\Delta x = -2$), la función también bajó $6$ unidades ($\\Delta y = -6$), de modo que la recta secante es creciente: de izquierda a derecha sube $3$ unidades en $y$ por cada $1$ unidad en $x$.',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\frac{\\Delta y}{\\Delta x} = \\cEmerald{3}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '4.2 · Recta secante y comprobación',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Construimos la ecuación de la recta secante usando el punto $P_1(\\cBlue{1}; \\cPurple{6})$ y la pendiente $m_{\\text{sec}} = \\cEmerald{3}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y - \\cPurple{6} = \\cEmerald{3}(x - \\cBlue{1})',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Distribuimos el $3$ y sumamos $\\cAmber{6}$ en los dos lados para despejar $y$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y - 6 = 3x - 3 \\implies y - \\cancel{6} + \\cancel{\\cAmber{6}} = 3x - 3 \\cAmber{+ 6} \\implies y = 3x + 3',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Comprobamos la recta $y_{\\text{sec}}(x) = 3x + 3$ evaluándola en $\\cBlue{x_1 = 1}$ y en $\\cRed{x_2 = -1}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y_{\\text{sec}}(\\cBlue{1}) = 3 \\cdot \\cBlue{1} + 3 = 3 + 3 = \\cPurple{6} = \\cPurple{f(1)} \\quad ; \\quad y_{\\text{sec}}(\\cRed{-1}) = 3 \\cdot (\\cRed{-1}) + 3 = -3 + 3 = \\cTeal{0} = \\cTeal{f(-1)}',
+                },
+                {
+                  kind: 'callout',
+                  title: 'Comprobación invirtiendo ambos sentidos de la resta',
+                  text: 'Si calculamos el cociente de izquierda a derecha (de $-1$ a $1$), tanto $\\Delta y$ como $\\Delta x$ quedan positivos y se obtiene exactamente la misma pendiente:',
+                  katex: '\\frac{\\cPurple{f(1)} - \\cTeal{f(-1)}}{\\cBlue{1} - (\\cRed{-1})} = \\frac{\\cPurple{6} - \\cTeal{0}}{1 + 1} = \\frac{6}{2} = \\frac{\\cancel{2} \\cdot 3}{\\cancel{2} \\cdot 1} = \\cEmerald{3}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Razón media de cambio = 3 (pendiente de la recta secante y = 3x + 3)',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final',
+            lines: [
+              { text: '$\\Delta y = -6 \\quad ; \\quad \\Delta x = -2$' },
+              { color: 'emerald', text: 'La razón media de cambio es $\\dfrac{\\Delta y}{\\Delta x} = 3$ (recta secante $y = 3x + 3$).' },
+            ],
+          },
+        },
+      ],
+    },
   },
 
   // =========================================================================

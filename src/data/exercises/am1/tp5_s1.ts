@@ -222,6 +222,754 @@ f) $F(x) = \\ln|x| + 1$ es una primitiva de $f(x) = \\frac{1}{x}$`,
       text: 'a) F; b) V; c) F; d) V; e) V; f) V.',
       katex: '\\text{a) F} \\quad ; \\quad \\text{b) V} \\quad ; \\quad \\text{c) F} \\quad ; \\quad \\text{d) V} \\quad ; \\quad \\text{e) V} \\quad ; \\quad \\text{f) V}',
     },
+    linearResolution: {
+      subtitle: 'Verificación de primitivas por derivación directa, término por término y analizando el dominio en cada caso',
+      incisos: [
+        {
+          letter: 'a',
+          title: '$F(x) = \\frac{1}{x} + c$ vs. $f(x) = \\ln x$',
+          statementPrompt: 'Decidir si $F(x) = \\frac{1}{x} + c$ es una primitiva de $f(x) = \\ln x$.',
+          colorLegend: [
+            { color: 'amber', label: 'Dominio común $(0; +\\infty)$ donde existen $F$ y $f$' },
+            { color: 'blue', label: 'Expresión reescrita como potencia ($x^{-1}$) y su término constante' },
+            { color: 'purple', label: 'Regla de la potencia y derivada de la constante' },
+            { color: 'teal', label: 'Derivada obtenida $F\'(x)$' },
+            { color: 'red', label: 'Comparación con $f(x) = \\ln x$ y conclusión' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La proposición y el plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Queremos comprobar si $F$ es primitiva de $f$, es decir, si se cumple $F\'(x) = f(x)$ en su dominio:',
+                  items: [
+                    'Identificar el dominio de $F(x)$ y de $f(x)$ para saber dónde podemos compararlas.',
+                    'Reescribir $\\frac{1}{x}$ como potencia negativa $x^{-1}$ para derivar término por término.',
+                    'Calcular $F\'(x)$ aplicando la regla de la potencia y la derivada de una constante.',
+                    'Comparar $F\'(x)$ con $f(x) = \\ln x$ y emitir el valor de verdad.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Definición de primitiva: $F$ es primitiva de $f$ en un intervalo abierto $I$ si y solo si $F\'(x) = f(x)$ para todo $x \\in I$.',
+                    'Regla de la potencia: $(x^n)\' = n \\cdot x^{n-1}$ para todo $n \\in \\R$.',
+                    'Derivada de una constante: $(c)\' = 0$ para cualquier constante real $c$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Analizar el dominio donde comparar $F\'(x)$ y $f(x)$',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Primero miramos dónde está definida cada función: $F(x) = \\frac{1}{x} + c$ exige $x \\ne 0$ (dominio $\\R - \\{0\\}$), mientras que $f(x) = \\ln x$ exige argumento positivo $x > 0$.',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\Dom(F) = \\R - \\{0\\}, \\qquad \\Dom(f) = \\cAmber{(0; +\\infty)}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Para que la igualdad $F\'(x) = f(x)$ tenga sentido, debemos compararlas dentro de la intersección $\\cAmber{I = (0; +\\infty)}$.',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Derivar $F(x)$ término por término',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Reescribir el cociente como potencia negativa',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Antes de derivar, reescribimos $\\frac{1}{x} = x^{-1}$ usando la propiedad $\\frac{1}{x^n} = x^{-n}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'F(x) = \\frac{1}{x} + c = \\cBlue{x^{-1}} + \\cBlue{c}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Derivar cada término en $\\cAmber{(0; +\\infty)}$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En $\\cBlue{x^{-1}}$ aplicamos la regla de la potencia $(x^n)\' = n \\cdot x^{n-1}$ con $n = -1$, y la constante $\\cBlue{c}$ tiene derivada $\\cPurple{0}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '(\\cBlue{x^{-1}})\' = \\cPurple{-1} \\cdot x^{\\cPurple{-1-1}} = -1 \\cdot x^{-2} = -x^{-2} = -\\frac{1}{x^2}, \\qquad (\\cBlue{c})\' = \\cPurple{0}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sumamos ambas derivadas término a término:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'F\'(x) = (\\cBlue{x^{-1}})\' + (\\cBlue{c})\' = -\\frac{1}{x^2} + \\cPurple{0} = \\boxed{\\cTeal{-\\frac{1}{x^2}}}',
+                },
+                {
+                  kind: 'callout',
+                  title: 'Cuidado con la trampa clásica',
+                  text: 'Muchos estudiantes ven juntos $\\frac{1}{x}$ y $\\ln x$ y responden Verdadero de memoria. Pero $(\\ln x)\' = \\frac{1}{x}$ (como veremos en el inciso e), NO al revés: derivar $\\frac{1}{x}$ da $-\\frac{1}{x^2}$, nunca $\\ln x$.',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Comparar $F\'(x)$ con $f(x)$ y concluir',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Comparamos el resultado $\\cTeal{F\'(x)}$ con $\\cRed{f(x) = \\ln x}$ en el dominio común $\\cAmber{(0; +\\infty)}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{-\\frac{1}{x^2}} \\neq \\cRed{\\ln x} \\quad \\text{en } \\cAmber{(0; +\\infty)}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Basta probar un punto cualquiera, por ejemplo $x = 1 \\in \\cAmber{(0; +\\infty)}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{F\'(1)} = -\\frac{1}{1^2} = -\\frac{1}{1} = -1 \\neq 0 = \\ln 1 = \\cRed{f(1)}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'red',
+                  text: 'Falso · $F\'(x) = -\\frac{1}{x^2} \\neq \\ln x$',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso a)',
+            lines: [
+              {
+                color: 'red',
+                text: 'Falso: en $\\cAmber{(0; +\\infty)}$, $F\'(x) = -\\frac{1}{x^2} \\neq \\ln x$.',
+              },
+            ],
+          },
+        },
+        {
+          letter: 'b',
+          title: '$F(x) = x^2 - 3$ vs. $f(x) = 2x$',
+          statementPrompt: 'Decidir si $F(x) = x^2 - 3$ es una primitiva de $f(x) = 2x$.',
+          colorLegend: [
+            { color: 'amber', label: 'Dominio de validez $\\R$' },
+            { color: 'blue', label: 'Términos de $F(x)$: potencia $x^2$ y constante $-3$' },
+            { color: 'purple', label: 'Aplicación de la regla de la potencia y derivada de constante' },
+            { color: 'emerald', label: 'Coincidencia exacta $F\'(x) = 2x = f(x)$' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La proposición y el plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Verificamos si $F(x) = x^2 - 3$ cumple $F\'(x) = f(x)$:',
+                  items: [
+                    'Determinar el dominio donde $F$ y $f$ están definidas.',
+                    'Derivar $F(x)$ término por término.',
+                    'Comparar $F\'(x)$ con $f(x) = 2x$ para todo $x$ del dominio.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Derivada de una suma/resta: $(u + v)\' = u\' + v\'$.',
+                    'Regla de la potencia: $(x^n)\' = n \\cdot x^{n-1}$, y en particular $x^1 = x$.',
+                    'Derivada de una constante: $(-3)\' = 0$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Verificar el dominio de ambas funciones',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Tanto $F(x) = x^2 - 3$ como $f(x) = 2x$ son funciones polinómicas, por lo que están definidas y son derivables en todos los reales:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\Dom(F) = \\Dom(f) = \\cAmber{\\R}',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Derivar $F(x)$ término por término',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Escribimos $F(x) = \\cBlue{x^2} + (\\cBlue{-3})$ y derivamos cada término por separado:',
+                },
+                {
+                  kind: 'math',
+                  katex: '(\\cBlue{x^2})\' = \\cPurple{2}x^{\\cPurple{2-1}} = 2x^1 = 2x, \\qquad (\\cBlue{-3})\' = \\cPurple{0}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Ahora reunimos los dos términos (sumar $(-3)\' = 0$ o restar $(3)\' = 0$ da exactamente lo mismo):',
+                },
+                {
+                  kind: 'math',
+                  katex: 'F\'(x) = (\\cBlue{x^2})\' + (\\cBlue{-3})\' = 2x - \\cPurple{0} = \\boxed{\\cEmerald{2x}}',
+                },
+                {
+                  kind: 'callout',
+                  title: '¿Por qué no molesta el $-3$?',
+                  text: 'Toda constante aditiva tiene derivada $0$. Por eso, cualquier función de la forma $x^2 + C$ (con $C = -3$ en particular) comparte exactamente la misma derivada $2x$.',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Comparar con $f(x)$ y concluir',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Vemos que para todo $x \\in \\cAmber{\\R}$ se verifica la identidad exacta:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'F\'(x) = \\cEmerald{2x} = f(x) \\quad \\forall x \\in \\cAmber{\\R}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Verdadero · $F\'(x)$ coincide con $f(x)$ en todo $\\R$',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso b)',
+            lines: [
+              {
+                color: 'emerald',
+                text: 'Verdadero: $F\'(x) = 2x - 0 = 2x = f(x)$ para todo $x \\in \\R$.',
+              },
+            ],
+          },
+        },
+        {
+          letter: 'c',
+          title: '$F(x) = e^{2x} + \\sqrt{2}$ vs. $f(x) = e^{2x}$',
+          statementPrompt: 'Decidir si $F(x) = e^{2x} + \\sqrt{2}$ es una primitiva de $f(x) = e^{2x}$.',
+          colorLegend: [
+            { color: 'amber', label: 'Dominio de validez $\\R$' },
+            { color: 'purple', label: 'Exponencial externa $e^u$' },
+            { color: 'blue', label: 'Variable auxiliar $u = 2x$ y su derivada $u\' = 2$' },
+            { color: 'teal', label: 'Derivada de la constante $\\sqrt{2}$' },
+            { color: 'red', label: 'Factor $2$ sobrante al comparar $F\'(x)$ con $f(x)$' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La proposición y el plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Comprobamos por derivación si $F(x) = e^{2x} + \\sqrt{2}$ recupera $f(x) = e^{2x}$:',
+                  items: [
+                    'Confirmar el dominio común de $F$ y $f$.',
+                    'Derivar $e^{2x}$ aplicando la regla de la cadena con variable auxiliar $u = 2x$.',
+                    'Derivar la constante $\\sqrt{2}$ y sumar ambos resultados.',
+                    'Comparar $F\'(x)$ con $f(x) = e^{2x}$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Regla de la cadena para exponencial: si $u = u(x)$, entonces $(e^u)\' = e^u \\cdot u\'$.',
+                    'Derivada de constante: $(\\sqrt{2})\' = 0$ porque $\\sqrt{2}$ es un número real fijo sin $x$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Dominio de ambas funciones',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'La exponencial $e^{2x}$ existe y es derivable para todo número real, así que:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\Dom(F) = \\Dom(f) = \\cAmber{\\R}',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Derivar $F(x)$ término por término',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Aplicar la regla de la cadena a $e^{2x}$ con variable auxiliar $u$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Definimos la variable auxiliar $\\cBlue{u = 2x}$ para el exponente y calculamos su derivada:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{u} = \\cBlue{2x} \\implies \\cBlue{u\'} = (2x)\' = 2 \\cdot (x^1)\' = 2 \\cdot 1x^{1-1} = 2 \\cdot x^0 = 2 \\cdot 1 = \\cBlue{2}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Ahora aplicamos $(e^u)\' = e^u \\cdot u\'$ y sustituimos $\\cBlue{u = 2x}$ y $\\cBlue{u\' = 2}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '(\\cPurple{e}^{\\cBlue{2x}})\' = (\\cPurple{e}^{\\cBlue{u}})\' = \\cPurple{e}^{\\cBlue{u}} \\cdot \\cBlue{u\'} = \\cPurple{e}^{\\cBlue{2x}} \\cdot \\cBlue{2} = \\cRed{2}\\cPurple{e}^{2x}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Derivar el término constante $\\sqrt{2}$ y sumar',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Aclaración importante: $\\sqrt{2}$ es un número fijo sin $x$ (no depende de la variable de derivación), por lo tanto es una constante y su derivada vale $\\cTeal{0}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '(\\cTeal{\\sqrt{2}})\' = \\cTeal{0} \\implies F\'(x) = (\\cPurple{e}^{\\cBlue{2x}})\' + (\\cTeal{\\sqrt{2}})\' = \\cRed{2}e^{2x} + \\cTeal{0} = \\boxed{\\cRed{2}e^{2x}}',
+                },
+                {
+                  kind: 'callout',
+                  title: '¿Cuál sería la verdadera primitiva de $e^{2x}$?',
+                  text: 'Como al derivar $e^{2x}$ aparece un factor $2$ multiplicando, para compensarlo la primitiva correcta de $e^{2x}$ es $\\frac{1}{2}e^{2x} + C$, no $e^{2x} + \\sqrt{2}$.',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Comparar $F\'(x)$ con $f(x)$ y concluir',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Como $e^{2x} > 0$ para todo $x \\in \\cAmber{\\R}$, el doble de $e^{2x}$ nunca coincide con $e^{2x}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'F\'(x) = \\cRed{2}e^{2x} \\neq e^{2x} = f(x) \\quad \\forall x \\in \\cAmber{\\R}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Por ejemplo, evaluando en $x = 0$ se ve la diferencia numérica directa:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'F\'(0) = \\cRed{2}e^{2 \\cdot 0} = 2e^0 = 2 \\cdot 1 = 2 \\neq 1 = e^0 = e^{2 \\cdot 0} = f(0)',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'red',
+                  text: 'Falso · $F\'(x) = 2e^{2x} \\neq e^{2x}$',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso c)',
+            lines: [
+              {
+                color: 'red',
+                text: 'Falso: por la regla de la cadena, $F\'(x) = 2e^{2x} \\neq e^{2x}$.',
+              },
+            ],
+          },
+        },
+        {
+          letter: 'd',
+          title: '$F(x) = 2^x 3^x + 2$ vs. $f(x) = 6^x \\ln 6$',
+          statementPrompt: 'Decidir si $F(x) = 2^x 3^x + 2$ es una primitiva de $f(x) = 6^x \\ln 6$.',
+          colorLegend: [
+            { color: 'amber', label: 'Dominio de validez $\\R$' },
+            { color: 'blue', label: 'Producto de potencias $2^x \\cdot 3^x$ unificado con $a^x b^x = (ab)^x$' },
+            { color: 'purple', label: 'Derivada de exponencial general $(6^x)\' = 6^x \\ln 6$' },
+            { color: 'teal', label: 'Derivada de la constante $2$' },
+            { color: 'emerald', label: 'Igualdad exacta $F\'(x) = 6^x \\ln 6 = f(x)$' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La proposición y el plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Queremos saber si la derivada de $F(x) = 2^x 3^x + 2$ coincide con $f(x) = 6^x \\ln 6$:',
+                  items: [
+                    'Verificar el dominio de $F$ y $f$.',
+                    'Reescribir $2^x \\cdot 3^x$ usando la ley de potencias $a^x b^x = (ab)^x$.',
+                    'Derivar $F(x)$ término por término calculando $(6^x)\'$ y $(2)\'$ antes de sumar.',
+                    'Comparar $F\'(x)$ con $f(x)$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Ley de potencias de igual exponente: $a^x b^x = (ab)^x$ para bases $a, b > 0$.',
+                    'Derivada exponencial general: $(a^x)\' = a^x \\ln a$ (para $a > 0$, $a \\neq 1$).',
+                    'Derivada de constante: $(2)\' = 0$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Dominio y unificación de bases con $a^x b^x = (ab)^x$',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Tanto $2^x$, $3^x$ como $6^x$ están definidas y son derivables en $\\cAmber{\\R}$. Aplicamos la ley de potencias $a^x b^x = (ab)^x$ con $a = 2$ y $b = 3$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'a^x b^x = (ab)^x \\quad \\xrightarrow{a=2,\\; b=3} \\quad \\cBlue{2^x \\cdot 3^x} = (\\cBlue{2 \\cdot 3})^x = \\cBlue{6^x}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Reemplazamos en $F(x)$ para dejar una sola exponencial más la constante:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'F(x) = \\cBlue{2^x \\cdot 3^x} + \\cTeal{2} = \\cBlue{6^x} + \\cTeal{2}',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Derivar $F(x)$ término por término',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Derivamos primero cada término por separado: en $\\cBlue{6^x}$ usamos $(a^x)\' = a^x \\ln a$ con $a = 6$, y la constante $\\cTeal{2}$ tiene derivada $0$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '(\\cBlue{6^x})\' = \\cPurple{6^x \\ln 6}, \\qquad (\\cTeal{2})\' = \\cTeal{0}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sumamos ambas derivadas:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'F\'(x) = (\\cBlue{6^x})\' + (\\cTeal{2})\' = \\cPurple{6^x \\ln 6} + \\cTeal{0} = \\boxed{\\cEmerald{6^x \\ln 6}}',
+                },
+                {
+                  kind: 'callout',
+                  title: 'Comprobación alternativa por regla del producto',
+                  text: 'Si deriváramos $2^x \\cdot 3^x$ sin simplificar antes con regla del producto, obtenemos el mismo resultado:',
+                  katex: '(2^x)\'3^x + 2^x(3^x)\' = 2^x \\ln 2 \\cdot 3^x + 2^x \\cdot 3^x \\ln 3 = (2 \\cdot 3)^x(\\ln 2 + \\ln 3) = 6^x \\ln(2 \\cdot 3) = 6^x \\ln 6',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Comparar con $f(x)$ y concluir',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'La derivada coincide término a término con $f(x)$ en todo $\\cAmber{\\R}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'F\'(x) = \\cEmerald{6^x \\ln 6} = f(x) \\quad \\forall x \\in \\cAmber{\\R}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Verdadero · $F\'(x)$ coincide con $f(x)$ en todo $\\R$',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso d)',
+            lines: [
+              {
+                color: 'emerald',
+                text: 'Verdadero: como $2^x \\cdot 3^x = (2 \\cdot 3)^x = 6^x$, resulta $F\'(x) = 6^x \\ln 6 + 0 = 6^x \\ln 6 = f(x)$ para todo $x \\in \\R$.',
+              },
+            ],
+          },
+        },
+        {
+          letter: 'e',
+          title: '$F(x) = \\ln x$ vs. $f(x) = \\frac{1}{x}$',
+          statementPrompt: 'Decidir si $F(x) = \\ln x$ es una primitiva de $f(x) = \\frac{1}{x}$.',
+          colorLegend: [
+            { color: 'amber', label: 'Restricción $\\Dom(\\ln x) = (0; +\\infty)$ vs. $\\Dom(\\ln|x|+1) = \\R - \\{0\\}$' },
+            { color: 'blue', label: 'Función $F(x) = \\ln x$' },
+            { color: 'purple', label: 'Regla de derivación del logaritmo natural' },
+            { color: 'emerald', label: 'Igualdad verificada en $(0; +\\infty)$' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La proposición y el plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Analizamos con cuidado el dominio antes de derivar $F(x) = \\ln x$:',
+                  items: [
+                    'Identificar la restricción $\\Dom(\\ln x) = (0; +\\infty)$ y compararla con $\\Dom(f) = \\R - \\{0\\}$ y con $\\Dom(\\ln|x|+1) = \\R - \\{0\\}$.',
+                    'Derivar $F(x) = \\ln x$ en $(0; +\\infty)$.',
+                    'Comparar $F\'(x)$ con $f(x)$ aclarando en qué intervalo vale.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Dominio del logaritmo natural: $\\ln x$ exige argumento estrictamente positivo ($x > 0$), por lo que $\\Dom(\\ln x) = (0; +\\infty)$.',
+                    'Derivada de $\\ln x$: $(\\ln x)\' = \\frac{1}{x}$ para todo $x \\in (0; +\\infty)$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Comparar $\\Dom(\\ln x)$ frente a $\\Dom(f)$ y $\\Dom(\\ln|x|+1)$',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'El logaritmo $\\cBlue{\\ln x}$ solo existe si su argumento es estrictamente positivo ($x > 0$), mientras que $f(x) = \\frac{1}{x}$ (y $\\ln|x| + 1$ del inciso f) existe para todo $x \\neq 0$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\Dom(\\ln x) = \\cAmber{(0; +\\infty)} \\subsetneq \\Dom(f) = \\R - \\{0\\} = \\Dom(\\ln|x| + 1)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Por lo tanto, $F(x) = \\ln x$ solo está definida y puede actuar como primitiva en el intervalo $\\cAmber{(0; +\\infty)}$ (no en $(-\\infty; 0)$).',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Derivar $F(x)$ en $(0; +\\infty)$',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Para todo $x \\in \\cAmber{(0; +\\infty)}$, derivamos por tabla:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'F\'(x) = (\\cBlue{\\ln x})\' = \\boxed{\\cPurple{\\frac{1}{x}}}',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Comparar y destacar el rol del dominio',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'En todo el intervalo donde $F$ existe, su derivada coincide exactamente con $f(x)$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'F\'(x) = \\cEmerald{\\frac{1}{x}} = f(x) \\quad \\forall x \\in \\cAmber{(0; +\\infty)}',
+                },
+                {
+                  kind: 'callout',
+                  title: 'Diferencia clave entre $\\Dom(\\ln x) = (0; +\\infty)$ y $\\Dom(\\ln|x|+1) = \\R - \\{0\\}$',
+                  text: '$F(x) = \\ln x$ es una primitiva válida de $f(x) = \\frac{1}{x}$ únicamente en $(0; +\\infty)$, porque para $x \\le 0$ ni siquiera existe $\\ln x$. En el inciso f), el valor absoluto $\\ln|x|+1$ extiende el dominio a $\\R - \\{0\\}$.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Verdadero en $(0; +\\infty)$ · $F\'(x) = \\frac{1}{x}$ para todo $x > 0$',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso e)',
+            lines: [
+              {
+                color: 'emerald',
+                text: 'Verdadero (en $\\Dom(\\ln x) = \\cAmber{(0; +\\infty)}$): $F\'(x) = \\frac{1}{x} = f(x)$ para todo $x > 0$.',
+              },
+            ],
+          },
+        },
+        {
+          letter: 'f',
+          title: '$F(x) = \\ln|x| + 1$ vs. $f(x) = \\frac{1}{x}$',
+          statementPrompt: 'Decidir si $F(x) = \\ln|x| + 1$ es una primitiva de $f(x) = \\frac{1}{x}$.',
+          colorLegend: [
+            { color: 'amber', label: 'Dominio completo $\\Dom(\\ln|x|+1) = \\R - \\{0\\}$ frente a $\\Dom(\\ln x) = (0; +\\infty)$' },
+            { color: 'blue', label: 'Rama positiva $x > 0$ donde $|x| = x$' },
+            { color: 'purple', label: 'Rama negativa $x < 0$ donde $|x| = -x$ y cadena con $u = -x \\implies u\' = -1$' },
+            { color: 'teal', label: 'Derivada de la constante $+1$' },
+            { color: 'emerald', label: 'Resultado $F\'(x) = \\frac{1}{x}$ tras cancelar el signo menos' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La proposición y el plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Para derivar $\\ln|x| + 1$, abrimos el valor absoluto en dos ramas:',
+                  items: [
+                    'Identificar $\\Dom(\\ln|x|+1) = \\R - \\{0\\}$ en contraste con $\\Dom(\\ln x) = (0; +\\infty)$.',
+                    'Abrir $|x| = x$ para $x > 0$ y $|x| = -x$ para $x < 0$.',
+                    'Derivar cada rama: en $x < 0$, usar regla de la cadena con $u = -x$ ($u\' = -1$) y simplificar.',
+                    'Unificar ambas ramas y concluir que $F\'(x) = \\frac{1}{x}$ en todo $\\R - \\{0\\}$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Definición de valor absoluto: $|x| = x$ si $x > 0$, y $|x| = -x$ si $x < 0$.',
+                    'Regla de la cadena para logaritmo: si $u = u(x) > 0$, entonces $(\\ln u)\' = \\frac{1}{u} \\cdot u\'$.',
+                    'Simplificación de signos: $\\frac{-1}{-x} = \\frac{1}{x}$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Dominio $\\R - \\{0\\}$ y apertura del valor absoluto',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'El argumento $|x|$ del logaritmo debe ser estrictamente positivo. Como $|x| > 0 \\iff x \\neq 0$, el dominio de $F(x) = \\ln|x| + 1$ cubre toda la recta salvo el cero (a diferencia de $\\Dom(\\ln x) = (0; +\\infty)$):',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\Dom(\\ln|x| + 1) = \\cAmber{\\R - \\{0\\}} = (-\\infty; 0) \\cup (0; +\\infty) = \\Dom(f)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Primero abrimos la definición de $|x|$ para $x \\neq 0$ y luego la sustituimos en $F(x)$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '|x| = \\begin{cases} \\cBlue{x} & \\text{si } \\cBlue{x > 0} \\\\ \\cPurple{-x} & \\text{si } \\cPurple{x < 0} \\end{cases} \\implies F(x) = \\begin{cases} \\cBlue{\\ln(x)} + \\cTeal{1} & \\text{si } \\cBlue{x > 0} \\\\ \\cPurple{\\ln(-x)} + \\cTeal{1} & \\text{si } \\cPurple{x < 0} \\end{cases}',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Derivar término por término en cada rama',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Rama positiva $x \\in (0; +\\infty)$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Cuando $\\cBlue{x > 0}$, vale $|x| = x$. Derivamos $\\ln x$ y la constante $\\cTeal{1}$ por separado y sumamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '(\\cBlue{\\ln x})\' = \\frac{1}{x}, \\qquad (\\cTeal{1})\' = \\cTeal{0} \\implies F\'(x) = \\frac{1}{x} + \\cTeal{0} = \\cEmerald{\\frac{1}{x}} \\quad (\\cBlue{x > 0})',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Rama negativa $x \\in (-\\infty; 0)$ (regla de la cadena y cancelación)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Cuando $\\cPurple{x < 0}$, resulta $-x > 0$ y $|x| = -x$. Aplicamos la regla de la cadena con la variable auxiliar $\\cPurple{u = -x}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{u} = \\cPurple{-x} \\implies \\cPurple{u\'} = (-x)\' = -1 \\cdot (x^1)\' = -1 \\cdot 1 = \\cPurple{-1}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sustituimos en $(\\ln u)\' = \\frac{1}{u} \\cdot u\'$ y simplificamos el factor $-1$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '(\\cPurple{\\ln(-x)})\' = \\frac{1}{\\cPurple{-x}} \\cdot (\\cPurple{-1}) = \\frac{\\cPurple{-1}}{\\cPurple{-1} \\cdot x} = \\frac{\\cancel{\\cPurple{-1}}}{\\cancel{\\cPurple{-1}} \\cdot x} = \\frac{1}{x}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sumamos finalmente la derivada de la constante $(\\cTeal{1})\' = \\cTeal{0}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'F\'(x) = (\\cPurple{\\ln(-x)})\' + (\\cTeal{1})\' = \\frac{1}{x} + \\cTeal{0} = \\boxed{\\cEmerald{\\frac{1}{x}}} \\quad (\\cPurple{x < 0})',
+                },
+                {
+                  kind: 'callout',
+                  title: 'Cuidado con los signos y comparación con e)',
+                  text: 'En $x < 0$ el factor $-1$ del numerador cancela el $-1$ del denominador (no queda $-\\frac{1}{x}$). Así, mientras $\\ln x$ solo existe en $(0; +\\infty)$, $\\ln|x| + 1$ cubre $\\R - \\{0\\}$ y es primitiva en ambas ramas:',
+                  katex: '\\frac{-1}{-1 \\cdot x} = \\frac{\\cancel{-1}}{\\cancel{-1} \\cdot x} = +\\frac{1}{x}',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Unificar ambas ramas y concluir',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'En las dos ramas de $\\cAmber{\\R - \\{0\\}}$ obtuvimos exactamente la misma expresión:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'F\'(x) = \\cEmerald{\\frac{1}{x}} = f(x) \\quad \\forall x \\in \\cAmber{\\R - \\{0\\}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Verdadero en $\\R - \\{0\\}$ · $F\'(x) = \\frac{1}{x}$ para $x > 0$ y $x < 0$',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso f)',
+            lines: [
+              {
+                color: 'emerald',
+                text: 'Verdadero en $\\Dom(\\ln|x|+1) = \\cAmber{\\R - \\{0\\}}$: $F\'(x) = \\frac{1}{x} = f(x)$ tanto en $(-\\infty; 0)$ como en $(0; +\\infty)$.',
+              },
+            ],
+          },
+        },
+      ],
+      globalFinalAnswer: {
+        title: 'Respuesta global · Valores de verdad (1a–1f)',
+        lines: [
+          { color: 'red', text: 'a) Falso: $F\'(x) = -\\frac{1}{x^2} \\neq \\ln x$ en $(0; +\\infty)$.' },
+          { color: 'emerald', text: 'b) Verdadero: $F\'(x) = 2x = f(x)$ en $\\R$.' },
+          { color: 'red', text: 'c) Falso: $F\'(x) = 2e^{2x} \\neq e^{2x}$ en $\\R$.' },
+          { color: 'emerald', text: 'd) Verdadero: $F(x) = 6^x + 2 \\implies F\'(x) = 6^x \\ln 6 = f(x)$ en $\\R$.' },
+          { color: 'emerald', text: 'e) Verdadero en $(0; +\\infty)$: $F\'(x) = \\frac{1}{x} = f(x)$ para $x > 0$.' },
+          { color: 'emerald', text: 'f) Verdadero en $\\R - \\{0\\}$: $F\'(x) = \\frac{1}{x} = f(x)$ en ambas ramas ($x > 0$ y $x < 0$).' },
+        ],
+      },
+    },
   },
 
   // =========================================================================

@@ -1204,6 +1204,55 @@ export interface ExerciseStrategy {
   roadmap: string;
 }
 
+export type Am1ColorKey = 'blue' | 'purple' | 'teal' | 'red' | 'amber' | 'emerald';
+
+export interface LinearColorLegendItem {
+  color: Am1ColorKey;
+  label: string;
+}
+
+export type LinearBlock =
+  | { kind: 'prose'; text: string }
+  | { kind: 'math'; katex: string }
+  | { kind: 'planList'; intro?: string; items: string[] }
+  | { kind: 'subhead'; title: string }
+  | { kind: 'bullets'; items: string[] }
+  | { kind: 'callout'; title?: string; text?: string; items?: string[]; katex?: string }
+  | { kind: 'hypotheses'; theoremName: string; items: TheoremHypothesis[] }
+  | { kind: 'verdictPill'; color: Am1ColorKey; text: string };
+
+export interface LinearStep {
+  stepNumber: number; // 0 para "Paso 0 · La función y el plan", luego 1, 2, 3...
+  title: string;
+  blocks: LinearBlock[];
+}
+
+export interface LinearFinalAnswerLine {
+  color?: Am1ColorKey;
+  text: string;
+}
+
+export interface LinearFinalAnswer {
+  title?: string;
+  lines: LinearFinalAnswerLine[];
+}
+
+export interface LinearInciso {
+  letter: string;
+  title: string;
+  statementPrompt?: string;
+  colorLegend: LinearColorLegendItem[];
+  steps: LinearStep[];
+  finalAnswer: LinearFinalAnswer;
+}
+
+export interface LinearResolution {
+  subtitle?: string;
+  overviewLegend?: LinearColorLegendItem[];
+  incisos: LinearInciso[];
+  globalFinalAnswer?: LinearFinalAnswer;
+}
+
 export interface Exercise {
   id: string; // "optica-01"
   unitId: string; // "optica"
@@ -1221,6 +1270,7 @@ export interface Exercise {
   simulation: SimulationConfig;
   sections: ResolutionSection[];
   steps?: ResolutionStep[];
+  linearResolution?: LinearResolution;
   glossary?: GlossaryItem[];
   strategy?: ExerciseStrategy;
   finalAnswer: {

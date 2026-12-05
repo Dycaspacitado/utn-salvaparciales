@@ -181,6 +181,368 @@ En caso afirmativo, encuentre el valor intermedio.`,
       text: 'Sí cumple las hipótesis del Teorema de Rolle en [-0,5; 4]; el valor intermedio es x = 2.',
       katex: '\\text{Sí cumple} \\quad ; \\quad c = 2',
     },
+    linearResolution: {
+      subtitle: 'Verificación de las 3 hipótesis en función por tramos y cálculo del valor intermedio c',
+      incisos: [
+        {
+          letter: '',
+          title: 'Teorema de Rolle en [-0,5; 4] para una función definida por tramos',
+          colorLegend: [
+            { color: 'blue', label: 'Tramo izquierdo ($-0{,}5 \\le x \\le 1$): $2x + 2$' },
+            { color: 'red', label: 'Punto de empalme interior: $x = 1$' },
+            { color: 'purple', label: 'Tramo derecho ($1 < x \\le 4$): $5 - (x - 2)^2$' },
+            { color: 'amber', label: 'Extremos del intervalo ($a = -0{,}5$, $b = 4$) y término auxiliar de despeje' },
+            { color: 'emerald', label: 'Valor intermedio $c$ donde $f\'(c) = 0$' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La función partida y el plan',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Tenemos una función definida en dos tramos sobre el intervalo cerrado $[\\cAmber{-0{,}5}; \\cAmber{4}]$ y debemos comprobar si satisface las tres hipótesis del Teorema de Rolle. En caso afirmativo, hay que encontrar el punto intermedio $\\cEmerald{c} \\in (-0{,}5; 4)$ donde $f\'(\\cEmerald{c}) = 0$.',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f(x) = \\begin{cases} \\cBlue{2x + 2} & \\text{si } \\cAmber{-0{,}5} \\le x \\le \\cRed{1} \\\\ \\cPurple{5 - (x - 2)^2} & \\text{si } \\cRed{1} < x \\le \\cAmber{4} \\end{cases}',
+                },
+                {
+                  kind: 'planList',
+                  intro: 'Al haber un cambio de fórmula en $\\cRed{x = 1}$, procedemos en cuatro pasos:',
+                  items: [
+                    'Continuidad en $[\\cAmber{-0{,}5}; \\cAmber{4}]$: justificarla en los tramos polinómicos y verificarla en el empalme $\\cRed{x = 1}$ comparando $f(\\cRed{1})$ con los dos límites laterales.',
+                    'Derivabilidad en $(\\cAmber{-0{,}5}; \\cAmber{4})$: derivar cada tramo abierto y calcular las derivadas laterales en $\\cRed{x = 1}$ por cociente incremental.',
+                    'Igualdad en los extremos: calcular $f(\\cAmber{-0{,}5})$ y $f(\\cAmber{4})$ para verificar que $f(\\cAmber{-0{,}5}) = f(\\cAmber{4})$.',
+                    'Hallar $\\cEmerald{c}$: plantear $f\'(\\cEmerald{c}) = 0$ en cada tramo, despejar $\\cEmerald{c}$ y comprobar en $f\'(x)$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Hipótesis del Teorema de Rolle en $[a; b]$: $f \\in C([a; b])$, $f$ derivable en $(a; b)$ y $f(a) = f(b)$.',
+                    'Tesis del Teorema de Rolle: si se verifican las 3 hipótesis, existe al menos un $\\cEmerald{c} \\in (a; b)$ tal que $f\'(\\cEmerald{c}) = 0$.',
+                    'Continuidad en el empalme $\\cRed{x = 1}$: deben existir iguales ambos límites laterales $\\lim_{x \\to \\cRed{1}^-} f(x)$, $\\lim_{x \\to \\cRed{1}^+} f(x)$ y el valor puntual $f(\\cRed{1})$. ',
+                    'Derivabilidad en $\\cRed{x = 1}$: calcular $f\'(\\cRed{1}^-) = \\lim_{x \\to \\cRed{1}^-} \\frac{f(x) - f(\\cRed{1})}{x - \\cRed{1}}$ y $f\'(\\cRed{1}^+) = \\lim_{x \\to \\cRed{1}^+} \\frac{f(x) - f(\\cRed{1})}{x - \\cRed{1}}$ y verificar que sean finitas e iguales.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Hipótesis 1 · Continuidad en [−0,5; 4]',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Continuidad en el interior de cada tramo y extremos',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En $[\\cAmber{-0{,}5}; \\cRed{1})$, la función es $\\cBlue{2x + 2}$ (un polinomio de grado $1$), por lo que es continua en todo ese tramo, incluida la continuidad por derecha en el extremo $\\cAmber{x = -0{,}5}$.',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En $(\\cRed{1}; \\cAmber{4}]$, la función es $\\cPurple{5 - (x - 2)^2}$ (un polinomio de grado $2$), por lo que es continua en todo ese tramo, incluida la continuidad por izquierda en el extremo $\\cAmber{x = 4}$.',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Continuidad en el punto de empalme x = 1',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Calculamos $f(\\cRed{1})$ usando el tramo izquierdo ($x \\le \\cRed{1}$):',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f(\\cRed{1}) = \\cBlue{2 \\cdot \\cRed{1} + 2} = 2 + 2 = 4',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Ahora calculamos los dos límites laterales: por izquierda ($x < \\cRed{1}$, tramo azul) y por derecha ($x > \\cRed{1}$, tramo violeta):',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cRed{1}^-} f(x) = \\lim_{x \\to \\cRed{1}^-} (\\cBlue{2x + 2}) = 2 \\cdot \\cRed{1} + 2 = 2 + 2 = 4',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cRed{1}^+} f(x) = \\lim_{x \\to \\cRed{1}^+} \\big(\\cPurple{5 - (x - 2)^2}\\big) = 5 - (\\cRed{1} - 2)^2 = 5 - (-1)^2 = 5 - \\big((-1) \\cdot (-1)\\big) = 5 - (+1) = 5 - 1 = 4',
+                },
+                {
+                  kind: 'callout',
+                  title: 'Cuidado con el cuadrado de −1',
+                  text: 'Primero resolvemos la resta dentro del paréntesis ($\\cRed{1} - 2 = -1$), luego calculamos la potencia y recién después restamos de $5$:',
+                  katex: '(-1)^2 = (-1) \\cdot (-1) = +1 \\quad ; \\quad 5 - 1 = 4',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como ambos límites laterales existen y coinciden con la imagen $f(\\cRed{1}) = 4$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\lim_{x \\to \\cRed{1}^-} f(x) = \\lim_{x \\to \\cRed{1}^+} f(x) = f(\\cRed{1}) = 4',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Entonces $f$ es continua en $\\cRed{x = 1}$ y por lo tanto $f \\in C([\\cAmber{-0{,}5}; \\cAmber{4}])$.',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Hipótesis 2 · Derivabilidad en (−0,5; 4)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Derivadas en los tramos abiertos',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En el intervalo abierto $(\\cAmber{-0{,}5}; \\cRed{1})$, la función polinómica $\\cBlue{2x + 2}$ es derivable y su derivada vale:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f\'(x) = (\\cBlue{2x + 2})\' = 2 \\cdot 1 + 0 = \\cBlue{2} \\qquad \\text{si } \\cAmber{-0{,}5} < x < \\cRed{1}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En el intervalo abierto $(\\cRed{1}; \\cAmber{4})$, la función polinómica $\\cPurple{5 - (x - 2)^2}$ es derivable. Aplicamos regla de la cadena en $(x - 2)^2$ (donde $(x - 2)\' = 1$):',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f\'(x) = \\big(\\cPurple{5 - (x - 2)^2}\\big)\' = 0 - 2(x - 2) \\cdot 1 = \\cPurple{-2(x - 2)} \\qquad \\text{si } \\cRed{1} < x < \\cAmber{4}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Derivabilidad en el punto de empalme x = 1 por cociente incremental',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como ya probamos que $f$ es continua en $\\cRed{x = 1}$ con $f(\\cRed{1}) = 4$, verificamos si las derivadas laterales coinciden planteando el cociente incremental $\\frac{f(x) - f(1)}{x - 1}$ a izquierda y a derecha.',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Derivada lateral por izquierda ($x \\to \\cRed{1}^-$, tramo $\\cBlue{2x + 2}$): agrupamos las constantes, sacamos factor común $2$ y simplificamos $(x - 1) \\ne 0$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f\'(\\cRed{1}^-) = \\lim_{x \\to \\cRed{1}^-} \\frac{(\\cBlue{2x + 2}) - 4}{x - \\cRed{1}} = \\lim_{x \\to \\cRed{1}^-} \\frac{2x - 2}{x - 1} = \\lim_{x \\to \\cRed{1}^-} \\frac{2(\\cancel{x - 1})}{\\cancel{x - 1}} = \\lim_{x \\to \\cRed{1}^-} 2 = \\cBlue{2}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Derivada lateral por derecha ($x \\to \\cRed{1}^+$, tramo $\\cPurple{5 - (x - 2)^2}$): planteamos el cociente incremental:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f\'(\\cRed{1}^+) = \\lim_{x \\to \\cRed{1}^+} \\frac{[\\cPurple{5 - (x - 2)^2}] - 4}{x - \\cRed{1}}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Desarrollamos el cuadrado del binomio $(x - 2)^2$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '(x - 2)^2 = x^2 - 2 \\cdot x \\cdot 2 + 2^2 = x^2 - 4x + 4',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Reemplazamos en el numerador, distribuimos el signo menos y agrupamos las constantes:',
+                },
+                {
+                  kind: 'math',
+                  katex: '5 - (x^2 - 4x + 4) - 4 = 5 - x^2 + 4x - 4 - 4 = -x^2 + 4x + (5 - 4 - 4) = -x^2 + 4x - 3',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sacamos $-1$ de factor común y factorizamos el trinomio buscando dos números que sumen $-4$ y multipliquen $+3$ (esos números son $-1$ y $-3$):',
+                },
+                {
+                  kind: 'math',
+                  katex: '-x^2 + 4x - 3 = -(x^2 - 4x + 3) = -(x - 1)(x - 3)',
+                },
+                {
+                  kind: 'callout',
+                  title: 'Comprobación por propiedad distributiva',
+                  text: 'Multiplicamos los factores y al distribuir el $-1$ recuperamos $-x^2 + 4x - 3$:',
+                  katex: '(x - 1)(x - 3) = x \\cdot x - 3x - 1x + (-1) \\cdot (-3) = x^2 - 4x + 3',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Reemplazamos en el cociente incremental, simplificamos $(x - 1) \\ne 0$ y evaluamos el límite:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f\'(\\cRed{1}^+) = \\lim_{x \\to \\cRed{1}^+} \\frac{-(\\cancel{x - 1})(x - 3)}{\\cancel{x - 1}} = \\lim_{x \\to \\cRed{1}^+} -(x - 3) = -(\\cRed{1} - 3) = -(-2) = +2 = \\cPurple{2}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como ambas derivadas laterales son finitas e iguales:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f\'(\\cRed{1}^-) = \\cBlue{2} = \\cPurple{2} = f\'(\\cRed{1}^+) \\implies \\exists\\, f\'(\\cRed{1}) = 2',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Así, el empalme en $(\\cRed{1}; 4)$ es suave (sin punto anguloso) y $f$ es derivable en todo $(\\cAmber{-0{,}5}; \\cAmber{4})$.',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Hipótesis 3 · Igualdad en extremos y verificación de Rolle',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Evaluamos la función en los dos extremos. En $\\cAmber{x = -0{,}5}$ usamos el tramo izquierdo (pasando $-0{,}5 = -\\frac{1}{2}$):',
+                },
+                {
+                  kind: 'math',
+                  katex: '2(\\cAmber{-0{,}5}) = 2 \\cdot \\left(-\\frac{1}{2}\\right) = -\\frac{\\cancel{2}}{\\cancel{2}} = -1 \\implies f(\\cAmber{-0{,}5}) = \\cBlue{2(\\cAmber{-0{,}5}) + 2} = -1 + 2 = 1',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En $\\cAmber{x = 4}$ usamos el tramo derecho ($4 > 1$):',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f(\\cAmber{4}) = \\cPurple{5 - (\\cAmber{4} - 2)^2} = 5 - 2^2 = 5 - 4 = 1',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Los valores en ambos extremos coinciden en $1$ ($f(\\cAmber{-0{,}5}) = 1$ y $f(\\cAmber{4}) = 1$). Reunimos la verificación formal de las tres hipótesis:',
+                },
+                {
+                  kind: 'hypotheses',
+                  theoremName: 'Teorema de Rolle',
+                  items: [
+                    {
+                      label: 'Continuidad en el cerrado $[-0{,}5; 4]$',
+                      conditionKatex: 'f \\in C([-0{,}5; 4])',
+                      verified: true,
+                      justification:
+                        'Continua en $[-0{,}5; 1)$ y $(1; 4]$ por ser polinómica; en $x = 1$ vale $\\lim_{x\\to 1^-} f(x) = 4$, $\\lim_{x\\to 1^+} f(x) = 4$ y $f(1) = 4$.',
+                    },
+                    {
+                      label: 'Derivabilidad en el abierto $(-0{,}5; 4)$',
+                      conditionKatex: 'f \\text{ derivable en } (-0{,}5; 4)',
+                      verified: true,
+                      justification:
+                        'En $(-0{,}5; 1)$ es $f\'(x)=2$, en $(1; 4)$ es $f\'(x)=-2(x-2)$ y en el empalme ambos laterales valen $2$ ($f\'(1^-) = 2$ y $f\'(1^+) = 2$).',
+                    },
+                    {
+                      label: 'Igualdad de imágenes en los extremos',
+                      conditionKatex: 'f(-0{,}5) = f(4)',
+                      verified: true,
+                      justification:
+                        'Al evaluar en los dos extremos ambos dan $1$: $f(-0{,}5) = 1$ y $f(4) = 1$ (calculado arriba).',
+                    },
+                  ],
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Cumple las 3 hipótesis: el Teorema de Rolle garantiza al menos un c ∈ (−0,5; 4) con f\'(c) = 0',
+                },
+              ],
+            },
+            {
+              stepNumber: 4,
+              title: 'Hallar el valor intermedio c donde f\'(c) = 0',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Con lo obtenido en el Paso 2, ya conocemos la expresión de $f\'(x)$ en todo el intervalo abierto $(-0{,}5; 4)$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f\'(x) = \\begin{cases} \\cBlue{2} & \\text{si } \\cAmber{-0{,}5} < x \\le \\cRed{1} \\\\ \\cPurple{-2(x - 2)} & \\text{si } \\cRed{1} < x < \\cAmber{4} \\end{cases}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '4.1 · Búsqueda en el tramo izquierdo (−0,5; 1]',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Si $\\cEmerald{c} \\in (\\cAmber{-0{,}5}; \\cRed{1}]$, la derivada es constantemente igual a $\\cBlue{2}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f\'(\\cEmerald{c}) = 0 \\implies \\cBlue{2} = 0 \\qquad \\text{(contradicción: no hay solución en este tramo)}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En el tramo lineal la pendiente es siempre $2 \\ne 0$, por lo que allí no existe tangente horizontal.',
+                },
+                {
+                  kind: 'subhead',
+                  title: '4.2 · Búsqueda en el tramo derecho (1; 4)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Si $\\cEmerald{c} \\in (\\cRed{1}; \\cAmber{4})$, igualamos a cero la derivada del tramo cuadrático:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{-2(\\cEmerald{c} - 2)} = 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Dividimos ambos lados por $-2$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\frac{\\cancel{-2}(\\cEmerald{c} - 2)}{\\cancel{-2}} = \\frac{0}{-2} \\implies \\cEmerald{c} - 2 = 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sumamos $\\cAmber{2}$ en ambos lados para despejar $\\cEmerald{c}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cEmerald{c} - \\cancel{2} + \\cancel{\\cAmber{2}} = 0 + \\cAmber{2} \\implies \\boxed{\\cEmerald{c} = 2}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '4.3 · Comprobación en f\'(x) y pertenencia al intervalo',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Verificamos que $\\cEmerald{c = 2} \\in (1; 4) \\subset (-0{,}5; 4)$ y comprobamos en $f\'(x)$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cRed{1} < \\cEmerald{2} < \\cAmber{4} \\implies \\cEmerald{2} \\in (1; 4) \\subset (-0{,}5; 4)',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f\'(\\cEmerald{2}) = -2(\\cEmerald{2} - 2) = -2 \\cdot 0 = 0 \\quad \\checkmark',
+                },
+                {
+                  kind: 'callout',
+                  title: 'Interpretación geométrica del resultado',
+                  text: 'En $\\cEmerald{c = 2}$, la función alcanza el vértice de la parábola (punto $(2; 5)$), donde la recta tangente es horizontal ($f\'(2) = 0$) y paralela a la secante que une $(-0{,}5; 1)$ con $(4; 1)$:',
+                  katex: 'f(2) = \\cPurple{5 - (2 - 2)^2} = 5 - 0^2 = 5',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Sí satisface el Teorema de Rolle · Valor intermedio único: c = 2 ∈ (−0,5; 4)',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final',
+            lines: [
+              { color: 'emerald', text: 'Sí satisface las tres hipótesis del Teorema de Rolle en $[-0{,}5; 4]$.' },
+              { color: 'emerald', text: 'El único valor intermedio garantizado por el teorema es $c = 2 \\in (-0{,}5; 4)$.' },
+            ],
+          },
+        },
+      ],
+    },
   },
 
   // =========================================================================

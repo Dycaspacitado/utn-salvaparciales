@@ -301,6 +301,873 @@ c) Analizar si son, o no, biyectivas. En el caso de no serlo efectuar las restri
       katex:
         'f^{-1}(x) = \\ln(x+\\sqrt{x^2+1}) \\; ; \\quad (g^*)^{-1}(x) = \\ln(x+\\sqrt{x^2-1}) \\; ; \\quad (h^*)^{-1}(x) = \\frac{1}{2}\\ln\\left(\\frac{1+x}{1-x}\\right)',
     },
+    linearResolution: {
+      subtitle: 'Funciones hiperbólicas: definiciones exponenciales, identidad fundamental e inversas',
+      overviewLegend: [
+        { color: 'blue', label: '$f(x) = \\senh(x)$ e inversa $\\argsh(x)$' },
+        { color: 'emerald', label: '$g(x) = \\cosh(x)$ e inversa $\\argch(x)$' },
+        { color: 'purple', label: '$h(x) = \\tgh(x)$ e inversa $\\argth(x)$' },
+        { color: 'amber', label: 'Operación en ambos miembros / términos cruzados' },
+        { color: 'red', label: 'Ramas descartadas o restricciones necesarias' },
+      ],
+      incisos: [
+        {
+          letter: 'a',
+          title: 'Dominios, ceros, paridad y gráfica aproximada',
+          statementPrompt:
+            'Obtener los dominios, analizar la existencia de ceros, determinar la paridad y describir las gráficas aproximadas de $f(x) = \\senh(x)$, $g(x) = \\cosh(x)$ y $h(x) = \\tgh(x)$.',
+          colorLegend: [
+            { color: 'blue', label: '$f(x) = \\senh(x) = \\frac{e^x - e^{-x}}{2}$' },
+            { color: 'emerald', label: '$g(x) = \\cosh(x) = \\frac{e^x + e^{-x}}{2}$' },
+            { color: 'purple', label: '$h(x) = \\tgh(x) = \\frac{\\senh(x)}{\\cosh(x)}$' },
+            { color: 'amber', label: 'Operación aplicada en ambos miembros / positividad $e^x > 0$' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Las funciones y el plan',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Las funciones hiperbólicas se definen a partir de la exponencial $e^x$. Antes de operar, tené siempre presente un dato clave: **para todo número real $x$, se cumple $e^x > 0$** (nunca vale cero ni es negativa).',
+                },
+                {
+                  kind: 'math',
+                  katex:
+                    '\\cBlue{\\senh(x) = \\frac{e^x - e^{-x}}{2}} \\quad ; \\quad \\cEmerald{\\cosh(x) = \\frac{e^x + e^{-x}}{2}} \\quad ; \\quad \\cPurple{\\tgh(x) = \\frac{\\senh(x)}{\\cosh(x)} = \\frac{e^x - e^{-x}}{e^x + e^{-x}}}',
+                },
+                {
+                  kind: 'planList',
+                  intro: 'Qué vamos a hallar en este inciso:',
+                  items: [
+                    'Determinar los dominios revisando si algún denominador puede valer cero.',
+                    'Igualar cada función a $0$ para encontrar sus ceros.',
+                    'Evaluar cada función en $-x$ para decidir su paridad.',
+                    'Ver las cotas, imágenes y puntos guía para trazar las gráficas.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    '**Exponencial real:** $\\Dom(e^x) = \\R$, $\\cAmber{e^x > 0}$ para todo $x \\in \\R$, $e^{-x} = \\frac{1}{e^x}$ y $e^x \\cdot e^x = e^{2x}$.',
+                    '**Logaritmo natural:** $\\ln(e^u) = u$ y $\\ln(1) = 0$.',
+                    '**Paridad:** en un dominio simétrico respecto de $0$, $F$ es **par** si $F(-x) = F(x)$ e **impar** si $F(-x) = -F(x)$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Obtención de los dominios',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Tanto $e^x$ como $e^{-x} = \\frac{1}{e^x}$ existen para todo $x \\in \\R$. En $\\cBlue{\\senh(x)}$ y $\\cEmerald{\\cosh(x)}$ solo dividimos por $2$, así que están definidas en toda la recta real:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\Dom(\\cBlue{\\senh}) = \\R \\qquad ; \\qquad \\Dom(\\cEmerald{\\cosh}) = \\R',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En $\\cPurple{\\tgh(x)} = \\frac{\\cBlue{\\senh(x)}}{\\cEmerald{\\cosh(x)}}$, revisamos si el denominador puede anularse. Como $\\cAmber{e^x > 0}$ y $\\cAmber{e^{-x} > 0}$ para todo $x$, su suma nunca vale cero:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cEmerald{\\cosh(x)} = \\frac{\\cAmber{e^x} + \\cAmber{e^{-x}}}{2} > 0 \\quad \\forall x \\in \\R \\quad \\implies \\quad \\cEmerald{\\cosh(x)} \\ne 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Al no anularse nunca el denominador, la tangente hiperbólica también está definida en toda la recta real:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\Dom(f) = \\R \\quad ; \\quad \\Dom(g) = \\R \\quad ; \\quad \\Dom(h) = \\R}',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Existencia de ceros',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Ceros de $f(x) = \\senh(x)$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Igualamos $\\cBlue{\\senh(x)}$ a cero y multiplicamos los dos lados por $\\cAmber{2}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\frac{e^x - e^{-x}}{2} = 0 \\quad \\implies \\quad \\frac{e^x - e^{-x}}{\\cancel{2}} \\cdot \\cAmber{\\cancel{2}} = 0 \\cdot \\cAmber{2} \\quad \\implies \\quad e^x - e^{-x} = 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Escribimos $e^{-x} = \\frac{1}{e^x}$ y multiplicamos los dos lados por $\\cAmber{e^x}$ (como $\\cAmber{e^x > 0}$, no es cero):',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\left(e^x - \\frac{1}{e^x}\\right) \\cdot \\cAmber{e^x} = 0 \\cdot \\cAmber{e^x}',
+                },
+                {
+                  kind: 'math',
+                  katex: 'e^x \\cdot \\cAmber{e^x} - \\frac{1}{\\cancel{e^x}} \\cdot \\cAmber{\\cancel{e^x}} = 0 \\quad \\implies \\quad e^{x+x} - 1 = 0 \\quad \\implies \\quad e^{2x} - 1 = 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sumamos $\\cAmber{1}$ en los dos lados y cancelamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'e^{2x} - 1 \\cAmber{+ 1} = 0 \\cAmber{+ 1} \\quad \\implies \\quad e^{2x} - \\cancel{1} + \\cancel{\\cAmber{1}} = 1 \\quad \\implies \\quad e^{2x} = 1',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Aplicamos logaritmo natural $\\cAmber{\\ln}$ en los dos lados (ambos son positivos), bajamos el exponente y dividimos por $\\cAmber{2}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cAmber{\\ln}(e^{2x}) = \\cAmber{\\ln}(1) \\quad \\implies \\quad 2x \\cdot \\ln(e) = 0 \\quad \\implies \\quad 2x \\cdot 1 = 0 \\quad \\implies \\quad 2x = 0',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\frac{\\cancel{2}x}{\\cancel{\\cAmber{2}}} = \\frac{0}{\\cAmber{2}} \\quad \\implies \\quad \\boxed{x = 0}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Ceros de $g(x) = \\cosh(x)$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Igualamos $\\cEmerald{\\cosh(x)}$ a cero y multiplicamos los dos lados por $\\cAmber{2}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\frac{e^x + e^{-x}}{2} = 0 \\quad \\implies \\quad \\frac{e^x + e^{-x}}{\\cancel{2}} \\cdot \\cAmber{\\cancel{2}} = 0 \\cdot \\cAmber{2} \\quad \\implies \\quad \\cAmber{e^x} + \\cAmber{e^{-x}} = 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $\\cAmber{e^x > 0}$ y $\\cAmber{e^{-x} > 0}$ para todo $x \\in \\R$, su suma es siempre positiva y nunca puede dar $0$. No tiene ceros reales:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{C^0_g = \\emptyset}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.3 · Ceros de $h(x) = \\tgh(x)$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Multiplicamos los dos lados de $\\frac{\\cBlue{\\senh(x)}}{\\cEmerald{\\cosh(x)}} = 0$ por $\\cAmber{\\cosh(x)}$ (como $\\cEmerald{\\cosh(x)} > 0$, no es cero):',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\frac{\\cBlue{\\senh(x)}}{\\cancel{\\cEmerald{\\cosh(x)}}} \\cdot \\cAmber{\\cancel{\\cosh(x)}} = 0 \\cdot \\cAmber{\\cosh(x)} \\quad \\implies \\quad \\cBlue{\\senh(x)} = 0 \\quad \\Longleftrightarrow \\quad \\boxed{x = 0}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Concluimos entonces: $C^0_f = \\{0\\}$, $C^0_g = \\emptyset$ y $C^0_h = \\{0\\}$.',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Análisis de paridad',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Los tres dominios son $\\R$, que es simétrico respecto de $0$ ($x \\in \\R \\iff -x \\in \\R$). Reemplazamos $x$ por $-x$ en cada definición:',
+                },
+                {
+                  kind: 'subhead',
+                  title: '3.1 · Paridad de $\\senh(x)$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Evaluamos en $-x$ y sacamos factor común $-1$ en el numerador:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f(-x) = \\frac{e^{-x} - e^{-(-x)}}{2} = \\frac{e^{-x} - e^{+x}}{2} = \\frac{-e^x + e^{-x}}{2} = \\frac{-(e^x - e^{-x})}{2} = -\\frac{e^x - e^{-x}}{2} = -f(x)',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cBlue{\\senh(x)} \\text{ es impar}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '3.2 · Paridad de $\\cosh(x)$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Evaluamos en $-x$ y reordenamos la suma en el numerador:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'g(-x) = \\frac{e^{-x} + e^{-(-x)}}{2} = \\frac{e^{-x} + e^{+x}}{2} = \\frac{e^x + e^{-x}}{2} = g(x)',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cEmerald{\\cosh(x)} \\text{ es par}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '3.3 · Paridad de $\\tgh(x)$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Usamos el cociente entre $\\cBlue{f(-x) = -f(x)}$ y $\\cEmerald{g(-x) = g(x)}$ aplicando regla de signos $\\frac{-A}{+B} = -\\frac{A}{B}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'h(-x) = \\frac{f(-x)}{g(-x)} = \\frac{-f(x)}{g(x)} = -\\frac{f(x)}{g(x)} = -h(x) \\quad \\implies \\quad \\boxed{\\cPurple{\\tgh(x)} \\text{ es impar}}',
+                },
+              ],
+            },
+            {
+              stepNumber: 4,
+              title: 'Recorridos, valores guía y gráfica aproximada',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Con los ceros, la paridad y las cotas algebraicas (visibles en el gráfico interactivo de arriba), analizamos cada trazo por separado:',
+                },
+                {
+                  kind: 'subhead',
+                  title: '4.1 · Comportamiento e imagen de $f(x) = \\senh(x)$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Evaluamos en el origen $x = 0$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{\\senh(0)} = \\frac{e^0 - e^0}{2} = \\frac{1 - 1}{2} = \\frac{0}{2} = 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Tiene simetría central respecto del origen (impar), crece sin cota cuando $x$ crece y decrece sin cota para $x < 0$. Puntos guía: $\\senh(\\pm 1) \\approx \\pm 1{,}18$. Su imagen es $\\Imf(f) = \\R$.',
+                },
+                {
+                  kind: 'subhead',
+                  title: '4.2 · Cota mínima e imagen de $g(x) = \\cosh(x)$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En $x = 0$ vale:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cEmerald{\\cosh(0)} = \\frac{e^0 + e^0}{2} = \\frac{1 + 1}{2} = \\frac{\\cancel{2}}{\\cancel{2}} = 1',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Probamos que $\\cosh(x) \\ge 1$ para todo $x$ partiendo del cuadrado $(e^{x/2} - e^{-x/2})^2 \\ge 0$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '(e^{x/2})^2 - 2 e^{x/2} e^{-x/2} + (e^{-x/2})^2 \\ge 0 \\implies e^x - 2 e^0 + e^{-x} \\ge 0 \\implies e^x + e^{-x} - 2 \\ge 0 \\implies e^x + e^{-x} \\ge 2 \\implies \\frac{e^x + e^{-x}}{2} \\ge \\frac{\\cancel{2}}{\\cancel{2}} = 1',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Es simétrica respecto del eje $y$ (par), con mínimo en $(0; 1)$ y puntos guía $\\cosh(\\pm 1) \\approx 1{,}54$. Su imagen es $\\Imf(g) = [1; +\\infty)$.',
+                },
+                {
+                  kind: 'subhead',
+                  title: '4.3 · Acotación e imagen de $h(x) = \\tgh(x)$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Multiplicamos numerador y denominador por $\\frac{e^x}{e^x}$ y separamos un entero:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{\\tgh(x)} = \\frac{(e^x - e^{-x})e^x}{(e^x + e^{-x})e^x} = \\frac{e^{2x} - e^0}{e^{2x} + e^0} = \\frac{e^{2x} - 1}{e^{2x} + 1} = \\frac{(e^{2x} + 1) - 2}{e^{2x} + 1} = \\frac{\\cancel{e^{2x} + 1}}{\\cancel{e^{2x} + 1}} - \\frac{2}{e^{2x} + 1} = 1 - \\frac{2}{e^{2x} + 1}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $e^{2x} > 0$, vamos acotando paso por paso:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'e^{2x} + 1 > 1 \\implies 0 < \\frac{1}{e^{2x} + 1} < 1 \\implies 0 < \\frac{2}{e^{2x} + 1} < 2 \\implies -2 < -\\frac{2}{e^{2x} + 1} < 0 \\implies 1 - 2 < 1 - \\frac{2}{e^{2x} + 1} < 1 - 0 \\implies -1 < \\cPurple{\\tgh(x)} < 1',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Pasa por $(0; 0)$, vale $\\tgh(\\pm 1) \\approx \\pm 0{,}76$, y se acerca a $y = 1$ para $x$ grande positivo y a $y = -1$ para $x$ grande negativo sin tocarlos. Su imagen es $\\Imf(h) = (-1; 1)$.',
+                },
+                {
+                  kind: 'callout',
+                  title: '¿Por qué no son periódicas si se llaman "seno", "coseno" y "tangente"?',
+                  text: 'Porque se definen con exponenciales reales ligadas a la hipérbola $x^2 - y^2 = 1$, no a la circunferencia $x^2 + y^2 = 1$. Por eso $\\senh$ y $\\cosh$ crecen indefinidamente y $\\tgh$ queda acotada entre $-1$ y $1$.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Inciso a) completo: dominios $\\R$, ceros y paridad verificados',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso a)',
+            lines: [
+              { color: 'blue', text: '$\\senh(x)$: $\\Dom = \\R$, $C^0 = \\{0\\}$, **impar**, $\\Imf = \\R$' },
+              { color: 'emerald', text: '$\\cosh(x)$: $\\Dom = \\R$, $C^0 = \\emptyset$, **par**, $\\Imf = [1; +\\infty)$' },
+              { color: 'purple', text: '$\\tgh(x)$: $\\Dom = \\R$, $C^0 = \\{0\\}$, **impar**, $\\Imf = (-1; 1)$' },
+            ],
+          },
+        },
+        {
+          letter: 'b',
+          title: 'Demostración de cosh²(x) − senh²(x) = 1',
+          statementPrompt: 'Demostrar que $\\cosh^2(x) - \\senh^2(x) = 1$ para todo valor de $x$.',
+          colorLegend: [
+            { color: 'emerald', label: 'Cuadrado de $\\cosh(x)$: $\\left(\\frac{e^x + e^{-x}}{2}\\right)^2$' },
+            { color: 'blue', label: 'Cuadrado de $\\senh(x)$: $\\left(\\frac{e^x - e^{-x}}{2}\\right)^2$' },
+            { color: 'amber', label: 'Términos cruzados ($+2e^x e^{-x} = +2$ y $-2e^x e^{-x} = -2$)' },
+            { color: 'teal', label: 'Términos cuadráticos que se cancelan ($e^{2x}$ y $e^{-2x}$)' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La identidad y el plan',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Queremos demostrar que, para cualquier número real $x \\in \\R$, la diferencia entre el cuadrado de $\\cEmerald{\\cosh(x)}$ y el cuadrado de $\\cBlue{\\senh(x)}$ siempre da exactamente $1$.',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cEmerald{\\cosh^2(x)} - \\cBlue{\\senh^2(x)} = 1 \\quad \\forall x \\in \\R',
+                },
+                {
+                  kind: 'planList',
+                  intro: 'Cómo lo vamos a demostrar:',
+                  items: [
+                    'Reemplazar $\\cEmerald{\\cosh(x)}$ y $\\cBlue{\\senh(x)}$ por sus definiciones exponenciales.',
+                    'Desarrollar los cuadrados de ambos binomios.',
+                    'Simplificar $(e^x)^2 = e^{2x}$, $(e^{-x})^2 = e^{-2x}$ y el producto $e^x \\cdot e^{-x} = 1$.',
+                    'Restar con denominador común $4$ y cancelar los términos opuestos.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    '**Cuadrado de un binomio:** $(a + b)^2 = a^2 + 2ab + b^2$ y $(a - b)^2 = a^2 - 2ab + b^2$.',
+                    '**Propiedades de potencias:** $(e^x)^2 = e^{2x}$, $(e^{-x})^2 = e^{-2x}$, y $e^x \\cdot e^{-x} = 1$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Sustitución exponencial y desarrollo de ambos cuadrados',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Partimos del miembro izquierdo y sustituimos cada función por su definición exponencial:',
+                },
+                {
+                  kind: 'math',
+                  katex:
+                    '\\cEmerald{\\cosh^2(x)} - \\cBlue{\\senh^2(x)} = \\cEmerald{\\left(\\frac{e^x + e^{-x}}{2}\\right)^2} - \\cBlue{\\left(\\frac{e^x - e^{-x}}{2}\\right)^2}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Distribuimos la potencia respecto de cada cociente $\\left(\\frac{A}{B}\\right)^2 = \\frac{A^2}{B^2}$ con $2^2 = 4$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '= \\frac{(e^x + e^{-x})^2}{2^2} - \\frac{(e^x - e^{-x})^2}{2^2} = \\frac{(e^x + e^{-x})^2}{4} - \\frac{(e^x - e^{-x})^2}{4}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Desarrollamos ambos cuadrados usando $(a + b)^2 = a^2 + 2ab + b^2$ y $(a - b)^2 = a^2 - 2ab + b^2$:',
+                },
+                {
+                  kind: 'math',
+                  katex:
+                    '= \\frac{\\cTeal{(e^x)^2} + \\cAmber{2 \\cdot e^x \\cdot e^{-x}} + \\cTeal{(e^{-x})^2}}{4} - \\frac{\\cTeal{(e^x)^2} - \\cAmber{2 \\cdot e^x \\cdot e^{-x}} + \\cTeal{(e^{-x})^2}}{4}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Calculamos cada potencia y el producto cruzado por separado:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{(e^x)^2} = e^{2x} \\quad ; \\quad \\cTeal{(e^{-x})^2} = e^{-2x} \\quad ; \\quad e^x \\cdot e^{-x} = e^{x - x} = e^0 = 1 \\implies \\cAmber{2 \\cdot e^x \\cdot e^{-x}} = 2 \\cdot 1 = \\cAmber{2}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sustituimos estos valores en ambas fracciones:',
+                },
+                {
+                  kind: 'math',
+                  katex:
+                    '= \\frac{\\cTeal{e^{2x}} + \\cAmber{2} + \\cTeal{e^{-2x}}}{4} - \\frac{\\cTeal{e^{2x}} - \\cAmber{2} + \\cTeal{e^{-2x}}}{4}',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Resta de fracciones, distributiva, cancelación y conclusión',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Unimos las dos fracciones con denominador común $4$, dejando los numeradores entre paréntesis:',
+                },
+                {
+                  kind: 'math',
+                  katex:
+                    '= \\frac{(\\cTeal{e^{2x}} + \\cAmber{2} + \\cTeal{e^{-2x}}) - (\\cTeal{e^{2x}} - \\cAmber{2} + \\cTeal{e^{-2x}})}{4}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Distribuimos el signo menos delante del segundo paréntesis:',
+                },
+                {
+                  kind: 'math',
+                  katex:
+                    '= \\frac{\\cTeal{e^{2x}} + \\cAmber{2} + \\cTeal{e^{-2x}} - \\cTeal{e^{2x}} + \\cAmber{2} - \\cTeal{e^{-2x}}}{4}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Agrupamos y cancelamos los términos opuestos ($e^{2x} - e^{2x}$ y $e^{-2x} - e^{-2x}$):',
+                },
+                {
+                  kind: 'math',
+                  katex:
+                    '= \\frac{\\cancel{\\cTeal{e^{2x}}} - \\cancel{\\cTeal{e^{2x}}} + \\cancel{\\cTeal{e^{-2x}}} - \\cancel{\\cTeal{e^{-2x}}} + \\cAmber{2} + \\cAmber{2}}{4}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Quedan únicamente los términos cruzados $\\cAmber{2 + 2 = 4}$, y simplificamos la fracción:',
+                },
+                {
+                  kind: 'math',
+                  katex: '= \\frac{\\cAmber{2} + \\cAmber{2}}{4} = \\frac{\\cancel{4}}{\\cancel{4}} = \\boxed{1}',
+                },
+                {
+                  kind: 'callout',
+                  title: 'Verificación rápida por diferencia de cuadrados',
+                  text: 'También podés factorizar $A^2 - B^2 = (A + B)(A - B)$ calculando la suma y la resta por separado:',
+                  katex: '\\cosh x + \\senh x = \\frac{e^x + \\cancel{e^{-x}} + e^x - \\cancel{e^{-x}}}{2} = \\frac{\\cancel{2}e^x}{\\cancel{2}} = e^x \\quad ; \\quad \\cosh x - \\senh x = \\frac{\\cancel{e^x} + e^{-x} - \\cancel{e^x} + e^{-x}}{2} = \\frac{\\cancel{2}e^{-x}}{\\cancel{2}} = e^{-x} \\quad ; \\quad (\\cosh x + \\senh x)(\\cosh x - \\senh x) = e^x \\cdot e^{-x} = e^{x - x} = e^0 = 1',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Identidad demostrada: $\\cosh^2(x) - \\senh^2(x) = 1$ para todo $x \\in \\R$',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso b)',
+            lines: [
+              { color: 'emerald', text: 'Queda demostrado que $\\cosh^2(x) - \\senh^2(x) = 1$ para todo $x \\in \\R$.' },
+            ],
+          },
+        },
+        {
+          letter: 'c',
+          title: 'Biyectividad, restricciones y funciones inversas',
+          statementPrompt:
+            'Analizar si $f(x) = \\senh(x)$, $g(x) = \\cosh(x)$ y $h(x) = \\tgh(x)$ son biyectivas; realizar las restricciones necesarias y hallar sus funciones inversas.',
+          colorLegend: [
+            { color: 'teal', label: 'Cambio de variable $t = e^x$ ($t > 0$)' },
+            { color: 'amber', label: 'Operación aplicada en ambos miembros' },
+            { color: 'blue', label: 'Inversa $\\argsh(x)$ (de $\\R$ en $\\R$)' },
+            { color: 'emerald', label: 'Inversa $\\argch(x)$ (de $[1; +\\infty)$ en $[0; +\\infty)$)' },
+            { color: 'purple', label: 'Inversa $\\argth(x)$ (de $(-1; 1)$ en $\\R$)' },
+            { color: 'red', label: 'Rama descartada por $t = e^x > 0$ o por $x \\ge 0$' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'Qué exige la función inversa y el plan',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Una función admite inversa si y solo si es **biyectiva** (inyectiva y sobreyectiva a la vez). Si una función falla en alguno de los dos requisitos sobre $\\R \\to \\R$, debemos restringir su dominio y/o su codominio antes de despejar $x$.',
+                },
+                {
+                  kind: 'planList',
+                  intro: 'Qué vamos a hacer con cada función:',
+                  items: [
+                    'Verificar que $f(x) = \\senh(x)$ es biyectiva de $\\R$ en $\\R$ y despejar $x$ usando $\\cTeal{t = e^x} > 0$.',
+                    'Restringir $g(x) = \\cosh(x)$ a $[0; +\\infty) \\to [1; +\\infty)$ para que sea biyectiva y despejar $x$ con $\\cTeal{t = e^x} \\ge 1$.',
+                    'Restringir el codominio de $h(x) = \\tgh(x)$ a $(-1; 1)$ para que sea biyectiva y despejar $x$ con $\\cTeal{t = e^x}$ y $\\ln$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    '**Cambio de variable:** llamamos $\\cTeal{t = e^x}$, con lo cual $\\cTeal{t > 0}$, $e^{-x} = \\frac{1}{\\cTeal{t}}$ y $\\cTeal{t}^2 = e^{2x}$. Al final aplicamos $\\ln$ en ambos lados para recuperar $x$.',
+                    '**Fórmula resolvente:** para $at^2 + bt + c = 0$, las raíces son $t = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$.',
+                    '**Monotonía de la exponencial:** si $x_1 < x_2$, entonces $e^{x_1} < e^{x_2}$ y $e^{-x_1} > e^{-x_2}$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Inversa de f(x) = senh(x)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Verificación de biyectividad',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sean $x_1 < x_2$. Como $e^x$ es estrictamente creciente y $e^{-x}$ estrictamente decreciente, vale $e^{x_1} < e^{x_2}$ y $e^{-x_1} > e^{-x_2}$ (al multiplicar por $-1$ se invierte: $-e^{-x_1} < -e^{-x_2}$). Sumando miembro a miembro y dividiendo por $2 > 0$, resulta $\\senh(x_1) < \\senh(x_2)$: es estrictamente creciente, luego **inyectiva**. Como además $\\Imf(\\senh) = \\R$, es **sobreyectiva** y por lo tanto **biyectiva sin restricciones**.',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Despejar $x$ con $t = e^x$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Partimos de $y = \\senh(x)$ y hacemos el cambio $\\cTeal{t = e^x} > 0$ (con $e^{-x} = \\frac{1}{\\cTeal{t}}$):',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y = \\frac{\\cTeal{e^x} - e^{-x}}{2} = \\frac{\\cTeal{t} - \\frac{1}{\\cTeal{t}}}{2}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Multiplicamos los dos lados por $\\cAmber{2}$ y cancelamos el denominador:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y \\cdot \\cAmber{2} = \\frac{\\cTeal{t} - \\frac{1}{\\cTeal{t}}}{\\cancel{2}} \\cdot \\cAmber{\\cancel{2}} \\quad \\implies \\quad 2y = \\cTeal{t} - \\frac{1}{\\cTeal{t}}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Multiplicamos los dos lados por $\\cAmber{\\cTeal{t}}$ ($e^x > 0$) y distribuimos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '2y \\cdot \\cAmber{\\cTeal{t}} = \\left(\\cTeal{t} - \\frac{1}{\\cTeal{t}}\\right) \\cdot \\cAmber{\\cTeal{t}} \\quad \\implies \\quad 2y\\cTeal{t} = \\cTeal{t} \\cdot \\cAmber{\\cTeal{t}} - \\frac{1}{\\cancel{\\cTeal{t}}} \\cdot \\cAmber{\\cancel{\\cTeal{t}}} \\quad \\implies \\quad 2y\\cTeal{t} = \\cTeal{t}^2 - 1',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Restamos $\\cAmber{2y\\cTeal{t}}$ en los dos lados para igualar a cero:',
+                },
+                {
+                  kind: 'math',
+                  katex: '2y\\cTeal{t} \\cAmber{- 2y\\cTeal{t}} = \\cTeal{t}^2 - 1 \\cAmber{- 2y\\cTeal{t}} \\quad \\implies \\quad \\cancel{2y\\cTeal{t}} - \\cancel{\\cAmber{2y\\cTeal{t}}} = \\cTeal{t}^2 - 2y\\cTeal{t} - 1 \\quad \\implies \\quad \\cTeal{t}^2 - 2y\\cTeal{t} - 1 = 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Aplicamos la fórmula resolvente con $a = 1$, $b = -2y$ y $c = -1$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{t} = \\frac{-(-2y) \\pm \\sqrt{(-2y)^2 - 4(1)(-1)}}{2(1)} = \\frac{2y \\pm \\sqrt{4y^2 + 4}}{2}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sacamos factor común $4$ dentro de la raíz, extraemos $\\sqrt{4} = 2$ y simplificamos por $2$:',
+                },
+                {
+                  kind: 'math',
+                  katex:
+                    '\\cTeal{t} = \\frac{2y \\pm \\sqrt{4(y^2 + 1)}}{2} = \\frac{2y \\pm \\sqrt{4}\\sqrt{y^2 + 1}}{2} = \\frac{2y \\pm 2\\sqrt{y^2 + 1}}{2} = \\frac{\\cancel{2}\\left(y \\pm \\sqrt{y^2 + 1}\\right)}{\\cancel{2}} = y \\pm \\sqrt{y^2 + 1}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $y^2 + 1 > y^2 \\ge 0$, resulta $\\sqrt{y^2 + 1} > |y| \\ge y$. Por eso la rama con signo menos es siempre negativa:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cRed{y - \\sqrt{y^2 + 1} < 0} \\quad \\text{(se descarta, porque } \\cTeal{t = e^x > 0}\\text{)}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Nos quedamos con la rama positiva $\\cTeal{t} = y + \\sqrt{y^2 + 1}$, volvemos a $\\cTeal{t = e^x}$ y aplicamos $\\cAmber{\\ln}$ en los dos lados:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'e^x = y + \\sqrt{y^2 + 1} \\quad \\implies \\quad \\cAmber{\\ln}(e^x) = \\cAmber{\\ln}\\left(y + \\sqrt{y^2 + 1}\\right)',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x \\cdot \\ln(e) = \\ln\\left(y + \\sqrt{y^2 + 1}\\right) \\quad \\implies \\quad x \\cdot 1 = \\ln\\left(y + \\sqrt{y^2 + 1}\\right)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Intercambiando $x \\leftrightarrow y$ obtenemos la inversa:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cBlue{f^{-1}: \\R \\to \\R \\; / \\; f^{-1}(x) = \\argsh(x) = \\ln\\left(x + \\sqrt{x^2 + 1}\\right)}}',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Restricción e inversa de g(x) = cosh(x)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Por qué restringimos dominio y codominio',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $\\cosh(-x) = \\cosh(x)$ (es par), valores opuestos dan la misma imagen (por ejemplo $g(-1) = g(1)$): **no es inyectiva** en $\\R$. Tampoco es sobreyectiva sobre $\\R$, porque $\\Imf(g) = [1; +\\infty) \\ne \\R$. Restringimos entonces dominio y codominio a:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'g^*: [0; +\\infty) \\to [1; +\\infty) \\; / \\; g^*(x) = \\cosh(x)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En $[0; +\\infty)$ vale $\\senh(x) \\ge 0$ estrictamente creciente; por la identidad $\\cosh(x) = \\sqrt{1 + \\senh^2(x)}$, también $\\cosh(x)$ resulta estrictamente creciente en $[0; +\\infty)$ y cubre $[1; +\\infty)$, así que $g^*$ es **biyectiva**.',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Despejar $x$ con $t = e^x$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Para $x \\ge 0$ e $y \\ge 1$, planteamos $y = \\cosh(x)$ y sustituimos $\\cTeal{t = e^x} \\ge 1$ (con $e^{-x} = \\frac{1}{\\cTeal{t}}$):',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y = \\frac{\\cTeal{e^x} + e^{-x}}{2} = \\frac{\\cTeal{t} + \\frac{1}{\\cTeal{t}}}{2}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Multiplicamos los dos lados por $\\cAmber{2}$ y cancelamos el denominador:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y \\cdot \\cAmber{2} = \\frac{\\cTeal{t} + \\frac{1}{\\cTeal{t}}}{\\cancel{2}} \\cdot \\cAmber{\\cancel{2}} \\quad \\implies \\quad 2y = \\cTeal{t} + \\frac{1}{\\cTeal{t}}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Multiplicamos los dos lados por $\\cAmber{\\cTeal{t}}$ ($e^x > 0$) y distribuimos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '2y \\cdot \\cAmber{\\cTeal{t}} = \\left(\\cTeal{t} + \\frac{1}{\\cTeal{t}}\\right) \\cdot \\cAmber{\\cTeal{t}} \\quad \\implies \\quad 2y\\cTeal{t} = \\cTeal{t} \\cdot \\cAmber{\\cTeal{t}} + \\frac{1}{\\cancel{\\cTeal{t}}} \\cdot \\cAmber{\\cancel{\\cTeal{t}}} \\quad \\implies \\quad 2y\\cTeal{t} = \\cTeal{t}^2 + 1',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Restamos $\\cAmber{2y\\cTeal{t}}$ en los dos lados:',
+                },
+                {
+                  kind: 'math',
+                  katex: '2y\\cTeal{t} \\cAmber{- 2y\\cTeal{t}} = \\cTeal{t}^2 + 1 \\cAmber{- 2y\\cTeal{t}} \\quad \\implies \\quad \\cancel{2y\\cTeal{t}} - \\cancel{\\cAmber{2y\\cTeal{t}}} = \\cTeal{t}^2 - 2y\\cTeal{t} + 1 \\quad \\implies \\quad \\cTeal{t}^2 - 2y\\cTeal{t} + 1 = 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Aplicamos la fórmula resolvente con $a = 1$, $b = -2y$ y $c = 1$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{t} = \\frac{-(-2y) \\pm \\sqrt{(-2y)^2 - 4(1)(1)}}{2(1)} = \\frac{2y \\pm \\sqrt{4y^2 - 4}}{2}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sacamos factor común $4$ en el radicando ($y^2 - 1 \\ge 0$ porque $y \\ge 1$), extraemos $\\sqrt{4} = 2$ y simplificamos por $2$:',
+                },
+                {
+                  kind: 'math',
+                  katex:
+                    '\\cTeal{t} = \\frac{2y \\pm \\sqrt{4(y^2 - 1)}}{2} = \\frac{2y \\pm 2\\sqrt{y^2 - 1}}{2} = \\frac{\\cancel{2}\\left(y \\pm \\sqrt{y^2 - 1}\\right)}{\\cancel{2}} = y \\pm \\sqrt{y^2 - 1}',
+                },
+                {
+                  kind: 'callout',
+                  title: '¡Cuidado! Aquí las dos raíces son positivas, ¿por qué descartamos la del signo menos?',
+                  text: 'Como el producto de conjugados da $1$, al dividir por $y + \\sqrt{y^2 - 1} \\ge 1$ queda $y - \\sqrt{y^2 - 1} \\le 1$. Pero nuestra restricción eligió $x \\ge 0$, lo que obliga a que $\\cTeal{t = e^x}$ sea $\\ge 1$. La rama $\\cRed{y - \\sqrt{y^2 - 1} \\le 1}$ daría $x \\le 0$ y por eso la descartamos:',
+                  katex: '(y + \\sqrt{y^2 - 1})(y - \\sqrt{y^2 - 1}) = y^2 - (\\sqrt{y^2 - 1})^2 = y^2 - (y^2 - 1) = y^2 - y^2 + 1 = 1 \\quad ; \\quad x \\ge 0 \\iff \\cTeal{t = e^x \\ge 1} \\quad \\implies \\quad \\cTeal{t} = y + \\sqrt{y^2 - 1}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Volvemos a $\\cTeal{t = e^x}$ y aplicamos $\\cAmber{\\ln}$ en los dos lados:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'e^x = y + \\sqrt{y^2 - 1} \\quad \\implies \\quad \\cAmber{\\ln}(e^x) = \\cAmber{\\ln}\\left(y + \\sqrt{y^2 - 1}\\right) \\quad \\implies \\quad x \\cdot \\ln(e) = \\ln\\left(y + \\sqrt{y^2 - 1}\\right)',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x = \\ln\\left(y + \\sqrt{y^2 - 1}\\right)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Intercambiando $x \\leftrightarrow y$ escribimos la inversa:',
+                },
+                {
+                  kind: 'math',
+                  katex:
+                    '\\boxed{\\cEmerald{(g^*)^{-1}: [1; +\\infty) \\to [0; +\\infty) \\; / \\; (g^*)^{-1}(x) = \\argch(x) = \\ln\\left(x + \\sqrt{x^2 - 1}\\right)}}',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Restricción e inversa de h(x) = tgh(x)',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '3.1 · Análisis de biyectividad y restricción del codominio',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Partimos de $\\cPurple{\\tgh(x)} = \\frac{\\senh(x)}{\\cosh(x)}$, cancelamos el denominador común $2$ y sustituimos $\\cTeal{t = e^x} > 0$ (con $e^{-x} = \\frac{1}{\\cTeal{t}}$), multiplicando numerador y denominador por $\\frac{\\cTeal{t}}{\\cTeal{t}}$:',
+                },
+                {
+                  kind: 'math',
+                  katex:
+                    '\\cPurple{\\tgh(x)} = \\frac{\\frac{e^x - e^{-x}}{\\cancel{2}}}{\\frac{e^x + e^{-x}}{\\cancel{2}}} = \\frac{\\cTeal{t} - \\frac{1}{\\cTeal{t}}}{\\cTeal{t} + \\frac{1}{\\cTeal{t}}} \\cdot \\frac{\\cAmber{\\cTeal{t}}}{\\cAmber{\\cTeal{t}}} = \\frac{\\cTeal{t} \\cdot \\cAmber{\\cTeal{t}} - \\frac{1}{\\cancel{\\cTeal{t}}} \\cdot \\cAmber{\\cancel{\\cTeal{t}}}}{\\cTeal{t} \\cdot \\cAmber{\\cTeal{t}} + \\frac{1}{\\cancel{\\cTeal{t}}} \\cdot \\cAmber{\\cancel{\\cTeal{t}}}} = \\frac{\\cTeal{t}^2 - 1}{\\cTeal{t}^2 + 1} = 1 - \\frac{2}{e^{2x} + 1}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Si $x_1 < x_2$, entonces $e^{2x_1} + 1 < e^{2x_2} + 1$, al pasar al denominador $\\frac{2}{e^{2x_1} + 1} > \\frac{2}{e^{2x_2} + 1}$, y restando de $1$ queda $\\tgh(x_1) < \\tgh(x_2)$: es **inyectiva** en todo $\\R$. Como $\\Imf(h) = (-1; 1) \\ne \\R$, basta restringir el codominio para que sea **biyectiva**:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'h^*: \\R \\to (-1; 1) \\; / \\; h^*(x) = \\tgh(x)',
+                },
+                {
+                  kind: 'subhead',
+                  title: '3.2 · Despejar $x$ con $t = e^x$ y $\\ln$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Para $y \\in (-1; 1)$, planteamos $y = \\frac{\\cTeal{t}^2 - 1}{\\cTeal{t}^2 + 1}$ y multiplicamos los dos lados por $\\cAmber{(\\cTeal{t}^2 + 1)} > 0$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y\\cAmber{(\\cTeal{t}^2 + 1)} = \\frac{\\cTeal{t}^2 - 1}{\\cancel{\\cTeal{t}^2 + 1}} \\cdot \\cAmber{\\cancel{(\\cTeal{t}^2 + 1)}} \\quad \\implies \\quad y\\cTeal{t}^2 + y = \\cTeal{t}^2 - 1',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sumamos $\\cAmber{1}$ y restamos $\\cAmber{y\\cTeal{t}^2}$ en los dos lados, y sacamos factor común $\\cTeal{t}^2$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y\\cTeal{t}^2 \\cAmber{- y\\cTeal{t}^2} + y \\cAmber{+ 1} = \\cTeal{t}^2 \\cAmber{- y\\cTeal{t}^2} - 1 \\cAmber{+ 1}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cancel{y\\cTeal{t}^2} - \\cancel{\\cAmber{y\\cTeal{t}^2}} + 1 + y = \\cTeal{t}^2(1 - y) - \\cancel{1} + \\cancel{\\cAmber{1}} \\quad \\implies \\quad \\cTeal{t}^2(1 - y) = 1 + y',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $y \\in (-1; 1)$, vale $1 - y > 0$. Dividimos los dos lados por $\\cAmber{(1 - y)}$ y cancelamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\frac{\\cTeal{t}^2\\cancel{(1 - y)}}{\\cAmber{\\cancel{(1 - y)}}} = \\frac{1 + y}{\\cAmber{1 - y}} \\quad \\implies \\quad \\cTeal{t}^2 = \\frac{1 + y}{1 - y}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Si $y \\notin (-1; 1)$, el cociente $\\frac{1+y}{1-y}$ sería $\\le 0$ o indefinido, sin solución real para $\\cTeal{t = e^x > 0}$. Para $y \\in (-1; 1)$, reemplazamos $\\cTeal{t}^2 = e^{2x}$ y aplicamos $\\cAmber{\\ln}$ en los dos lados:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'e^{2x} = \\frac{1 + y}{1 - y} \\quad \\implies \\quad \\cAmber{\\ln}(e^{2x}) = \\cAmber{\\ln}\\left(\\frac{1 + y}{1 - y}\\right)',
+                },
+                {
+                  kind: 'math',
+                  katex: '2x \\cdot \\ln(e) = \\ln\\left(\\frac{1 + y}{1 - y}\\right) \\quad \\implies \\quad 2x \\cdot 1 = \\ln\\left(\\frac{1 + y}{1 - y}\\right) \\quad \\implies \\quad 2x = \\ln\\left(\\frac{1 + y}{1 - y}\\right)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Dividimos los dos lados por $\\cAmber{2}$ y cancelamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\frac{\\cancel{2}x}{\\cancel{\\cAmber{2}}} = \\frac{\\ln\\left(\\frac{1 + y}{1 - y}\\right)}{\\cAmber{2}} \\quad \\implies \\quad x = \\frac{1}{2}\\ln\\left(\\frac{1 + y}{1 - y}\\right)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Intercambiando $x \\leftrightarrow y$ escribimos la inversa:',
+                },
+                {
+                  kind: 'math',
+                  katex:
+                    '\\boxed{\\cPurple{(h^*)^{-1}: (-1; 1) \\to \\R \\; / \\; (h^*)^{-1}(x) = \\argth(x) = \\frac{1}{2}\\ln\\left(\\frac{1 + x}{1 - x}\\right)}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '3.3 · Comprobar las tres inversas',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Probamos $x = 0$ en $\\argsh$ (debe volver a $\\senh(0) = 0$):',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\argsh(0) = \\ln(0 + \\sqrt{0^2 + 1}) = \\ln(0 + \\sqrt{1}) = \\ln(1) = 0 \\quad ; \\quad \\senh(0) = \\frac{1 - 1}{2} = 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Probamos $x = 1$ en $\\argch$ (debe dar $0$, pues $\\cosh(0) = 1$):',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\argch(1) = \\ln(1 + \\sqrt{1^2 - 1}) = \\ln(1 + \\sqrt{0}) = \\ln(1) = 0 \\quad ; \\quad \\cosh(0) = \\frac{1 + 1}{2} = \\frac{\\cancel{2}}{\\cancel{2}} = 1',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Probamos $x = 0$ en $\\argth$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\argth(0) = \\frac{1}{2}\\ln\\left(\\frac{1 + 0}{1 - 0}\\right) = \\frac{1}{2}\\ln(1) = \\frac{1}{2} \\cdot 0 = 0 \\quad ; \\quad \\tgh(0) = \\frac{0}{1} = 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Y probamos $x = \\frac{1}{2}$ en $\\argth$, verificando que al aplicar $\\tgh$ vuelve a $\\frac{1}{2}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\argth\\left(\\frac{1}{2}\\right) = \\frac{1}{2}\\ln\\left(\\frac{1 + 1/2}{1 - 1/2}\\right) = \\frac{1}{2}\\ln\\left(\\frac{3/2}{1/2}\\right) = \\frac{1}{2}\\ln(3) = \\ln(\\sqrt{3})',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\tgh(\\ln\\sqrt{3}) = \\frac{e^{2\\ln\\sqrt{3}} - 1}{e^{2\\ln\\sqrt{3}} + 1} = \\frac{(\\sqrt{3})^2 - 1}{(\\sqrt{3})^2 + 1} = \\frac{3 - 1}{3 + 1} = \\frac{2}{4} = \\frac{\\cancel{2} \\cdot 1}{\\cancel{2} \\cdot 2} = \\frac{1}{2}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Las tres inversas hiperbólicas deducidas y comprobadas',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso c)',
+            lines: [
+              { color: 'blue', text: '$f^{-1}: \\R \\to \\R$, $\\argsh(x) = \\ln\\left(x + \\sqrt{x^2 + 1}\\right)$ (sin restricciones)' },
+              { color: 'emerald', text: '$(g^*)^{-1}: [1; +\\infty) \\to [0; +\\infty)$, $\\argch(x) = \\ln\\left(x + \\sqrt{x^2 - 1}\\right)$' },
+              { color: 'purple', text: '$(h^*)^{-1}: (-1; 1) \\to \\R$, $\\argth(x) = \\frac{1}{2}\\ln\\left(\\frac{1 + x}{1 - x}\\right)$' },
+            ],
+          },
+        },
+      ],
+      globalFinalAnswer: {
+        title: 'Resumen general · Problema 1 (Práctica 1)',
+        lines: [
+          { color: 'blue', text: '**a)** Dominios $\\R$; $C^0(\\senh)=C^0(\\tgh)=\\{0\\}$ (impares) y $C^0(\\cosh)=\\emptyset$ (par).' },
+          { color: 'emerald', text: '**b)** $\\cosh^2(x) - \\senh^2(x) = 1$ para todo $x \\in \\R$.' },
+          {
+            color: 'purple',
+            text: '**c)** $\\argsh(x) = \\ln(x + \\sqrt{x^2+1})$, $\\argch(x) = \\ln(x + \\sqrt{x^2-1})$ ($x \\ge 1$) y $\\argth(x) = \\frac{1}{2}\\ln\\left(\\frac{1+x}{1-x}\\right)$ ($|x| < 1$).',
+          },
+        ],
+      },
+    },
     examFrequency: '85% Alta',
     validatedBy: 'Cátedra de Análisis Matemático I · UTN FRBA',
   },

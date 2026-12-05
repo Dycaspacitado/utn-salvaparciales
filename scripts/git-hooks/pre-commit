@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+set -e
+echo "[SalvaParciales pre-commit] Ejecutando auditoria de Canon, verticalidad, IA-slop y escapes..."
+node scripts/audit_exercises.mjs
+if command -v python >/dev/null 2>&1; then
+  python scripts/audit/scan_escapes.py
+elif command -v py >/dev/null 2>&1; then
+  py -3 scripts/audit/scan_escapes.py
+else
+  python3 scripts/audit/scan_escapes.py
+fi

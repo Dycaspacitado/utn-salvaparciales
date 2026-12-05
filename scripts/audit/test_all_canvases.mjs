@@ -350,6 +350,73 @@ async function auditOneRoute(cdp, routeHash, routeId) {
       if (pdfMatch) {
         domIssues.add('nombre de archivo .pdf visible en el DOM: "' + pdfMatch[0] + '"');
       }
+      const inlineMaths = [...document.querySelectorAll('.sp-math-inline')];
+      const isTransparentBg = (bg) => !bg || bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)' || /^rgba\\([^)]*,\\s*0(?:\\.0+)?\\)$/.test(bg);
+      let baselineChecks = 0;
+      for (const el of inlineMaths) {
+        const er = el.getBoundingClientRect();
+        if (er.width === 0 || er.height === 0) continue;
+        const st = getComputedStyle(el);
+        if (!isTransparentBg(st.backgroundColor)) {
+          domIssues.add('recuadro de fondo prohibido en .sp-math-inline: ' + st.backgroundColor);
+        }
+        const bw =
+          parseFloat(st.borderTopWidth || '0') +
+          parseFloat(st.borderRightWidth || '0') +
+          parseFloat(st.borderBottomWidth || '0') +
+          parseFloat(st.borderLeftWidth || '0');
+        if (bw > 0) {
+          domIssues.add('borde/recuadro prohibido en .sp-math-inline');
+        }
+        if (st.boxShadow && st.boxShadow !== 'none') {
+          domIssues.add('box-shadow de pastilla prohibido en .sp-math-inline');
+        }
+        const padV = parseFloat(st.paddingTop || '0') + parseFloat(st.paddingBottom || '0');
+        if (padV > 0.5) {
+          domIssues.add('padding vertical prohibido en .sp-math-inline');
+        }
+        if (st.display !== 'inline') {
+          domIssues.add('display prohibido en .sp-math-inline (' + st.display + ', debe ser inline)');
+        }
+        if (st.verticalAlign !== 'baseline') {
+          domIssues.add('vertical-align desnivelado en .sp-math-inline (' + st.verticalAlign + ')');
+        }
+        if (
+          baselineChecks < 12 &&
+          !el.querySelector('.mfrac, .msqrt, .vlist-t2, .delimsizing, .mop')
+        ) {
+          const prevNode = el.previousSibling;
+          if (prevNode && prevNode.nodeType === 3) {
+            const rawPrev = prevNode.nodeValue || '';
+            const chMatch = /([a-fh-ik-or-uw-zA-Z0-9])(?=[^\\S\\r\\n]*$)/.exec(rawPrev);
+            const mord = [...el.querySelectorAll('.katex-html .mord')].find((m) =>
+              /^[a-fh-ik-or-uw-zA-Z0-9]+$/.test((m.textContent || '').trim())
+            );
+            if (chMatch && mord) {
+              const range = document.createRange();
+              range.setStart(prevNode, chMatch.index);
+              range.setEnd(prevNode, chMatch.index + 1);
+              const charRect = range.getBoundingClientRect();
+              const mordRect = mord.getBoundingClientRect();
+              if (
+                charRect.width > 0 &&
+                mordRect.width > 0 &&
+                Math.abs(charRect.top - mordRect.top) < 10
+              ) {
+                baselineChecks++;
+                const bottomDiff = Math.abs(charRect.bottom - mordRect.bottom);
+                if (bottomDiff > 2.5) {
+                  domIssues.add(
+                    'formula .sp-math-inline desnivelada respecto al texto (' +
+                      bottomDiff.toFixed(1) +
+                      'px)'
+                  );
+                }
+              }
+            }
+          }
+        }
+      }
       return [...domIssues];
     };
 

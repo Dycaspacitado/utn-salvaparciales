@@ -224,6 +224,491 @@ d) $\\int_{-1}^3 x\\,dx$`,
       text: 'a) 5; b) 8; c) π/2; d) 4.',
       katex: '\\text{a) } 5 \\quad ; \\quad \\text{b) } 8 \\quad ; \\quad \\text{c) } \\frac{\\pi}{2} \\quad ; \\quad \\text{d) } 4',
     },
+    linearResolution: {
+      subtitle: 'Evaluación geométrica de integrales definidas identificando techo, piso, figuras planas y área neta con signo',
+      incisos: [
+        {
+          letter: 'a',
+          title: 'Rectángulo bajo $f(x) = 5$ en $[1; 2]$',
+          statementPrompt: 'Dibujar la región asociada a $\\int_1^2 5\\,dx$ y evaluarla mediante una fórmula geométrica.',
+          colorLegend: [
+            { color: 'blue', label: 'Extremos de integración $[1; 2]$ y base del rectángulo $b = 2 - 1$' },
+            { color: 'purple', label: 'Techo constante $y = 5$ y altura $h = 5$' },
+            { color: 'teal', label: 'Piso sobre el eje $x$ ($y = 0$)' },
+            { color: 'emerald', label: 'Área del rectángulo e integral definida' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La región y el plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Vamos a evaluar la integral sin usar primitivas, interpretándola como área geométrica:',
+                  items: [
+                    'Identificar el techo $y = f(x)$, el piso y los extremos $[1; 2]$.',
+                    'Describir la figura geométrica que queda encerrada en el plano $(x; y)$.',
+                    'Calcular la base y la altura y aplicar la fórmula del área.',
+                    'Confirmar el signo de la integral según si la región queda arriba o abajo del eje $x$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Interpretación geométrica: si $f(x) \\ge 0$ en $[a; b]$, entonces $\\int_a^b f(x)\\,dx = \\text{Área}(R)$ donde $R$ tiene techo $y = f(x)$ y piso $y = 0$.',
+                    'Área del rectángulo: $A = \\text{base} \\cdot \\text{altura}$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Identificar techo, piso, extremos y dibujar la figura',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Observamos las cuatro fronteras de la región en el plano:',
+                },
+                {
+                  kind: 'bullets',
+                  items: [
+                    'Techo: recta horizontal $\\cPurple{y = 5}$ (estrictamente positiva, por encima del eje $x$).',
+                    'Piso: el eje $x$, es decir la recta $\\cTeal{y = 0}$.',
+                    'Paredes laterales: las rectas verticales $\\cBlue{x = 1}$ y $\\cBlue{x = 2}$.',
+                  ],
+                },
+                {
+                  kind: 'prose',
+                  text: 'Uniendo esos cuatro bordes obtenemos un rectángulo apoyado sobre el eje $x$ cuyos vértices son $(1; 0)$, $(2; 0)$, $(2; 5)$ y $(1; 5)$.',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Medir base y altura y evaluar la integral',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Calculamos el ancho de la base sobre $[\\cBlue{1}; \\cBlue{2}]$ y la altura vertical hasta el techo $\\cPurple{y = 5}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{b} = \\cBlue{2} - \\cBlue{1} = \\cBlue{1}, \\qquad \\cPurple{h} = \\cPurple{5} - \\cTeal{0} = \\cPurple{5}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como toda la región está por encima del eje $x$, la integral definida coincide con el área positiva del rectángulo:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\int_{\\cBlue{1}}^{\\cBlue{2}} \\cPurple{5}\\,dx = \\cBlue{b} \\cdot \\cPurple{h} = (\\cBlue{2} - \\cBlue{1}) \\cdot \\cPurple{5} = \\cBlue{1} \\cdot \\cPurple{5} = \\boxed{\\cEmerald{5}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Integral definida = 5 (rectángulo sobre el eje x)',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso a)',
+            lines: [
+              {
+                color: 'emerald',
+                text: '$\\int_1^2 5\\,dx = 5$ (área del rectángulo de base $1$ y altura $5$).',
+              },
+            ],
+          },
+        },
+        {
+          letter: 'b',
+          title: 'Trapecio rectángulo bajo $f(x) = x + 3$ en $[0; 2]$',
+          statementPrompt: 'Dibujar la región asociada a $\\int_0^2 (x+3)\\,dx$ y evaluarla mediante una fórmula geométrica.',
+          colorLegend: [
+            { color: 'blue', label: 'Extremos $[0; 2]$ y altura del trapecio $h = 2 - 0$' },
+            { color: 'purple', label: 'Techo lineal $y = x + 3$ y bases paralelas verticales $b_1 = 3$, $b_2 = 5$' },
+            { color: 'teal', label: 'Piso sobre el eje $x$ ($y = 0$)' },
+            { color: 'emerald', label: 'Área del trapecio rectángulo e integral definida' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La región y el plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'La función integrando es lineal en $[0; 2]$. Vamos a resolverlo geométricamente:',
+                  items: [
+                    'Evaluar $f(x) = x + 3$ en los extremos $x = 0$ y $x = 2$ para ubicar el techo.',
+                    'Reconocer el trapecio rectángulo formado entre el techo, el piso $y = 0$ y las paredes verticales.',
+                    'Identificar las dos alturas/bases paralelas verticales $b_1$, $b_2$ y la altura horizontal del trapecio $h$.',
+                    'Reemplazar en $\\frac{(b_1 + b_2) \\cdot h}{2}$ y simplificar.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Interpretación geométrica ($f \\ge 0$): $\\int_a^b f(x)\\,dx = \\text{Área}(R)$.',
+                    'Área del trapecio: $A = \\frac{(b_1 + b_2) \\cdot h}{2}$, donde $b_1, b_2$ son los lados paralelos y $h$ la distancia perpendicular entre ellos.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Techo, piso, extremos y dibujo de la figura',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Evaluamos las alturas del techo $\\cPurple{f(x) = x + 3}$ en los extremos del intervalo $[\\cBlue{0}; \\cBlue{2}]$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{b_1} = \\cPurple{f}(\\cBlue{0}) = \\cBlue{0} + 3 = \\cPurple{3}, \\qquad \\cPurple{b_2} = \\cPurple{f}(\\cBlue{2}) = \\cBlue{2} + 3 = \\cPurple{5}',
+                },
+                {
+                  kind: 'bullets',
+                  items: [
+                    'Techo: segmento recto inclinado que sube desde $(\\cBlue{0}; \\cPurple{3})$ hasta $(\\cBlue{2}; \\cPurple{5})$, siempre sobre el eje $x$.',
+                    'Piso: segmento horizontal sobre el eje $x$ ($\\cTeal{y = 0}$) desde $(0; 0)$ hasta $(2; 0)$.',
+                    'Paredes verticales paralelas: en $\\cBlue{x = 0}$ (altura $\\cPurple{b_1 = 3}$) y en $\\cBlue{x = 2}$ (altura $\\cPurple{b_2 = 5}$), perpendiculares al eje $x$.',
+                  ],
+                },
+                {
+                  kind: 'prose',
+                  text: 'Por lo tanto, la región dibujada es un trapecio rectángulo acostado sobre el eje $x$ con vértices $(0; 0)$, $(2; 0)$, $(2; 5)$ y $(0; 3)$.',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Calcular bases, altura y área del trapecio',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Las dos bases paralelas del trapecio son las alturas verticales $\\cPurple{b_1 = 3}$ y $\\cPurple{b_2 = 5}$, y la altura del trapecio es la distancia horizontal entre $\\cBlue{x = 0}$ y $\\cBlue{x = 2}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{b_1} = \\cPurple{3}, \\qquad \\cPurple{b_2} = \\cPurple{5}, \\qquad \\cBlue{h} = \\cBlue{2} - \\cBlue{0} = \\cBlue{2}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Reemplazamos en la fórmula del área del trapecio y simplificamos el $2$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\int_{\\cBlue{0}}^{\\cBlue{2}} (x+3)\\,dx = \\frac{(\\cPurple{b_1} + \\cPurple{b_2}) \\cdot \\cBlue{h}}{2} = \\frac{(\\cPurple{3} + \\cPurple{5}) \\cdot \\cBlue{2}}{2} = \\frac{8 \\cdot \\cancel{\\cBlue{2}}}{\\cancel{2}} = \\boxed{\\cEmerald{8}}',
+                },
+                {
+                  kind: 'callout',
+                  title: 'Verificación alternativa (rectángulo + triángulo)',
+                  text: 'También podés partir el trapecio con la recta horizontal $y = 3$: abajo queda un rectángulo y arriba un triángulo rectángulo:',
+                  katex: 'A_{\\text{rect}} = (2 - 0) \\cdot (3 - 0) = 2 \\cdot 3 = 6 ; A_{\\text{tri}} = \\frac{(2 - 0) \\cdot (5 - 3)}{2} = \\frac{2 \\cdot 2}{2} = \\frac{2 \\cdot \\cancel{2}}{\\cancel{2}} = 2 ; A_{\\text{total}} = 6 + 2 = 8',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Integral definida = 8 (trapecio rectángulo sobre el eje x)',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso b)',
+            lines: [
+              {
+                color: 'emerald',
+                text: '$\\int_0^2 (x+3)\\,dx = \\frac{(3+5)\\cdot 2}{2} = \\frac{8 \\cdot \\cancel{2}}{\\cancel{2}} = 8$ (trapecio rectángulo de alturas $3$ y $5$ y ancho $2$).',
+              },
+            ],
+          },
+        },
+        {
+          letter: 'c',
+          title: 'Semicírculo superior $f(x) = \\sqrt{1 - x^2}$ en $[-1; 1]$',
+          statementPrompt: 'Dibujar la región asociada a $\\int_{-1}^1 \\sqrt{1-x^2}\\,dx$ y evaluarla mediante una fórmula geométrica.',
+          colorLegend: [
+            { color: 'blue', label: 'Extremos $[-1; 1]$ y radio $r = 1$' },
+            { color: 'purple', label: 'Techo semicircular $y = \\sqrt{1 - x^2}$ ($x^2 + y^2 = 1$)' },
+            { color: 'amber', label: 'Condición $y \\ge 0$ y término $+x^2$ sumado en ambos miembros' },
+            { color: 'teal', label: 'Piso sobre el eje $x$ ($y = 0$, diámetro $[-1; 1]$)' },
+            { color: 'emerald', label: 'Área del semicírculo e integral definida' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La región y el plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Al ver $\\sqrt{1-x^2}$, identificamos la figura geométrica pasando a su ecuación cartesiana:',
+                  items: [
+                    'Plantear $y = \\sqrt{1-x^2}$ teniendo en cuenta la condición de signo $y \\ge 0$.',
+                    'Elevar ambos miembros al cuadrado y sumar $+x^2$ en ambos lados para despejar $x^2 + y^2 = 1$.',
+                    'Verificar que los extremos $[-1; 1]$ cubren exactamente el diámetro horizontal de longitud $2$ (radio $r = 1$).',
+                    'Calcular el área del semicírculo superior reemplazando el radio $r = 1$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Circunferencia centrada en el origen: $x^2 + y^2 = r^2$ tiene centro $(0; 0)$ y radio $r$.',
+                    'Área del semicírculo: $A_{\\text{semi}} = \\frac{\\pi r^2}{2}$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Identificar la curva, techo/piso y dibujar la figura',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Llamamos $y = \\cPurple{\\sqrt{1 - x^2}}$, donde necesariamente $\\cAmber{y \\ge 0}$. Elevamos ambos miembros al cuadrado:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y = \\cPurple{\\sqrt{1 - x^2}} \\quad (\\cAmber{y \\ge 0}) \\implies y^2 = \\left(\\cPurple{\\sqrt{1 - x^2}}\\right)^2 = 1 - x^2',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sumamos $\\cAmber{x^2}$ en ambos miembros y despejamos:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y^2 \\cAmber{+ x^2} = 1 - x^2 \\cAmber{+ x^2} \\implies \\cPurple{x^2 + y^2} = 1 - \\cancel{x^2} + \\cancel{\\cAmber{x^2}} = 1 - 0 = 1 = 1^2 \\quad (\\cAmber{y \\ge 0})',
+                },
+                {
+                  kind: 'bullets',
+                  items: [
+                    'Techo: arco semicircular superior de centro $(0; 0)$ y radio $\\cBlue{r} = 1$, que pasa por $(-1; 0)$, $(0; 1)$ y $(1; 0)$.',
+                    'Piso: el diámetro horizontal sobre el eje $x$ ($\\cTeal{y = 0}$) entre $\\cBlue{x = -1}$ y $\\cBlue{x = 1}$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: '¡Atención! No es el círculo completo',
+                  text: 'La expresión $\\sqrt{1-x^2}$ devuelve únicamente valores $\\cAmber{y \\ge 0}$. La mitad inferior ($y \\le 0$) correspondería a $-\\sqrt{1-x^2}$. Por eso el área es la mitad del círculo, no $\\pi$.',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Sustituir el radio y calcular el área',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'El diámetro va de $\\cBlue{-1}$ a $\\cBlue{1}$. Calculamos el diámetro y el radio:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'd = 1 - (-1) = 1 + 1 = 2 ; \\cBlue{r} = \\frac{2}{2} = \\cBlue{1}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como la región está por encima del eje $x$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\int_{\\cBlue{-1}}^{\\cBlue{1}} \\cPurple{\\sqrt{1 - x^2}}\\,dx = \\frac{\\pi \\cdot \\cBlue{r}^2}{2} = \\frac{\\pi \\cdot \\cBlue{1}^2}{2} = \\frac{\\pi \\cdot 1}{2} = \\boxed{\\cEmerald{\\frac{\\pi}{2}}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Integral definida = π/2 (semicírculo superior de radio 1)',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso c)',
+            lines: [
+              {
+                color: 'emerald',
+                text: '$\\int_{-1}^1 \\sqrt{1-x^2}\\,dx = \\frac{\\pi \\cdot 1^2}{2} = \\frac{\\pi}{2}$ (semicírculo superior de centro $(0; 0)$ y radio $1$).',
+              },
+            ],
+          },
+        },
+        {
+          letter: 'd',
+          title: 'Triángulos con signo para $f(x) = x$ en $[-1; 3]$',
+          statementPrompt: 'Dibujar la región asociada a $\\int_{-1}^3 x\\,dx$ y evaluarla mediante fórmulas geométricas, distinguiendo área neta de área total.',
+          colorLegend: [
+            { color: 'purple', label: 'Raíz $x = 0$ donde la recta $y = x$ cruza el eje $x$' },
+            { color: 'red', label: 'Triángulo negativo $R^-$ en $[-1; 0]$ debajo del eje $x$ ($A_- = \\frac{1}{2}$)' },
+            { color: 'blue', label: 'Triángulo positivo $R^+$ en $[0; 3]$ sobre el eje $x$ ($A_+ = \\frac{9}{2}$)' },
+            { color: 'emerald', label: 'Integral definida = área neta con signo ($4$)' },
+            { color: 'amber', label: 'Área geométrica total sin signo ($5$)' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La región y el plan',
+              blocks: [
+                {
+                  kind: 'planList',
+                  intro: 'Aquí la función $f(x) = x$ cambia de signo dentro de $[-1; 3]$. Seguimos estos pasos:',
+                  items: [
+                    'Despejar el corte con el eje $x$ ($f(x) = 0$) y armar la tabla de signos/valores en $[-1; 3]$.',
+                    'Identificar los dos triángulos rectángulos: $R^-$ (debajo del eje $x$) y $R^+$ (arriba del eje $x$).',
+                    'Calcular la base, altura y área de cada triángulo ($A_-$ y $A_+$).',
+                    'Sumar las contribuciones con su signo para obtener la integral definida ($4$) y contrastarla con el área geométrica total ($5$).',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Aditividad de la integral: $\\int_{-1}^3 x\\,dx = \\int_{-1}^0 x\\,dx + \\int_0^3 x\\,dx$.',
+                    'Área neta con signo: la región sobre el eje $x$ ($f \\ge 0$) aporta $+A_+$ y la región debajo del eje $x$ ($f \\le 0$) aporta $-A_-$.',
+                    'Área del triángulo: $A = \\frac{\\text{base} \\cdot \\text{altura}}{2}$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Corte con el eje $x$, tabla de signos/valores y regiones',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Primero hallamos el punto donde la recta $f(x) = x$ corta al eje $x$ igualando la ordenada a cero:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f(x) = 0 \\iff x = \\cPurple{0} \\in [-1; 3]',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Evaluamos los extremos y un punto de prueba en cada subintervalo:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f(-1) = -1 < 0 ; f(-0{,}5) = -0{,}5 < 0 \\quad (x = -0{,}5 \\in (-1; 0)) ; f(0) = 0 ; f(1) = 1 > 0 \\quad (x = 1 \\in (0; 3)) ; f(3) = 3 > 0',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\begin{array}{c|ccccc} x & -1 & (-1; 0) & \\cPurple{0} & (0; 3) & 3 \\\\ \\hline f(x) = x & -1 & \\cRed{-}\\;\\big(f(-0{,}5) = -0{,}5\\big) & \\cPurple{0} & \\cBlue{+}\\;\\big(f(1) = 1\\big) & 3 \\\\ \\hline \\text{Región} & (-1; -1) & \\cRed{R^- \\text{ (bajo eje } x\\text{)}} & \\text{corte } (0; 0) & \\cBlue{R^+ \\text{ (sobre eje } x\\text{)}} & (3; 3) \\end{array}',
+                },
+                {
+                  kind: 'bullets',
+                  items: [
+                    'En $[-1; \\cPurple{0}]$ (región $\\cRed{R^-}$): la recta queda por debajo del eje $x$ ($y \\le 0$). El techo de la figura es el eje $x$ ($y = 0$) y el piso es $y = x$; sus vértices son $(-1; 0)$, $(0; 0)$ y $(-1; -1)$.',
+                    'En $[\\cPurple{0}; 3]$ (región $\\cBlue{R^+}$): la recta queda por encima del eje $x$ ($y \\ge 0$). El techo es $y = x$ y el piso es el eje $x$ ($y = 0$); sus vértices son $(0; 0)$, $(3; 0)$ y $(3; 3)$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Calcular cada triángulo reemplazando base y altura',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Triángulo $\\cRed{R^-}$ en $[-1; 0]$ (debajo del eje $x$)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Calculamos su base y su altura geométrica (distancia vertical desde el eje $x$ hasta $f(-1) = -1$):',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cRed{b_-} = \\cPurple{0} - (-1) = 0 + 1 = \\cRed{1}, \\qquad \\cRed{h_-} = |f(-1)| = |-1| = \\cRed{1}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Calculamos su área $A_-$ y le asignamos signo negativo en la integral:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cRed{A_-} = \\frac{\\cRed{b_-} \\cdot \\cRed{h_-}}{2} = \\frac{\\cRed{1} \\cdot \\cRed{1}}{2} = \\cRed{\\frac{1}{2}} \\implies \\int_{-1}^{\\cPurple{0}} x\\,dx = -\\cRed{A_-} = -\\cRed{\\frac{1}{2}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Triángulo $\\cBlue{R^+}$ en $[0; 3]$ (sobre el eje $x$)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Calculamos su base y su altura en $x = 3$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{b_+} = 3 - \\cPurple{0} = \\cBlue{3}, \\qquad \\cBlue{h_+} = f(3) = \\cBlue{3}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como está sobre el eje $x$, aporta su área $A_+$ con signo positivo:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{A_+} = \\frac{\\cBlue{b_+} \\cdot \\cBlue{h_+}}{2} = \\frac{\\cBlue{3} \\cdot \\cBlue{3}}{2} = \\cBlue{\\frac{9}{2}} \\implies \\int_{\\cPurple{0}}^3 x\\,dx = +\\cBlue{A_+} = +\\cBlue{\\frac{9}{2}}',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Integral definida (área neta) vs. área geométrica total',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Para evaluar la integral definida combinamos $-A_- + A_+$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\int_{-1}^3 x\\,dx = -\\cRed{A_-} + \\cBlue{A_+} = -\\cRed{\\frac{1}{2}} + \\cBlue{\\frac{9}{2}} = \\frac{-1 + 9}{2} = \\frac{8}{2} = \\frac{\\cancel{2} \\cdot 4}{\\cancel{2} \\cdot 1} = \\boxed{\\cEmerald{4}}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En cambio, el área geométrica total de las dos regiones encerradas (que equivale a $\\int_{-1}^3 |x|\\,dx$) resulta de sumar ambas áreas con signo positivo:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\text{Área total} = \\cRed{A_-} + \\cBlue{A_+} = \\cRed{\\frac{1}{2}} + \\cBlue{\\frac{9}{2}} = \\frac{1 + 9}{2} = \\frac{10}{2} = \\frac{\\cancel{2} \\cdot 5}{\\cancel{2} \\cdot 1} = \\cAmber{5}',
+                },
+                {
+                  kind: 'callout',
+                  title: '¿Por qué la integral vale $4$ y no $5$?',
+                  text: 'La integral definida $\\int_{-1}^3 x\\,dx = \\cEmerald{4}$ representa el área neta con signo ($-A_- + A_+$): la porción debajo del eje $x$ cuenta negativo porque $f(x) < 0$. El área geométrica total $\\cAmber{5}$ solo aparece si integramos $|f(x)|$ o si el enunciado pide el área encerrada entre la curva y el eje $x$.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Integral definida (área neta) = 4 · Área geométrica total = 5',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso d)',
+            lines: [
+              {
+                color: 'emerald',
+                text: 'Integral definida (área neta con signo): $\\int_{-1}^3 x\\,dx = -\\frac{1}{2} + \\frac{9}{2} = \\frac{-1 + 9}{2} = \\frac{8}{2} = 4$.',
+              },
+              {
+                color: 'amber',
+                text: 'Diferencia con el área geométrica total: sumando ambos triángulos en valor absoluto resulta $\\frac{1}{2} + \\frac{9}{2} = \\frac{1 + 9}{2} = \\frac{10}{2} = 5$.',
+              },
+            ],
+          },
+        },
+      ],
+      globalFinalAnswer: {
+        title: 'Respuesta global · Evaluaciones geométricas (1a–1d)',
+        lines: [
+          { color: 'emerald', text: 'a) $\\int_1^2 5\\,dx = 1 \\cdot 5 = 5$ (rectángulo de base $1$ y altura $5$).' },
+          { color: 'emerald', text: 'b) $\\int_0^2 (x+3)\\,dx = \\frac{(3+5)\\cdot 2}{2} = 8$ (trapecio rectángulo de alturas $3$, $5$ y ancho $2$).' },
+          { color: 'emerald', text: 'c) $\\int_{-1}^1 \\sqrt{1-x^2}\\,dx = \\frac{\\pi \\cdot 1^2}{2} = \\frac{\\pi}{2}$ (semicírculo superior de radio $1$).' },
+          { color: 'emerald', text: 'd) $\\int_{-1}^3 x\\,dx = -\\frac{1}{2} + \\frac{9}{2} = \\frac{-1+9}{2} = \\frac{8}{2} = 4$ (área neta con signo; área geométrica total $= \\frac{1+9}{2} = 5$).' },
+        ],
+      },
+    },
   },
 
   // =========================================================================

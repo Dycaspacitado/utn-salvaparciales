@@ -38,6 +38,7 @@ import { ReferenceFormulaCard } from '@/components/exercise/ReferenceFormulaCard
 import { ExamTrapsCard } from '@/components/exercise/ExamTrapsCard';
 import { QADiscussionSection } from '@/components/exercise/QADiscussionSection';
 import { DclNomenclatureCard } from '@/components/exercise/DclNomenclatureCard';
+import { LinearResolutionSheet } from '@/components/exercise/LinearResolutionSheet';
 
 import { SIMULATIONS } from '@/components/simulations/registry';
 import type { SimulationConfig } from '@/types/exercise';
@@ -241,8 +242,9 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
           },
         ];
 
-  const totalExerciseSteps =
-    exercise.sections && exercise.sections.length > 0
+  const totalExerciseSteps = exercise.linearResolution
+    ? exercise.linearResolution.incisos.reduce((acc, inc) => acc + inc.steps.length, 0)
+    : exercise.sections && exercise.sections.length > 0
       ? exercise.sections.reduce((acc, sec) => acc + sec.steps.length, 0)
       : exercise.steps?.length || 0;
   const hasGlobalSectionStepNumbers = Boolean(
@@ -702,142 +704,159 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
               </div>
             )}
 
-            {/* Attack Plan Card right before the steps */}
-            {showAttackPlan && <AttackPlanCard exercise={exercise} />}
+            {exercise.linearResolution ? (
+              <LinearResolutionSheet
+                exerciseId={exercise.id}
+                exerciseTitle={exercise.title}
+                resolution={exercise.linearResolution}
+                studyMode={studyMode}
+                practiceShowPlan={practiceShowPlan}
+                practiceMinLevel={practiceMinLevel}
+                practiceShowFinal={practiceShowFinal}
+                onRevealPlan={() => setPracticeShowPlan(true)}
+                onRevealFinal={() => setPracticeShowFinal(true)}
+              />
+            ) : (
+              <>
+                {/* Attack Plan Card right before the steps */}
+                {showAttackPlan && <AttackPlanCard exercise={exercise} />}
 
-            {/* Steps execution */}
-            {exercise.sections && exercise.sections.length > 0 ? (
-              <div>
-                {exercise.sections.length > 4 && studyMode !== 'compact' && (
-                  <div className="mb-4 p-3 rounded-2xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] shadow-xs flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[10px] font-mono uppercase font-bold text-slate-500 dark:text-[#a08e7a] mr-1">
-                        Incisos:
-                      </span>
-                      {exercise.sections.map((sec, idx) => {
-                        const isActive = expandAllSections || openSectionIdx === idx;
-                        return (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => {
-                              setExpandAllSections(false);
-                              setOpenSectionIdx(idx);
-                              requestAnimationFrame(() => {
-                                document
-                                  .getElementById(`section-${idx}`)
-                                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                              });
-                            }}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold border transition-colors cursor-pointer ${
-                              isActive
-                                ? 'bg-[#0066cc] text-white border-[#0066cc] dark:bg-amber-500 dark:text-slate-950 dark:border-amber-500'
-                                : 'bg-slate-50 dark:bg-[#100e0c] text-slate-600 dark:text-[#d8c3ad] border-slate-200 dark:border-[#373432] hover:border-[#0066cc]/50 dark:hover:border-amber-500/50'
-                            }`}
-                          >
-                            {sec.letter ? `${sec.letter})` : `${idx + 1}`}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setExpandAllSections((v) => !v)}
-                      className="px-3 py-1 rounded-xl bg-[#eff6ff] dark:bg-[#2c2a27] border border-[#bfdbfe] dark:border-amber-500/30 text-[#0066cc] dark:text-amber-400 text-xs font-bold hover:bg-[#dbeafe] dark:hover:bg-[#373432] transition-colors cursor-pointer"
-                    >
-                      {expandAllSections
-                        ? 'Colapsar incisos'
-                        : `Expandir todos (${exercise.sections.length})`}
-                    </button>
+                {/* Steps execution */}
+                {exercise.sections && exercise.sections.length > 0 ? (
+                  <div>
+                    {exercise.sections.length > 4 && studyMode !== 'compact' && (
+                      <div className="mb-4 p-3 rounded-2xl bg-white dark:bg-[#1d1b19] border border-slate-200 dark:border-[#373432] shadow-xs flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[10px] font-mono uppercase font-bold text-slate-500 dark:text-[#a08e7a] mr-1">
+                            Incisos:
+                          </span>
+                          {exercise.sections.map((sec, idx) => {
+                            const isActive = expandAllSections || openSectionIdx === idx;
+                            return (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() => {
+                                  setExpandAllSections(false);
+                                  setOpenSectionIdx(idx);
+                                  requestAnimationFrame(() => {
+                                    document
+                                      .getElementById(`section-${idx}`)
+                                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                  });
+                                }}
+                                className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold border transition-colors cursor-pointer ${
+                                  isActive
+                                    ? 'bg-[#0066cc] text-white border-[#0066cc] dark:bg-amber-500 dark:text-slate-950 dark:border-amber-500'
+                                    : 'bg-slate-50 dark:bg-[#100e0c] text-slate-600 dark:text-[#d8c3ad] border-slate-200 dark:border-[#373432] hover:border-[#0066cc]/50 dark:hover:border-amber-500/50'
+                                }`}
+                              >
+                                {sec.letter ? `${sec.letter})` : `${idx + 1}`}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setExpandAllSections((v) => !v)}
+                          className="px-3 py-1 rounded-xl bg-[#eff6ff] dark:bg-[#2c2a27] border border-[#bfdbfe] dark:border-amber-500/30 text-[#0066cc] dark:text-amber-400 text-xs font-bold hover:bg-[#dbeafe] dark:hover:bg-[#373432] transition-colors cursor-pointer"
+                        >
+                          {expandAllSections
+                            ? 'Colapsar incisos'
+                            : `Expandir todos (${exercise.sections.length})`}
+                        </button>
+                      </div>
+                    )}
+                    {exercise.sections.map((section, idx) => {
+                      const useCollapsible = exercise.sections.length > 4 && studyMode !== 'compact';
+                      const isCollapsed = useCollapsible && !expandAllSections && openSectionIdx !== idx;
+                      return (
+                        <SectionBlock
+                          key={idx}
+                          domId={`section-${idx}`}
+                          section={section}
+                          sectionIndex={idx}
+                          totalSteps={hasGlobalSectionStepNumbers ? totalExerciseSteps : section.steps.length}
+                          studyMode={studyMode}
+                          practiceMinLevel={practiceMinLevel}
+                          isCollapsed={isCollapsed}
+                          onToggleCollapse={
+                            useCollapsible
+                              ? () => {
+                                  if (expandAllSections) {
+                                    setExpandAllSections(false);
+                                    setOpenSectionIdx(idx);
+                                  } else {
+                                    setOpenSectionIdx((prev) => (prev === idx ? null : idx));
+                                  }
+                                }
+                              : undefined
+                          }
+                        />
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {exercise.steps?.map((step) => (
+                      <StepCard
+                        key={step.stepNumber}
+                        step={step}
+                        totalSteps={exercise.steps?.length || 0}
+                        studyMode={studyMode}
+                        practiceMinLevel={practiceMinLevel}
+                      />
+                    ))}
                   </div>
                 )}
-                {exercise.sections.map((section, idx) => {
-                  const useCollapsible = exercise.sections.length > 4 && studyMode !== 'compact';
-                  const isCollapsed = useCollapsible && !expandAllSections && openSectionIdx !== idx;
-                  return (
-                    <SectionBlock
-                      key={idx}
-                      domId={`section-${idx}`}
-                      section={section}
-                      sectionIndex={idx}
-                      totalSteps={hasGlobalSectionStepNumbers ? totalExerciseSteps : section.steps.length}
-                      studyMode={studyMode}
-                      practiceMinLevel={practiceMinLevel}
-                      isCollapsed={isCollapsed}
-                      onToggleCollapse={
-                        useCollapsible
-                          ? () => {
-                              if (expandAllSections) {
-                                setExpandAllSections(false);
-                                setOpenSectionIdx(idx);
-                              } else {
-                                setOpenSectionIdx((prev) => (prev === idx ? null : idx));
-                              }
-                            }
-                          : undefined
-                      }
-                    />
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {exercise.steps?.map((step) => (
-                  <StepCard
-                    key={step.stepNumber}
-                    step={step}
-                    totalSteps={exercise.steps?.length || 0}
-                    studyMode={studyMode}
-                    practiceMinLevel={practiceMinLevel}
-                  />
-                ))}
-              </div>
+              </>
             )}
           </section>
 
           {/* GRAND FINAL STEP RESULT BOX */}
-          {showFinalAnswer ? (
-            <section className="p-6 sm:p-7 rounded-3xl bg-[#eff6ff] dark:bg-[#2c2a27] border-2 border-[#bfdbfe] dark:border-amber-500/50 shadow-md space-y-3 relative overflow-hidden transition-colors">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#0051d5]/15 dark:bg-amber-500/20 border border-[#0051d5]/30 dark:border-amber-500/40 flex items-center justify-center text-[#0051d5] dark:text-amber-400 shrink-0 shadow-inner">
-                  <CheckCircle className="w-7 h-7" />
-                </div>
-                <div className="space-y-2 flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-[#ffc640]">
-                      Comprobación Exitosa y Resultado Final Formal
-                    </h3>
-                    <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-white dark:bg-[#100e0c] text-[#0051d5] dark:text-amber-300 border border-[#bfdbfe] dark:border-amber-500/30 shadow-xs">
-                      Conclusión de Cátedra
-                    </span>
+          {!exercise.linearResolution &&
+            (showFinalAnswer ? (
+              <section className="p-6 sm:p-7 rounded-3xl bg-[#eff6ff] dark:bg-[#2c2a27] border-2 border-[#bfdbfe] dark:border-amber-500/50 shadow-md space-y-3 relative overflow-hidden transition-colors">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-[#0051d5]/15 dark:bg-amber-500/20 border border-[#0051d5]/30 dark:border-amber-500/40 flex items-center justify-center text-[#0051d5] dark:text-amber-400 shrink-0 shadow-inner">
+                    <CheckCircle className="w-7 h-7" />
                   </div>
+                  <div className="space-y-2 flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-[#ffc640]">
+                        Comprobación Exitosa y Resultado Final Formal
+                      </h3>
+                      <span className="text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full bg-white dark:bg-[#100e0c] text-[#0051d5] dark:text-amber-300 border border-[#bfdbfe] dark:border-amber-500/30 shadow-xs">
+                        Conclusión de Cátedra
+                      </span>
+                    </div>
 
-                  <div className="text-sm text-slate-700 dark:text-[#e7e1de] leading-relaxed">
-                    <FormattedMathText text={exercise.finalAnswer.text} className="whitespace-pre-line" />
-                  </div>
+                    <div className="text-sm text-slate-700 dark:text-[#e7e1de] leading-relaxed">
+                      <FormattedMathText text={exercise.finalAnswer.text} className="whitespace-pre-line" />
+                    </div>
 
-                  <div className="pt-2 py-3 px-4 rounded-xl bg-white dark:bg-[#100e0c] border border-[#bfdbfe] dark:border-amber-500/40 text-center font-mono text-base sm:text-xl font-extrabold text-[#0051d5] dark:text-[#ffc640] shadow-xs overflow-x-auto">
-                    <KaTeXMath math={exercise.finalAnswer.katex} block />
+                    <div className="pt-2 py-3 px-4 rounded-xl bg-white dark:bg-[#100e0c] border border-[#bfdbfe] dark:border-amber-500/40 text-center font-mono text-base sm:text-xl font-extrabold text-[#0051d5] dark:text-[#ffc640] shadow-xs overflow-x-auto">
+                      <KaTeXMath math={exercise.finalAnswer.katex} block />
+                    </div>
                   </div>
                 </div>
-              </div>
-            </section>
-          ) : (
-            <section className="p-5 rounded-3xl bg-slate-50 dark:bg-[#1d1b19] border border-dashed border-slate-300 dark:border-[#373432] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 text-sm text-slate-600 dark:text-[#d8c3ad]">
-                <Lock className="w-4 h-4 text-amber-500 shrink-0" />
-                <span>Resultado final oculto en modo «Lo intento yo».</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPracticeShowFinal(true)}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0066cc] dark:bg-amber-500 text-white dark:text-slate-950 text-xs font-bold transition-colors cursor-pointer shrink-0"
-              >
-                <Eye className="w-3.5 h-3.5" />
-                <span>Revelar Resultado Final</span>
-              </button>
-            </section>
-          )}
+              </section>
+            ) : (
+              <section className="p-5 rounded-3xl bg-slate-50 dark:bg-[#1d1b19] border border-dashed border-slate-300 dark:border-[#373432] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 text-sm text-slate-600 dark:text-[#d8c3ad]">
+                  <Lock className="w-4 h-4 text-amber-500 shrink-0" />
+                  <span>Resultado final oculto en modo «Lo intento yo».</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPracticeShowFinal(true)}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0066cc] dark:bg-amber-500 text-white dark:text-slate-950 text-xs font-bold transition-colors cursor-pointer shrink-0"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>Revelar Resultado Final</span>
+                </button>
+              </section>
+            ))}
 
           {/* COMMON MISTAKES & TRAPS */}
           <ExamTrapsCard traps={activeTraps} />

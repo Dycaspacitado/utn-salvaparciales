@@ -135,19 +135,11 @@ export const InteractiveStatement: React.FC<InteractiveStatementProps> = ({ stat
             const rect = e.currentTarget.getBoundingClientRect();
             setActiveData({ items: matchedItems, targetRect: rect });
           }}
-          className="relative inline-flex items-center gap-1 px-1.5 py-0.5 mx-0.5 rounded-md cursor-pointer transition-all border font-medium group"
-          style={{
-            backgroundColor: `${colorMeta.hex}18`,
-            borderColor: `${colorMeta.hex}60`,
-            color: colorMeta.hex,
-          }}
+          className={`relative inline-flex items-center gap-1 px-1.5 py-0.5 mx-0.5 rounded-md cursor-pointer transition-all border font-semibold group max-w-full ${colorMeta.chipClass}`}
           title="Toca para ver el análisis pedagógico de este dato"
         >
           <span>{matchedPhrase}</span>
-          <HelpCircle
-            className="w-3 h-3 inline-block shrink-0 opacity-70 group-hover:opacity-100 group-hover:scale-110 transition-transform"
-            style={{ color: colorMeta.hex }}
-          />
+          <HelpCircle className="w-3 h-3 inline-block shrink-0 text-current opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-transform" />
         </span>
       );
 
@@ -197,24 +189,23 @@ export const InteractiveStatement: React.FC<InteractiveStatementProps> = ({ stat
                     const rect = e.currentTarget.getBoundingClientRect();
                     setActiveData({ items: matchedItems, targetRect: rect });
                   }}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 my-1 rounded-lg cursor-pointer transition-all border font-semibold group"
-                  style={{
-                    backgroundColor: `${colorMeta.hex}18`,
-                    borderColor: `${colorMeta.hex}60`,
-                    color: colorMeta.hex,
-                  }}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 my-1 rounded-lg cursor-pointer transition-all border font-semibold group max-w-full ${colorMeta.chipClass}`}
                   title="Toca para ver el análisis de este dato"
                 >
                   <KaTeXMath math={mathContent} block={false} />
-                  <HelpCircle
-                    className="w-3.5 h-3.5 inline-block shrink-0 opacity-70 group-hover:opacity-100"
-                    style={{ color: colorMeta.hex }}
-                  />
+                  <HelpCircle className="w-3.5 h-3.5 inline-block shrink-0 text-current opacity-80 group-hover:opacity-100" />
                 </span>
               );
             }
 
-            return <KaTeXMath key={pIdx} math={mathContent} block className="my-2" />;
+            return (
+              <KaTeXMath
+                key={pIdx}
+                math={mathContent}
+                block
+                className="my-2 text-[#061838] dark:text-[#ffffff] font-semibold"
+              />
+            );
           }
 
           if (part.startsWith('$') && part.endsWith('$')) {
@@ -260,24 +251,20 @@ export const InteractiveStatement: React.FC<InteractiveStatementProps> = ({ stat
                     const rect = e.currentTarget.getBoundingClientRect();
                     setActiveData({ items: matchedItems, targetRect: rect });
                   }}
-                  className="relative inline-flex items-center gap-1 px-1.5 py-0.5 mx-1 rounded-md cursor-pointer transition-all border font-semibold group"
-                  style={{
-                    backgroundColor: `${colorMeta.hex}18`,
-                    borderColor: `${colorMeta.hex}60`,
-                    color: colorMeta.hex,
-                  }}
+                  className={`relative inline-flex items-center gap-1 px-1.5 py-0.5 mx-1 rounded-md cursor-pointer transition-all border font-semibold group max-w-full ${colorMeta.chipClass}`}
                   title="Toca para ver el análisis de este dato"
                 >
                   <KaTeXMath math={mathContent} />
-                  <HelpCircle
-                    className="w-3 h-3 inline-block shrink-0 opacity-70 group-hover:opacity-100 group-hover:scale-110 transition-transform"
-                    style={{ color: colorMeta.hex }}
-                  />
+                  <HelpCircle className="w-3 h-3 inline-block shrink-0 text-current opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-transform" />
                 </span>
               );
             }
 
-            return <KaTeXMath key={pIdx} math={mathContent} className="mx-0.5" />;
+            return (
+              <span key={pIdx} className="sp-math-inline">
+                <KaTeXMath math={mathContent} />
+              </span>
+            );
           }
 
           return renderPlainTextWithMentions(part, `line-${lineIndex}-part-${pIdx}`);
@@ -312,12 +299,14 @@ export const InteractiveStatement: React.FC<InteractiveStatementProps> = ({ stat
               <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200 dark:border-neutral-800">
                 <div className="flex items-center gap-2">
                   <span
-                    className="w-2.5 h-2.5 rounded-full"
-                    style={{ backgroundColor: PHYSICS_COLORS[activeData.items[0].colorKey].hex }}
+                    className={`w-2.5 h-2.5 rounded-full ${
+                      (PHYSICS_COLORS[activeData.items[0].colorKey] || PHYSICS_COLORS.distance).dotClass
+                    }`}
                   />
                   <span
-                    className="font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 flex-wrap"
-                    style={{ color: PHYSICS_COLORS[activeData.items[0].colorKey].hex }}
+                    className={`font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 flex-wrap ${
+                      (PHYSICS_COLORS[activeData.items[0].colorKey] || PHYSICS_COLORS.distance).textClass
+                    }`}
                   >
                     <span>{activeData.items[0].label}:</span>
                     <span className="font-mono">
@@ -377,7 +366,7 @@ export const InteractiveStatement: React.FC<InteractiveStatementProps> = ({ stat
                         <span className="text-[11px] font-semibold text-slate-800 dark:text-slate-200">
                           {item.label}
                         </span>
-                        <span className="font-mono text-xs font-bold" style={{ color: cMeta.hex }}>
+                        <span className={`font-mono text-xs font-bold ${cMeta.textClass}`}>
                           <KaTeXMath
                             math={`${item.symbol} = ${item.value}${
                               item.unit ? `\\text{ ${item.unit}}` : ''

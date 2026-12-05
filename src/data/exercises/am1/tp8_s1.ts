@@ -204,6 +204,537 @@ d) Definir por recurrencia la sucesión $(1, 4, 3, 2, 1, 0, -1, -2, \\dots)$.`,
       text: 'a) (-1)^(n+1)/(2n-1); b) (-1)^n n/2^n; c) {1/10, -1/5, -1/12, 1/6, 1/14, -1/7}; d) a₁=1, a₂=4, aₙ=aₙ₋₁-1 (n≥3).',
       katex: 'a_n=\\frac{(-1)^{n+1}}{2n-1},\\; b_n=(-1)^n\\frac{n}{2^n},\\; c:\\left\\{\\frac{1}{10},-\\frac{1}{5},-\\frac{1}{12},\\frac{1}{6},\\frac{1}{14},-\\frac{1}{7}\\right\\},\\; d: a_1=1,a_2=4,a_n=a_{n-1}-1\\ (n\\ge 3)',
     },
+    linearResolution: {
+      subtitle: 'Término general, sucesiones por paridad y definición por recurrencia',
+      overviewLegend: [
+        { color: 'red', label: 'Signo alternado $(-1)^n$ o $(-1)^{n+1}$' },
+        { color: 'blue', label: 'Patrón lineal / subíndice impar' },
+        { color: 'purple', label: 'Potencia $2^n$ / subíndice par' },
+        { color: 'emerald', label: 'Fórmula final y comprobación' },
+      ],
+      incisos: [
+        {
+          letter: 'a',
+          title: 'Término general $a_n$',
+          statementPrompt: 'Si $a_1 = 1,\\; a_2 = -\\frac{1}{3},\\; a_3 = \\frac{1}{5},\\; a_4 = -\\frac{1}{7},\\; \\dots$, hallar $a_n$.',
+          colorLegend: [
+            { color: 'red', label: 'Signo alternado $(-1)^{n+1}$ ($+, -, +, -$)' },
+            { color: 'blue', label: 'Denominador impar $(2n - 1)$' },
+            { color: 'teal', label: 'Índice natural $n \\in \\N$' },
+            { color: 'emerald', label: 'Comprobación término a término' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La sucesión y el plan',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Disponemos de los primeros cuatro términos de la sucesión $(a_n)_{n \\in \\N}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'a_1 = 1,\\quad a_2 = -\\frac{1}{3},\\quad a_3 = \\frac{1}{5},\\quad a_4 = -\\frac{1}{7}',
+                },
+                {
+                  kind: 'planList',
+                  intro: 'Para deducir la fórmula general $a_n$, analizamos cada componente por separado:',
+                  items: [
+                    'Identificar el factor de signo alternado $\\cRed{(-1)^{n+1}}$ que empieza positivo en $\\cTeal{n=1}$.',
+                    'Escribir $1 = \\frac{1}{1}$ para notar que el numerador vale siempre $1$.',
+                    'Describir los denominadores impares $1, 3, 5, 7, \\dots$ con $\\cBlue{2n - 1}$.',
+                    'Comprobar la fórmula obtenida evaluando $\\cTeal{n = 1, 2, 3, 4}$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Potencias de $(-1)$: $(-1)^k = +1$ si $k$ es par y $(-1)^k = -1$ si $k$ es impar. Por eso $\\cRed{(-1)^{n+1}}$ (o $(-1)^{n-1}$) arranca en $+1$ para $n=1$.',
+                    'Sucesión de impares: Para $\\cTeal{n} = 1, 2, 3, 4, \\dots$, la expresión $\\cBlue{2\\cTeal{n} - 1}$ genera $1, 3, 5, 7, \\dots$',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Separar signo, numerador constante y denominador impar',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Signo alternado',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Registramos el signo de cada término según su posición $\\cTeal{n}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{n=1} \\to \\cRed{+},\\quad \\cTeal{n=2} \\to \\cRed{-},\\quad \\cTeal{n=3} \\to \\cRed{+},\\quad \\cTeal{n=4} \\to \\cRed{-}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Si usáramos $(-1)^{\\cTeal{n}}$, en $\\cTeal{n=1}$ obtendríamos $(-1)^1 = -1$, contrario al signo $+1$ de $a_1 = 1$. Desfasando el exponente en $1$ unidad obtenemos $\\cRed{(-1)^{\\cTeal{n}+1}}$, cuyos exponentes y signos para $\\cTeal{n = 1, 2, 3, 4}$ son:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\begin{aligned} \\cTeal{n = 1}: &\\quad 1 + 1 = 2\\; (\\text{par}) \\implies \\cRed{(-1)^{1+1}} = (-1)^2 = \\cRed{+1} \\\\ \\cTeal{n = 2}: &\\quad 2 + 1 = 3\\; (\\text{impar}) \\implies \\cRed{(-1)^{2+1}} = (-1)^3 = \\cRed{-1} \\\\ \\cTeal{n = 3}: &\\quad 3 + 1 = 4\\; (\\text{par}) \\implies \\cRed{(-1)^{3+1}} = (-1)^4 = \\cRed{+1} \\\\ \\cTeal{n = 4}: &\\quad 4 + 1 = 5\\; (\\text{impar}) \\implies \\cRed{(-1)^{4+1}} = (-1)^5 = \\cRed{-1} \\end{aligned}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Numerador constante $1$ y denominador impar $\\cBlue{2n-1}$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Escribimos $a_1 = 1$ como $\\frac{1}{1}$ para ver todas las fracciones con igual estructura:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'a_1 = \\cRed{(+1)}\\frac{1}{\\cBlue{1}},\\quad a_2 = \\cRed{(-1)}\\frac{1}{\\cBlue{3}},\\quad a_3 = \\cRed{(+1)}\\frac{1}{\\cBlue{5}},\\quad a_4 = \\cRed{(-1)}\\frac{1}{\\cBlue{7}}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Los numeradores son siempre $1$, mientras que los denominadores impares $1, 3, 5, 7$ avanzan de a $2$ unidades a partir de $1$, por lo que responden a la expresión lineal $\\cBlue{2\\cTeal{n} - 1}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\begin{aligned} \\cTeal{n = 1}: &\\quad \\cBlue{2(1) - 1} = 2 - 1 = \\cBlue{1} \\\\ \\cTeal{n = 2}: &\\quad \\cBlue{2(2) - 1} = 4 - 1 = \\cBlue{3} \\\\ \\cTeal{n = 3}: &\\quad \\cBlue{2(3) - 1} = 6 - 1 = \\cBlue{5} \\\\ \\cTeal{n = 4}: &\\quad \\cBlue{2(4) - 1} = 8 - 1 = \\cBlue{7} \\end{aligned}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.3 · Término general',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{a_{\\cTeal{n}} = \\frac{\\cRed{(-1)^{\\cTeal{n}+1}}}{\\cBlue{2\\cTeal{n} - 1}}} \\quad (\\cTeal{n} \\in \\N)',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Comprobación para $n = 1, 2, 3, 4$',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Evaluamos los primeros cuatro términos en la fórmula hallada para verificar:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\begin{aligned} a_{\\cTeal{1}} &= \\frac{\\cRed{(-1)^{\\cTeal{1}+1}}}{\\cBlue{2(\\cTeal{1}) - 1}} = \\frac{(-1)^2}{2 - 1} = \\frac{+1}{1} = \\cEmerald{1} \\\\ a_{\\cTeal{2}} &= \\frac{\\cRed{(-1)^{\\cTeal{2}+1}}}{\\cBlue{2(\\cTeal{2}) - 1}} = \\frac{(-1)^3}{4 - 1} = \\frac{-1}{3} = \\cEmerald{-\\frac{1}{3}} \\\\ a_{\\cTeal{3}} &= \\frac{\\cRed{(-1)^{\\cTeal{3}+1}}}{\\cBlue{2(\\cTeal{3}) - 1}} = \\frac{(-1)^4}{6 - 1} = \\frac{+1}{5} = \\cEmerald{\\frac{1}{5}} \\\\ a_{\\cTeal{4}} &= \\frac{\\cRed{(-1)^{\\cTeal{4}+1}}}{\\cBlue{2(\\cTeal{4}) - 1}} = \\frac{(-1)^5}{8 - 1} = \\frac{-1}{7} = \\cEmerald{-\\frac{1}{7}} \\end{aligned}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Verificado para $n = 1, 2, 3, 4$: coincide exactamente con $(1; -1/3; 1/5; -1/7)$',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso a)',
+            lines: [
+              {
+                color: 'emerald',
+                text: '$a_n = \\frac{(-1)^{n+1}}{2n - 1},\\; \\forall n \\in \\N$ (equivalentemente $\\frac{(-1)^{n-1}}{2n - 1}$).',
+              },
+            ],
+          },
+        },
+        {
+          letter: 'b',
+          title: 'Término general $b_n$',
+          statementPrompt: 'Si $b_1 = -\\frac{1}{2},\\; b_2 = \\frac{1}{2},\\; b_3 = -\\frac{3}{8},\\; b_4 = \\frac{1}{4},\\; \\dots$, hallar $b_n$.',
+          colorLegend: [
+            { color: 'red', label: 'Signo alternado $(-1)^n$ ($-, +, -, +$)' },
+            { color: 'blue', label: 'Numerador ($n$)' },
+            { color: 'purple', label: 'Denominador potencia de $2$ ($2^n$)' },
+            { color: 'amber', label: 'Fracciones simplificadas ($b_2, b_4$)' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La sucesión y el plan',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Observamos los primeros cuatro términos dados para $(b_n)_{n \\in \\N}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'b_1 = -\\frac{1}{2},\\quad b_2 = \\cAmber{\\frac{1}{2}},\\quad b_3 = -\\frac{3}{8},\\quad b_4 = \\cAmber{\\frac{1}{4}}',
+                },
+                {
+                  kind: 'planList',
+                  intro: 'Los denominadores $2, 2, 8, 4$ parecen irregulares porque $b_2$ y $b_4$ fueron simplificados. Vamos a:',
+                  items: [
+                    'Amplificar $\\cAmber{b_2 = \\frac{1}{2}}$ y $\\cAmber{b_4 = \\frac{1}{4}}$ para descubrir las potencias de $2$ ocultas.',
+                    'Separar el signo $\\cRed{(-1)^n}$, el numerador $\\cBlue{n}$ y el denominador $\\cPurple{2^n}$.',
+                    'Comprobar la fórmula sustituyendo $n = 1, 2, 3, 4$ y simplificando.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Amplificación de fracciones: $\\frac{p}{q} = \\frac{p \\cdot m}{q \\cdot m}$ ($m \\neq 0$). Permite ver el patrón antes de la simplificación.',
+                    'Signo alternado desde negativo: $\\cRed{(-1)^n}$ vale $-1$ en $n=1$, $+1$ en $n=2$, $-1$ en $n=3$ y $+1$ en $n=4$.',
+                    'Potencias de $2$: $\\cPurple{2^1} = 2$, $\\cPurple{2^2} = 4$, $\\cPurple{2^3} = 8$, $\\cPurple{2^4} = 16$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Amplificar $b_2$ y $b_4$ para revelar el patrón $\\cRed{(-1)^n}\\frac{\\cBlue{n}}{\\cPurple{2^n}}$',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Revertir la simplificación en los términos pares',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En los índices impares $b_1 = -\\frac{1}{2}$ y $b_3 = -\\frac{3}{8}$, el numerador coincide con el índice ($1$ y $3$) y el denominador es una potencia de $2$ (con $2^1 = 2$ y $2^3 = 8$). Amplificamos $b_2$ y $b_4$ multiplicando numerador y denominador por un mismo número ($2$ en $b_2$ y $4$ en $b_4$) para que el numerador coincida con el índice:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'b_2 = \\cAmber{\\frac{1}{2}} = \\frac{1 \\cdot 2}{2 \\cdot 2} = \\frac{\\cBlue{2}}{\\cPurple{4}} = \\frac{\\cBlue{2}}{\\cPurple{2^2}}, \\qquad b_4 = \\cAmber{\\frac{1}{4}} = \\frac{1 \\cdot 4}{4 \\cdot 4} = \\frac{\\cBlue{4}}{\\cPurple{16}} = \\frac{\\cBlue{4}}{\\cPurple{2^4}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Potencias de $2$, signos $(-1)^n$ y lectura uniforme',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Calculamos las potencias $\\cPurple{2^n}$ y los signos $\\cRed{(-1)^n}$ para $n = 1, 2, 3, 4$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\begin{aligned} \\cPurple{2^1} &= 2,\\quad \\cPurple{2^2} = 2 \\cdot 2 = 4,\\quad \\cPurple{2^3} = 2 \\cdot 2 \\cdot 2 = 8,\\quad \\cPurple{2^4} = 2 \\cdot 2 \\cdot 2 \\cdot 2 = 16 \\\\ \\cRed{(-1)^1} &= -1,\\quad \\cRed{(-1)^2} = +1,\\quad \\cRed{(-1)^3} = -1,\\quad \\cRed{(-1)^4} = +1 \\end{aligned}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Al alinear las cuatro fracciones amplificadas, aparece la estructura signo $\\cdot \\frac{\\text{índice}}{2^{\\text{índice}}}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'b_1 = \\cRed{(-1)^1}\\frac{\\cBlue{1}}{\\cPurple{2^1}},\\quad b_2 = \\cRed{(-1)^2}\\frac{\\cBlue{2}}{\\cPurple{2^2}},\\quad b_3 = \\cRed{(-1)^3}\\frac{\\cBlue{3}}{\\cPurple{2^3}},\\quad b_4 = \\cRed{(-1)^4}\\frac{\\cBlue{4}}{\\cPurple{2^4}}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como el signo empieza negativo en $n=1$ ($-, +, -, +$), el factor de alternancia es $\\cRed{(-1)^n}$. Así resulta:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{b_n = \\cRed{(-1)^n}\\frac{\\cBlue{n}}{\\cPurple{2^n}}} \\quad (n \\in \\N)',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Comprobación para $n = 1, 2, 3, 4$ y camino inverso',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Evaluamos la fórmula para $n = 1, 2, 3, 4$ y simplificamos las fracciones pares para verificar que coincide con los datos del enunciado:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\begin{aligned} b_1 &= \\cRed{(-1)^1}\\frac{\\cBlue{1}}{\\cPurple{2^1}} = (-1) \\cdot \\frac{1}{2} = \\cEmerald{-\\frac{1}{2}} \\\\ b_2 &= \\cRed{(-1)^2}\\frac{\\cBlue{2}}{\\cPurple{2^2}} = (+1) \\cdot \\frac{2}{4} = \\frac{2}{4} = \\frac{1 \\cdot 2}{2 \\cdot 2} = \\frac{1 \\cdot \\cancel{2}}{2 \\cdot \\cancel{2}} = \\cAmber{\\frac{1}{2}} \\\\ b_3 &= \\cRed{(-1)^3}\\frac{\\cBlue{3}}{\\cPurple{2^3}} = (-1) \\cdot \\frac{3}{8} = \\cEmerald{-\\frac{3}{8}} \\\\ b_4 &= \\cRed{(-1)^4}\\frac{\\cBlue{4}}{\\cPurple{2^4}} = (+1) \\cdot \\frac{4}{16} = \\frac{4}{16} = \\frac{1 \\cdot 4}{4 \\cdot 4} = \\frac{1 \\cdot \\cancel{4}}{4 \\cdot \\cancel{4}} = \\cAmber{\\frac{1}{4}} \\end{aligned}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Verificado para $n = 1, 2, 3, 4$: tras simplificar reproduce los cuatro términos',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso b)',
+            lines: [
+              {
+                color: 'emerald',
+                text: '$b_n = (-1)^n \\frac{n}{2^n},\\; \\forall n \\in \\N$.',
+              },
+            ],
+          },
+        },
+        {
+          letter: 'c',
+          title: 'Seis primeros términos de $(c_n)$ para $k \\ge 5$',
+          statementPrompt: 'Si $c_{2k} = \\frac{(-1)^k}{k},\\; c_{2k-1} = \\frac{(-1)^{k+1}}{2k}$, escribir los seis primeros términos de la sucesión si se sabe que $k \\in \\N \\land k \\ge 5$.',
+          colorLegend: [
+            { color: 'blue', label: 'Subíndice impar $\\cBlue{c_{2k-1}}$ ($c_9, c_{11}, c_{13}$)' },
+            { color: 'purple', label: 'Subíndice par $\\cPurple{c_{2k}}$ ($c_{10}, c_{12}, c_{14}$)' },
+            { color: 'teal', label: 'Parámetro $\\cTeal{k = 5, 6, 7}$' },
+            { color: 'red', label: 'Potencias $\\cRed{(-1)^{k+1}}$ y $\\cRed{(-1)^k}$' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'El planteo y el plan',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'La sucesión está definida por dos reglas según si el subíndice es impar ($2k-1$) o par ($2k$), comenzando en $\\cTeal{k = 5}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{c_{2k-1} = \\frac{(-1)^{k+1}}{2k}}, \\qquad \\cPurple{c_{2k} = \\frac{(-1)^k}{k}} \\qquad (\\cTeal{k \\in \\N \\land k \\ge 5})',
+                },
+                {
+                  kind: 'planList',
+                  intro: 'Para escribir los seis primeros términos sin errores de orden ni de signo:',
+                  items: [
+                    'Identificar qué subíndices producen $\\cTeal{k = 5, 6, 7}$ y respetar que $\\cBlue{2k-1} < \\cPurple{2k}$.',
+                    'Evaluar $\\cBlue{c_{2k-1}}$ y $\\cPurple{c_{2k}}$ para $\\cTeal{k = 5, 6, 7}$.',
+                    'Ordenar los 6 términos resultantes de $c_9$ a $c_{14}$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Orden creciente de subíndices: Como $2k - 1 < 2k$, para cada $\\cTeal{k}$ aparece primero $\\cBlue{c_{2k-1}}$ y luego $\\cPurple{c_{2k}}$.',
+                    'Potencias de $(-1)$: Evaluar primero el exponente $\\cRed{k+1}$ o $\\cRed{k}$ y luego decidir el signo ($+1$ si es par, $-1$ si es impar).',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Ubicar los subíndices correspondientes a $k = 5, 6, 7$',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Como $\\cTeal{k \\in \\N}$ y $\\cTeal{k \\ge 5}$, el primer valor válido es $\\cTeal{k = 5}$. Cada entero $\\cTeal{k}$ genera un par de términos consecutivos (un subíndice impar y el par siguiente), por lo que 3 valores consecutivos de $\\cTeal{k}$ producen exactamente los $6$ primeros términos:',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Calculamos los subíndices impares y pares para $\\cTeal{k = 5}$, $\\cTeal{6}$ y $\\cTeal{7}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cTeal{k = 5} \\implies \\cBlue{2(5) - 1} = 10 - 1 = \\cBlue{9}\\;(c_9) \\quad \\land \\quad \\cPurple{2(5)} = \\cPurple{10}\\;(c_{10}) ; \\cTeal{k = 6} \\implies \\cBlue{2(6) - 1} = 12 - 1 = \\cBlue{11}\\;(c_{11}) \\quad \\land \\quad \\cPurple{2(6)} = \\cPurple{12}\\;(c_{12}) ; \\cTeal{k = 7} \\implies \\cBlue{2(7) - 1} = 14 - 1 = \\cBlue{13}\\;(c_{13}) \\quad \\land \\quad \\cPurple{2(7)} = \\cPurple{14}\\;(c_{14})',
+                },
+                {
+                  kind: 'callout',
+                  title: '¡Atención al orden!',
+                  text: 'Aunque el enunciado nombra primero a $c_{2k}$ y después a $c_{2k-1}$, en la sucesión el subíndice $9$ precede al $10$: el primer término de esta sucesión es $\\cBlue{c_9}$, no $\\cPurple{c_{10}}$.',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Calcular los términos correspondientes a $k = 5, 6, 7$',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Para $k = 5$ (términos $c_9$ y $c_{10}$)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Para $k = 5$, el exponente $5 + 1 = 6$ es par y el exponente $5$ es impar:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{c_{2(\\cTeal{5})-1}} = \\cBlue{c_{10-1}} = \\cBlue{c_9} = \\frac{\\cRed{(-1)^{\\cTeal{5}+1}}}{2 \\cdot \\cTeal{5}} = \\frac{\\cRed{(-1)^6}}{2 \\cdot 5} = \\frac{+1}{2 \\cdot 5} = +\\frac{1}{2 \\cdot 5} = \\frac{1}{10} = \\boxed{\\frac{1}{10}}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{c_{2(\\cTeal{5})}} = \\cPurple{c_{10}} = \\frac{\\cRed{(-1)^{\\cTeal{5}}}}{\\cTeal{5}} = \\frac{-1}{5} = \\boxed{-\\frac{1}{5}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Para $k = 6$ (términos $c_{11}$ y $c_{12}$)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Para $k = 6$, el exponente $6 + 1 = 7$ es impar y el exponente $6$ es par:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{c_{2(\\cTeal{6})-1}} = \\cBlue{c_{12-1}} = \\cBlue{c_{11}} = \\frac{\\cRed{(-1)^{\\cTeal{6}+1}}}{2 \\cdot \\cTeal{6}} = \\frac{\\cRed{(-1)^7}}{2 \\cdot 6} = \\frac{-1}{2 \\cdot 6} = -\\frac{1}{2 \\cdot 6} = -\\frac{1}{12} = \\boxed{-\\frac{1}{12}}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{c_{2(\\cTeal{6})}} = \\cPurple{c_{12}} = \\frac{\\cRed{(-1)^{\\cTeal{6}}}}{\\cTeal{6}} = \\frac{+1}{6} = +\\frac{1}{6} = \\boxed{\\frac{1}{6}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.3 · Para $k = 7$ (términos $c_{13}$ y $c_{14}$)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Para $k = 7$, el exponente $7 + 1 = 8$ es par y el exponente $7$ es impar:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{c_{2(\\cTeal{7})-1}} = \\cBlue{c_{14-1}} = \\cBlue{c_{13}} = \\frac{\\cRed{(-1)^{\\cTeal{7}+1}}}{2 \\cdot \\cTeal{7}} = \\frac{\\cRed{(-1)^8}}{2 \\cdot 7} = \\frac{+1}{2 \\cdot 7} = +\\frac{1}{2 \\cdot 7} = \\frac{1}{14} = \\boxed{\\frac{1}{14}}',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{c_{2(\\cTeal{7})}} = \\cPurple{c_{14}} = \\frac{\\cRed{(-1)^{\\cTeal{7}}}}{\\cTeal{7}} = \\frac{-1}{7} = \\boxed{-\\frac{1}{7}}',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Ordenar los 6 términos resultantes',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Escribimos los seis términos en el orden estricto de sus subíndices $(c_9; c_{10}; c_{11}; c_{12}; c_{13}; c_{14})$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\left(\\cBlue{\\frac{1}{10}};\\; \\cPurple{-\\frac{1}{5}};\\; \\cBlue{-\\frac{1}{12}};\\; \\cPurple{\\frac{1}{6}};\\; \\cBlue{\\frac{1}{14}};\\; \\cPurple{-\\frac{1}{7}}\\right)',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Los 6 primeros términos son $1/10;\\; -1/5;\\; -1/12;\\; 1/6;\\; 1/14;\\; -1/7$',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso c)',
+            lines: [
+              {
+                color: 'emerald',
+                text: '$c_9 = \\frac{1}{10},\\; c_{10} = -\\frac{1}{5},\\; c_{11} = -\\frac{1}{12},\\; c_{12} = \\frac{1}{6},\\; c_{13} = \\frac{1}{14},\\; c_{14} = -\\frac{1}{7}$.',
+              },
+            ],
+          },
+        },
+        {
+          letter: 'd',
+          title: 'Definición por recurrencia',
+          statementPrompt: 'Definir por recurrencia la sucesión $(1;\\; 4;\\; 3;\\; 2;\\; 1;\\; 0;\\; -1;\\; -2;\\; \\dots)$.',
+          colorLegend: [
+            { color: 'amber', label: 'Primer término aislado $a_1 = 1$' },
+            { color: 'blue', label: 'Arranque del tramo regular $a_2 = 4$' },
+            { color: 'purple', label: 'Paso constante $(-1)$ desde $n \\ge 3$' },
+            { color: 'emerald', label: 'Comprobación hasta $a_8 = -2$' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La sucesión y el plan',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Queremos describir mediante una relación de recurrencia la sucesión cuyos ocho primeros términos son:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cAmber{a_1 = 1},\\; \\cBlue{a_2 = 4},\\; a_3 = 3,\\; a_4 = 2,\\; a_5 = 1,\\; a_6 = 0,\\; a_7 = -1,\\; a_8 = -2,\\; \\dots',
+                },
+                {
+                  kind: 'planList',
+                  intro: 'Para formular correctamente la recurrencia:',
+                  items: [
+                    'Calcular la variación entre términos consecutivos para ver dónde empieza la regularidad.',
+                    'Separar $\\cAmber{a_1 = 1}$ y fijar $\\cBlue{a_2 = 4}$ como punto de partida del tramo que decrece de a $1$.',
+                    'Escribir la regla $a_n = a_{n-1} \\cPurple{- 1}$ para $n \\ge 3$ y comprobar todos los términos hasta $a_8 = -2$.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Definición por recurrencia: Consta de uno o más valores iniciales (semillas) y de una fórmula que expresa $a_n$ en función de términos anteriores a partir de un índice $n_0$.',
+                    'Progresión de paso constante: Si $a_n - a_{n-1} = -1$ desde $n \\ge 3$, entonces $a_n = a_{n-1} - 1$ para todo $n \\ge 3$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Detectar el cambio de comportamiento en $n \\ge 2$ y armar la recurrencia',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Comparar cada término con el anterior',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Calculamos la diferencia $a_n - a_{n-1}$ entre términos consecutivos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\begin{aligned} \\cBlue{a_2} - \\cAmber{a_1} &= \\cBlue{4} - \\cAmber{1} = +3 \\quad \\text{(salto inicial)} \\\\ a_3 - \\cBlue{a_2} &= 3 - \\cBlue{4} = \\cPurple{-1} \\\\ a_4 - a_3 &= 2 - 3 = \\cPurple{-1} \\\\ a_5 - a_4 &= 1 - 2 = \\cPurple{-1} \\\\ a_6 - a_5 &= 0 - 1 = \\cPurple{-1} \\\\ a_7 - a_6 &= -1 - 0 = \\cPurple{-1} \\\\ a_8 - a_7 &= -2 - (-1) = -2 + 1 = \\cPurple{-1} \\end{aligned}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Tras $\\cAmber{a_1 = 1}$, a partir de $n \\ge 2$ la sucesión arranca en $\\cBlue{a_2 = 4}$ y baja $1$ unidad en cada paso. Como la regla de restar $1$ recién rige desde $n = 3$, fijamos $\\cAmber{a_1 = 1}$ y $\\cBlue{a_2 = 4}$ como condiciones iniciales:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\begin{cases} \\cAmber{a_1 = 1} \\\\ \\cBlue{a_2 = 4} \\\\ a_n = a_{n-1} \\cPurple{- 1} & \\forall n \\in \\N,\\; n \\ge 3 \\end{cases}}',
+                },
+                {
+                  kind: 'callout',
+                  title: '¿Por qué necesitamos dos semillas ($a_1$ y $a_2$)?',
+                  text: 'Si solo fijáramos $\\cAmber{a_1 = 1}$ y aplicáramos $a_n = a_{n-1} - 1$ desde $n = 2$, obtendríamos un valor distinto de $\\cBlue{4}$:',
+                  katex: 'a_2 = 1 - 1 = 0 \\neq \\cBlue{4}',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Comprobación término a término hasta $a_8 = -2$',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Verificamos los ocho primeros términos a partir de la recurrencia:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\begin{aligned} \\cAmber{a_1} &= \\cEmerald{1} \\quad \\text{(dato base)} \\\\ \\cBlue{a_2} &= \\cEmerald{4} \\quad \\text{(dato base para } n \\ge 2\\text{)} \\\\ a_3 &= \\cBlue{a_2} \\cPurple{- 1} = 4 - 1 = \\cEmerald{3} \\\\ a_4 &= a_3 \\cPurple{- 1} = 3 - 1 = \\cEmerald{2} \\\\ a_5 &= a_4 \\cPurple{- 1} = 2 - 1 = \\cEmerald{1} \\\\ a_6 &= a_5 \\cPurple{- 1} = 1 - 1 = \\cEmerald{0} \\\\ a_7 &= a_6 \\cPurple{- 1} = 0 - 1 = \\cEmerald{-1} \\\\ a_8 &= a_7 \\cPurple{- 1} = -1 - 1 = \\cEmerald{-2} \\end{aligned}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Verificado hasta $a_8 = -2$: reproduce la sucesión $(1; 4; 3; 2; 1; 0; -1; -2; \\dots)$',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso d)',
+            lines: [
+              {
+                color: 'emerald',
+                text: '$a_1 = 1,\\; a_2 = 4,\\; a_n = a_{n-1} - 1\\; (\\forall n \\in \\N,\\; n \\ge 3)$.',
+              },
+            ],
+          },
+        },
+      ],
+      globalFinalAnswer: {
+        title: 'Resumen de respuestas · Problema 1',
+        lines: [
+          {
+            color: 'blue',
+            text: 'a) $a_n = \\frac{(-1)^{n+1}}{2n - 1}\\; (n \\in \\N)$.',
+          },
+          {
+            color: 'purple',
+            text: 'b) $b_n = (-1)^n \\frac{n}{2^n}\\; (n \\in \\N)$.',
+          },
+          {
+            color: 'teal',
+            text: 'c) $\\left(\\frac{1}{10};\\; -\\frac{1}{5};\\; -\\frac{1}{12};\\; \\frac{1}{6};\\; \\frac{1}{14};\\; -\\frac{1}{7}\\right)$.',
+          },
+          {
+            color: 'emerald',
+            text: 'd) $a_1 = 1,\\; a_2 = 4,\\; a_n = a_{n-1} - 1\\; (\\forall n \\in \\N,\\; n \\ge 3)$.',
+          },
+        ],
+      },
+    },
   },
 
   // =========================================================================

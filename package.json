@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "audit": "node scripts/audit_exercises.mjs && python scripts/audit/scan_escapes.py",
+    "prebuild": "npm run audit",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test:canvas": "node scripts/audit/test_all_canvases.mjs"

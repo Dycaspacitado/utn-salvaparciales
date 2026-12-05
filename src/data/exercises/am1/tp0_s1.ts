@@ -257,6 +257,658 @@ c) $y = \\sqrt{\\frac{x - 1}{x + 1}}$`,
       katex:
         '\\text{a) } D = (-2; 2) - \\{0\\} \\quad ; \\quad \\text{b) } D = [1; +\\infty) \\quad ; \\quad \\text{c) } D = (-\\infty; -1) \\cup [1; +\\infty)',
     },
+    linearResolution: {
+      subtitle: 'Dominio natural con módulo, raíces pares y cocientes',
+      overviewLegend: [
+        { color: 'blue', label: 'Primer denominador o numerador ($|x|$, $x - 1$)' },
+        { color: 'purple', label: 'Segundo radicando o denominador ($4 - x^2$, $x + 1$)' },
+        { color: 'amber', label: 'Operación aplicada en ambos miembros' },
+        { color: 'red', label: 'Puntos excluidos o intervalos inválidos' },
+        { color: 'emerald', label: 'Dominio válido obtenido' },
+      ],
+      incisos: [
+        {
+          letter: 'a',
+          title: 'Dominio de suma con módulo y raíz en el denominador',
+          statementPrompt: 'Determinar el dominio natural de $y = \\frac{x - 1}{|x|} + \\frac{1}{\\sqrt{4 - x^2}}$.',
+          colorLegend: [
+            { color: 'blue', label: 'Primer denominador: $|x|$ (no puede valer $0$)' },
+            { color: 'purple', label: 'Radicando en el denominador: $4 - x^2$ (debe ser $> 0$)' },
+            { color: 'amber', label: 'Operación aplicada en ambos miembros' },
+            { color: 'red', label: 'Valores prohibidos ($x = 0$, $x = -2$, $x = 2$)' },
+            { color: 'emerald', label: 'Dominio resultante $\\Dom(y_a)$' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La función y el plan',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Tenemos una suma de dos fracciones y nos piden el **dominio natural**, es decir, todos los números reales $x \\in \\R$ para los cuales toda la cuenta se puede hacer en $\\R$ sin dividir por cero ni sacar raíces cuadradas de números negativos.',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y = \\frac{x - 1}{\\cBlue{|x|}} + \\frac{1}{\\sqrt{\\cPurple{4 - x^2}}}',
+                },
+                {
+                  kind: 'planList',
+                  intro: 'Qué vamos a buscar:',
+                  items: [
+                    'Pedir que el denominador $\\cBlue{|x|}$ del primer término no sea cero.',
+                    'Pedir que el radicando $\\cPurple{4 - x^2}$ del segundo término sea estrictamente positivo.',
+                    'Resolver $\\cPurple{4 - x^2} > 0$ para ver qué valores de $x$ cumplen la segunda condición.',
+                    'Juntar las dos condiciones para escribir el dominio y probar algunos valores.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    '**Denominador no nulo:** en $\\frac{A}{B}$, siempre debe cumplirse $B \\ne 0$.',
+                    '**Raíz par en un denominador:** $\\frac{1}{\\sqrt{u}}$ exige $u > 0$ (desigualdad estricta, porque si $u = 0$ queda $\\frac{1}{0}$).',
+                    '**Propiedad del módulo:** $\\sqrt{x^2} = |x|$, y para $a > 0$ vale $|x| < a \\iff -a < x < a$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Restricción del primer término: denominador con módulo',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'En la primera fracción, el numerador $x - 1$ existe para cualquier $x \\in \\R$. El denominador $\\cBlue{|x|}$ no puede valer cero:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{|x|} \\ne 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Por definición de valor absoluto ($|x| = x$ si $x \\ge 0$ y $|x| = -x$ si $x < 0$), revisamos los casos:',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Si $x > 0$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '|x| = x > 0 \\ne 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Para cualquier positivo es válido. Ahora revisamos si $x < 0$ (por ejemplo, $x = -5$):',
+                },
+                {
+                  kind: 'math',
+                  katex: '|-5| = -(-5) = +5 \\ne 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En general, para cualquier negativo $|x| = -x > 0$, así que tampoco es cero. En cambio, si $\\cRed{x = 0}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y(\\cRed{0}) = \\frac{0 - 1}{|0|} + \\frac{1}{\\sqrt{4 - 0^2}} = \\frac{-1}{0} + \\frac{1}{\\sqrt{4}}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Queda división por $0$ en el primer término, así que ese valor queda excluido:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{\\cRed{x \\ne 0}}',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Restricción del segundo término: raíz par en el denominador',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Desigualdad estricta en el denominador',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En $\\frac{1}{\\sqrt{\\cPurple{4 - x^2}}}$ la raíz está en el denominador, así que el radicando debe ser estrictamente positivo:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{4 - x^2} > 0',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · Despejar $x^2$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sumamos $\\cAmber{x^2}$ en los dos lados para despejarlo con signo positivo:',
+                },
+                {
+                  kind: 'math',
+                  katex: '4 - x^2 \\cAmber{+ x^2} > 0 \\cAmber{+ x^2}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Cancelamos $-x^2 + x^2$ en el lado izquierdo:',
+                },
+                {
+                  kind: 'math',
+                  katex: '4 - \\cancel{x^2} + \\cancel{\\cAmber{x^2}} > 0 + \\cAmber{x^2}',
+                },
+                {
+                  kind: 'math',
+                  katex: '4 + 0 > x^2 \\quad \\implies \\quad 4 > x^2',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.3 · Pasar a $x^2 < 4$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Damos vuelta la lectura (si $4$ es mayor que $x^2$, entonces $x^2$ es menor que $4$):',
+                },
+                {
+                  kind: 'math',
+                  katex: '4 > x^2 \\quad \\Longleftrightarrow \\quad x^2 < 4',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.4 · Sacar raíz cuadrada',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Sacamos raíz cuadrada en los dos lados (como $x^2 \\ge 0$ y $4 > 0$, el signo $<$ se mantiene):',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cAmber{\\sqrt{x^2}} < \\cAmber{\\sqrt{4}}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Simplificamos cada lado por separado (recordando que $\\sqrt{x^2} = \\cBlue{|x|}$):',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\sqrt{x^2} = \\cBlue{|x|} \\qquad ; \\qquad \\sqrt{4} = \\sqrt{2^2} = 2',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Reemplazamos en la desigualdad:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{|x|} < 2',
+                },
+                {
+                  kind: 'prose',
+                  text: 'El módulo de $x$ menor que $2$ significa que su distancia al cero es menor que $2$, es decir, $x$ está entre $\\cRed{-2}$ y $\\cRed{2}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\boxed{-2 < x < 2} \\quad \\Longleftrightarrow \\quad x \\in \\cPurple{(-2; 2)}',
+                },
+                {
+                  kind: 'callout',
+                  title: '¿Por qué $-2$ y $2$ llevan paréntesis abiertos?',
+                  text: 'Si reemplazamos $x = 2$ o $x = -2$ en $4 - x^2$, el radicando se anula y queda $\\frac{1}{\\sqrt{0}} = \\frac{1}{0}$, que no existe:',
+                  katex: 'x = 2 \\implies 4 - 2^2 = 4 - 4 = 0 \\quad ; \\quad x = -2 \\implies 4 - (-2)^2 = 4 - 4 = 0',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Intersección de condiciones y comprobación',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Juntamos las dos condiciones ($\\cRed{x \\ne 0}$ y $x \\in \\cPurple{(-2; 2)}$): al intervalo $\\cPurple{(-2; 2)}$ le quitamos el $\\cRed{0}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\Dom(y_a) = \\cPurple{(-2; 2)} \\cap (\\R - \\{\\cRed{0}\\}) = \\boxed{\\cEmerald{(-2; 0) \\cup (0; 2)}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '3.1 · Comprobar',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Probamos $x = 1$, que está en $\\cEmerald{(0; 2)}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y(1) = \\frac{1 - 1}{|1|} + \\frac{1}{\\sqrt{4 - 1^2}} = \\frac{0}{1} + \\frac{1}{\\sqrt{4 - 1}} = 0 + \\frac{1}{\\sqrt{3}} = \\frac{1}{\\sqrt{3}} \\in \\R',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Da un número real, así que $x = 1$ pertenece al dominio. Probamos ahora $x = -1$, en $\\cEmerald{(-2; 0)}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y(-1) = \\frac{-1 - 1}{|-1|} + \\frac{1}{\\sqrt{4 - (-1)^2}} = \\frac{-2}{1} + \\frac{1}{\\sqrt{4 - 1}} = -2 + \\frac{1}{\\sqrt{3}} \\in \\R',
+                },
+                {
+                  kind: 'prose',
+                  text: 'También existe en $\\R$. Veamos qué pasa en $\\cRed{x = 0}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y(\\cRed{0}) = \\frac{0 - 1}{|0|} + \\frac{1}{\\sqrt{4 - 0^2}} = \\frac{-1}{0} + \\frac{1}{\\sqrt{4}} = \\frac{-1}{0} + \\frac{1}{2}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Falla por división por $0$ en el primer término. Por último, probamos un punto afuera, como $x = 3 \\notin (-2; 2)$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '4 - 3^2 = 4 - 9 = -5 < 0',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\sqrt{4 - 3^2} = \\sqrt{-5} \\notin \\R',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Queda raíz par de número negativo, así que $x = 3$ tampoco entra.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Dominio hallado: $\\Dom(y_a) = (-2; 0) \\cup (0; 2)$',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso a)',
+            lines: [
+              { color: 'emerald', text: '$\\Dom(y_a) = (-2; 2) - \\{0\\} = (-2; 0) \\cup (0; 2)$' },
+            ],
+          },
+        },
+        {
+          letter: 'b',
+          title: 'Dominio de cociente de dos raíces cuadradas separadas',
+          statementPrompt: 'Determinar el dominio natural de $y = \\frac{\\sqrt{x - 1}}{\\sqrt{x + 1}}$.',
+          colorLegend: [
+            { color: 'blue', label: 'Radicando del numerador: $x - 1$ (debe ser $\\ge 0$)' },
+            { color: 'purple', label: 'Radicando del denominador: $x + 1$ (debe ser $> 0$)' },
+            { color: 'amber', label: 'Operación aplicada en ambos miembros' },
+            { color: 'red', label: 'Error clásico: juntar raíces antes de buscar el dominio' },
+            { color: 'emerald', label: 'Dominio resultante $\\Dom(y_b)$' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La función y el plan',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Aquí tenemos dos raíces cuadradas por separado: la del numerador puede valer cero, pero la del denominador tiene que ser estrictamente positiva.',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y = \\frac{\\sqrt{\\cBlue{x - 1}}}{\\sqrt{\\cPurple{x + 1}}}',
+                },
+                {
+                  kind: 'planList',
+                  intro: 'Qué vamos a hacer:',
+                  items: [
+                    'Plantear $\\cBlue{x - 1} \\ge 0$ en el numerador para ver desde dónde existe la raíz de arriba.',
+                    'Plantear $\\cPurple{x + 1} > 0$ en el denominador para evitar raíces negativas y división por cero.',
+                    'Juntar las dos condiciones en la recta real para escribir el dominio.',
+                    'Probar algunos valores y ver por qué no se pueden unir las dos raíces antes.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    '**Raíz par en numerador:** $\\sqrt{u} \\in \\R \\iff u \\ge 0$ (el $0$ sí está permitido, pues $\\sqrt{0} = 0$).',
+                    '**Raíz par en denominador:** $\\frac{1}{\\sqrt{v}} \\in \\R \\iff v > 0$ (no puede valer $0$).',
+                    '**Criterio de cátedra:** el dominio se calcula siempre sobre la fórmula original, sin aplicar propiedades algebraicas previas.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Restricciones de numerador y denominador por separado',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Numerador: raíz cuadrada arriba',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $\\sqrt{\\cBlue{x - 1}}$ está en el numerador, admite el cero. Sumamos $\\cAmber{1}$ en los dos lados:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{x - 1} \\ge 0 \\quad \\implies \\quad x - 1 \\cAmber{+ 1} \\ge 0 \\cAmber{+ 1}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Cancelamos $-1 + 1$ a la izquierda:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x - \\cancel{1} + \\cancel{\\cAmber{1}} \\ge 0 + \\cAmber{1} \\quad \\implies \\quad x + 0 \\ge 1 \\quad \\implies \\quad \\boxed{x \\ge 1} \\quad \\Longleftrightarrow \\quad x \\in \\cBlue{[1; +\\infty)}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · Denominador: raíz cuadrada abajo',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $\\sqrt{\\cPurple{x + 1}}$ está en el denominador, exigimos positividad estricta y restamos $\\cAmber{1}$ en los dos lados:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{x + 1} > 0 \\quad \\implies \\quad x + 1 \\cAmber{- 1} > 0 \\cAmber{- 1}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Cancelamos $+1 - 1$ a la izquierda:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'x + \\cancel{1} - \\cancel{\\cAmber{1}} > 0 - \\cAmber{1} \\quad \\implies \\quad x + 0 > -1 \\quad \\implies \\quad \\boxed{x > -1} \\quad \\Longleftrightarrow \\quad x \\in \\cPurple{(-1; +\\infty)}',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Intersección y advertencia sobre raíces separadas',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Deben cumplirse **simultáneamente** $x \\ge 1$ y $x > -1$. Como todo número mayor o igual que $1$ automáticamente supera a $-1$ (pues $1 > -1$), la intersección es el intervalo más exigente:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\Dom(y_b) = \\cBlue{[1; +\\infty)} \\cap \\cPurple{(-1; +\\infty)} = \\boxed{\\cEmerald{[1; +\\infty)}}',
+                },
+                {
+                  kind: 'callout',
+                  title: '¡Cuidado con juntar las raíces antes de tiempo!',
+                  text: 'Un error muy frecuente es reescribir $\\frac{\\sqrt{x - 1}}{\\sqrt{x + 1}} = \\sqrt{\\frac{x - 1}{x + 1}}$ antes de buscar el dominio. Si evaluás la expresión original en $x = -2$, el numerador da $-3$ y el denominador $-1$: **ninguna de las dos raíces existe en $\\R$**, aunque el cociente $\\frac{-3}{-1}$ dé positivo ($3$). La propiedad $\\frac{\\sqrt{A}}{\\sqrt{B}} = \\sqrt{\\frac{A}{B}}$ solo vale cuando ya sabés que $A \\ge 0$ y $B > 0$.',
+                  katex: 'x = -2 \\implies \\frac{\\sqrt{-2 - 1}}{\\sqrt{-2 + 1}} = \\cRed{\\frac{\\sqrt{-3}}{\\sqrt{-1}} \\notin \\R} \\quad ; \\quad \\frac{-3}{-1} = +\\frac{3}{1} = 3',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Comprobar',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Probamos en el borde $x = 1$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y(1) = \\frac{\\sqrt{1 - 1}}{\\sqrt{1 + 1}} = \\frac{\\sqrt{0}}{\\sqrt{2}} = \\frac{0}{\\sqrt{2}} = 0 \\in \\R',
+                },
+                {
+                  kind: 'prose',
+                  text: 'El extremo $1$ pertenece al dominio (va con corchete). Probamos $x = 3 \\in \\cEmerald{[1; +\\infty)}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y(3) = \\frac{\\sqrt{3 - 1}}{\\sqrt{3 + 1}} = \\frac{\\sqrt{2}}{\\sqrt{4}} = \\frac{\\sqrt{2}}{\\sqrt{2^2}} = \\frac{\\sqrt{2}}{2} \\in \\R',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En cambio, en $x = 0$ falla la raíz de arriba (aunque la de abajo dé $\\sqrt{1} = 1$):',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\sqrt{0 - 1} = \\sqrt{-1} \\notin \\R',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Y en $x = -2$ fallan ambas raíces:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\sqrt{-2 - 1} = \\sqrt{-3} \\notin \\R \\quad ; \\quad \\sqrt{-2 + 1} = \\sqrt{-1} \\notin \\R',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Dominio hallado: $\\Dom(y_b) = [1; +\\infty)$',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso b)',
+            lines: [
+              { color: 'emerald', text: '$\\Dom(y_b) = [1; +\\infty)$' },
+            ],
+          },
+        },
+        {
+          letter: 'c',
+          title: 'Dominio de una única raíz que encierra al cociente',
+          statementPrompt: 'Determinar el dominio natural de $y = \\sqrt{\\frac{x - 1}{x + 1}}$.',
+          colorLegend: [
+            { color: 'blue', label: 'Numerador del cociente: $x - 1$' },
+            { color: 'purple', label: 'Denominador del cociente: $x + 1$ (exige $x \\ne -1$)' },
+            { color: 'amber', label: 'Operación aplicada en ambos miembros' },
+            { color: 'red', label: 'Zona negativa o indefinida (fuera del dominio)' },
+            { color: 'emerald', label: 'Zona con cociente $\\ge 0$ (dominio válido)' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La función y el plan',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Compará este inciso con el (b): ahora hay **una sola raíz cuadrada** que encierra a toda la fracción. Primero se calcula el cociente $\\frac{\\cBlue{x - 1}}{\\cPurple{x + 1}}$ y después se toma la raíz. Por eso, si arriba y abajo dan ambos negativos, la división da positiva ($- / - = +$) y la raíz sí existe.',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y = \\sqrt{\\frac{\\cBlue{x - 1}}{\\cPurple{x + 1}}}',
+                },
+                {
+                  kind: 'planList',
+                  intro: 'Qué vamos a hacer:',
+                  items: [
+                    'Plantear que la fracción completa sea $\\ge 0$ y que su denominador no sea cero.',
+                    'Buscar dónde se anulan el numerador y el denominador para ubicar los puntos de corte.',
+                    'Evaluar un valor de prueba en cada intervalo y armar la tabla de signos.',
+                    'Unir los tramos con signo $\\ge 0$ ($x = 1$ incluido, $x = -1$ excluido) y comprobar.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    '**Radicando de raíz par:** $\\sqrt{\\frac{A}{B}} \\in \\R \\iff \\frac{A}{B} \\ge 0$ y $B \\ne 0$.',
+                    '**Prohibido pasar multiplicando el denominador:** como $(x + 1)$ cambia de signo según cuánto valga $x$, multiplicarlo directo ocultaría las soluciones donde $x + 1 < 0$.',
+                    '**Regla de signos del cociente:** $(+)/(+) = (+)$ y $(-)/(-) = (+)$.',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Condición del radicando y puntos críticos',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Pedimos que toda la fracción dentro de la raíz sea mayor o igual que cero, aclarando que el denominador nunca puede ser cero:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\frac{\\cBlue{x - 1}}{\\cPurple{x + 1}} \\ge 0 \\quad \\land \\quad \\cPurple{x + 1} \\ne 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Buscamos dónde se anulan el numerador y el denominador para ubicar los puntos donde cambia el signo:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{x - 1} = 0 \\implies x - 1 \\cAmber{+ 1} = 0 \\cAmber{+ 1} \\implies x - \\cancel{1} + \\cancel{\\cAmber{1}} = 1 \\implies \\boxed{\\cEmerald{x = 1}} \\; (\\text{anula la fracción})',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cPurple{x + 1} = 0 \\implies x + 1 \\cAmber{- 1} = 0 \\cAmber{- 1} \\implies x + \\cancel{1} - \\cancel{\\cAmber{1}} = -1 \\implies \\boxed{\\cRed{x = -1}} \\; (\\text{anula el denominador})',
+                },
+                {
+                  kind: 'callout',
+                  title: '¿Por qué NO podemos despejar multiplicando por $(x+1)$?',
+                  text: 'Si multiplicaras directo por $(x + 1)$ como si siempre fuera positivo, perderías toda la zona $x < -1$, donde $(x + 1) < 0$ invierte la desigualdad. La tabla de signos contempla los dos casos a la vez.',
+                  katex: '\\frac{x - 1}{x + 1} \\ge 0 \\implies x - 1 \\ge 0 \\implies x \\ge 1 \\; \\cRed{\\text{(incompleto si } x + 1 < 0\\text{)}}',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Evaluación con valores de prueba y tabla de signos',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Los puntos $\\cRed{-1}$ y $\\cEmerald{1}$ dividen la recta en tres tramos: $(-\\infty; -1)$, $(-1; 1)$ y $(1; +\\infty)$. Evaluamos un valor de prueba en cada tramo:',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.1 · Tramo $(-\\infty; -1)$ (probamos $x = -2$)',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{-2 - 1} = -3 < 0 \\quad ; \\quad \\cPurple{-2 + 1} = -1 < 0 \\quad ; \\quad \\frac{-3}{-1} = +\\frac{3}{1} = 3 > 0 \\; (\\cEmerald{+})',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.2 · En el corte $\\cRed{x = -1}$',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{-1 - 1} = -2 \\quad ; \\quad \\cPurple{-1 + 1} = 0 \\quad ; \\quad \\frac{-2}{0} \\; (\\cRed{\\nexists})',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.3 · Tramo $(-1; 1)$ (probamos $x = 0$)',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{0 - 1} = -1 < 0 \\quad ; \\quad \\cPurple{0 + 1} = +1 > 0 \\quad ; \\quad \\frac{-1}{1} = -1 < 0 \\; (\\cRed{-})',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.4 · En el corte $\\cEmerald{x = 1}$',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{1 - 1} = 0 \\quad ; \\quad \\cPurple{1 + 1} = 2 \\quad ; \\quad \\frac{0}{2} = 0',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como $\\sqrt{0} = 0 \\in \\R$, este punto sí pertenece al dominio.',
+                },
+                {
+                  kind: 'subhead',
+                  title: '2.5 · Tramo $(1; +\\infty)$ (probamos $x = 2$)',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\cBlue{2 - 1} = +1 > 0 \\quad ; \\quad \\cPurple{2 + 1} = +3 > 0 \\quad ; \\quad \\frac{1}{3} > 0 \\; (\\cEmerald{+})',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Volcamos esos resultados en la tabla de signos por intervalos:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\begin{array}{c|ccccc} x & (-\\infty; -1) & \\cRed{-1} & (-1; 1) & \\cEmerald{1} & (1; +\\infty) \\\\ \\hline \\cBlue{x - 1} & - & -2 & - & 0 & + \\\\ \\cPurple{x + 1} & - & 0 & + & 2 & + \\\\ \\hline \\dfrac{\\cBlue{x - 1}}{\\cPurple{x + 1}} & \\cEmerald{+} & \\cRed{\\nexists} & \\cRed{-} & \\cEmerald{0} & \\cEmerald{+} \\end{array}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Leemos la última fila buscando dónde el cociente existe y es mayor o igual que cero: sirven $\\cEmerald{(-\\infty; -1)}$ (signo $+$), $\\cEmerald{x = 1}$ (vale $0$, va con corchete) y $\\cEmerald{(1; +\\infty)}$ (signo $+$). En $\\cRed{x = -1}$ no existe (va con paréntesis abierto) y en $\\cRed{(-1; 1)}$ es negativo.',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Dominio final y comprobación',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Unimos los dos intervalos donde el cociente es no negativo y existe:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\Dom(y_c) = \\boxed{\\cEmerald{(-\\infty; -1) \\cup [1; +\\infty)}}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '3.1 · Comprobar y comparar con el inciso b)',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Probamos $x = -3$, que está en $\\cEmerald{(-\\infty; -1)}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y(-3) = \\sqrt{\\frac{-3 - 1}{-3 + 1}} = \\sqrt{\\frac{-4}{-2}} = \\sqrt{+\\frac{4}{2}} = \\sqrt{\\frac{\\cancel{2} \\cdot 2}{\\cancel{2} \\cdot 1}} = \\sqrt{2} \\in \\R',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Existe en (c), a diferencia de lo que pasaba en (b). En $x = 0 \\in \\cRed{(-1; 1)}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y(0) = \\sqrt{\\frac{0 - 1}{0 + 1}} = \\sqrt{\\frac{-1}{1}} = \\sqrt{-1} \\notin \\R',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Queda excluido. En el borde $x = 1$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y(1) = \\sqrt{\\frac{1 - 1}{1 + 1}} = \\sqrt{\\frac{0}{2}} = \\sqrt{0} = 0 \\in \\R',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Queda incluido. Y en $x = 3 \\in \\cEmerald{(1; +\\infty)}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'y(3) = \\sqrt{\\frac{3 - 1}{3 + 1}} = \\sqrt{\\frac{2}{4}} = \\sqrt{\\frac{\\cancel{2} \\cdot 1}{\\cancel{2} \\cdot 2}} = \\sqrt{\\frac{1}{2}} = \\frac{1}{\\sqrt{2}} \\in \\R',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Da un número real, así que pertenece al dominio.',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'emerald',
+                  text: 'Dominio hallado: $\\Dom(y_c) = (-\\infty; -1) \\cup [1; +\\infty)$',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final · Inciso c)',
+            lines: [
+              { color: 'emerald', text: '$\\Dom(y_c) = (-\\infty; -1) \\cup [1; +\\infty)$' },
+            ],
+          },
+        },
+      ],
+      globalFinalAnswer: {
+        title: 'Resumen de los tres dominios',
+        lines: [
+          { color: 'blue', text: '**Inciso a):** $\\Dom(y_a) = (-2; 2) - \\{0\\} = (-2; 0) \\cup (0; 2)$' },
+          { color: 'emerald', text: '**Inciso b):** $\\Dom(y_b) = [1; +\\infty)$' },
+          { color: 'purple', text: '**Inciso c):** $\\Dom(y_c) = (-\\infty; -1) \\cup [1; +\\infty)$' },
+        ],
+      },
+    },
   },
 
   // =========================================================================

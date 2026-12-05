@@ -83,9 +83,9 @@ function scanTopLevelSeparators(
     if (atTopLevel) {
       const rest = input.slice(i);
 
-      // Arrows (\implies, \Longrightarrow, \Longleftrightarrow)
+      // Arrows (\implies, \Longrightarrow, \Longleftrightarrow, \iff)
       if (options.allowArrow) {
-        const arrowMatch = /^\\(?:implies|Longrightarrow|Longleftrightarrow)(?![A-Za-z])/.exec(rest);
+        const arrowMatch = /^\\(?:implies|Longrightarrow|Longleftrightarrow|iff)(?![A-Za-z])/.exec(rest);
         if (arrowMatch) {
           matches.push({
             start: i,
@@ -96,6 +96,19 @@ function scanTopLevelSeparators(
           i += arrowMatch[0].length;
           continue;
         }
+      }
+
+      // Logical \land with \quad / \qquad spacing
+      const landMatch = /^(?:\\qquad|\\quad)\s*\\land(?![A-Za-z])\s*(?:\\qquad|\\quad)+/.exec(rest);
+      if (landMatch) {
+        matches.push({
+          start: i,
+          end: i + landMatch[0].length,
+          kind: 'comma',
+          text: landMatch[0],
+        });
+        i += landMatch[0].length;
+        continue;
       }
 
       // Semicolon with TeX or ASCII spacing around it
@@ -268,4 +281,297 @@ export function splitKatexDerivation(substitutionKatex: string): string[] {
   }
 
   return lines.length > 0 ? lines : [trimmed];
+}
+
+function findTopLevelEquals(expr: string): number[] {
+  const eqPositions: number[] = [];
+  let braceDepth = 0;
+  let parenDepth = 0;
+  let bracketDepth = 0;
+  let envDepth = 0;
+  let leftRightDepth = 0;
+
+  let i = 0;
+  const n = expr.length;
+
+  while (i < n) {
+    const ch = expr[i];
+    if (ch === '\\') {
+      if (expr.startsWith('\\\\', i)) {
+        i += 2;
+        continue;
+      }
+      if (expr.startsWith('\\begin{', i)) {
+        envDepth++;
+        i += '\\begin'.length;
+        continue;
+      }
+      if (expr.startsWith('\\end{', i)) {
+        envDepth = Math.max(0, envDepth - 1);
+        i += '\\end'.length;
+        continue;
+      }
+      if (/^\\left(?![A-Za-z])/.test(expr.slice(i))) {
+        leftRightDepth++;
+        i = skipLeftRightDelimiter(expr, i + '\\left'.length);
+        continue;
+      }
+      if (/^\\right(?![A-Za-z])/.test(expr.slice(i))) {
+        leftRightDepth = Math.max(0, leftRightDepth - 1);
+        i = skipLeftRightDelimiter(expr, i + '\\right'.length);
+        continue;
+      }
+      const cmdMatch = /^\\[A-Za-z]+/.exec(expr.slice(i));
+      if (cmdMatch) {
+        i += cmdMatch[0].length;
+        continue;
+      }
+      i += Math.min(2, n - i);
+      continue;
+    }
+
+    const atTopLevel =
+      braceDepth === 0 &&
+      parenDepth === 0 &&
+      bracketDepth === 0 &&
+      envDepth === 0 &&
+      leftRightDepth === 0;
+
+    if (atTopLevel && ch === '=') {
+      const prev = i > 0 ? expr[i - 1] : '';
+      if (prev !== '!' && prev !== '<' && prev !== '>') {
+        eqPositions.push(i);
+      }
+    }
+
+    if (ch === '{') braceDepth++;
+    else if (ch === '}') braceDepth = Math.max(0, braceDepth - 1);
+    else if (ch === '(') parenDepth++;
+    else if (ch === ')') parenDepth = Math.max(0, parenDepth - 1);
+    else if (ch === '[') bracketDepth++;
+    else if (ch === ']') bracketDepth = Math.max(0, bracketDepth - 1);
+
+    i++;
+  }
+
+  return eqPositions;
+}
+
+interface TopLevelRelOp {
+  start: number;
+  end: number;
+  op: string;
+}
+
+function unwrapOuterColorMacro(expr: string): { colorCmd: string; inner: string } {
+  const m = /^\\(c(?:Blue|Red|Emerald|Amber|Purple|Teal|Slate))\{/.exec(expr);
+  if (!m) return { colorCmd: '', inner: expr };
+
+  const openIdx = m[0].length - 1;
+  let depth = 0;
+  for (let i = openIdx; i < expr.length; i++) {
+    const ch = expr[i];
+    if (ch === '\\') {
+      i++;
+      continue;
+    }
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) {
+        if (i === expr.length - 1) {
+          return {
+            colorCmd: `\\${m[1]}`,
+            inner: expr.slice(m[0].length, -1).trim(),
+          };
+        }
+        return { colorCmd: '', inner: expr };
+      }
+    }
+  }
+  return { colorCmd: '', inner: expr };
+}
+
+function scanTopLevelRelOpsAndBreakers(expr: string): {
+  ops: TopLevelRelOp[];
+  commaFound: boolean;
+  preTailBreakerIndices: number[];
+} {
+  const ops: TopLevelRelOp[] = [];
+  const preTailBreakerIndices: number[] = [];
+  let commaFound = false;
+
+  let braceDepth = 0;
+  let parenDepth = 0;
+  let bracketDepth = 0;
+  let envDepth = 0;
+  let leftRightDepth = 0;
+
+  let i = 0;
+  const n = expr.length;
+
+  while (i < n) {
+    const ch = expr[i];
+    const atTopLevel =
+      braceDepth === 0 &&
+      parenDepth === 0 &&
+      bracketDepth === 0 &&
+      envDepth === 0 &&
+      leftRightDepth === 0;
+
+    if (ch === '\\') {
+      if (expr.startsWith('\\\\', i)) {
+        i += 2;
+        continue;
+      }
+      if (expr.startsWith('\\begin{', i)) {
+        envDepth++;
+        i += '\\begin'.length;
+        continue;
+      }
+      if (expr.startsWith('\\end{', i)) {
+        envDepth = Math.max(0, envDepth - 1);
+        i += '\\end'.length;
+        continue;
+      }
+      if (/^\\left(?![A-Za-z])/.test(expr.slice(i))) {
+        leftRightDepth++;
+        i = skipLeftRightDelimiter(expr, i + '\\left'.length);
+        continue;
+      }
+      if (/^\\right(?![A-Za-z])/.test(expr.slice(i))) {
+        leftRightDepth = Math.max(0, leftRightDepth - 1);
+        i = skipLeftRightDelimiter(expr, i + '\\right'.length);
+        continue;
+      }
+
+      const rest = expr.slice(i);
+      if (atTopLevel) {
+        const relMatch = /^\\(?:neq|ne|leq|le|geq|ge|approx)(?![A-Za-z])/.exec(rest);
+        if (relMatch) {
+          ops.push({ start: i, end: i + relMatch[0].length, op: relMatch[0] });
+          i += relMatch[0].length;
+          continue;
+        }
+        if (/^\\forall(?![A-Za-z])/.test(rest) || /^\\(?:quad|qquad)\s*\\text\{/.test(rest)) {
+          preTailBreakerIndices.push(i);
+        }
+      }
+
+      const cmdMatch = /^\\[A-Za-z]+/.exec(rest);
+      if (cmdMatch) {
+        i += cmdMatch[0].length;
+        continue;
+      }
+      i += Math.min(2, n - i);
+      continue;
+    }
+
+    if (atTopLevel) {
+      if (ch === ',') {
+        commaFound = true;
+      } else if (ch === '=' && (i === 0 || (expr[i - 1] !== '!' && expr[i - 1] !== '<' && expr[i - 1] !== '>'))) {
+        ops.push({ start: i, end: i + 1, op: '=' });
+      } else if (ch === '<' || ch === '>') {
+        ops.push({ start: i, end: i + 1, op: ch });
+      }
+    }
+
+    if (ch === '{') braceDepth++;
+    else if (ch === '}') braceDepth = Math.max(0, braceDepth - 1);
+    else if (ch === '(') parenDepth++;
+    else if (ch === ')') parenDepth = Math.max(0, parenDepth - 1);
+    else if (ch === '[') bracketDepth++;
+    else if (ch === ']') bracketDepth = Math.max(0, bracketDepth - 1);
+
+    i++;
+  }
+
+  return { ops, commaFound, preTailBreakerIndices };
+}
+
+function splitEqualityChainToAligned(expr: string): string {
+  const trimmed = expr.trim();
+  if (!trimmed || /\\begin\{/.test(trimmed)) return trimmed;
+
+  const { colorCmd, inner } = unwrapOuterColorMacro(trimmed);
+  if (findTopLevelEquals(inner).length < 2) return trimmed;
+
+  const { ops, commaFound, preTailBreakerIndices } = scanTopLevelRelOpsAndBreakers(inner);
+  if (commaFound || ops.length < 2) return trimmed;
+
+  const lastOpStart = ops[ops.length - 1].start;
+  if (preTailBreakerIndices.some((idx) => idx < lastOpStart)) {
+    return trimmed;
+  }
+
+  const firstLeft = inner.slice(0, ops[0].start).trim();
+  const rhs: string[] = [];
+  for (let k = 0; k < ops.length; k++) {
+    const nextStart = k + 1 < ops.length ? ops[k + 1].start : inner.length;
+    const part = inner.slice(ops[k].end, nextStart).trim();
+    if (!part) return trimmed;
+    rhs.push(part);
+  }
+
+  const wrap = (s: string) => (colorCmd ? `${colorCmd}{${s}}` : s);
+  const lines: string[] = [];
+  if (firstLeft) {
+    lines.push(`${wrap(firstLeft)} &${ops[0].op} ${wrap(rhs[0])}`);
+    for (let k = 1; k < ops.length; k++) {
+      lines.push(`&${ops[k].op} ${wrap(rhs[k])}`);
+    }
+  } else {
+    for (let k = 0; k < ops.length; k++) {
+      lines.push(`&${ops[k].op} ${wrap(rhs[k])}`);
+    }
+  }
+
+  return `\\begin{aligned}\n${lines.join(' \\\\[4pt]\n')}\n\\end{aligned}`;
+}
+
+/**
+ * Divide una expresión KaTeX de LinearResolutionSheet para lectura 100% vertical de arriba a abajo:
+ * 1) Parte separadores lógicos de nivel superior (; , \implies, \iff, \land) en renglones independientes.
+ * 2) Convierte cadenas horizontales de 2 o más igualdades (E_0 = E_1 = E_2 ...) en bloques \begin{aligned} verticales.
+ */
+export function splitLinearMathLines(katex: string): string[] {
+  const trimmed = katex?.trim();
+  if (!trimmed) return [];
+  if (/^\\begin\{(?:array|aligned|gathered|cases|matrix|pmatrix|bmatrix|vmatrix)\}[\s\S]*\\end\{(?:array|aligned|gathered|cases|matrix|pmatrix|bmatrix|vmatrix)\}$/.test(trimmed)) {
+    return [trimmed];
+  }
+
+  const seps = scanTopLevelSeparators(trimmed, { allowComma: true, allowArrow: true });
+  const rawParts: string[] = [];
+
+  if (seps.length === 0) {
+    rawParts.push(trimmed);
+  } else {
+    let lastIndex = 0;
+    for (const sep of seps) {
+      const leftClean = cleanPart(trimmed.slice(lastIndex, sep.start));
+      const rightClean = cleanPart(trimmed.slice(sep.end));
+
+      if (!leftClean || !rightClean) {
+        if (!leftClean) lastIndex = sep.end;
+        continue;
+      }
+
+      if (sep.kind === 'comma') {
+        if (!RELATIONAL_OP_REGEX.test(leftClean) || !RELATIONAL_OP_REGEX.test(rightClean)) {
+          continue;
+        }
+      }
+
+      rawParts.push(leftClean);
+      lastIndex = sep.end;
+    }
+
+    const tail = cleanPart(trimmed.slice(lastIndex));
+    if (tail) rawParts.push(tail);
+  }
+
+  const parts = rawParts.length > 0 ? rawParts : [trimmed];
+  return parts.map(splitEqualityChainToAligned);
 }

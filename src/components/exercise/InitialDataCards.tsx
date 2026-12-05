@@ -79,15 +79,13 @@ export const InitialDataCards: React.FC<InitialDataCardsProps> = ({ data }) => {
                     {item.label}
                   </span>
                   <span
-                    className="w-2 h-2 rounded-full shrink-0 mt-1"
-                    style={{ backgroundColor: colorMeta.hex }}
+                    className={`w-2 h-2 rounded-full shrink-0 mt-1 ${colorMeta.dotClass}`}
                     title={colorMeta.label}
                   />
                 </div>
                 <div className="flex flex-wrap items-baseline gap-1.5 font-mono min-w-0">
                   <span
-                    className="font-bold text-sm max-w-full overflow-x-auto overflow-y-hidden"
-                    style={{ color: colorMeta.hex }}
+                    className={`font-bold text-sm max-w-full overflow-x-auto overflow-y-hidden ${colorMeta.textClass}`}
                   >
                     <KaTeXMath math={`${item.symbol} =`} />
                   </span>

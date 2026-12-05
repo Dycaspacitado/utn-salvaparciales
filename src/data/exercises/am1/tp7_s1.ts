@@ -141,6 +141,238 @@ export const AM1_TP7_S1_EXERCISES: Exercise[] = [
       text: 'NO se verifica. El integrando $1/x^2 > 0$ presenta una asíntota vertical en $x = 0 \\in (-2; 3)$, por lo que no aplica Barrow directamente; al separar en $x = 0$ ambos límites divergen a $+\\infty$.',
       katex: '\\text{No se verifica: } \\int_{-2}^3 \\frac{1}{x^2}\\,dx \\text{ diverge a } +\\infty \\;(\\neq -5/6)',
     },
+    linearResolution: {
+      subtitle: 'Integral impropia de 2ª especie con discontinuidad infinita interior',
+      incisos: [
+        {
+          letter: '',
+          title: 'Verificación de $\\int_{-2}^{3} \\frac{1}{x^2}\\,dx = -\\frac{5}{6}$',
+          colorLegend: [
+            { color: 'red', label: 'Punto singular $x = 0$ y resultado inválido $-\\frac{5}{6}$' },
+            { color: 'blue', label: 'Límite izquierdo $\\cBlue{b \\to 0^-}$ en $[-2; b]$' },
+            { color: 'purple', label: 'Límite derecho $\\cPurple{a \\to 0^+}$ en $[a; 3]$' },
+            { color: 'teal', label: 'Primitiva $F(x) = -\\frac{1}{x}$' },
+            { color: 'emerald', label: 'Conclusión de divergencia ($+\\infty$)' },
+          ],
+          steps: [
+            {
+              stepNumber: 0,
+              title: 'La integral y el plan',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Queremos determinar si es verdadera o falsa la igualdad propuesta:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\int_{-2}^{3} \\frac{1}{x^2}\\,dx = \\cRed{-\\frac{5}{6}}',
+                },
+                {
+                  kind: 'planList',
+                  intro: 'Vamos a analizar el problema por dos caminos complementarios:',
+                  items: [
+                    'Chequear el signo del integrando $f(x) = \\frac{1}{x^2}$ y verificar las hipótesis de la Regla de Barrow en $[-2; 3]$.',
+                    'Desdoblar la integral en la discontinuidad interior $\\cRed{x = 0}$ como dos integrales impropias de 2ª especie con límites $\\cBlue{b \\to 0^-}$ y $\\cPurple{a \\to 0^+}$.',
+                    'Hallar la primitiva $\\cTeal{F(x) = -\\frac{1}{x}}$, evaluar cada límite lateral cuidando los signos y concluir.',
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Reglas que vamos a usar:',
+                  items: [
+                    'Positividad de la integral: Si $f(x) > 0$ en su dominio dentro de $[a; b]$, toda integral convergente debe dar un número positivo; jamás puede resultar negativa.',
+                    'Regla de Barrow: Exige que $f$ sea continua en todo el intervalo cerrado $[a; b]$ (en particular, definida y acotada en cada punto de $[a; b]$).',
+                    'Integral impropia de 2ª especie con punto interior $c \\in (a; b)$: Se parte en $\\int_a^b f(x)\\,dx = \\lim_{\\cBlue{b_1 \\to c^-}}\\int_a^{\\cBlue{b_1}} f(x)\\,dx + \\lim_{\\cPurple{a_1 \\to c^+}}\\int_{\\cPurple{a_1}}^b f(x)\\,dx$. Converge únicamente si ambos límites existen finitos.',
+                    'Primitiva de potencia: $\\int x^k\\,dx = \\frac{x^{k+1}}{k+1} + C$ ($k \\neq -1$).',
+                  ],
+                },
+              ],
+            },
+            {
+              stepNumber: 1,
+              title: 'Chequeo de signo y verificación de la Regla de Barrow',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '1.1 · Primer alerta: el signo del integrando',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Observamos que para todo real distinto de cero, el cuadrado en el denominador es estrictamente positivo:',
+                },
+                {
+                  kind: 'math',
+                  katex: 'f(x) = \\frac{1}{x^2} > 0 \\quad \\forall x \\in \\R - \\{0\\}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Como la función está siempre por encima del eje $x$, si la integral entre $-2$ y $3$ existiera como número real tendría que ser positiva. Por eso el resultado $\\cRed{-\\frac{5}{6} < 0}$ es imposible.',
+                },
+                {
+                  kind: 'subhead',
+                  title: '1.2 · ¿De dónde sale el $-\\frac{5}{6}$? Error de aplicar Barrow sin hipótesis',
+                },
+                {
+                  kind: 'prose',
+                  text: 'El número $\\cRed{-\\frac{5}{6}}$ aparece al buscar la primitiva de $\\frac{1}{x^2} = x^{-2}$ y evaluar directamente en los extremos $3$ y $-2$ sin verificar la continuidad en el medio:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\int \\frac{1}{x^2}\\,dx = \\int x^{-2}\\,dx = \\frac{x^{-2+1}}{-2+1} + C = \\frac{x^{-1}}{-1} + C = -x^{-1} + C = \\cTeal{-\\frac{1}{x}} + C',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Si evaluamos esa primitiva directamente en $3$ y $-2$ (como si la Regla de Barrow aplicara) y sacamos común denominador $6$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\begin{aligned} \\left[\\cTeal{-\\frac{1}{x}}\\right]_{-2}^{3} &= \\left(-\\frac{1}{3}\\right) - \\left(-\\frac{1}{-2}\\right) = -\\frac{1}{3} - \\left(+\\frac{1}{2}\\right) = -\\frac{1}{3} - \\frac{1}{2} \\\\ &= -\\frac{1 \\cdot 2}{3 \\cdot 2} - \\frac{1 \\cdot 3}{2 \\cdot 3} = -\\frac{2}{6} - \\frac{3}{6} = \\frac{-2 - 3}{6} = \\cRed{-\\frac{5}{6}} \\quad \\text{(PROHIBIDO)} \\end{aligned}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Este cálculo está estrictamente prohibido porque viola las hipótesis de continuidad y acotación de la Regla de Barrow en $[-2; 3]$ al existir la singularidad $\\cRed{x = 0} \\in (-2; 3)$:',
+                },
+                {
+                  kind: 'hypotheses',
+                  theoremName: 'Regla de Barrow',
+                  items: [
+                    {
+                      label: 'Definición y acotación en $[-2; 3]$',
+                      conditionKatex: 'f(x) = \\frac{1}{x^2} \\text{ definida y acotada en } [-2; 3]',
+                      verified: false,
+                      justification: 'En $\\cRed{x = 0 \\in [-2; 3]}$, $f(0)$ no existe (anula el denominador) y $\\lim_{x \\to 0} \\frac{1}{x^2} = +\\infty$.',
+                    },
+                    {
+                      label: 'Continuidad en el intervalo cerrado $[-2; 3]$',
+                      conditionKatex: 'f \\in C([-2; 3])',
+                      verified: false,
+                      justification: 'Aunque $f$ es continua en $[-2; 0) \\cup (0; 3]$, presenta una discontinuidad esencial de 1ª especie con salto infinito (asíntota vertical) en $\\cRed{x = 0 \\in (-2; 3)}$.',
+                    },
+                  ],
+                },
+                {
+                  kind: 'callout',
+                  title: 'Cuidado clave:',
+                  text: 'Está estrictamente prohibido aplicar la Regla de Barrow atravesando una asíntota vertical interior. Que la primitiva exista en los bordes $-2$ y $3$ no autoriza a restarlos si $f$ explota dentro de $(-2; 3)$.',
+                },
+              ],
+            },
+            {
+              stepNumber: 2,
+              title: 'Desdoblar la integral impropia de 2ª especie en $x = 0$',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Como la singularidad está en el punto interior $\\cRed{x = 0} \\in (-2; 3)$, partimos el intervalo en $[-2; 0)$ y $(0; 3]$ y escribimos cada tramo como un límite lateral independiente:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\int_{-2}^{3} \\frac{1}{x^2}\\,dx = \\int_{-2}^{\\cRed{0}} \\frac{1}{x^2}\\,dx + \\int_{\\cRed{0}}^{3} \\frac{1}{x^2}\\,dx = \\lim_{\\cBlue{b \\to 0^-}} \\int_{-2}^{\\cBlue{b}} \\frac{1}{x^2}\\,dx + \\lim_{\\cPurple{a \\to 0^+}} \\int_{\\cPurple{a}}^{3} \\frac{1}{x^2}\\,dx',
+                },
+                {
+                  kind: 'callout',
+                  title: '¿Por qué usamos dos límites independientes ($b \\to 0^-$ y $a \\to 0^+$)?',
+                  text: 'Porque en $[-2; \\cBlue{b}]$ ($b < 0$) y en $[\\cPurple{a}; 3]$ ($a > 0$) la función sí es continua, y ambos límites deben existir como números reales por separado para que la integral completa converja.',
+                },
+              ],
+            },
+            {
+              stepNumber: 3,
+              title: 'Hallar la primitiva y evaluar ambos límites laterales',
+              blocks: [
+                {
+                  kind: 'subhead',
+                  title: '3.1 · Primitiva de $\\frac{1}{x^2}$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Reescribimos $\\frac{1}{x^2}$ como $x^{-2}$ e integramos como potencia:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\int \\frac{1}{x^2}\\,dx = \\int x^{-2}\\,dx = \\frac{x^{-2+1}}{-2+1} + C = \\frac{x^{-1}}{-1} + C = -x^{-1} + C = \\cTeal{-\\frac{1}{x}} + C',
+                },
+                {
+                  kind: 'subhead',
+                  title: '3.2 · Tramo izquierdo: límite cuando $\\cBlue{b \\to 0^-}$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En $[-2; \\cBlue{b}]$ ($-2 < \\cBlue{b} < 0$) el integrando es continuo, así que aplicamos la Regla de Barrow entre $-2$ y $\\cBlue{b}$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\int_{-2}^{\\cBlue{b}} \\frac{1}{x^2}\\,dx = \\left[\\cTeal{-\\frac{1}{x}}\\right]_{-2}^{\\cBlue{b}} = \\left(-\\frac{1}{\\cBlue{b}}\\right) - \\left(-\\frac{1}{-2}\\right) = -\\frac{1}{\\cBlue{b}} - \\left(+\\frac{1}{2}\\right) = -\\frac{1}{\\cBlue{b}} - \\frac{1}{2}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Ahora tomamos $\\cBlue{b \\to 0^-}$ y analizamos el signo del cociente: como $\\cBlue{b}$ se acerca a $0$ por valores negativos ($0^-$), el cociente $\\frac{1}{\\cBlue{b}}$ tiende a $-\\infty$, y con el signo menos adelante tiende a $+\\infty$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\begin{aligned} \\cBlue{b \\to 0^-} &\\implies -\\frac{1}{\\cBlue{b}} \\to -\\frac{1}{0^-} = -(-\\infty) = +\\infty \\\\ \\lim_{\\cBlue{b \\to 0^-}} \\left(-\\frac{1}{\\cBlue{b}} - \\frac{1}{2}\\right) &= \\left(-\\frac{1}{0^-}\\right) - \\frac{1}{2} = (+\\infty) - \\frac{1}{2} = \\boxed{\\cEmerald{+\\infty}} \\end{aligned}',
+                },
+                {
+                  kind: 'subhead',
+                  title: '3.3 · Tramo derecho: límite cuando $\\cPurple{a \\to 0^+}$',
+                },
+                {
+                  kind: 'prose',
+                  text: 'En $[\\cPurple{a}; 3]$ ($0 < \\cPurple{a} < 3$) el integrando también es continuo, así que aplicamos la Regla de Barrow entre $\\cPurple{a}$ y $3$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\int_{\\cPurple{a}}^{3} \\frac{1}{x^2}\\,dx = \\left[\\cTeal{-\\frac{1}{x}}\\right]_{\\cPurple{a}}^{3} = \\left(-\\frac{1}{3}\\right) - \\left(-\\frac{1}{\\cPurple{a}}\\right) = -\\frac{1}{3} + \\frac{1}{\\cPurple{a}}',
+                },
+                {
+                  kind: 'prose',
+                  text: 'Ahora analizamos el signo cuando $\\cPurple{a \\to 0^+}$: como $\\cPurple{a}$ se acerca a $0$ por valores positivos ($0^+$), el cociente $+\\frac{1}{\\cPurple{a}}$ tiende a $+\\frac{1}{0^+} = +\\infty$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\begin{aligned} \\cPurple{a \\to 0^+} &\\implies +\\frac{1}{\\cPurple{a}} \\to +\\frac{1}{0^+} = +\\infty \\\\ \\lim_{\\cPurple{a \\to 0^+}} \\left(-\\frac{1}{3} + \\frac{1}{\\cPurple{a}}\\right) &= -\\frac{1}{3} + \\left(+\\frac{1}{0^+}\\right) = -\\frac{1}{3} + (+\\infty) = \\boxed{\\cEmerald{+\\infty}} \\end{aligned}',
+                },
+              ],
+            },
+            {
+              stepNumber: 4,
+              title: 'Conclusión',
+              blocks: [
+                {
+                  kind: 'prose',
+                  text: 'Como ambos límites laterales independientes existen en sentido amplio y dan $+\\infty$, la suma de los dos límites que dan $+\\infty$ diverge a $+\\infty$:',
+                },
+                {
+                  kind: 'math',
+                  katex: '\\int_{-2}^{3} \\frac{1}{x^2}\\,dx = \\lim_{\\cBlue{b \\to 0^-}} \\int_{-2}^{\\cBlue{b}} \\frac{1}{x^2}\\,dx + \\lim_{\\cPurple{a \\to 0^+}} \\int_{\\cPurple{a}}^{3} \\frac{1}{x^2}\\,dx = (+\\infty) + (+\\infty) = \\cEmerald{+\\infty} \\neq \\cRed{-\\frac{5}{6}}',
+                },
+                {
+                  kind: 'verdictPill',
+                  color: 'red',
+                  text: 'Falso: no se verifica el $-\\frac{5}{6}$ porque la integral diverge a $+\\infty$',
+                },
+              ],
+            },
+          ],
+          finalAnswer: {
+            title: 'Respuesta final',
+            lines: [
+              {
+                color: 'red',
+                text: 'Falso: no se verifica que $\\int_{-2}^{3} \\frac{1}{x^2}\\,dx = -\\frac{5}{6}$.',
+              },
+              {
+                text: 'La Regla de Barrow no aplica directamente en $[-2; 3]$ porque $f(x) = \\frac{1}{x^2}$ presenta una asíntota vertical en $x = 0 \\in (-2; 3)$.',
+              },
+              {
+                color: 'emerald',
+                text: 'Al desdoblar en $x = 0$, ambos límites laterales divergen a $+\\infty$, por lo que $\\int_{-2}^{3} \\frac{1}{x^2}\\,dx$ diverge a $+\\infty$.',
+              },
+            ],
+          },
+        },
+      ],
+    },
   },
 
   {

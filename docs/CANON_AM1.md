@@ -175,3 +175,91 @@ Usar siempre la notación española de cátedra UTN provista por nuestros macros
 | **TOTAL** | **10 Prácticas Oficiales AM I** | **2 Guías Oficiales** | — | — | — | **318** | `index.ts` |
 
 > **Nota sobre TP 8 (ejercicios 43–47):** La sección *Respuestas* de la Segunda Parte (pp. 35–37) incluye soluciones hasta el ejercicio 42; los ejercicios **43–47** (función asociada a sucesiones y demostraciones aplicadas de gravitación/polígonos) deben verificarse analíticamente con SymPy y rigor de cátedra.
+
+---
+
+## 6. Regla de Álgebra Ultradetallada y Cero Simplificaciones Implícitas (Formato Lineal)
+
+> **Alcance obligatorio:** Todas las resoluciones en formato lineal (`linearResolution`) deben desarrollarse con **explicitud algebraica extrema**. Queda estrictamente prohibido saltar pasos aritméticos, dar por sobreentendidas cancelaciones, aplicar "pasa sumando/restando/multiplicando/dividiendo" o evaluar puntos de prueba sin mostrar la cuenta completa.
+
+### 6.1 Las 7 Reglas de Explicitud Extrema
+
+1. **Sumar o restar en ambos miembros (prohibido "pasar" directo):**
+   - **Prohibido:** Escribir directamente $4 - x^2 > 0 \implies 4 > x^2$ o $c - 2 = 0 \implies c = 2$.
+   - **Obligatorio:** Mostrar primero la operación literal aplicada en ambos miembros usando color (`\cAmber{...}`), luego la cancelación explícita de los términos opuestos con `\cancel{...}`, y recién después el resultado simplificado:
+     $$4 - x^2 > 0 \implies 4 - x^2 \cAmber{+ x^2} > 0 \cAmber{+ x^2} \implies 4 - \cancel{x^2} + \cancel{\cAmber{x^2}} > 0 + \cAmber{x^2} \implies 4 + 0 > x^2 \implies 4 > x^2$$
+   - Si se invierte la lectura de una desigualdad ($4 > x^2 \iff x^2 < 4$), explicitarlo en un paso propio indicando que se lee de derecha a izquierda invirtiendo el sentido de la relación.
+
+2. **Multiplicar o dividir ambos miembros:**
+   - Mostrar el factor multiplicando o dividiendo explícitamente en **ambos lados** (distribuido término a término cuando haya sumas o restas).
+   - Usar `\cancel{...}` donde el factor se simplifica y calcular explícitamente el otro miembro (sin omitir productos o cocientes por cero o por uno, como $0 \cdot 2 = 0$ o $\frac{0}{-2} = 0$):
+     $$-2(c - 2) = 0 \implies \frac{\cancel{-2}(c - 2)}{\cancel{-2}} = \frac{0}{-2} \implies c - 2 = 0$$
+     $$\frac{x}{2} = 0 \implies \frac{x}{\cancel{2}} \cdot \cancel{\cAmber{2}} = 0 \cdot \cAmber{2} \implies x = 0$$
+     $$\frac{x}{3} - 1 = 2 \implies \cAmber{3} \cdot \frac{x}{3} - \cAmber{3} \cdot 1 = \cAmber{3} \cdot 2 \implies \frac{\cancel{3}x}{\cancel{3}} - 3 = 6 \implies x - 3 = 6$$
+   - En inecuaciones, al multiplicar o dividir ambos miembros por un número negativo, justificar explícitamente en ese mismo paso la inversión del sentido de la desigualdad.
+
+3. **Simplificación de fracciones algebraicas y numéricas:**
+   - Mostrar siempre los factores comunes tachados en numerador y denominador con `\cancel{...}`.
+   - **Fracciones algebraicas:** Factorizar primero y explicitar la restricción de dominio que habilita la cancelación (por ejemplo, $x \ne 2$):
+     $$\frac{-x^2 + 5x - 6}{x - 2} = \frac{-(x^2 - 5x + 6)}{x - 2} = \frac{-(\cancel{x - 2})(x - 3)}{\cancel{x - 2}} = -(x - 3) \quad (x \ne 2)$$
+   - **Fracciones numéricas:** Aplicar explícitamente la regla de los signos y descomponer en factores antes de cancelar:
+     $$\frac{-6}{-2} = +\frac{6}{2} = \frac{\cancel{2} \cdot 3}{\cancel{2} \cdot 1} = 3$$
+
+4. **Factor común y raíces:**
+   - Al extraer factor común (especialmente en límites al infinito $\infty/\infty$ o factorizaciones), mostrar cómo queda **dividido cada término** dentro del paréntesis antes de simplificar:
+     $$\frac{3x^2 - 5x + 1}{x^2 + 4} = \frac{x^2\left(\frac{3x^2}{x^2} - \frac{5x}{x^2} + \frac{1}{x^2}\right)}{x^2\left(\frac{x^2}{x^2} + \frac{4}{x^2}\right)} = \frac{\cancel{x^2}\left(3 - \frac{5}{x} + \frac{1}{x^2}\right)}{\cancel{x^2}\left(1 + \frac{4}{x^2}\right)}$$
+   - Tachar explícitamente con `\cancel{...}` el factor común entre numerador y denominador **antes** de evaluar los términos de la forma $\frac{k}{\infty} \to 0$.
+   - Al extraer cuadrados de raíces pares, descomponer el producto de raíces y reemplazar por valor absoluto antes de analizar el signo de $x$:
+     $$\sqrt{x^2\left(1 - \frac{1}{x^2}\right)} = \sqrt{x^2} \cdot \sqrt{1 - \frac{1}{x^2}} = |x|\sqrt{1 - \frac{1}{x^2}}$$
+     abriendo luego $|x| = x$ para $x \to +\infty$ o $|x| = -x$ para $x \to -\infty$ antes de tachar con otros factores $x$.
+
+5. **Distributiva, cuadrados de binomio, signos delante de paréntesis y común denominador:**
+   - Al restar expresiones o unificar términos (como $f(x) - mx$ o cocientes incrementales), mostrar la fracción unificada **con paréntesis** $\frac{(A) - (B)}{D}$ antes de distribuir el signo negativo término a término, y tachar términos opuestos con `\cancel{...}`:
+     $$\frac{(x^2 + 1) - (x^2 - x)}{x} = \frac{x^2 + 1 - x^2 + x}{x} = \frac{\cancel{x^2} + 1 - \cancel{x^2} + x}{x} = \frac{x + 1}{x}$$
+   - Desarrollar paso a paso todo cuadrado de binomio $(a \pm b)^2 = a^2 \pm 2ab + b^2$ y toda distributiva antes de reducir términos semejantes:
+     $$5 - (x - 2)^2 - 4 = 5 - (x^2 - 4x + 4) - 4 = 5 - x^2 + 4x - 4 - 4 = -x^2 + 4x - 3$$
+   - Al sumar o restar fracciones numéricas, mostrar explícitamente el paso de común denominador antes de sumar los numeradores:
+     $$-\frac{1}{2} + \frac{9}{2} = \frac{-1 + 9}{2} = \frac{8}{2} = \frac{\cancel{2} \cdot 4}{\cancel{2} \cdot 1} = 4, \qquad \frac{1}{2} + \frac{1}{3} = \frac{1 \cdot 3}{2 \cdot 3} + \frac{1 \cdot 2}{3 \cdot 2} = \frac{3 + 2}{6} = \frac{5}{6}$$
+
+6. **Potencias, raíces, exponenciales y logaritmos en ambos lados:**
+   - Escribir el operador aplicado en **ambos miembros** antes de simplificar paso a paso:
+     $$x^2 < 4 \implies \sqrt{x^2} < \sqrt{4} \implies |x| < \sqrt{2^2} \implies |x| < 2 \implies -2 < x < 2$$
+     $$y = \sqrt{1 - x^2} \quad (y \ge 0) \implies y^2 = \left(\sqrt{1 - x^2}\right)^2 \implies y^2 = 1 - x^2$$
+     $$e^{2x} = 1 \implies \ln\left(e^{2x}\right) = \ln(1) \implies 2x \cdot \ln(e) = 0 \implies 2x \cdot 1 = 0 \implies \frac{\cancel{2}x}{\cancel{2}} = \frac{0}{2} \implies x = 0$$
+     $$\ln(x) = 3 \quad (x > 0) \implies e^{\ln(x)} = e^3 \implies x = e^3$$
+
+7. **Derivación, primitivas y evaluaciones numéricas (incluyendo tablas de signos y comprobaciones):**
+   - Reescribir todo cociente o radical como potencia antes de derivar o integrar: $\frac{1}{x^n} = x^{-n}$ y $\sqrt[n]{x^m} = x^{m/n}$.
+   - Mostrar explícitamente la fórmula con el exponente **sin operar** ($n\,x^{n-1}$ o $\frac{x^{n+1}}{n+1}$) antes de efectuar la suma o resta en el exponente, y explicitar la derivada nula de las constantes ($(k)' = 0$):
+     $$\left(\frac{1}{x} + c\right)' = \left(x^{-1}\right)' + (c)' = -1 \cdot x^{-1 - 1} + 0 = -x^{-2} = -\frac{1}{x^2}$$
+     $$\int \left(x^2 + 3\right) dx = \frac{x^{2+1}}{2+1} + 3\cdot\frac{x^{0+1}}{0+1} + C = \frac{x^3}{3} + 3x + C$$
+   - En **tablas de signos** (intervalos de positividad/negatividad, monotonía, concavidad) y **comprobaciones puntuales** (evaluación de $f$, $f'$, $f''$, rectas tangentes/secantes o verificación de soluciones), escribir la **cuenta numérica completa** de cada punto de prueba (sustitución literal, potencias, multiplicaciones, regla de signos y resultado final), prohibiendo colocar únicamente el signo resultante sin cálculo explícito.
+
+### 6.2 Regla de Prosa Natural (Cero Meta-Lenguaje / IA Slop)
+
+La explicitud algebraica de la **Sección 6.1** vive **dentro de las ecuaciones (`math`)**, nunca como relato autorreferencial en el texto.
+
+- **Prohibido describir la coreografía tipográfica de las cuentas o filtrar instrucciones internas al estudiante:** No usar muletillas ni meta-lenguaje como *"explícitamente"*, *"de manera literal"*, *"literalmente"*, *"mostrando cada..."*, *"sin saltear..."*, *"cuentas completas"*, *"cuentas numéricas completas"*, *"inversión de lectura"*, *"tachado explícito"*, *"con todos los pasos"*, *"paso a paso sumando..."*, *"paso a paso hasta..."* o *"desglose de signos"*.
+- **Regla de oro:** El texto (`planList`, `subhead`, `prose`, `callout`, `bullets`, `colorLegend`, títulos y respuesta final) debe sonar como un apunte humano natural estilo PDF: dice **qué operación toca hacer y por qué** en 1–2 renglones directos, y la ecuación `math` de abajo ejecuta toda la cuenta paso por paso con cada término, color y `\cancel{...}`.
+
+**Ejemplos (Mal vs Bien):**
+
+- **Plan de `Paso 0` (`planList`):**
+  - ❌ *"3) Resolver $4 - x^2 > 0$ mostrando cada suma, cancelación, inversión de lectura y raíz en ambos miembros."*
+  - ✅ *"3) Resolver $4 - x^2 > 0$ para ver qué valores de $x$ cumplen la segunda condición."*
+- **Subtítulos (`subhead`):**
+  - ❌ *"2.2 · Despeje paso a paso sumando en ambos miembros"*
+  - ✅ *"2.2 · Despejar $x^2$"*
+  - ❌ *"4.2 · Ecuación explícita de la recta secante y comprobación en ambos puntos"*
+  - ✅ *"4.2 · Recta secante y comprobación"*
+- **Prosa (`prose`):**
+  - ❌ *"Aplicamos raíz cuadrada de manera literal en ambos miembros, sin saltear ningún paso:"*
+  - ✅ *"Sacamos raíz cuadrada en los dos lados:"*
+  - ❌ *"Sumamos $x^2$ en ambos miembros y tachamos explícitamente los términos opuestos:"*
+  - ✅ *"Sumamos $\cAmber{x^2}$ en los dos lados:"*
+
+### 6.3 Regla de Lectura 100% Vertical (Cero Cadenas Horizontales)
+
+- Toda cadena algebraica (`A = B = C`), deducción lógica (`\implies`, `\iff`), tabla de signos o comprobación numérica (como `3.1 · Comprobar`) debe vivir en bloques `math` (o `callout.katex`) apilados de arriba a abajo mediante `splitLinearMathLines` en `src/components/exercise/LinearResolutionSheet.tsx`.
+- En prosa (`prose`, `planList`, `bullets`, `callout.text`, `callout.items`) quedan prohibidas las expresiones en línea `$...$` con dos o más signos `=` o con flechas lógicas `\implies` / `\Longrightarrow`.
+- El auditor `scripts/audit_exercises.mjs` valida automáticamente cada línea generada por `splitLinearMathLines` con KaTeX y rechaza cualquier cadena horizontal en línea dentro de los pasos de `linearResolution`.
